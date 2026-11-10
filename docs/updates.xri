@@ -1,15 +1,25 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <xri version="1.0">
-  <description><p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p></description>
-  <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-    <package fileName="packages/SHORGB-AIP-1.03.zip" sha1="a5c50a0af2c8a223b0350869d4a28892991ac854" type="script" releaseDate="20261107">
-      <title>SHORGB-AIP 1.03</title>
-      <description><p>Six-source SII/Ha/OIII/R/G/B matrix mixer. English/French interface, 18 coefficients with exact-step buttons, preview and normalized output DATA histogram, full-resolution RGB output.</p><p>Version 1.03: two-decimal coefficients with 0.01 steps, preview updates during slider movement. Original output DATA histogram and fine RGB offset precision preserved. Script by Philippe Bernhard.</p></description>
-    </package>
-    <package fileName="packages/SHOLuminance-AIP-0.6.2.zip" sha1="afaa276a76dce3133187c099f7fd2209e58b0c97" type="script" releaseDate="20261107">
-      <title>SHOLuminance-AIP 0.6.2</title>
-      <description><p>Synthetic monochrome luminance from SII, Ha and OIII. Weighted mean, Lighten and Screen, independent source histogram feet, interactive preview and colored source/final histogram overlays.</p><p>English/French interface. Menu: Script &gt; CCD1024 &gt; SHOLuminance-AIP. Icon and documentation installed in the standard resource directories. Badassium238 1.2.3 components credited with their MIT notice. Script by Philippe Bernhard.</p></description>
-    </package>
-  </platform>
+   <description>
+      <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
+   </description>
+   <platform os="all" arch="noarch" version="1.9.4:1.9.6">
+      <package fileName="packages/SHORGB-AIP-1.03-signed.zip" sha1="8dd25903a32af7232a121500fdcfc05ccd7bbcd3" type="script" releaseDate="20261110">
+         <title>SHORGB-AIP 1.03</title>
+         <description>
+            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer. English/French interface, 18 coefficients with exact-step buttons, preview and normalized output DATA histogram, full-resolution RGB output.</p>
+            <p>Version 1.03: two-decimal coefficients with 0.01 steps, preview updates during slider movement. Original output DATA histogram and fine RGB offset precision preserved. Script by Philippe Bernhard.</p>
+            <p>Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024).</p>
+         </description>
+      </package>
+      <package fileName="packages/SHOLuminance-AIP-0.6.2-signed.zip" sha1="f1ef471cfd04ad100835926035182dd0ebbe2c20" type="script" releaseDate="20261110">
+         <title>SHOLuminance-AIP 0.6.2</title>
+         <description>
+            <p>Synthetic monochrome luminance from SII, Ha and OIII. Weighted mean, Lighten and Screen, independent source histogram feet, interactive preview and colored source/final histogram overlays.</p>
+            <p>English/French interface. Menu: Script &gt; CCD1024 &gt; SHOLuminance-AIP. Icon and documentation installed in the standard resource directories. Badassium238 1.2.3 components credited with their MIT notice. Script by Philippe Bernhard.</p>
+            <p>Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024).</p>
+         </description>
+      </package>
+   </platform>
 </xri>
-
+<Signature developerId="CCD1024" timestamp="2026-11-10T14:00:40.064Z" encoding="Base64">imvBKqvSPjW1HMmH9qoBpZNR7dOAz4PcLf5ogjdLjbX+SuLiLJPLX8VhlfpXPnf+n8r2Fsy3yr7V3wi7uVDxBA==</Signature>

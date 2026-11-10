@@ -1,5 +1,13 @@
 # Historique AIP-Scripts
 
+## Publication signée — 10 novembre 2026
+
+- SHORGB-AIP 1.03 et SHOLuminance-AIP 0.6.2 signés par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
+- Signatures propres aux variantes pour installation manuelle.
+- Nouvelles archives avec suffixe signed, nouvelles empreintes et remplacement des entrées précédentes ; catalogue signé en dernier.
+- Retrait des anciennes archives non signées, dont SHORGB-AIP 1.02.
+- Calculs et paramètres inchangés.
+
 ## SHORGB-AIP 1.03 — 7 novembre 2026
 
 - Coefficients sur deux décimales, de 0 à 3,00 ; curseurs et boutons -/+ au pas de 0,01. Les anciennes valeurs sont arrondies au centième à leur chargement pour correspondre à l’affichage.

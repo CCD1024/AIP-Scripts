@@ -18,8 +18,10 @@ Les utilisateurs conservent la même adresse pour tous les scripts du dépôt. L
 
 ## Signatures
 
-La première version est non signée. Pour signer une prochaine publication : utiliser une identité de développeur certifiée PixInsight, signer le script, ajouter sa signature `.xsgn` dans une nouvelle archive versionnée, remplacer l’entrée précédente du script dans `updates.xri` avec la nouvelle empreinte (une seule entrée active par script), puis signer le manifeste en dernier. Ne jamais publier les clés privées de signature.
+Les scripts et le catalogue sont signés avec l’identité CPD CCD1024. Pour signer une prochaine publication : utiliser une identité de développeur certifiée PixInsight, signer le script, ajouter sa signature `.xsgn` dans une nouvelle archive versionnée, remplacer l’entrée précédente du script dans `updates.xri` avec la nouvelle empreinte (une seule entrée active par script), puis signer le manifeste en dernier. Ne jamais publier les clés privées de signature.
 
 ## Versions ciblées
 
 Le manifeste initial couvre PixInsight 1.9.4 à 1.9.6. Les dernières vérifications du script ont été faites avec PixInsight 1.9.6 sous macOS. La déclaration multiplateforme ne constitue pas un compte rendu de test sous Windows et Linux.
+
+Les variantes manuelles dont la directive d’icône diffère doivent être signées séparément. Ne jamais modifier les fichiers JavaScript après signature. Les archives publiées sont immuables : employer un nouveau nom pour chaque nouvelle archive.

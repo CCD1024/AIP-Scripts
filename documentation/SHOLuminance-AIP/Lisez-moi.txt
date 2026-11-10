@@ -18,12 +18,12 @@ Script > CCD1024 > SHOLuminance-AIP.
 Le code est installé dans src/scripts/CCD1024/SHOLuminance-AIP,
 l’icône dans rsc/icons/script/SHOLuminance_AIP, et la notice ainsi que
 les mentions tierces dans doc/scripts/SHOLuminance-AIP.
-Le script et le paquet sont non signés.
+Le script est signé par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
 
 Installation manuelle : télécharger
-https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual.zip
+https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual-signed.zip
 et extraire cette archive dans un dossier personnel de votre choix ;
-conserver SHOLuminance-AIP.js et AIP.svg dans le même dossier, puis ajouter
+conserver SHOLuminance-AIP.js, SHOLuminance-AIP.xsgn et AIP.svg dans le même dossier, puis ajouter
 ce dossier avec Script > Feature Scripts. Pour un lancement direct,
 utiliser Script > Execute Script File et sélectionner SHOLuminance-AIP.js.
 

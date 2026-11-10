@@ -11,7 +11,7 @@ Crée une luminance monochrome à partir des images SII, Ha et OIII : moyenne po
 - Menu après installation : **Script > CCD1024 > SHOLuminance-AIP**.
 - Icône : fichier AIP.svg fourni avec le script.
 - [Code](src/SHOLuminance-AIP/) · [Icône](icons/SHOLuminance_AIP/AIP.svg) · [Notice](documentation/SHOLuminance-AIP/Lisez-moi.txt).
-- Installation par le dépôt PixInsight ci-dessous. Pour l'installation manuelle, extraire [l’archive manuelle 0.6.2](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual.zip) dans un dossier personnel, puis ajouter ce dossier avec **Script > Feature Scripts > Add**.
+- Installation par le dépôt PixInsight ci-dessous. Pour l'installation manuelle, extraire [l’archive manuelle 0.6.2](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual-signed.zip) dans un dossier personnel, puis ajouter ce dossier avec **Script > Feature Scripts > Add**.
 
 
 ## SHORGB-AIP 1.03
@@ -37,11 +37,11 @@ L’installation par le dépôt ci-dessous est recommandée pour installer autom
 
 Pour une installation manuelle :
 
-1. Télécharger [l’archive manuelle SHORGB-AIP 1.03](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.03-manual.zip).
+1. Télécharger [l’archive manuelle SHORGB-AIP 1.03](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.03-manual-signed.zip).
 2. Extraire le dossier dans un emplacement personnel de votre choix, par exemple Documents/Scripts-PixInsight.
 3. Dans **Script > Feature Scripts > Add**, sélectionner ce dossier, valider, puis ouvrir **Script > CCD1024 > SHORGB-AIP**.
 
-Les archives manuelles utilisent l’icône AIP.svg voisine du script. Seule cette référence d’icône diffère du code des paquets de mise à jour.
+Les archives manuelles utilisent l’icône AIP.svg voisine du script. Conserver le fichier .xsgn à côté du fichier .js ; les deux variantes portent chacune leur propre signature. Seule cette référence d’icône diffère du code des paquets de mise à jour.
 
 Le script demande PixInsight 1.9.4 ou ultérieur avec le moteur V8. Les dernières vérifications ont été effectuées sous PixInsight 1.9.6 sur macOS. Les autres systèmes n’ont pas été testés dans cette session.
 
@@ -82,5 +82,5 @@ Les deux scripts réutilisent et adaptent PreviewBox et des fonctions auxiliaire
 
 ## Signature
 
-Les scripts et le dépôt sont actuellement non signés. La demande de Philippe Bernhard pour une identité de développeur certifié PixInsight (CPD), CCD1024, est en cours. Après approbation, il pourra signer ses scripts et ce dépôt avec cette identité.
+Les scripts et le catalogue de mises à jour sont signés par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
 
