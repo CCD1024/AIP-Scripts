@@ -3,10 +3,10 @@
 #feature-id    SHORGB_AIP : CCD1024 > SHORGB-AIP
 #feature-icon  @script_icons_dir/AIP.svg
 #feature-info  Interactive six-source SII/Ha/OIII/R/G/B matrix mixer for PixInsight 1.9.4+. \
-   18 independent coefficients, live preview with Linked STF / Unlinked STF / Linear and Low / Medium / High STF levels, RGB/L histogram, clipping monitor, positive histogram-foot alignment, independent coarse and fine signed R/G/B offsets and full-resolution output. English/French interface.
+   18 independent coefficients, live preview with display-only STF target median and progressive RGB linking, transferable to linear output, RGB/L histogram, clipping monitor, positive histogram-foot alignment, independent coarse and fine signed R/G/B offsets and full-resolution output. English/French interface.
 
 /*
- * SHORGB-AIP 1.03
+ * SHORGB-AIP 1.07
  * Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8
  *
@@ -49,7 +49,7 @@
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
 
 var TITLE = "SHORGB-AIP";
-var VERSION = "1.03";
+var VERSION = "1.07";
 // Preserve existing preferences and process-icon parameters after the rename.
 var INSTANCE_KEY = "NB_RGB_Matrix_Mixer_configuration";
 var SETTINGS_KEY = "NB_RGB_Matrix_Mixer/settings_v02";
@@ -61,7 +61,7 @@ var HIST_BINS = 16384; // Fine DATA bins preserve detail under horizontal zoom.
 var BLOCK_ROWS = 128;
 var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
 var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
-var STF_TARGETS = [ 0.15, 0.25, 0.35 ]; // Low / Medium / High display median targets.
+var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ]; // Migrate older display levels.
 
 var PRESET_MATRICES = [
    [ [1,0,0,0,0,0], [0,1,0,0,0,0], [0,0,1,0,0,0] ], // SHO
@@ -101,11 +101,12 @@ var DEFAULTS = {
    ],
    mode: 0,                 // 0 linear, 1 non-linear (informational)
    backgroundNormalization: false, // Positive histogram-foot alignment (legacy setting name)
-   histFloorTarget: 0.0050,
+   histFloorTarget: 0.01, // 0..0.5, step 0.01
    offsetsCoarse: [ 0.000, 0.000, 0.000 ], // R, G, B: +/-0.2, step 0.001
-   offsetsFine: [ 0.0000, 0.0000, 0.0000 ], // R, G, B: +/-0.02, step 0.0001
-   linearDisplayMode: 0, // 0 Linked STF, 1 Unlinked STF, 2 Linear
-   stfLevel: 1,          // 0 Low, 1 Medium (historical STF), 2 High
+   offsetsFine: [ 0.00000, 0.00000, 0.00000 ], // R, G, B: +/-0.01, step 0.00001
+   linearDisplayMode: 0, // 0 display-only STF, 2 linear raw
+   stfTargetMedian: 0.25,
+   stfLink: 100,          // 0 independent channels, 100 pooled RGB statistics
    displayGamma: 0.35,
    previewSizeIndex: 1,
    histMode: 0,             // 0 RGB, 1 R, 2 G, 3 B, 4 L
@@ -166,11 +167,30 @@ function roundedOffset( value, limit, precision )
    return Math.round( clamp( safeNumber( value, 0 ), -limit, limit )*scale )/scale;
 }
 
+// Preserve older combined offsets when narrowing the fine-control range.
+function savedOffsetPair( coarse, fine )
+{
+   coarse = roundedOffset(coarse,0.2,3);
+   fine = safeNumber(fine,0);
+   if ( Math.abs(fine) > 0.01 )
+   {
+      var total = roundedOffset(coarse + fine,0.21,5);
+      coarse = roundedOffset(total,0.2,3);
+      fine = total - coarse;
+   }
+   return [coarse,roundedOffset(fine,0.01,5)];
+}
+
+function histogramFootValue( value )
+{
+   return Math.round(clamp(safeNumber(value,DEFAULTS.histFloorTarget),0,0.5)*100)/100;
+}
+
 function effectiveOffsets()
 {
    var offsets = [];
    for ( var c = 0; c < 3; ++c )
-      offsets[c] = roundedOffset( P.offsetsCoarse[c] + P.offsetsFine[c], 0.22, 4 );
+      offsets[c] = roundedOffset( P.offsetsCoarse[c] + P.offsetsFine[c], 0.21, 5 );
    return offsets;
 }
 
@@ -240,7 +260,7 @@ function loadSettings()
          ( o.backgroundNormalization === undefined ) ?
             P.backgroundNormalization :
             !!o.backgroundNormalization;
-      P.histFloorTarget = clamp( safeNumber( o.histFloorTarget, P.histFloorTarget ), 0, 0.5 );
+      P.histFloorTarget = histogramFootValue( safeNumber(o.histFloorTarget,P.histFloorTarget) );
       var hasCoarse = Array.isArray( o.offsetsCoarse ) && o.offsetsCoarse.length == 3;
       var hasFine = Array.isArray( o.offsetsFine ) && o.offsetsFine.length == 3;
       var hasOffsets = Array.isArray( o.offsets ) && o.offsets.length == 3;
@@ -249,21 +269,25 @@ function loadSettings()
       {
          if ( hasCoarse || hasFine )
          {
-            P.offsetsCoarse[c] = roundedOffset( hasCoarse ? o.offsetsCoarse[c] : 0, 0.2, 3 );
-            P.offsetsFine[c] = roundedOffset( hasFine ? o.offsetsFine[c] : 0, 0.02, 4 );
+            var pair = savedOffsetPair(hasCoarse ? o.offsetsCoarse[c] : 0,
+                                       hasFine ? o.offsetsFine[c] : 0);
+            P.offsetsCoarse[c] = pair[0];
+            P.offsetsFine[c] = pair[1];
          }
          else
          {
             // Migrate earlier per-channel or common offsets, preserving the total
-            // wherever the new combined range [-0.22,+0.22] permits it.
-            var total = roundedOffset( hasOffsets ? o.offsets[c] : oldOffset, 0.22, 4 );
+            // wherever the new combined range [-0.21,+0.21] permits it.
+            var total = roundedOffset( hasOffsets ? o.offsets[c] : oldOffset, 0.21, 5 );
             P.offsetsCoarse[c] = roundedOffset( total, 0.2, 3 );
-            P.offsetsFine[c] = roundedOffset( total - P.offsetsCoarse[c], 0.02, 4 );
+            P.offsetsFine[c] = roundedOffset( total - P.offsetsCoarse[c], 0.01, 5 );
          }
       }
       // Legacy output-clipping choices are ignored; export normalization is automatic.
-      P.linearDisplayMode = o.linearDisplayMode === undefined ? (o.autoDisplay === false ? 2 : 0) : clamp(Math.round(safeNumber(o.linearDisplayMode, 0)), 0, 2);
-      P.stfLevel = clamp( Math.round( safeNumber( o.stfLevel, P.stfLevel ) ), 0, STF_TARGETS.length - 1 );
+      var display = restoredDisplaySettings(o);
+      P.linearDisplayMode = display.mode;
+      P.stfTargetMedian = display.target;
+      P.stfLink = display.link;
       P.displayGamma = clamp( safeNumber( o.displayGamma, P.displayGamma ), 0.10, 1.00 );
       P.previewSizeIndex = clamp( Math.round( safeNumber( o.previewSizeIndex, P.previewSizeIndex ) ), 0, PREVIEW_SIZES.length - 1 );
       P.histMode = clamp( Math.round( safeNumber( o.histMode, P.histMode ) ), 0, 4 );
@@ -721,48 +745,101 @@ function stfFromStatistics( median, mad )
    var c0 = clamp( median - 2.8*sigma, 0, 1 );
    if ( c0 >= median - 1e-8 ) c0 = 0;
    var x = clamp( (median-c0)/Math.max(1e-8,1-c0), 1e-8, 1-1e-8 );
-   var level = clamp( Math.round( safeNumber( P.stfLevel, 1 ) ), 0, STF_TARGETS.length - 1 );
-   return { c0:c0, m:mtfParameterForTarget(STF_TARGETS[level],x), median:median, mad:mad };
+   return { c0:c0, m:mtfParameterForTarget(stfTargetValue(P.stfTargetMedian),x), median:median, mad:mad };
 }
 
-// Pooled RGB median and MAD: one identical transform for all channels.
+function stfTargetValue( value )
+{
+   return Math.round(clamp(safeNumber(value,0.25),0.05,0.5)*100)/100;
+}
+
+function restoredDisplaySettings( saved )
+{
+   var legacyMode = saved.linearDisplayMode === undefined ? (saved.autoDisplay === false ? 2 : 0) :
+      clamp(Math.round(safeNumber(saved.linearDisplayMode,0)),0,2);
+   var legacyLevel = clamp(Math.round(safeNumber(saved.stfLevel,1)),0,2);
+   return {
+      mode: legacyMode == 2 ? 2 : 0,
+      target: stfTargetValue(safeNumber(saved.stfTargetMedian,LEGACY_STF_TARGETS[legacyLevel])),
+      link: clamp(Math.round(safeNumber(saved.stfLink,legacyMode == 1 ? 0 : 100)),0,100)
+   };
+}
+
+// Independent implementation: interpolate RGB statistics, never image samples.
+// Statistics are reused when only the STF display controls change.
+function measuredSTFStatistics( mix )
+{
+   if ( mix.stfStatistics ) return mix.stfStatistics;
+   var bins=65536, pooled=new Uint32Array(bins), medians=[], mads=[];
+   for ( var c=0; c<3; ++c )
+   {
+      var h=fineHistogramOfArray(mix.out[c],bins);
+      medians[c]=percentileFromHistogram(h,50);
+      for ( var b=0; b<bins; ++b ) pooled[b]+=h[b];
+   }
+   var median=percentileFromHistogram(pooled,50);
+   var commonDeviations=new Uint32Array(bins);
+   for ( var c=0; c<3; ++c )
+   {
+      var deviations=new Uint32Array(bins);
+      for ( var i=0; i<mix.out[c].length; ++i )
+      {
+         var value=mix.out[c][i];
+         if ( !isFinite(value) ) continue;
+         value=clamp01(value);
+         ++deviations[Math.round(Math.abs(value-medians[c])*(bins-1))];
+         ++commonDeviations[Math.round(Math.abs(value-median)*(bins-1))];
+      }
+      mads[c]=percentileFromHistogram(deviations,50);
+   }
+   mix.stfStatistics={median:median,mad:percentileFromHistogram(commonDeviations,50),medians:medians,mads:mads};
+   return mix.stfStatistics;
+}
+
 function linkedSTFParameters( mix )
 {
-   var bins=65536, h=new Uint32Array(bins);
-   for (var c=0;c<3;++c)
-   {
-      var hc=fineHistogramOfArray(mix.out[c],bins);
-      for(var b=0;b<bins;++b) h[b]+=hc[b];
-   }
-   var median=percentileFromHistogram(h,50);
-   var dh=new Uint32Array(bins);
-   for(var c=0;c<3;++c)
-      for(var i=0;i<mix.out[c].length;++i)
-      {
-         var v=mix.out[c][i];
-         if(!isFinite(v)) continue;
-         ++dh[Math.round(Math.abs(clamp01(v)-median)*(bins-1))];
-      }
-   return stfFromStatistics(median,percentileFromHistogram(dh,50));
+   var statistics=measuredSTFStatistics(mix);
+   return stfFromStatistics(statistics.median,statistics.mad);
 }
 
 function unlinkedSTFParameters( mix )
 {
-   var result=[], bins=65536;
-   for(var c=0;c<3;++c)
-   {
-      var median=percentileFromHistogram(fineHistogramOfArray(mix.out[c],bins),50);
-      result[c]=stfFromStatistics(median,madFromArray(mix.out[c],median,bins));
-   }
+   var statistics=measuredSTFStatistics(mix), result=[];
+   for ( var c=0; c<3; ++c ) result[c]=stfFromStatistics(statistics.medians[c],statistics.mads[c]);
    return result;
 }
 
 function displaySTFParameters( mix )
 {
-   if(P.mode!=0 || P.linearDisplayMode==2) return null;
-   if(P.linearDisplayMode==1) return unlinkedSTFParameters(mix);
-   var common=linkedSTFParameters(mix);
-   return [common,common,common];
+   if ( P.mode!=0 || P.linearDisplayMode==2 ) return null;
+   var link=clamp(safeNumber(P.stfLink,100),0,100)/100;
+   var statistics=measuredSTFStatistics(mix), result=[];
+   for ( var c=0; c<3; ++c )
+   {
+      var median=(1-link)*statistics.medians[c]+link*statistics.median;
+      var mad=(1-link)*statistics.mads[c]+link*statistics.mad;
+      result[c]=stfFromStatistics(median,mad);
+   }
+   return result;
+}
+
+function previewDataKey()
+{
+   return JSON.stringify([P.weights,P.backgroundNormalization,P.histFloorTarget,P.offsetsCoarse,P.offsetsFine]);
+}
+
+// ScreenTransferFunction is a display process. It never transforms pixels.
+// Its process-row order is c0,c1,m,r0,r1; View.stf uses m,c0,c1,r0,r1.
+function transferDisplaySTF( view, parameters )
+{
+   var process=new ScreenTransferFunction;
+   var rows=[];
+   for ( var c=0; c<3; ++c )
+      rows[c]=parameters == null ? [0,1,0.5,0,1] : [parameters[c].c0,1,parameters[c].m,0,1];
+   rows[3]=[0,1,0.5,0,1];
+   process.STF=rows;
+   if ( !process.executeOn(view,false) )
+      throw new Error(tr("Impossible de transmettre la STF d'affichage.","Cannot transfer the display STF."));
 }
 
 function applySTF( v, stf )
@@ -1254,16 +1331,269 @@ function fullRender( dialog )
       view.endProcess();
       if ( !completed ) window.forceClose();
    }
+   var outputSTF=null;
+   if ( P.mode==0 && P.linearDisplayMode!=2 )
+   {
+      var displayCache=buildPreviewCache(dialog,false);
+      var displayMix=mixReduced(displayCache,dialog);
+      displayMix.cacheReference=displayCache;
+      displayMix.dataKey=previewDataKey();
+      dialog.lastMix=displayMix;
+      outputSTF=displaySTFParameters(displayMix);
+   }
+   transferDisplaySTF(view,outputSTF);
    dialog.histControl.setData(hist);
    dialog.setClipLabel([0,0,0],[0,0,0],total,
                       transform.applied?tr("Image finale normalisée","Normalized final image"):tr("Image finale","Final image"),transform);
    dialog.statusLabel.text = transform.applied ?
       format(tr("Image finale créée — normalisation commune ×%.6f","Final image created — common normalization ×%.6f"),transform.scale) :
       tr("Rendu terminé : ","Rendering complete: ")+id;
+   if ( outputSTF!=null )
+      dialog.statusLabel.text+=tr(" - STF d'affichage transmise (pixels linéaires)"," - display STF transferred (linear pixels)");
    window.show();
    window.zoomToFit();
    return window;
 }
+
+// Source-management workflow inspired by CommonCrop (Jacques Pouyaud).
+// Independently implemented for the six SHORGB-AIP inputs; no CommonCrop code
+// is incorporated. Existing image-processing and third-party notices are kept.
+var SOURCE_IO = { directory: "" };
+
+function sourceHtml( value )
+{
+   return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// Return -1 for an unknown label, -2 for conflicting channel names.
+function sourceIndexFromLabel( value )
+{
+   var label = String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+   var compact = label.replace(/[^a-z0-9]/g,"");
+   var patterns = [
+      /(?:^|[^a-z0-9])(?:sii|s2|s|sulfur|sulphur|soufre)(?=$|[^a-z0-9])/,
+      /(?:^|[^a-z0-9])(?:ha|h|halpha)(?=$|[^a-z0-9])/,
+      /(?:^|[^a-z0-9])(?:oiii|o3|o|oxygen|oxygene)(?=$|[^a-z0-9])/,
+      /(?:^|[^a-z0-9])(?:r|red|rouge)(?=$|[^a-z0-9])/,
+      /(?:^|[^a-z0-9])(?:g|green|vert)(?=$|[^a-z0-9])/,
+      /(?:^|[^a-z0-9])(?:b|blue|bleu)(?=$|[^a-z0-9])/
+   ];
+   var matches = [];
+   for ( var s = 0; s < 6; ++s )
+   {
+      var match = patterns[s].test(label);
+      if ( s == 0 ) match = match || /(?:sulfur|sulphur)(?:ii|2)/.test(compact);
+      if ( s == 1 ) match = match || /hydrogenalpha|halpha/.test(compact);
+      if ( s == 2 ) match = match || /oxygen(?:iii|3)/.test(compact);
+      if ( match ) matches.push(s);
+   }
+   return matches.length == 1 ? matches[0] : (matches.length > 1 ? -2 : -1);
+}
+
+function sourceFilterText( window )
+{
+   var keywords = window.keywords;
+   for ( var keyword of keywords )
+      if ( String(keyword.name).trim().toUpperCase() == "FILTER" )
+         return String(keyword.value).trim().replace(/^['"]|['"]$/g,"").trim();
+   return "";
+}
+
+function sourceWindowLabel( window )
+{
+   return window.mainView.id + (window.filePath ? "  [" + File.extractNameAndExtension(window.filePath) + "]" : "");
+}
+
+function sourceIsAuxiliary( window )
+{
+   var text = window.mainView.id + " " + (window.filePath ? File.extractName(window.filePath) : "");
+   return /rejection|slope[_ -]?map|(?:^|[_ -])(?:weight|coverage)[_ -]?map/i.test(text);
+}
+
+function sourceIdentity( window )
+{
+   var labels = [sourceFilterText(window), window.filePath ? File.extractName(window.filePath) : "", window.mainView.id];
+   var names = ["FILTER", tr("fichier","file"), tr("identifiant","identifier")];
+   for ( var i = 0; i < labels.length; ++i )
+   {
+      var index = sourceIndexFromLabel(labels[i]);
+      if ( index != -1 ) return { index: index, evidence: names[i] + " = " + labels[i] };
+   }
+   return { index: -1, evidence: tr("filtre non reconnu","unrecognized filter") };
+}
+
+function sourceAssignmentProblem( view, index, ids )
+{
+   if ( view == null || view.isNull ) return "";
+   var image = view.image;
+   if ( image.isComplex ) return tr("Les images complexes ne sont pas prises en charge.","Complex images are not supported.");
+   if ( index < 3 && image.isColor )
+      return SOURCE_NAMES[index] + tr(" nécessite une image monochrome."," requires a monochrome image.");
+   if ( image.isColor && image.numberOfChannels < 3 )
+      return tr("L'image couleur doit posséder trois canaux RGB.","A color image must have three RGB channels.");
+   for ( var s = 0; s < 6; ++s )
+   {
+      if ( s == index ) continue;
+      var other = findView(ids[s]);
+      if ( other != null && (other.image.width != image.width || other.image.height != image.height) )
+         return format(tr("Dimensions %d x %d incompatibles avec %s (%d x %d).","Dimensions %d x %d do not match %s (%d x %d)."),
+                       image.width,image.height,SOURCE_NAMES[s],other.image.width,other.image.height);
+   }
+   return "";
+}
+
+function sourcePathKey( path )
+{
+   return File.fullPath(path).replace(/\\/g,"/");
+}
+
+// Reuse all windows of an already open file, including multi-image XISF files.
+function sourceWindowsForPath( path )
+{
+   var key = sourcePathKey(path), matches = [];
+   for ( var window of ImageWindow.windows )
+      if ( window != null && !window.isNull && window.filePath && sourcePathKey(window.filePath) == key )
+         matches.push(window);
+   if ( matches.length ) return { windows: matches, reused: true };
+   var opened = ImageWindow.open(path);
+   if ( opened == null || opened.length == 0 )
+      throw new Error(tr("Impossible d'ouvrir : ","Cannot open: ") + path);
+   for ( var window of opened ) window.show();
+   return { windows: opened, reused: false };
+}
+
+// One editable total and two independent additive sliders for each channel.
+var SharedOffsetControl = class extends Control {
+constructor(parent,channel,dialog)
+{
+   super(parent);
+   var self=this;
+   this.channel=channel;
+   this.ownerDialog=dialog;
+   this.synchronizing=false;
+   this.totalControl=new NumericEdit(this);
+   this.totalControl.label.text="Offset "+OUTPUT_NAMES[channel]+" :";
+   this.totalControl.label.minWidth=this.font.width("Offset R :")+4;
+   this.totalControl.setReal(true);
+   this.totalControl.setRange(-0.21,0.21);
+   this.totalControl.setPrecision(5);
+   this.totalControl.enableFixedPrecision(true);
+   this.totalControl.enableFixedSign(true);
+   this.totalControl.toolTip=tr(
+      "Offset total = grossier + fin, de −0,21000 à +0,21000. Saisir le total ici, puis valider avec Entrée. Les deux curseurs ajustent cette même valeur. Le total est appliqué aux données, après le pied des histogrammes.",
+      "Total offset = coarse + fine, from −0.21000 to +0.21000. Enter the total here and press Enter. Both sliders adjust this same value. The total is applied to the data after histogram-foot alignment.");
+   this.totalControl.onValueUpdated=function(value)
+   {
+      if(self.synchronizing||dialog.updating)return;
+      self.setTotal(value);
+      dialog.schedulePreview();
+   };
+   this.coarse=this.makePart(false);
+   this.fine=this.makePart(true);
+   var left=new VerticalSizer;
+   left.addStretch();
+   left.add(this.totalControl);
+   left.addStretch();
+   var right=new VerticalSizer;
+   right.spacing=2;
+   right.add(this.coarse.row);
+   right.add(this.fine.row);
+   this.sizer=new HorizontalSizer;
+   this.sizer.spacing=8;
+   this.sizer.add(left);
+   this.sizer.add(right,100);
+   this.syncFromParameters();
+}
+
+makePart(isFine)
+{
+   var self=this,dialog=this.ownerDialog;
+   var center=isFine?1000:200,step=isFine?0.00001:0.001;
+   var limit=isFine?0.01:0.2,precision=isFine?5:3;
+   var part={};
+   part.label=new Label(this);
+   part.label.text=isFine?tr("Fin","Fine"):tr("Grossier","Coarse");
+   part.label.setFixedWidth(this.font.width(tr("Grossier","Coarse"))+4);
+   part.label.textAlignment=TextAlignment.Right|TextAlignment.VertCenter;
+   part.slider=new HorizontalSlider(this);
+   part.slider.setRange(0,2*center);
+   part.slider.stepSize=1;
+   part.slider.pageSize=1;
+   part.slider.setScaledMinWidth(66);
+   part.slider.setFixedHeight(this.totalControl.edit.height);
+   part.slider.toolTip=isFine ?
+      tr("Composante fine : −0,01 à +0,01, par pas de 0,00001. Ajoutée à la composante grossière. Les boutons −/+ donnent un pas exact.",
+         "Fine component: −0.01 to +0.01 in 0.00001 steps. Added to the coarse component. The −/+ buttons move exactly one step.") :
+      tr("Composante grossière : −0,2 à +0,2, par pas de 0,001. La composante fine est conservée.",
+         "Coarse component: −0.2 to +0.2 in 0.001 steps. The fine component is preserved.");
+   Object.defineProperty(part,"value",{get:function(){return isFine?P.offsetsFine[self.channel]:P.offsetsCoarse[self.channel];}});
+   part.edit=this.totalControl.edit; // The only numeric field, shared by both rows.
+   part.sliderValueToControl=function(tick){return roundedOffset((clamp(tick,0,2*center)-center)*step,limit,precision);};
+   part.controlValueToSlider=function(value){return clamp(center+Math.round(value/step),0,2*center);};
+   part.setValue=function(value)
+   {
+      value=roundedOffset(value,limit,precision);
+      if(isFine)P.offsetsFine[self.channel]=value;else P.offsetsCoarse[self.channel]=value;
+      self.syncFromParameters();
+   };
+   part.onValueUpdated=function(value)
+   {
+      if(self.synchronizing||dialog.updating)return;
+      part.setValue(value);
+      dialog.schedulePreview();
+   };
+   part.slider.onValueUpdated=function(tick)
+   {
+      if(self.synchronizing||dialog.updating)return;
+      self.totalControl.evaluate();
+      part.onValueUpdated(part.sliderValueToControl(tick));
+   };
+   part.stepOffset=function(direction)
+   {
+      self.totalControl.evaluate();
+      var tick=clamp(part.controlValueToSlider(part.value)+(direction<0?-1:1),0,2*center);
+      var value=part.sliderValueToControl(tick);
+      if(value!=part.value)part.onValueUpdated(value);
+   };
+   part.row=new HorizontalSizer;
+   part.row.spacing=4;
+   part.row.add(part.label);
+   part.row.add(part.slider,100);
+   for(let direction of [-1,1])
+   {
+      let button=new ToolButton(this);
+      button.text=direction<0?"−":"+";
+      button.setScaledFixedSize(20,20);
+      button.toolTip=(direction<0?tr("Diminuer","Decrease"):tr("Augmenter","Increase"))+
+         (isFine?tr(" l'offset total de 0,00001."," the total offset by 0.00001."):tr(" l'offset total de 0,001."," the total offset by 0.001."));
+      button.onClick=function(){part.stepOffset(direction);};
+      part.row.add(button);
+      if(direction<0)part.decreaseButton=button;else part.increaseButton=button;
+   }
+   return part;
+}
+
+setTotal(value)
+{
+   var total=roundedOffset(value,0.21,5);
+   var coarse=roundedOffset(total,0.2,3);
+   P.offsetsCoarse[this.channel]=coarse;
+   P.offsetsFine[this.channel]=roundedOffset(total-coarse,0.01,5);
+   this.syncFromParameters();
+}
+
+syncFromParameters()
+{
+   this.synchronizing=true;
+   try
+   {
+      this.totalControl.setValue(effectiveOffsets()[this.channel]);
+      if(this.coarse)this.coarse.slider.value=this.coarse.controlValueToSlider(this.coarse.value);
+      if(this.fine)this.fine.slider.value=this.fine.controlValueToSlider(this.fine.value);
+   }
+   finally{this.synchronizing=false;}
+}
+};
 
 var MixerDialog = class extends Dialog {
 constructor()
@@ -1279,13 +1609,13 @@ constructor()
    this.previewRefreshing = false;
    this.previewPending = false;
    this.checkingPreviewRange = false;
-   this.onClose = function() { return !self.rendering && !self.checkingPreviewRange && !self.previewRefreshing; };
+   this.onClose = function() { return !self.sourceIOBusy(); };
    this.compactSize = null;
    this.advancedExpanded = false;
 
    this.titleLabel = new Label( this );
    this.titleLabel.useRichText = true;
-   this.titleLabel.text = "<b>SHORGB-AIP 1.03</b> — Philippe Bernhard — SII · Ha · OIII · R · G · B → RGB";
+   this.titleLabel.text = "<b>SHORGB-AIP 1.07</b> — Philippe Bernhard — SII · Ha · OIII · R · G · B → RGB";
 
    this.languageLabel = new Label( this );
    this.languageLabel.text = "Langue / Language :";
@@ -1299,7 +1629,7 @@ constructor()
    this.languageCombo.onItemSelected = function( index )
    {
       var language = index == 1 ? "en" : "fr";
-      if ( self.updating || self.checkingPreviewRange || language == P.language ) return;
+      if ( self.updating || self.sourceIOBusy() || language == P.language ) return;
       self.syncIds();
       self.timer.stop();
       self.relaunchState = self.captureInterfaceState();
@@ -1319,42 +1649,109 @@ constructor()
    this.subtitleLabel.wordWrapping = true;
    this.subtitleLabel.text = tr(
       "18 coefficients indépendants. Le preview réduit sert au réglage interactif ; l'image finale est calculée depuis les sources originales. " +
-      "Le preview et l'histogramme DATA simulent la normalisation commune de sortie, avant STF. Les offsets manuels et la qualité du preview sont accessibles dans les réglages avancés.",
+      "En linéaire, médiane cible et liaison STF règlent uniquement l'affichage, également transmis à l'image créée. Le DATA reste avant STF. Le pied est dans les options principales ; les offsets et la qualité sont dans les réglages avancés.",
       "18 independent coefficients. The reduced preview is used for interactive adjustments; the final image is rendered from the original sources. " +
-      "The preview and DATA histogram simulate common output normalization, before STF. Manual offsets and preview quality are available in the advanced settings." );
+      "In linear mode, target median and STF linking affect only display, also transferred to the created image. DATA remains before STF. Histogram foot is in the main options; offsets and quality are in advanced settings." );
 
-   // Sources -----------------------------------------------------------------
-   this.sourcesGroup = new GroupBox( this );
-   this.sourcesGroup.title = "Sources";
+   // Six explicit inputs, with independent file opening and assignment tools.
+   this.sourcesGroup = new GroupBox(this);
+   this.sourcesGroup.title = tr("Sources - fichiers et vues","Sources - files and views");
    this.sourceLists = [];
+   this.sourceDimensions = [];
+   this.sourceBrowseButtons = [];
+   this.sourceClearButtons = [];
+   this.sourceReportLines = [];
+   this.sourceReportSummary = "";
+   this.loadingSources = false;
    var ss = new VerticalSizer;
    ss.margin = 6;
    ss.spacing = 4;
-
+   var sourceActions = new HorizontalSizer;
+   sourceActions.spacing = 4;
+   this.sourceOpenButton = new PushButton(this.sourcesGroup);
+   this.sourceOpenButton.text = tr("Ouvrir fichiers...","Open files...");
+   this.sourceOpenButton.toolTip = tr("Ouvrir plusieurs images. Attribution automatique : FILTER, nom de fichier, identifiant. Une image RGB remplit R/G/B. Les emplacements occupés sont conservés.","Open multiple images. Automatic assignment: FILTER, file name, identifier. An RGB image fills R/G/B. Existing assignments are kept.");
+   this.sourceOpenButton.onClick = function() { self.chooseSourceFiles(-1); };
+   this.sourceViewsButton = new PushButton(this.sourcesGroup);
+   this.sourceViewsButton.text = tr("Attribuer vues","Assign views");
+   this.sourceViewsButton.toolTip = tr("Attribuer les images déjà ouvertes aux emplacements libres ; ignorer les cartes de rejet et les filtres inconnus.","Assign already open images to empty slots; ignore rejection maps and unknown filters.");
+   this.sourceViewsButton.onClick = function() { self.assignOpenSourceViews(); };
+   this.sourceClearAllButton = new PushButton(this.sourcesGroup);
+   this.sourceClearAllButton.text = tr("Tout vider","Clear all");
+   this.sourceClearAllButton.toolTip = tr("Retirer les six attributions, sans fermer les images.","Clear all six assignments without closing images.");
+   this.sourceClearAllButton.onClick = function() { self.clearSourceAssignments(); };
+   this.sourceRefreshButton = new ToolButton(this.sourcesGroup);
+   this.sourceRefreshButton.icon = this.scaledResource(":/icons/reload.png");
+   this.sourceRefreshButton.setScaledFixedSize(22,22);
+   this.sourceRefreshButton.toolTip = tr("Actualiser les listes des images ouvertes.","Refresh the lists of open images.");
+   this.sourceRefreshButton.onClick = function() { self.refreshSourceLists(); };
+   sourceActions.add(this.sourceOpenButton);
+   sourceActions.add(this.sourceViewsButton);
+   sourceActions.add(this.sourceClearAllButton);
+   sourceActions.addStretch();
+   sourceActions.add(this.sourceRefreshButton);
+   ss.add(sourceActions);
    for ( let s = 0; s < 6; ++s )
    {
       let row = new HorizontalSizer;
-      row.spacing = 5;
-      let lab = new Label( this.sourcesGroup );
-      lab.text = SOURCE_NAMES[s] + " :";
-      lab.minWidth = this.font.width( "OIII :" ) + 8;
-      lab.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
-      let list = new ViewList( this.sourcesGroup );
+      row.spacing = 4;
+      let label = new Label(this.sourcesGroup);
+      label.text = SOURCE_NAMES[s] + " :";
+      label.setFixedWidth(this.font.width("OIII :") + 6);
+      label.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
+      let list = new ViewList(this.sourcesGroup);
       list.getMainViews();
-      let v = findView( P.ids[s] );
-      if ( v != null ) list.currentView = v;
-      list.onViewSelected = function( view )
+      list.setMinWidth(this.logicalPixelsToPhysical(125));
+      let view = findView(P.ids[s]);
+      P.ids[s] = view == null ? "" : view.id;
+      list.currentView = view;
+      list.onViewSelected = function(view)
       {
-         P.ids[s] = ( view == null || view.isNull ) ? "" : view.id;
-         CACHE = null;
-         self.statusLabel.text = tr( "<b><font color=\"#cc2020\">Sources modifiées : préparer/rafraîchir le preview.</font></b>", "<b><font color=\"#cc2020\">Sources changed: prepare/refresh the preview.</font></b>" );
+         if ( self.updating || self.loadingSources ) return;
+         try { self.setSourceView(s,view); }
+         catch ( e )
+         {
+            self.refreshSourceLists();
+            showError(self,sourceHtml(errText(e)));
+         }
       };
-      this.sourceLists.push( list );
-      row.add( lab );
-      row.add( list, 100 );
-      ss.add( row );
+      let dimensions = new Label(this.sourcesGroup);
+      dimensions.setFixedWidth(this.font.width("99999 x 99999") + 3);
+      dimensions.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
+      let browse = new ToolButton(this.sourcesGroup);
+      browse.icon = this.scaledResource(":/icons/select-file.png");
+      browse.setScaledFixedSize(20,20);
+      browse.toolTip = tr("Ouvrir une image pour ","Open an image for ") + SOURCE_NAMES[s];
+      browse.onClick = function() { self.chooseSourceFiles(s); };
+      let clear = new ToolButton(this.sourcesGroup);
+      clear.icon = this.scaledResource(":/icons/clear.png");
+      clear.setScaledFixedSize(20,20);
+      clear.toolTip = tr("Retirer cette attribution sans fermer l'image.","Clear this assignment without closing the image.");
+      clear.onClick = function() { self.setSourceView(s,null); };
+      this.sourceLists.push(list);
+      this.sourceDimensions.push(dimensions);
+      this.sourceBrowseButtons.push(browse);
+      this.sourceClearButtons.push(clear);
+      row.add(label);
+      row.add(list,100);
+      row.add(dimensions);
+      row.add(browse);
+      row.add(clear);
+      ss.add(row);
    }
+   this.sourceInfoLabel = new Label(this.sourcesGroup);
+   this.sourceInfoLabel.text = "";
+   this.sourceDetailsButton = new PushButton(this.sourcesGroup);
+   this.sourceDetailsButton.text = tr("Bilan...","Report...");
+   this.sourceDetailsButton.enabled = false;
+   this.sourceDetailsButton.onClick = function() { self.showSourceReport(); };
+   var sourceInfoRow = new HorizontalSizer;
+   sourceInfoRow.spacing = 4;
+   sourceInfoRow.add(this.sourceInfoLabel,100);
+   sourceInfoRow.add(this.sourceDetailsButton);
+   ss.add(sourceInfoRow);
    this.sourcesGroup.sizer = ss;
+   this.updateSourceMetadata();
 
    // Options -----------------------------------------------------------------
    this.optionsGroup = new GroupBox( this );
@@ -1367,7 +1764,7 @@ constructor()
       "Afficher ou masquer les offsets RGB et la qualité du preview. Les valeurs restent appliquées lorsque le panneau est replié.",
       "Show or hide RGB offsets and preview quality. Values remain applied when the panel is collapsed." );
    this.advancedGroup = new GroupBox( this.optionsGroup );
-   this.advancedGroup.title = tr( "Offsets et qualité", "Offsets and quality" );
+   this.advancedGroup.title = tr( "Offsets RGB et qualité", "RGB offsets and quality" );
    this.advancedCheck.onCheck = function( value )
    {
       if ( self.updating ) return;
@@ -1408,33 +1805,34 @@ constructor()
    this.floorTargetControl.label.minWidth = this.font.width( tr( "Offset R grossier :", "R coarse offset:" ) ) + 8;
    this.floorTargetControl.setReal( true );
    this.floorTargetControl.setRange( 0, 0.5 );
-   this.floorTargetControl.setPrecision( 4 );
+   this.floorTargetControl.setPrecision( 2 );
    this.floorTargetControl.enableFixedPrecision( true );
-   // Explicit mapping preserves the 0.0001 step with 5000 slider intervals.
+   // One tick is 0.01 across the histogram-foot range [0,0.5].
    this.floorTargetControl.sliderValueToControl = function( tick )
    {
-      return Math.round( clamp( tick, 0, 5000 ) )/10000;
+      return Math.round( clamp( tick, 0, 50 ) )/100;
    };
    this.floorTargetControl.controlValueToSlider = function( value )
    {
-      return clamp( Math.round( value*10000 ), this.slider.minValue, this.slider.maxValue );
+      return clamp( Math.round( value*100 ), this.slider.minValue, this.slider.maxValue );
    };
-   this.floorTargetControl.slider.setRange( 0, 5000 );
+   this.floorTargetControl.slider.setRange( 0, 50 );
    this.floorTargetControl.slider.stepSize = 1;
    this.floorTargetControl.slider.pageSize = 1;
    this.floorTargetControl.setValue( P.histFloorTarget );
    this.floorTargetControl.enabled = P.backgroundNormalization;
    this.floorTargetControl.toolTip =
-      tr( "<p>Pied robuste souhaité de 0,0000 à 0,5000, avant les offsets manuels. Défaut : 0,0050.</p>", "<p>Desired robust histogram foot from 0.0000 to 0.5000, before manual offsets. Default: 0.0050.</p>" ) +
+      tr( "<p>Pied robuste souhaité de 0,00 à 0,50, par pas de 0,01, avant les offsets manuels. Défaut : 0,01.</p>", "<p>Desired robust histogram foot from 0.00 to 0.50 in 0.01 steps, before manual offsets. Default: 0.01.</p>" ) +
       tr( "<p>Le curseur actualise le preview pendant le réglage, après sa préparation. ", "<p>The slider updates the preview while adjusting, once it has been prepared. " ) +
-      tr( "Les boutons − et + règlent la cible de 0,0001 par clic. ", "The − and + buttons adjust the target by 0.0001 per click. " ) +
+      tr( "Les boutons − et + règlent la cible de 0,01 par clic. ", "The − and + buttons adjust the target by 0.01 per click. " ) +
       tr( "Valider une saisie au clavier avec Entrée.</p>", "Press Enter to confirm a typed value.</p>" ) +
       tr( "<p>La protection contre l'écrêtage reste active, y compris avec une cible à zéro. ", "<p>Protection against low-end clipping remains active, including with a zero target. " ) +
       tr( "Si des pixels plus bas l'exigent, le canal est davantage relevé pour rester positif.</p>", "If lower pixels require it, the channel is lifted further to stay positive.</p>" );
    this.floorTargetControl.onValueUpdated = function( value )
    {
       if ( self.updating ) return;
-      P.histFloorTarget = Math.round( clamp( safeNumber( value, P.histFloorTarget ), 0, 0.5 )*10000 )/10000;
+      P.histFloorTarget = histogramFootValue(value);
+      self.floorTargetControl.setValue(P.histFloorTarget);
       self.schedulePreview( true );
    };
    this.floorTargetControl.stepTarget = function( direction )
@@ -1454,104 +1852,37 @@ constructor()
       let button = new ToolButton( this.floorTargetControl );
       button.text = direction < 0 ? "−" : "+";
       button.setScaledFixedSize( 22, 22 );
-      button.toolTip = ( direction < 0 ? tr( "Diminuer", "Decrease" ) : tr( "Augmenter", "Increase" ) ) + tr( " le pied cible de 0,0001 par clic.", " the foot target by 0.0001 per click." );
+      button.toolTip = ( direction < 0 ? tr( "Diminuer", "Decrease" ) : tr( "Augmenter", "Increase" ) ) + tr( " le pied cible de 0,01 par clic.", " the foot target by 0.01 per click." );
       button.onClick = function() { self.floorTargetControl.stepTarget( direction ); };
       this.floorTargetControl.sizer.add( button );
       if ( direction < 0 ) this.floorTargetControl.decreaseButton = button;
       else this.floorTargetControl.increaseButton = button;
    }
 
-   this.offsetCoarseControls = [];
-   this.offsetFineControls = [];
-   for ( let c = 0; c < 3; ++c )
-      for ( let tier = 0; tier < 2; ++tier )
-      {
-         let isFine = ( tier == 1 );
-         let control = new NumericControl( this.advancedGroup );
-         control.label.text = "Offset " + OUTPUT_NAMES[c] + ( isFine ? tr( " fin :", " fine:" ) : tr( " grossier :", " coarse:" ) );
-         control.label.minWidth = this.font.width( tr( "Offset R grossier :", "R coarse offset:" ) ) + 8;
-         control.setReal( true );
-         control.setRange( isFine ? -0.02 : -0.2, isFine ? 0.02 : 0.2 );
-         control.setPrecision( isFine ? 4 : 3 );
-         control.enableFixedPrecision( true );
-         // PJSR's default mapping rounds to floor(log10(slider span)) decimals.
-         // With 400 intervals this is only 2 decimals, regardless of setPrecision().
-         // Use nonnegative ticks [0,400], with zero centered at tick 200.
-         // Tick 0 = negative limit; tick 400 = positive limit.
-         control.sliderValueToControl = function( tick )
-         {
-            return roundedOffset( ( tick - 200 )*( isFine ? 0.0001 : 0.001 ),
-                                  isFine ? 0.02 : 0.2, isFine ? 4 : 3 );
-         };
-         control.controlValueToSlider = function( value )
-         {
-            return clamp( 200 + Math.round( value/( isFine ? 0.0001 : 0.001 ) ),
-                          this.slider.minValue, this.slider.maxValue );
-         };
-         control.slider.setRange( 0, 400 );
-         control.slider.stepSize = 1;
-         control.slider.pageSize = 1; // A click beside the handle moves one tick, not five.
-         control.setValue( isFine ? P.offsetsFine[c] : P.offsetsCoarse[c] );
-         control.toolTip =
-            tr( "<p>Canal ", "<p>Channel " ) + OUTPUT_NAMES[c] + tr( " : offset total = grossier + fin.</p>", ": total offset = coarse + fine.</p>" ) +
-            ( isFine ? tr( "<p>Fin : −0,0200 à +0,0200 ; pas 0,0001.</p>", "<p>Fine: −0.0200 to +0.0200; step 0.0001.</p>" ) :
-                       tr( "<p>Grossier : −0,200 à +0,200 ; pas 0,001.</p>", "<p>Coarse: −0.200 to +0.200; step 0.001.</p>" ) ) +
-            tr( "<p>Ajouté après le mixage et l’alignement facultatif du pied, ", "<p>Added after mixing and optional histogram-foot alignment, " ) +
-            tr( "dans le preview, l'histogramme DATA et l'image finale.</p>", "in the preview, DATA histogram and final image.</p>" );
-         control.onValueUpdated = function( v )
-         {
-            if ( self.updating ) return;
-            if ( isFine ) P.offsetsFine[c] = roundedOffset( v, 0.02, 4 );
-            else P.offsetsCoarse[c] = roundedOffset( v, 0.2, 3 );
-            self.schedulePreview();
-         };
-         // Exact mouse adjustment, independent of slider width or drag speed.
-         control.stepOffset = function( direction )
-         {
-            this.evaluate(); // Commit any value typed before the button click.
-            var tick = clamp( this.controlValueToSlider( this.value ) + ( direction < 0 ? -1 : 1 ),
-                              this.slider.minValue, this.slider.maxValue );
-            var value = this.sliderValueToControl( tick );
-            if ( value != this.value )
-            {
-               this.setValue( value );
-               if ( this.onValueUpdated ) this.onValueUpdated( value );
-            }
-         };
-         for ( let direction of [ -1, 1 ] )
-         {
-            let button = new ToolButton( control );
-            button.text = direction < 0 ? "−" : "+";
-            button.setScaledFixedSize( 22, 22 );
-            button.toolTip = ( direction < 0 ? tr( "Diminuer", "Decrease" ) : tr( "Augmenter", "Increase" ) ) +
-               tr( " l'offset ", " the offset " ) + OUTPUT_NAMES[c] + ( isFine ? tr( " fin de 0,0001", " fine by 0.0001" ) : tr( " grossier de 0,001", " coarse by 0.001" ) ) +
-               tr( " par clic.", " per click." );
-            button.onClick = function() { control.stepOffset( direction ); };
-            control.sizer.add( button );
-            if ( direction < 0 ) control.decreaseButton = button;
-            else control.increaseButton = button;
-         }
-         control.slider.toolTip =
-            tr( "Glisser pour un déplacement rapide ; cliquer à côté du curseur pour un cran. ", "Drag for a quick adjustment; click beside the handle to move one step. " ) +
-            tr( "Les boutons − et + donnent un pas exact par clic.", "The − and + buttons give one exact step per click." );
-         if ( isFine ) this.offsetFineControls[c] = control;
-         else this.offsetCoarseControls[c] = control;
-      }
+   this.offsetControls=[];
+   this.offsetCoarseControls=[];
+   this.offsetFineControls=[];
+   for(var c=0;c<3;++c)
+   {
+      var offset=new SharedOffsetControl(this.advancedGroup,c,this);
+      this.offsetControls.push(offset);
+      this.offsetCoarseControls.push(offset.coarse);
+      this.offsetFineControls.push(offset.fine);
+   }
 
    this.displayLabel = new Label(this.optionsGroup);
-   this.displayLabel.text = P.mode == 0 ? tr( "Affichage linéaire :", "Linear display:" ) : tr( "Affichage : Direct", "Display: Direct" );
+   this.displayLabel.text = tr("Affichage linéaire :","Linear display:");
    this.linearDisplayCombo = new ComboBox(this.optionsGroup);
-   ["Linked STF", "Unlinked STF", tr( "Linéaire (brut)", "Linear (raw)" )].forEach(function(label) { self.linearDisplayCombo.addItem(label); });
-   this.linearDisplayCombo.currentItem = P.linearDisplayMode;
-   this.linearDisplayCombo.enabled = (P.mode == 0);
-   this.linearDisplayCombo.toolTip =
-      tr( "<p>Linked STF : médiane/MAD/MTF communs RGB. Unlinked STF : calcul séparé R/G/B. ", "<p>Linked STF: pooled RGB median/MAD/MTF. Unlinked STF: separate R/G/B calculations. " ) +
-      tr( "Linear : données brutes. Histogramme DATA avant STF.</p>", "Linear: raw data. DATA histogram before STF.</p>" ) +
-      tr( "<p><b>Attention : Unlinked STF modifie l'équilibre apparent des couleurs dans l'aperçu. ", "<p><b>Warning: Unlinked STF changes the apparent colour balance in the preview. " ) +
-      tr( "Cet étirement n'est pas appliqué à l'image finale.</b></p>", "This stretch is not applied to the final image.</b></p>" );
-   this.linearDisplayCombo.onItemSelected = function( idx )
+   this.linearDisplayCombo.addItem(tr("STF (affichage seul)","STF (display only)"));
+   this.linearDisplayCombo.addItem(tr("Linéaire brut","Linear raw"));
+   this.linearDisplayCombo.currentItem = P.linearDisplayMode == 2 ? 1 : 0;
+   this.linearDisplayCombo.toolTip = tr(
+      "La STF améliore l'affichage du preview et de l'image créée. Les pixels exportés restent linéaires. Linéaire brut désactive la STF. En non-linéaire, l'affichage est Direct.",
+      "The STF improves the preview and created-image display. Exported pixels remain linear. Linear raw disables the STF. Nonlinear images are displayed directly.");
+   this.linearDisplayCombo.onItemSelected = function(index)
    {
-      P.linearDisplayMode = idx;
+      if ( self.updating ) return;
+      P.linearDisplayMode = index == 1 ? 2 : 0;
       self.updateDisplayControls();
       self.schedulePreview();
    };
@@ -1561,28 +1892,70 @@ constructor()
    displayRow.add(this.linearDisplayCombo);
    displayRow.addStretch();
 
-   this.stfLevelLabel = new Label( this.optionsGroup );
-   this.stfLevelLabel.text = tr( "Niveau STF :", "STF level:" );
-   this.stfLevelCombo = new ComboBox( this.optionsGroup );
-   [ "Low", "Medium", "High" ].forEach( function( label ) { self.stfLevelCombo.addItem( label ); } );
-   this.stfLevelCombo.currentItem = P.stfLevel;
-   this.stfLevelCombo.toolTip =
-      tr( "<p>Intensité de l'étirement du preview : Low = doux, Medium = niveau habituel, High = plus lumineux.</p>", "<p>Preview stretch intensity: Low = gentle, Medium = the usual level, High = brighter.</p>" ) +
-      tr( "<p>La luminosité cible de la médiane vaut 0,15 / 0,25 / 0,35. ", "<p>The median brightness targets are 0.15 / 0.25 / 0.35. " ) +
-      tr( "Le calcul de la médiane, du MAD et du point noir reste identique.</p>", "The median, MAD and black-point calculations stay the same.</p>" ) +
-      tr( "<p>Actif en Linked STF et Unlinked STF. Modifie uniquement l'affichage du preview ; ", "<p>Available in Linked STF and Unlinked STF. Changes only the preview display; " ) +
-      tr( "le mixage, l'histogramme DATA et l'image finale sont conservés.</p>", "mixing, the DATA histogram and the final image are preserved.</p>" );
-   this.stfLevelCombo.onItemSelected = function( idx )
+   this.stfTargetControl = new NumericControl(this.optionsGroup);
+   this.stfTargetControl.label.text = tr("Médiane cible STF :","STF target median:");
+   this.stfTargetControl.label.minWidth = this.font.width(tr("Médiane cible STF :","STF target median:"))+8;
+   this.stfTargetControl.setReal(true);
+   this.stfTargetControl.setRange(0.05,0.5);
+   this.stfTargetControl.setPrecision(2);
+   this.stfTargetControl.enableFixedPrecision(true);
+   this.stfTargetControl.slider.setRange(5,50);
+   this.stfTargetControl.slider.stepSize=1;
+   this.stfTargetControl.slider.pageSize=1;
+   this.stfTargetControl.sliderValueToControl=function(tick){return Math.round(clamp(tick,5,50))/100;};
+   this.stfTargetControl.controlValueToSlider=function(value){return clamp(Math.round(value*100),5,50);};
+   this.stfTargetControl.setValue(P.stfTargetMedian);
+   this.stfTargetControl.toolTip=tr(
+      "Luminosité de l'affichage : 0,05 à 0,50 par pas de 0,01. Défaut 0,25. La cible porte sur les statistiques de référence de la STF ; elle ne déplace pas le pied des histogrammes DATA et ne modifie aucun pixel.",
+      "Display brightness: 0.05 to 0.50 in 0.01 steps. Default 0.25. The target applies to the STF reference statistics; it does not shift DATA histogram feet or change any pixel.");
+   this.stfTargetControl.onValueUpdated=function(value)
    {
       if ( self.updating ) return;
-      P.stfLevel = clamp( idx, 0, STF_TARGETS.length - 1 );
+      P.stfTargetMedian=stfTargetValue(value);
+      self.stfTargetControl.setValue(P.stfTargetMedian);
       self.schedulePreview();
    };
-   var stfLevelRow = new HorizontalSizer;
-   stfLevelRow.spacing = 5;
-   stfLevelRow.add( this.stfLevelLabel );
-   stfLevelRow.add( this.stfLevelCombo );
-   stfLevelRow.addStretch();
+
+   this.stfLinkControl = new NumericControl(this.optionsGroup);
+   this.stfLinkControl.label.text=tr("Liaison STF (%) :","STF link (%) :");
+   this.stfLinkControl.label.minWidth=this.stfTargetControl.label.minWidth;
+   this.stfLinkControl.setReal(false);
+   this.stfLinkControl.setRange(0,100);
+   this.stfLinkControl.slider.setRange(0,100);
+   this.stfLinkControl.slider.stepSize=1;
+   this.stfLinkControl.slider.pageSize=1;
+   this.stfLinkControl.sliderValueToControl=function(tick){return Math.round(clamp(tick,0,100));};
+   this.stfLinkControl.controlValueToSlider=function(value){return Math.round(clamp(value,0,100));};
+   this.stfLinkControl.setValue(P.stfLink);
+   this.stfLinkControl.toolTip=tr(
+      "0 % : STF indépendante R/G/B. 100 % : une STF commune. Entre les deux : liaison progressive des statistiques d'affichage. Affecte l'équilibre apparent des couleurs, jamais les coefficients ni les pixels exportés.",
+      "0%: independent R/G/B STFs. 100%: one shared STF. In between: progressively linked display statistics. Affects apparent color balance, never coefficients or exported pixels.");
+   this.stfLinkControl.onValueUpdated=function(value)
+   {
+      if ( self.updating ) return;
+      P.stfLink=Math.round(clamp(safeNumber(value,100),0,100));
+      self.stfLinkControl.setValue(P.stfLink);
+      self.updateDisplayControls();
+      self.schedulePreview();
+   };
+
+   for ( let control of [this.stfTargetControl,this.stfLinkControl] )
+      for ( let direction of [-1,1] )
+      {
+         let button=new ToolButton(control);
+         button.text=direction<0 ? "−" : "+";
+         button.setScaledFixedSize(20,20);
+         button.toolTip=tr("Un cran d'affichage STF.","One STF display step.");
+         button.onClick=function()
+         {
+            control.evaluate();
+            var tick=clamp(control.controlValueToSlider(control.value)+direction,control.slider.minValue,control.slider.maxValue);
+            var value=control.sliderValueToControl(tick);
+            if ( value!=control.value ) { control.setValue(value);control.onValueUpdated(value); }
+         };
+         control.sizer.add(button);
+         if ( direction<0 ) control.decreaseButton=button; else control.increaseButton=button;
+      }
 
    this.previewSizeCombo = new ComboBox( this.advancedGroup );
    for ( var i = 0; i < PREVIEW_SIZES.length; ++i )
@@ -1610,16 +1983,14 @@ constructor()
    os.add( this.backgroundCheck );
    os.add( this.floorTargetControl );
    os.add( displayRow );
-   os.add( stfLevelRow );
+   os.add( this.stfTargetControl );
+   os.add( this.stfLinkControl );
    os.add( this.advancedCheck );
    var advancedSizer = new VerticalSizer;
    advancedSizer.margin = 6;
    advancedSizer.spacing = 5;
    for ( var c = 0; c < 3; ++c )
-   {
-      advancedSizer.add( this.offsetCoarseControls[c] );
-      advancedSizer.add( this.offsetFineControls[c] );
-   }
+      advancedSizer.add(this.offsetControls[c]);
    advancedSizer.add( qRow );
    this.advancedGroup.sizer = advancedSizer;
    os.add( this.advancedGroup );
@@ -1677,6 +2048,7 @@ constructor()
    this.updateHistogramViewport( P.histZoomIndex, P.histStart );
    this.clipLabel = new Label( this.histGroup );
    this.clipLabel.wordWrapping = true;
+   this.clipLabel.setMinHeight(this.logicalPixelsToPhysical(64));
    this.clipLabel.text = tr( "Sortie : aucun preview calculé.", "Output: no preview calculated." );
    var hs = new VerticalSizer;
    hs.margin = 6;
@@ -1820,7 +2192,7 @@ constructor()
       tr( "<p>Crée une base SII→R, Ha→G, OIII→B en remplaçant la matrice actuelle.</p>", "<p>Creates an SII→R, Ha→G, OIII→B base, replacing the current matrix.</p>" ) +
       tr( "<p>Équilibre le signal entre le pied et le percentile 90, avec trois coefficients entre 0,2 et 2,5.</p>", "<p>Balances the signal between the histogram foot and the 90th percentile, with three coefficients between 0.2 and 2.5.</p>" ) +
       tr( "<p>Active le pied protégé à 0,0500, remet les offsets manuels à 0 ", "<p>Enables the protected foot at 0.0500, resets manual offsets to 0 " ) +
-      tr( "et sélectionne Linked STF.</p>", "and selects Linked STF.</p>" );
+      tr( "et active la STF commune (liaison 100 %).</p>", "and enables a shared STF (100% link).</p>" );
    this.autoSHOButton.onClick = function()
    {
       self.timer.stop();
@@ -1837,6 +2209,7 @@ constructor()
          P.offsetsCoarse = [ 0, 0, 0 ];
          P.offsetsFine = [ 0, 0, 0 ];
          P.linearDisplayMode = 0;
+         P.stfLink = 100;
          self.setMatrix( result.weights, false );
          self.refreshControlsFromP();
          self.refreshPreview();
@@ -1886,16 +2259,15 @@ constructor()
 
    this.statusLabel = new Label( this );
    this.statusLabel.useRichText = true;
+   this.statusLabel.wordWrapping = true;
+   this.statusLabel.setFixedWidth(this.logicalPixelsToPhysical(360));
    this.statusLabel.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
    this.statusLabel.text = tr( "<b><font color=\"#cc2020\">Sélectionner les sources puis préparer le preview.</font></b>", "<b><font color=\"#cc2020\">Select the sources, then prepare the preview.</font></b>" );
 
    this.unlinkedWarningLabel = new Label( this );
    this.unlinkedWarningLabel.useRichText = true;
    this.unlinkedWarningLabel.wordWrapping = true;
-   this.unlinkedWarningLabel.text =
-      tr( "<b><font color=\"#cc2020\">Attention — Unlinked STF : l'image finale n'aura pas le même aspect que cet aperçu.</font></b><br/>", "<b><font color=\"#cc2020\">Warning — Unlinked STF: the final image will not look like this preview.</font></b><br/>" ) +
-      tr( "Ce mode étire R, G et B séparément pour l'affichage et modifie leur équilibre apparent. ", "This mode stretches R, G and B separately for display and changes their apparent balance. " ) +
-      tr( "Cet étirement n'est pas appliqué à l'image finale.", "This stretch is not applied to the final image." );
+   this.unlinkedWarningLabel.text = "";
    this.updateDisplayControls();
 
    var pr = new HorizontalSizer;
@@ -1966,9 +2338,11 @@ constructor()
    this.applyButton.toolTip = tr(
       "<p>Calcule l'image finale depuis les sources originales. Les valeurs déjà dans [0,1] sont conservées.</p>" +
       "<p>Si nécessaire, une translation et une remise à l'échelle communes R/G/B ramènent la sortie dans [0,1], sans écrêtage. Elles s'appliquent après le mixage, le pied cible et les offsets, uniquement à l'image finale.</p>" +
+      "<p>En mode linéaire, la STF du preview accompagne l'affichage de l'image créée ; aucun étirement n'est appliqué à ses pixels.</p>" +
       "<p>Le facteur et le décalage sont indiqués dans la console après le calcul.</p>",
       "<p>Renders the final image from the original sources. Values already in [0,1] are preserved.</p>" +
       "<p>If needed, a common R/G/B shift and scale bring the output into [0,1] without clipping. They apply after mixing, the foot target and offsets, to the final image only.</p>" +
+      "<p>In linear mode the preview STF accompanies the created-image display; no stretch is applied to its pixels.</p>" +
       "<p>The scale and shift are reported in the console after rendering.</p>" );
    this.applyButton.onClick = function()
    {
@@ -2049,6 +2423,8 @@ constructor()
 captureInterfaceState()
 {
    return {
+      sourceReportLines: this.sourceReportLines.slice(),
+      sourceReportSummary: this.sourceReportSummary,
       bitmap: this.previewBox.bitmap,
       fit: this.previewBox.fit,
       zoom: this.previewBox.zoom,
@@ -2066,6 +2442,9 @@ captureInterfaceState()
 restoreInterfaceState( state )
 {
    if ( state == null ) return;
+   this.sourceReportLines = state.sourceReportLines || [];
+   this.sourceReportSummary = state.sourceReportSummary || "";
+   this.sourceDetailsButton.enabled = this.sourceReportLines.length > 0;
    this.compactSize = {
       width: safeNumber( state.compactWidth, this.compactSize.width ),
       height: safeNumber( state.compactHeight, this.compactSize.height )
@@ -2099,6 +2478,239 @@ restoreInterfaceState( state )
       this.previewBox.verticalScrollPosition = state.y;
    }
 }
+
+sourceIOBusy()
+{
+   return this.loadingSources || this.rendering || this.previewRefreshing || this.checkingPreviewRange;
+}
+
+invalidateSourcePreview()
+{
+   CACHE = null;
+   if ( this.timer ) this.timer.stop();
+   this.previewPending = false;
+   this.lastMix = null;
+   if ( this.previewBox ) this.previewBox.setBitmap(null);
+   if ( this.histControl ) this.histControl.setData(zeroHist4());
+   if ( this.clipLabel ) this.clipLabel.text = "";
+   if ( this.statusLabel ) this.statusLabel.text = tr(
+      "<b><font color=\"#cc2020\">Sources modifiées : préparer/rafraîchir le preview.</font></b>",
+      "<b><font color=\"#cc2020\">Sources changed: prepare/refresh the preview.</font></b>");
+}
+
+updateSourceMetadata()
+{
+   var count = 0;
+   for ( var s = 0; s < 6; ++s )
+   {
+      var view = findView(P.ids[s]);
+      this.sourceClearButtons[s].enabled = view != null;
+      if ( view == null )
+      {
+         this.sourceDimensions[s].text = "";
+         this.sourceLists[s].toolTip = tr("Choisir une image ouverte ou utiliser le bouton dossier.","Select an open image or use the folder button.");
+         this.sourceDimensions[s].toolTip = "";
+         continue;
+      }
+      ++count;
+      var image = view.image;
+      this.sourceDimensions[s].text = image.width + " x " + image.height;
+      var type = image.isColor ? tr("RGB - canal ","RGB - channel ") + SOURCE_NAMES[s] : tr("Monochrome","Monochrome");
+      var tip = "<b>" + sourceHtml(view.id) + "</b><br/>" + type + " - " + image.width + " x " + image.height +
+                "<br/>" + sourceHtml(view.window.filePath || tr("Image non enregistrée","Unsaved image"));
+      this.sourceLists[s].toolTip = tip;
+      this.sourceDimensions[s].toolTip = tip;
+   }
+   if ( this.sourceInfoLabel ) this.sourceInfoLabel.text = count + tr(" / 6 sources attribuées"," / 6 assigned sources");
+}
+
+refreshSourceLists()
+{
+   var previous = this.updating, changed = false;
+   this.updating = true;
+   try
+   {
+      for ( var s = 0; s < 6; ++s )
+      {
+         var view = findView(P.ids[s]);
+         if ( view == null && P.ids[s] != "" ) { P.ids[s] = ""; changed = true; }
+         this.sourceLists[s].getMainViews();
+         this.sourceLists[s].currentView = view;
+      }
+   }
+   finally { this.updating = previous; }
+   this.updateSourceMetadata();
+   if ( changed ) this.invalidateSourcePreview();
+}
+
+setSourceView( index, view )
+{
+   if ( this.sourceIOBusy() ) return false;
+   if ( view != null && !view.isNull && !view.isMainView ) view = view.window.mainView;
+   var id = view == null || view.isNull ? "" : view.id;
+   var problem = sourceAssignmentProblem(id == "" ? null : view,index,P.ids);
+   if ( problem ) throw new Error(problem);
+   var changed = P.ids[index] != id;
+   P.ids[index] = id;
+   this.refreshSourceLists();
+   if ( changed ) this.invalidateSourcePreview();
+   return changed;
+}
+
+clearSourceAssignments()
+{
+   if ( this.sourceIOBusy() ) return;
+   P.ids = ["","","","","",""];
+   this.refreshSourceLists();
+   this.invalidateSourcePreview();
+}
+
+recordSourceReport( lines, assigned )
+{
+   this.sourceReportLines = lines.slice();
+   this.sourceReportSummary = format(tr("%d attribution(s) effectuée(s).","%d assignment(s) made."),assigned);
+   this.sourceDetailsButton.enabled = lines.length > 0;
+   var count = P.ids.filter(function(id) { return findView(id) != null; }).length;
+   this.sourceInfoLabel.text = count + tr(" / 6 sources - "," / 6 sources - ") + assigned + tr(" nouvelle(s)"," new");
+   this.sourceInfoLabel.toolTip = sourceHtml(this.sourceReportSummary) + "<br/>" + tr("Bilan : détails du dernier chargement.","Report: details of the last load.");
+   console.writeln(TITLE + " " + VERSION + " - " + this.sourceReportSummary + "\n" + lines.join("\n"));
+}
+
+assignSourceCandidate( window, lines )
+{
+   if ( window == null || window.isNull ) return 0;
+   var label = sourceWindowLabel(window);
+   if ( sourceIsAuxiliary(window) )
+   {
+      lines.push(label + tr(" : carte auxiliaire ignorée."," : auxiliary map skipped."));
+      return 0;
+   }
+   var image = window.mainView.image;
+   if ( /^SHORGB_AIP_Mix\d*$/.test(window.mainView.id) )
+   {
+      lines.push(label + tr(" : résultat SHORGB-AIP ignoré ; sélection manuelle possible."," : SHORGB-AIP result skipped; manual selection is available."));
+      return 0;
+   }
+   if ( !image.isColor && P.ids.indexOf(window.mainView.id) >= 0 ) return 0;
+   var identity = image.isColor ? { index: 3, evidence: "RGB" } : sourceIdentity(window);
+   if ( identity.index < 0 )
+   {
+      lines.push(label + (identity.index == -2 ? tr(" : filtre ambigu, attribution manuelle."," : ambiguous filter, assign manually.") : tr(" : filtre inconnu, attribution manuelle."," : unknown filter, assign manually.")));
+      return 0;
+   }
+   var targets = image.isColor ? [3,4,5] : [identity.index];
+   var assigned = [];
+   for ( var index of targets )
+   {
+      var current = findView(P.ids[index]);
+      if ( current != null )
+      {
+         if ( current.id != window.mainView.id )
+            lines.push(label + " -> " + SOURCE_NAMES[index] + tr(" : emplacement occupé, conservé."," : occupied slot kept."));
+         continue;
+      }
+      var problem = sourceAssignmentProblem(window.mainView,index,P.ids);
+      if ( problem ) { lines.push(label + " : " + problem); continue; }
+      P.ids[index] = window.mainView.id;
+      assigned.push(SOURCE_NAMES[index]);
+   }
+   if ( assigned.length ) lines.push(label + " -> " + assigned.join(" / ") + " (" + identity.evidence + ")");
+   return assigned.length;
+}
+
+runSourceImport( paths, targetIndex )
+{
+   if ( this.sourceIOBusy() ) return;
+   var before = P.ids.join("\n"), lines = [], assigned = 0;
+   this.timer.stop();
+   this.loadingSources = true;
+   this.enabled = false;
+   try
+   {
+      if ( paths == null )
+      {
+         for ( var window of ImageWindow.windows ) assigned += this.assignSourceCandidate(window,lines);
+      }
+      else for ( var path of paths )
+      {
+         try
+         {
+            var opened = sourceWindowsForPath(path);
+            SOURCE_IO.directory = File.extractDirectory(path) + "/";
+            if ( opened.reused ) lines.push(path + tr(" : fichier déjà ouvert, réutilisé."," : already open, reused."));
+            if ( targetIndex < 0 )
+               for ( var window of opened.windows ) assigned += this.assignSourceCandidate(window,lines);
+            else
+            {
+               var eligible = opened.windows.filter(function(w) { return w != null && !w.isNull && !sourceIsAuxiliary(w); });
+               if ( eligible.length != 1 )
+                  throw new Error(tr("Le fichier contient plusieurs images principales ou aucune : choisir une vue dans la liste.","The file contains several main images or none: choose a view from the list."));
+               var view = eligible[0].mainView;
+               var problem = sourceAssignmentProblem(view,targetIndex,P.ids);
+               if ( problem ) throw new Error(problem);
+               P.ids[targetIndex] = view.id;
+               ++assigned;
+               lines.push(sourceWindowLabel(eligible[0]) + " -> " + SOURCE_NAMES[targetIndex] + tr(" (choix manuel)"," (manual selection)"));
+            }
+         }
+         catch ( e ) { lines.push(path + " : " + errText(e)); }
+      }
+   }
+   finally
+   {
+      this.loadingSources = false;
+      this.enabled = true;
+      this.refreshSourceLists();
+      if ( P.ids.join("\n") != before ) this.invalidateSourcePreview();
+   }
+   if ( lines.length == 0 ) lines.push(tr("Aucune nouvelle attribution.","No new assignment."));
+   this.recordSourceReport(lines,assigned);
+}
+
+chooseSourceFiles( targetIndex )
+{
+   if ( this.sourceIOBusy() ) return;
+   var picker = new OpenFileDialog;
+   picker.caption = TITLE + " - " + (targetIndex < 0 ? tr("Ouvrir des sources","Open sources") : SOURCE_NAMES[targetIndex]);
+   picker.multipleSelections = targetIndex < 0;
+   picker.loadImageFilters();
+   if ( SOURCE_IO.directory ) picker.initialPath = SOURCE_IO.directory;
+   if ( !picker.execute() ) return;
+   var paths = targetIndex < 0 ? (picker.filePaths || picker.fileNames) : [picker.filePath || picker.fileName];
+   this.runSourceImport(paths,targetIndex);
+}
+
+assignOpenSourceViews()
+{
+   this.runSourceImport(null,-1);
+}
+
+showSourceReport()
+{
+   var report = new Dialog;
+   report.windowTitle = TITLE + tr(" - Bilan des sources"," - Source report");
+   var summary = new Label(report);
+   summary.text = this.sourceReportSummary;
+   var content = new TextBox(report);
+   content.readOnly = true;
+   content.text = this.sourceReportLines.join("\n");
+   content.setScaledMinSize(760,360);
+   var close = new PushButton(report);
+   close.text = tr("Fermer","Close");
+   close.onClick = function() { report.ok(); };
+   var buttons = new HorizontalSizer;
+   buttons.addStretch();
+   buttons.add(close);
+   report.sizer = new VerticalSizer;
+   report.sizer.margin = 8;
+   report.sizer.spacing = 6;
+   report.sizer.add(summary);
+   report.sizer.add(content,100);
+   report.sizer.add(buttons);
+   report.adjustToContents();
+   report.execute();
+}
+
 
 syncIds()
 {
@@ -2145,14 +2757,17 @@ updateAdvancedVisibility()
 
 updateDisplayControls()
 {
-   // This warning describes an active display transform, not the stored choice
-   // when non-linear data are displayed directly. It is independent of status.
-   var usesSTF = P.mode == 0 && P.linearDisplayMode != 2;
-   this.linearDisplayCombo.enabled = P.mode == 0;
-   this.displayLabel.text = P.mode == 0 ? tr( "Affichage linéaire :", "Linear display:" ) : tr( "Affichage : Direct", "Display: Direct" );
-   this.stfLevelLabel.enabled = usesSTF;
-   this.stfLevelCombo.enabled = usesSTF;
-   this.unlinkedWarningLabel.visible = P.mode == 0 && P.linearDisplayMode == 1;
+   var usesSTF=P.mode==0 && P.linearDisplayMode!=2;
+   this.linearDisplayCombo.enabled=P.mode==0;
+   this.displayLabel.text=P.mode==0 ? tr("Affichage linéaire :","Linear display:") : tr("Affichage : Direct","Display: Direct");
+   this.stfTargetControl.enabled=usesSTF;
+   this.stfLinkControl.enabled=usesSTF;
+   this.unlinkedWarningLabel.visible=usesSTF;
+   this.unlinkedWarningLabel.text = usesSTF && P.stfLink<100 ?
+      tr("<b><font color=\"#b35a08\">Liaison STF &lt; 100 % : équilibre apparent des couleurs modifié.</font></b> La même STF accompagne l'image créée ; ses pixels restent linéaires.",
+         "<b><font color=\"#b35a08\">STF link &lt; 100%: apparent color balance is modified.</font></b> The same STF accompanies the created image; its pixels remain linear.") :
+      tr("STF d'affichage uniquement, transmise à l'image créée. Les pixels et l'histogramme DATA restent linéaires.",
+         "Display-only STF, transferred to the created image. Pixels and the DATA histogram remain linear.");
 }
 
 refreshControlsFromP()
@@ -2169,12 +2784,10 @@ refreshControlsFromP()
       this.floorTargetControl.setValue( P.histFloorTarget );
       this.floorTargetControl.enabled = P.backgroundNormalization;
       for ( var c = 0; c < 3; ++c )
-      {
-         this.offsetCoarseControls[c].setValue( P.offsetsCoarse[c] );
-         this.offsetFineControls[c].setValue( P.offsetsFine[c] );
-      }
-      this.linearDisplayCombo.currentItem = P.linearDisplayMode;
-      this.stfLevelCombo.currentItem = P.stfLevel;
+         this.offsetControls[c].syncFromParameters();
+      this.linearDisplayCombo.currentItem = P.linearDisplayMode == 2 ? 1 : 0;
+      this.stfTargetControl.setValue(P.stfTargetMedian);
+      this.stfLinkControl.setValue(P.stfLink);
       this.updateDisplayControls();
       this.previewSizeCombo.currentItem = P.previewSizeIndex;
       this.histModeCombo.currentItem = P.histMode;
@@ -2290,12 +2903,23 @@ refreshPreview()
    var t0 = Date.now();
    try
    {
-      var mix = mixReduced( CACHE, this );
+      var dataKey=previewDataKey();
+      var mix=this.lastMix;
+      var dataChanged=mix==null || mix.cacheReference!==CACHE || mix.dataKey!==dataKey;
+      if ( dataChanged )
+      {
+         mix=mixReduced(CACHE,this);
+         mix.cacheReference=CACHE;
+         mix.dataKey=dataKey;
+      }
       var bmp = previewBitmap( CACHE, mix );
       this.lastMix = mix;
       this.previewBox.setBitmap( bmp );
-      this.histControl.setData( mix.hist );
-      this.setClipLabel( mix.low, mix.high, mix.n, tr( "Sortie estimée (preview réduit)", "Output estimate (reduced preview)" ), mix.transform );
+      if ( dataChanged )
+      {
+         this.histControl.setData( mix.hist );
+         this.setClipLabel( mix.low, mix.high, mix.n, tr( "Sortie estimée (preview réduit)", "Output estimate (reduced preview)" ), mix.transform );
+      }
       this.statusLabel.text = format( tr( "Aperçu %dx%d à jour en %.2f s", "Preview %dx%d updated in %.2f s" ), CACHE.ww, CACHE.wh, (Date.now()-t0)/1000 );
    }
    catch ( e )
@@ -2354,6 +2978,4 @@ function main()
    }
 }
 
-main();
-
-
+if ( typeof SHORGB_AIP_NO_MAIN == "undefined" || !SHORGB_AIP_NO_MAIN ) main();

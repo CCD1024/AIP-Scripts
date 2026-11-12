@@ -1,17 +1,17 @@
-SHOLuminance-AIP — Version 0.6.2
+SHOLuminance-AIP — Version 1.00
 Philippe Bernhard
 
 Pour PixInsight 1.9.4 ou ultérieur, moteur V8.
 Vérifié dans PixInsight 1.9.6 sur Mac avec des images synthétiques.
 
-INSTALLATION DEPUIS GITHUB — V0.6.2
+INSTALLATION DEPUIS GITHUB — V1.00
 
 Adresse du dépôt de mises à jour PixInsight :
 https://ccd1024.github.io/AIP-Scripts/
 
 Dans PixInsight : Resources > Updates > Manage Repositories,
 ajouter cette adresse si elle n’est pas déjà présente, puis rechercher
-les mises à jour. Installer SHOLuminance-AIP 0.6.2 et redémarrer PixInsight
+les mises à jour. Installer SHOLuminance-AIP 1.00 et redémarrer PixInsight
 si demandé. Le script se trouve ensuite dans :
 Script > CCD1024 > SHOLuminance-AIP.
 
@@ -21,13 +21,13 @@ les mentions tierces dans doc/scripts/SHOLuminance-AIP.
 Le script est signé par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
 
 Installation manuelle : télécharger
-https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual-signed.zip
+https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.00-manual-signed.zip
 et extraire cette archive dans un dossier personnel de votre choix ;
 conserver SHOLuminance-AIP.js, SHOLuminance-AIP.xsgn et AIP.svg dans le même dossier, puis ajouter
 ce dossier avec Script > Feature Scripts. Pour un lancement direct,
 utiliser Script > Execute Script File et sélectionner SHOLuminance-AIP.js.
 
-NOUVEAUTÉ V0.6.0 — HISTOGRAMMES SUPERPOSÉS
+HISTOGRAMMES SUPERPOSÉS
 
 Le menu Afficher du panneau Histogramme propose deux modes supplémentaires :
 - SII + Ha + OIII superposés : les trois sources sur le même graphique.
@@ -62,7 +62,7 @@ Les courbes se mettent à jour pendant les réglages de pied ou de poids.
 Changer seulement l’histogramme ne modifie ni le grand aperçu ni le mélange.
 Les histogrammes restent indépendants de la STF.
 
-CORRECTION V0.5.1 — ACTIVATION DES PIEDS SÉPARÉS
+ACTIVATION DES PIEDS SÉPARÉS
 
 La case Utiliser des pieds séparés suffit maintenant à activer les trois
 réglages SII, Ha et OIII. Elle est indépendante de la case du pied commun.
@@ -82,7 +82,7 @@ pieds séparés cochés et pied commun décoché.
 SÉLECTION DES HISTOGRAMMES
 
 Un sélecteur Afficher dans le panneau Histogramme propose :
-Luminance finale, Ha, OIII et SII.
+Luminance finale, Ha, OIII, SII et les deux modes superposés.
 
 - Luminance finale : histogramme du mélange après remise à l’échelle,
   avant STF, comme dans la version précédente.
@@ -129,6 +129,25 @@ Sources → pieds communs ou séparés → poids / gains / opacités
 
 Les images originales restent intactes : les corrections sont appliquées
 uniquement aux données utilisées pour le calcul de la luminance.
+
+GESTION DES FICHIERS — VERSION 1.00
+
+Ouvrir des fichiers permet de sélectionner plusieurs images et de proposer
+leur attribution. Attribuer les images ouvertes utilise les fenêtres déjà
+présentes dans PixInsight. Le filtre déclaré dans les métadonnées est
+prioritaire, puis le nom du fichier et l’identifiant de la vue.
+Les sources déjà attribuées sont conservées ; les images ambiguës ou
+incompatibles sont signalées. Un même chemin déjà ouvert est réutilisé.
+Chaque ligne permet aussi de choisir, remplacer ou retirer sa propre source.
+Les fichiers doivent être monochromes et de mêmes dimensions. Une source
+absente est acceptée seulement si son poids est nul dans le mode courant.
+Après modification d’une image source, cliquer sur Préparer / rafraîchir.
+
+La plage de normalisation du mélange est calculée en pleine résolution
+lorsque la combinaison l’exige, puis mise en cache. Un changement de STF ou
+d’histogramme réutilise les données préparées. Les histogrammes restent des
+estimations sur le preview réduit ; Lighten et Screen peuvent présenter des
+écarts locaux avec le mélange pleine résolution.
 
 DÉMARRAGE
 
@@ -246,11 +265,14 @@ Les opacités et la combinaison Screen interviennent ensuite.
 
 AFFICHAGE ET SORTIE
 
-Sources linéaires : active par défaut la STF de l’aperçu.
-Sources non linéaires : désactive par défaut la STF pour un affichage direct.
-Ce choix est déclaratif et ne transforme pas les pixels.
-La STF peut ensuite être réglée manuellement, avec trois niveaux.
-Aucune STF n’est appliquée à la sortie.
+Sources linéaires : la STF de l’aperçu est activée par défaut et peut être
+désactivée pour consulter les données brutes. La médiane cible STF se règle
+de 0,05 à 0,50 par pas de 0,01, avec 0,25 par défaut. Ce paramètre règle
+uniquement l’affichage, jamais le niveau réel du fond ni les pixels exportés.
+La STF monochrome est transférée à la nouvelle image comme réglage standard
+ScreenTransferFunction. La désactiver montre les données linéaires brutes.
+Sources non linéaires : affichage Direct, sans STF ajoutée.
+Le choix du stade de traitement est déclaratif et n’étire pas les pixels.
 
 Le sélecteur Afficher choisit l’histogramme de la luminance finale ou
 de Ha, OIII et SII. La courbe finale suit la remise à l’échelle de l’aperçu,

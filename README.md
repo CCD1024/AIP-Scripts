@@ -1,86 +1,78 @@
 # AIP-Scripts
 
-**Scripts PixInsight de Philippe Bernhard**
+**Scripts PixInsight de Philippe Bernhard — SHORGB-AIP 1.07 et SHOLuminance-AIP 1.00**
 
-Dépôt commun pour les scripts AIP. Scripts disponibles : **SHORGB-AIP 1.03** et **SHOLuminance-AIP 0.6.2**. Ce dépôt distribue ces deux scripts, avec leurs propres versions et archives et une seule adresse de mises à jour PixInsight.
+Les deux scripts partagent le même dépôt de mises à jour et apparaissent dans **Script > CCD1024**, avec l’icône AIP. Leur interface est disponible en français et en anglais.
 
-## SHOLuminance-AIP 0.6.2
+## Installation par le dépôt PixInsight
 
-Crée une luminance monochrome à partir des images SII, Ha et OIII : moyenne pondérée, Lighten ou Screen. Interface français/anglais, aperçu interactif, pieds communs ou séparés dans un panneau avancé et histogrammes individuels ou superposés en trois couleurs avec luminance finale en blanc.
-
-- Menu après installation : **Script > CCD1024 > SHOLuminance-AIP**.
-- Icône : fichier AIP.svg fourni avec le script.
-- [Code](src/SHOLuminance-AIP/) · [Icône](icons/SHOLuminance_AIP/AIP.svg) · [Notice](documentation/SHOLuminance-AIP/Lisez-moi.txt).
-- Installation par le dépôt PixInsight ci-dessous. Pour l'installation manuelle, extraire [l’archive manuelle 0.6.2](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-0.6.2-manual-signed.zip) dans un dossier personnel, puis ajouter ce dossier avec **Script > Feature Scripts > Add**.
-
-
-## SHORGB-AIP 1.03
-
-SHORGB-AIP compose une image RGB à partir de six sources possibles : SII, Ha, OIII, R, G et B.
-L'interface est disponible en français et en anglais.
-
-Le script apparaît sous **Script > CCD1024 > SHORGB-AIP**, avec l’icône AIP.
-
-## Fonctions
-
-- Matrice de 18 coefficients de 0 à 3,00 (0 à 300 %), affichés sur deux décimales, avec curseurs et boutons -/+ au pas de 0,01.
-- Preview réduit actualisé pendant le déplacement des curseurs ; les demandes de rafraîchissement sont regroupées pour éviter de relancer inutilement les calculs.
-- Préréglages, base Auto SHO et paramètres personnalisés.
-- Alignement protégé du pied des histogrammes et offsets RGB grossiers/fins ; les offsets fins conservent leur pas de 0,0001.
-- Linked STF, Unlinked STF, affichage brut et niveaux Low/Medium/High.
-- Histogramme DATA après normalisation de sortie, avant STF.
-- Image finale en pleine résolution avec remise à l'échelle commune RGB sans écrêtage.
-
-## Installer manuellement
-
-L’installation par le dépôt ci-dessous est recommandée pour installer automatiquement le script et son icône.
-
-Pour une installation manuelle :
-
-1. Télécharger [l’archive manuelle SHORGB-AIP 1.03](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.03-manual-signed.zip).
-2. Extraire le dossier dans un emplacement personnel de votre choix, par exemple Documents/Scripts-PixInsight.
-3. Dans **Script > Feature Scripts > Add**, sélectionner ce dossier, valider, puis ouvrir **Script > CCD1024 > SHORGB-AIP**.
-
-Les archives manuelles utilisent l’icône AIP.svg voisine du script. Conserver le fichier .xsgn à côté du fichier .js ; les deux variantes portent chacune leur propre signature. Seule cette référence d’icône diffère du code des paquets de mise à jour.
-
-Le script demande PixInsight 1.9.4 ou ultérieur avec le moteur V8. Les dernières vérifications ont été effectuées sous PixInsight 1.9.6 sur macOS. Les autres systèmes n’ont pas été testés dans cette session.
-
-## Installer par le dépôt PixInsight
-
-Adresse à ajouter dans PixInsight :
+Dans **Resources > Updates > Manage Repositories**, ajouter :
 
 ```text
 https://ccd1024.github.io/AIP-Scripts/
 ```
 
-[Page d'installation](https://ccd1024.github.io/AIP-Scripts/) | [Code source](src/SHORGB-AIP.js)
+Rechercher ensuite les mises à jour, installer les scripts et redémarrer PixInsight si demandé. L’adresse reste identique pour les utilisateurs des versions précédentes.
 
-Dans PixInsight : **Resources > Updates > Manage Repositories**, ajouter l'URL publiée, puis vérifier les mises à jour. Redémarrer PixInsight si demandé.
+Les scripts demandent PixInsight 1.9.4 ou ultérieur avec V8. Le catalogue cible les versions 1.9.4 à 1.9.6. Les vérifications ont été effectuées dans PixInsight 1.9.6 sur macOS ; Windows et Linux n’ont pas été testés dans cette session.
 
-Le dossier `docs/` contient les fichiers du serveur de mises à jour. Le fichier `updates.xri` déclare l'archive à installer, son empreinte et les versions de PixInsight ciblées.
+## SHORGB-AIP 1.07
 
-## Démarrer
+Compose une image RGB à partir de six sources possibles : SII, Ha, OIII, R, G et B.
 
-1. Choisir les sources utiles et un preset, ou utiliser Auto SHO.
-2. Préparer/rafraîchir le preview.
-3. Ajuster les coefficients, le pied et les offsets.
-4. Contrôler les données et créer l'image finale.
+- Ouverture de plusieurs fichiers, attribution automatique par filtre ou nom, attribution des images déjà ouvertes, remplacement et retrait individuels des sources.
+- Matrice de 18 coefficients de 0 à 3,00 (300 %), curseurs et boutons −/+ au pas de 0,01, préréglages et base Auto SHO.
+- Alignement protégé du pied des histogrammes dans les options principales : cible de 0 à 0,50, au pas de 0,01.
+- Un offset total par canal R/V/B, avec deux curseurs : grossier de −0,20 à +0,20 au pas de 0,001, fin de −0,01 à +0,01 au pas de 0,00001. La saisie totale conserve cinq décimales.
+- STF d’affichage : médiane cible de 0,05 à 0,50, liaison progressive RGB de 0 % (indépendant) à 100 % (commun), ou affichage brut. Affichage Direct pour les sources non linéaires.
+- Aperçu interactif, zoom et histogramme DATA avant STF, avec échelles d’effectifs et zoom horizontal.
+- Sortie RGB en pleine résolution ; si nécessaire, remise à l’échelle commune aux trois canaux pour rester dans [0,1] sans écrêtage dur.
 
-Unlinked STF change l'équilibre apparent des couleurs uniquement dans le preview. Le STF n'est pas appliqué à l'image finale.
-L'histogramme du preview est une estimation issue de pixels moyennés, avec la normalisation calculée depuis les extrema en pleine résolution. Après création, l'histogramme compte tous les pixels de sortie.
+[Code source](src/SHORGB-AIP.js) · [Notice](documentation/SHORGB-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.07](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.07-manual-signed.zip)
+
+## SHOLuminance-AIP 1.00
+
+Crée une luminance monochrome à partir de SII, Ha et OIII déjà alignées, de mêmes dimensions et au même stade de traitement.
+
+- Gestion des fichiers et attribution automatique adaptées aux trois sources monochromes ; les images couleur sont refusées.
+- Moyenne pondérée ou Somme, Lighten/Maximum et Screen/Écran, avec poids mémorisés séparément pour chaque combinaison.
+- Pied commun ou pieds de source séparés, avant les poids et la combinaison. Les réglages séparés restent actifs lorsque le panneau avancé est replié.
+- Aperçu monochrome avec STF d’affichage à médiane cible réglable de 0,05 à 0,50 ; affichage brut facultatif et Direct en non-linéaire.
+- Histogrammes DATA individuels ou superposés : SII rouge, Ha vert, OIII bleu, finale blanche, avant STF.
+- Normalisation de l’aperçu cohérente avec la plage du mélange en pleine résolution ; cache des calculs pour les réglages d’affichage.
+- Nouvelle image monochrome 32 bits flottants en pleine résolution. Calculs des trois combinaisons conservés.
+
+[Code source](src/SHOLuminance-AIP/SHOLuminance-AIP.js) · [Notice](documentation/SHOLuminance-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.00](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.00-manual-signed.zip)
+
+## Affichage STF et données
+
+La STF ne modifie que l’affichage. En mode linéaire, elle peut être transférée à la nouvelle image comme ScreenTransferFunction standard : les pixels restent linéaires. La désactiver dans PixInsight révèle les mêmes données sans étirement. La médiane cible STF est une cible d’affichage, pas une mesure du fond ni une cible de médiane des pixels exportés.
+
+Dans SHORGB-AIP, une liaison RGB faible ou nulle modifie l’équilibre apparent des couleurs. Seule la liaison à 100 % applique une transformation commune aux trois canaux.
+
+Les histogrammes de l’aperçu sont estimés depuis des pixels réduits par moyenne de blocs. SHORGB-AIP recompte tous les pixels de sortie après création. Dans SHOLuminance-AIP, Lighten et Screen sur des sources réduites restent des estimations du calcul pleine résolution.
+
+## Installation manuelle
+
+1. Télécharger l’archive **manuelle** du script souhaité avec les liens ci-dessus.
+2. Extraire son dossier dans un emplacement personnel.
+3. Conserver ensemble le fichier `.js`, sa signature `.xsgn`, `AIP.svg` et les notices.
+4. Ajouter ce dossier avec **Script > Feature Scripts > Add**.
+
+Chaque variante manuelle possède sa propre signature, car la référence à l’icône locale diffère de celle des paquets du dépôt.
 
 ## English
 
-SHORGB-AIP is a six-source SII/Ha/OIII/R/G/B matrix mixer for PixInsight. The interface supports English and French. It provides 18 independent coefficients with 0.01 steps and two decimal places, preview updates during slider movement, protected histogram-foot alignment, coarse/fine RGB offsets and full-resolution output. A common RGB normalization keeps output within [0,1] without hard clipping. STF affects preview display only.
+**SHORGB-AIP 1.07** is a six-source SII/Ha/OIII/R/G/B matrix mixer with 18 coefficients (0–3, step 0.01), file loading and automatic source assignment, protected histogram-foot alignment, combined coarse/fine RGB offsets, and a full-resolution RGB output. Display-only STF provides a target median and progressive RGB linking.
 
-The script is listed under **Script > CCD1024 > SHORGB-AIP** with the AIP icon. For manual installation, extract the manual ZIP into a personal folder of your choice, then add it with **Script > Feature Scripts > Add**. For installation through the PixInsight updater, add `https://ccd1024.github.io/AIP-Scripts/` in **Resources > Updates > Manage Repositories**.
+**SHOLuminance-AIP 1.00** combines three monochrome sources using weighted Mean/Sum, Lighten/Maximum or Screen. It includes file assignment, common or separate source-foot targets, monochrome display-only STF, and source/final DATA histogram overlays.
 
-## Crédits / Credits
+For linear sources, both scripts can attach their display STF to the new image without stretching its pixels. Nonlinear sources use Direct display. Output is normalized into [0,1] only when needed, without hard clipping. Reduced previews remain estimates, especially for nonlinear blend operations.
 
-Script : Philippe Bernhard.
-Les deux scripts réutilisent et adaptent PreviewBox et des fonctions auxiliaires de Badassium238 1.2.3 par Jacques Pouyaud (MIT). Le copyright et la permission MIT sont inclus dans chaque script et dans [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+Install through **Resources > Updates > Manage Repositories** using `https://ccd1024.github.io/AIP-Scripts/`, or extract a signed manual ZIP and add its folder in **Script > Feature Scripts > Add**. Keep the `.xsgn` beside the `.js`. Menu: **Script > CCD1024**. Tested with PixInsight 1.9.6 on macOS.
 
-## Signature
+## Crédits et signatures
 
-Les scripts et le catalogue de mises à jour sont signés par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
+Scripts : Philippe Bernhard. Les scripts et le catalogue de mises à jour sont signés avec son identité de développeur certifié PixInsight (CPD), **CCD1024**.
 
+Les deux scripts réutilisent et adaptent PreviewBox et des fonctions auxiliaires de Badassium238 1.2.3 par Jacques Pouyaud (MIT). Le copyright et la permission MIT sont intégrés aux scripts et à leurs archives : [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

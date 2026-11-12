@@ -4,22 +4,24 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.03-signed.zip" sha1="8dd25903a32af7232a121500fdcfc05ccd7bbcd3" type="script" releaseDate="20261110">
-         <title>SHORGB-AIP 1.03</title>
+      <package fileName="packages/SHORGB-AIP-1.07-signed.zip" sha1="3c6e745031d31c93f77ce00cf8079a69ba3f3c36" type="script" releaseDate="20261112">
+         <title>SHORGB-AIP 1.07</title>
          <description>
-            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer. English/French interface, 18 coefficients with exact-step buttons, preview and normalized output DATA histogram, full-resolution RGB output.</p>
-            <p>Version 1.03: two-decimal coefficients with 0.01 steps, preview updates during slider movement. Original output DATA histogram and fine RGB offset precision preserved. Script by Philippe Bernhard.</p>
-            <p>Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024).</p>
+            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer, 18 coefficients from 0 to 3 with 0.01 steps, file loading and automatic source assignment. English/French interface.</p>
+            <p>Version 1.07: protected histogram-foot control in the main options; total RGB offsets with coarse and fine sliders (fine step 0.00001 on +/-0.01). Display-only STF target median and progressive RGB linking, attached to linear output without stretching its pixels. DATA histogram before STF, full-resolution output with common RGB range normalization.</p>
+            <p>Mixage six sources, gestion des fichiers, pied protege, offsets RGB grossiers/fins et STF d affichage. Les pixels restent lineaires en mode lineaire.</p>
+            <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
-      <package fileName="packages/SHOLuminance-AIP-0.6.2-signed.zip" sha1="f1ef471cfd04ad100835926035182dd0ebbe2c20" type="script" releaseDate="20261110">
-         <title>SHOLuminance-AIP 0.6.2</title>
+      <package fileName="packages/SHOLuminance-AIP-1.00-signed.zip" sha1="3b8e1e4dd39368064f9fb107a30f6ef70c0df789" type="script" releaseDate="20261112">
+         <title>SHOLuminance-AIP 1.00</title>
          <description>
-            <p>Synthetic monochrome luminance from SII, Ha and OIII. Weighted mean, Lighten and Screen, independent source histogram feet, interactive preview and colored source/final histogram overlays.</p>
-            <p>English/French interface. Menu: Script &gt; CCD1024 &gt; SHOLuminance-AIP. Icon and documentation installed in the standard resource directories. Badassium238 1.2.3 components credited with their MIT notice. Script by Philippe Bernhard.</p>
-            <p>Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024).</p>
+            <p>Synthetic monochrome luminance from SII/Ha/OIII: weighted Mean/Sum, Lighten/Maximum and Screen. English/French interface, common or separate protected source-foot targets, source/final DATA histogram overlays.</p>
+            <p>Version 1.00: file loading and automatic monochrome source assignment; display-only STF target median, attached to linear output without stretching its pixels; preview range normalization based on full-resolution blend extrema when needed, with cached display updates. Existing blend calculations preserved.</p>
+            <p>Luminance monochrome, gestion des fichiers, pieds communs ou separes et STF d affichage. Les pixels restent lineaires en mode lineaire.</p>
+            <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-11-10T14:00:40.064Z" encoding="Base64">imvBKqvSPjW1HMmH9qoBpZNR7dOAz4PcLf5ogjdLjbX+SuLiLJPLX8VhlfpXPnf+n8r2Fsy3yr7V3wi7uVDxBA==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-11-12T16:42:25.856Z" encoding="Base64">lFYTGxs+ACfx2bUwQl4O63Ae9HBaz2fC6yPH9oVU69eUL5q8rM48jyk10010owhaD3S1Tjm2AsQFbZMiaLEeCQ==</Signature>

@@ -1,5 +1,15 @@
 # Historique AIP-Scripts
 
+## SHORGB-AIP 1.07 et SHOLuminance-AIP 1.00 — 12 novembre 2026
+
+- Publication des versions validées, signées avec l’identité CPD CCD1024 ; variantes manuelles signées séparément, puis catalogue signé après création des archives.
+- Gestion des fichiers : ouverture multiple, attribution automatique par filtre/nom/identifiant, réutilisation des images ouvertes, retrait et remplacement par source, contrôle des dimensions. SHOLuminance accepte uniquement des sources monochromes.
+- STF d’affichage à médiane cible réglable, transférée à l’image finale en mode linéaire sans modifier ses pixels ; Direct en non-linéaire. Liaison progressive RGB pour SHORGB, STF monochrome pour SHOLuminance.
+- SHORGB : pied protégé déplacé dans les options principales au pas de 0,01 ; offset total par canal avec deux curseurs grossier/fin ; finesse de 0,00001 sur ±0,01.
+- SHOLuminance : calculs Mean/Sum, Lighten et Screen préservés ; normalisation du preview fondée sur la plage pleine résolution du mélange lorsque nécessaire ; cache des plages et statistiques. Histogrammes DATA conservés avant STF.
+- Préférences de production et paramètres des anciennes icônes conservés ; migration des anciens niveaux STF vers la médiane cible. Menu CCD1024, icônes et notices MIT conservés.
+- Vérifications de syntaxe, attribution des sources, migration, précision, STF native et cohérence des sorties dans PixInsight 1.9.6 sur macOS. Les données restent linéaires lorsque le mode linéaire est choisi.
+
 ## Publication signée — 10 novembre 2026
 
 - SHORGB-AIP 1.03 et SHOLuminance-AIP 0.6.2 signés par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
