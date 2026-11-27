@@ -3,16 +3,18 @@
 #feature-id SHOLuminance_AIP : CCD1024 > SHOLuminance-AIP
 #feature-icon @script_icons_dir/AIP.svg
 #feature-info Combine three monochrome SII/Ha/OIII images into a full-resolution synthetic luminance. \
-   Weighted mean, Lighten and Screen; linear/nonlinear source selector; live grayscale preview, display-only STF, DATA histogram, FR/EN and process instances.
+   Weighted mean, Lighten, Screen and power mean; linear/nonlinear source selector; live grayscale preview, display-only STF, DATA histogram, FR/EN and process instances.
 
 /*
- * SHOLuminance-AIP 1.00 — Philippe Bernhard
+ * SHOLuminance-AIP 1.01 — Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8.
  * Adapted from SHORGB-AIP 0.2.26: block-based image access, preview zoom,
  * histogram and median/MAD/MTF display. Independent settings and instance keys.
  * L = (wS*SII + wH*Ha + wO*OIII)/(wS+wH+wO) by default.
  * Mean: optional weight normalization; Lighten: max(gain*source).
  * Screen: 1-product(1-opacity*source), opacities in [0,1], sources in [0,1].
+ * Power mean: (sum(w * source^p) / sum(w))^(1/p); p >= 1.
+ * At p=1 this is the weighted mean; p>1 requires nonnegative corrected inputs.
  * Weights are stored independently for each combination.
  * Preview range normalization precedes direct display and STF statistics.
  * Final histogram uses the normalized preview samples before STF.
@@ -58,7 +60,7 @@
  */
 
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
-var TITLE = "SHOLuminance-AIP", VERSION = "1.00";
+var TITLE = "SHOLuminance-AIP", VERSION = "1.01";
 var INSTANCE_KEY = "SHOLuminance_AIP_configuration_v01";
 var SETTINGS_KEY = "SHOLuminance_AIP/settings_v01";
 var LANGUAGE_KEY = "SHOLuminance_AIP/language";
@@ -68,11 +70,13 @@ var HIST_BINS = 16384, BLOCK_ROWS = 128;
 var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
 var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
 var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ];
+var POWER_MEAN = 3, MAX_POWER_EXPONENT = 8;
 var PRESETS = [ [1,1,1], [1,2,1], [1,3,1], [0,1,1], [1,0,0], [0,1,0], [0,0,1] ];
 var SCREEN_PRESETS = [ [1,1,1], [0.5,1,0.5], [0.333,1,0.333], [0,1,1], [1,0,0], [0,1,0], [0,0,1] ];
 var DEFAULTS = {
    language: "fr", ids: ["","",""], weights: [1,1,1], normalizeWeights: true,
-   combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], sourceMode: 0,
+   combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], powerWeights: [1,1,1],
+   powerExponent: 2, sourceMode: 0,
    alignHistogramFoot: false, histFloorTarget: 0.0050,
    showAdvanced: false, separateFootTargets: false, footTargets: [0.0050,0.0050,0.0050],
    useSTF: true, stfTargetMedian: 0.25, previewSizeIndex: 0,
@@ -108,9 +112,10 @@ function loadSettings()
       // Old icons retain common-foot mode and seed the new controls from it.
       for ( var s = 0; s < 3; ++s )
          P.footTargets[s] = Math.round(clamp(safeNumber(Array.isArray(o.footTargets) && o.footTargets.length==3 ? o.footTargets[s] : null,P.histFloorTarget),0,0.5)*10000)/10000;
-      P.combination = clamp(Math.round(safeNumber(o.combination,0)),0,2);
+      P.combination = clamp(Math.round(safeNumber(o.combination,0)),0,POWER_MEAN);
+      P.powerExponent = powerExponentValue(o.powerExponent);
       P.sourceMode = clamp(Math.round(safeNumber(o.sourceMode,0)),0,1);
-      for ( var key of ["lightWeights","screenWeights"] )
+      for ( var key of ["lightWeights","screenWeights","powerWeights"] )
          if ( Array.isArray(o[key]) && o[key].length == 3 )
             for ( var s = 0; s < 3; ++s ) P[key][s] = clamp(safeNumber(o[key][s],1),0,key=="screenWeights"?1:3);
       var legacyLevel=clamp(Math.round(safeNumber(o.stfLevel,1)),0,2);
@@ -145,6 +150,11 @@ function clamp01( x )
 function safeNumber( x, d )
 {
    return ( typeof x == "number" && isFinite( x ) ) ? x : d;
+}
+
+function powerExponentValue( value )
+{
+   return Math.round(clamp(safeNumber(value,DEFAULTS.powerExponent),1,MAX_POWER_EXPONENT)*10)/10;
 }
 
 function findView( id )
@@ -609,10 +619,22 @@ setBitmap( bmp )
 
 function activeWeights()
 {
+   if ( P.combination == POWER_MEAN ) return P.powerWeights;
    return P.combination == 2 ? P.screenWeights : (P.combination == 1 ? P.lightWeights : P.weights);
 }
 
 function activePresets() { return P.combination == 2 ? SCREEN_PRESETS : PRESETS; }
+
+function combinationLabels()
+{
+   return [tr("Moyenne / Somme","Mean / Sum"),"Lighten / Maximum",tr("Screen / Écran","Screen"),
+      tr("Moyenne puissance","Power mean")];
+}
+
+function isNonlinearPowerMean()
+{
+   return P.combination == POWER_MEAN && P.powerExponent > 1;
+}
 
 function weightsForCalculation()
 {
@@ -624,7 +646,8 @@ function weightsForCalculation()
       sum += values[s];
    }
    if ( !(sum > 0) ) throw new Error(tr("Au moins un poids doit être supérieur à zéro.","At least one weight must be greater than zero."));
-   for ( var s = 0; s < 3; ++s ) w[s] = values[s]/(P.combination == 0 && P.normalizeWeights ? sum : 1);
+   var normalize = P.combination == POWER_MEAN || (P.combination == 0 && P.normalizeWeights);
+   for ( var s = 0; s < 3; ++s ) w[s] = values[s]/(normalize ? sum : 1);
    return w;
 }
 
@@ -696,16 +719,36 @@ function screenRangeError( source )
          " contains values outside [0,1]. Prepare a source in that range or choose Mean / Lighten."));
 }
 
+function powerMeanRangeError( source )
+{
+   return new Error(tr("Moyenne puissance : ","Power mean: ")+SOURCE_NAMES[source]+
+      tr(" contient des valeurs négatives. Activez l’alignement du pied de l’histogramme ou réglez p à 1.",
+         " contains negative values. Enable histogram foot alignment or set p to 1."));
+}
+
 // The same operation is used on reduced sources and full-resolution blocks.
 // No hard clipping or automatic input normalization is hidden inside a blend.
-function combineInto( out, input, weight, mode, shift, scale )
+function combineInto( out, input, weight, mode, shift, scale, exponent )
 {
    shift = shift === undefined ? 0 : shift;
    scale = scale === undefined ? 1 : scale;
+   if ( mode == POWER_MEAN && exponent > 1 )
+   {
+      if ( exponent == 2 )
+         for ( var i = 0; i < out.length; ++i )
+         {
+            var sample = (input[i]+shift)*scale;
+            out[i] += weight*(sample*sample);
+         }
+      else
+         for ( var i = 0; i < out.length; ++i )
+            out[i] += weight*Math.pow((input[i]+shift)*scale,exponent);
+      return;
+   }
    for ( var i = 0; i < out.length; ++i )
    {
       var term = weight*((input[i]+shift)*scale);
-      if ( mode == 0 ) out[i] += term;
+      if ( mode == 0 || mode == POWER_MEAN ) out[i] += term;
       else if ( mode == 1 ) out[i] = Math.max(out[i],term);
       else out[i] *= 1-term;
    }
@@ -714,7 +757,8 @@ function combineInto( out, input, weight, mode, shift, scale )
 function initializeMix( count )
 {
    var result = new Float64Array(count);
-   if ( P.combination != 0 ) result.fill(P.combination == 1 ? -Infinity : 1);
+   if ( P.combination == 1 ) result.fill(-Infinity);
+   else if ( P.combination == 2 ) result.fill(1);
    return result;
 }
 
@@ -722,6 +766,16 @@ function finishMix( values )
 {
    if ( P.combination == 2 )
       for ( var i = 0; i < values.length; ++i ) values[i] = 1-values[i];
+   else if ( isNonlinearPowerMean() )
+   {
+      if ( P.powerExponent == 2 )
+         for ( var i = 0; i < values.length; ++i ) values[i] = Math.sqrt(values[i]);
+      else
+      {
+         var inverseExponent = 1/P.powerExponent;
+         for ( var i = 0; i < values.length; ++i ) values[i] = Math.pow(values[i],inverseExponent);
+      }
+   }
    return values;
 }
 
@@ -784,10 +838,13 @@ function mixReduced( cache )
       for ( var s = 0; s < 3; ++s )
          if ( weights[s] > 0 && ((cache.minima[s]+correction.shifts[s])*correction.scale < 0 ||
                                 (cache.maxima[s]+correction.shifts[s])*correction.scale > 1) ) throw screenRangeError(s);
+   if ( isNonlinearPowerMean() )
+      for ( var s = 0; s < 3; ++s )
+         if ( weights[s] > 0 && cache.minima[s]+correction.shifts[s] < 0 ) throw powerMeanRangeError(s);
    var n = cache.ww*cache.wh, out = new Float32Array(n), hist = new Uint32Array(HIST_BINS);
    var combined = initializeMix(n);
    for ( var s = 0; s < 3; ++s )
-      if ( weights[s] > 0 ) combineInto(combined,cache.data[s],weights[s],P.combination,correction.shifts[s],correction.scale);
+      if ( weights[s] > 0 ) combineInto(combined,cache.data[s],weights[s],P.combination,correction.shifts[s],correction.scale,P.powerExponent);
    finishMix(combined);
    var low = 0, high = 0, minimum = Infinity, maximum = -Infinity;
    for ( var i = 0; i < n; ++i )
@@ -835,13 +892,13 @@ function transferMonoSTF(view, stf)
 
 function luminanceDataKey()
 {
-   return JSON.stringify([P.combination,activeWeights(),P.normalizeWeights,
+   return JSON.stringify([P.combination,activeWeights(),P.normalizeWeights,P.powerExponent,
       P.alignHistogramFoot,P.histFloorTarget,P.separateFootTargets,P.footTargets]);
 }
 
 function luminanceRangeKey(weights,correction)
 {
-   return JSON.stringify([P.combination,weights,correction.shifts,correction.scale]);
+   return JSON.stringify([P.combination,weights,correction.shifts,correction.scale,P.powerExponent]);
 }
 
 function rememberLuminanceRange(cache,weights,correction,range)
@@ -861,6 +918,7 @@ function luminancePreviewRange(cache,mix)
    var weights=mix.weights,correction=mix.floorCorrection;
    var key=luminanceRangeKey(weights,correction);
    for(var entry of cache.rangeCache || [])if(entry.key==key)return entry.range;
+   var nonlinearPower = isNonlinearPowerMean();
    var lower=P.combination==1?-Infinity:0,upper=P.combination==1?-Infinity:0;
    for(var s=0;s<3;++s)
       if(weights[s]>0)
@@ -868,6 +926,9 @@ function luminancePreviewRange(cache,mix)
          var a=weights[s]*(cache.minima[s]+correction.shifts[s])*correction.scale;
          var b=weights[s]*(cache.maxima[s]+correction.shifts[s])*correction.scale;
          if(P.combination==1){lower=Math.max(lower,a);upper=Math.max(upper,b);}
+         // A normalized power mean is bounded by its unweighted input extrema.
+         // If a source exceeds 1, scan the actual mix to get the export range.
+         else if(nonlinearPower)upper=Math.max(upper,(cache.maxima[s]+correction.shifts[s])*correction.scale);
          else {lower+=a;upper+=b;}
       }
    if(P.combination==2 || (lower>=0 && upper<=1))
@@ -1028,6 +1089,7 @@ function readMixedBlock( sources, weights, rect, count, correction )
 {
    if ( correction == null ) correction = {shifts:[0,0,0],scale:1};
    var out = initializeMix(count);
+   var nonlinearPower = isNonlinearPowerMean();
    for ( var s = 0; s < 3; ++s )
       if ( weights[s] > 0 )
       {
@@ -1038,8 +1100,9 @@ function readMixedBlock( sources, weights, rect, count, correction )
             if ( !isFinite(input[i]) ) throw new Error(tr("Pixel source non valide : ","Non-finite source pixel: ")+SOURCE_NAMES[s]);
             var adjusted = (input[i]+correction.shifts[s])*correction.scale;
             if ( P.combination == 2 && (adjusted < 0 || adjusted > 1) ) throw screenRangeError(s);
+            if ( nonlinearPower && adjusted < 0 ) throw powerMeanRangeError(s);
          }
-         combineInto(out,input,weights[s],P.combination,correction.shifts[s],correction.scale);
+         combineInto(out,input,weights[s],P.combination,correction.shifts[s],correction.scale,P.powerExponent);
       }
    return finishMix(out);
 }
@@ -1067,7 +1130,7 @@ function fullRender( dialog )
       CoreApplication.processEvents();
    }
    var transform = normalizationForExport(minimum,maximum);
-   var id = validId("SHO_Luminance_"+["Mean","Lighten","Screen"][P.combination]);
+   var id = validId("SHO_Luminance_"+["Mean","Lighten","Screen","PowerMean"][P.combination]);
    var window = new ImageWindow(W,H,1,32,true,false,id);
    if ( window == null || window.isNull ) throw new Error(tr("Création de l'image impossible.","Cannot create the image."));
    var view = window.mainView, completed = false;
@@ -1094,7 +1157,9 @@ function fullRender( dialog )
    finally { view.endProcess(); if ( !completed ) window.forceClose(); }
    console.writeln(TITLE+" "+VERSION+" — "+id);
    console.writeln("SII="+P.ids[0]+" | Ha="+P.ids[1]+" | OIII="+P.ids[2]);
-   console.writeln(["Mean / Somme", "Lighten / Maximum", "Screen / Ecran"][P.combination]+" | "+
+   var combination = combinationLabels()[P.combination];
+   if ( P.combination == POWER_MEAN ) combination += format(" (p = %.1f)",P.powerExponent);
+   console.writeln(combination+" | "+
       ["Linear sources", "Nonlinear sources"][P.sourceMode]);
    console.writeln(format("SII %.8f | Ha %.8f | OIII %.8f",weights[0],weights[1],weights[2]));
    if ( footCorrectionEnabled() )
@@ -1398,7 +1463,7 @@ constructor()
 
    this.weightsGroup = new GroupBox(this); this.weightsGroup.title = tr("Mixage 3 → 1","3 → 1 mix");
    var weightsSizer = new VerticalSizer; weightsSizer.margin = 6; weightsSizer.spacing = 5;
-   this.combinationCombo = makeCombo(this.weightsGroup,[tr("Moyenne / Somme","Mean / Sum"),"Lighten / Maximum",tr("Screen / Écran","Screen")],P.combination,function(index){
+   this.combinationCombo = makeCombo(this.weightsGroup,combinationLabels(),P.combination,function(index){
       if(self.updating || self.busy || index==P.combination)return;
       self.commitEdits(); self.timer.stop(); P.combination=index;
       self.updateCombinationControls(); self.schedulePreview();
@@ -1433,6 +1498,26 @@ constructor()
       "Enabled: divides the mix by the weight sum. Disabled: uses the entered coefficients directly, as in SHORGB.");
    this.normalizeCheck.onCheck = function(value){if(self.updating)return; P.normalizeWeights=value; self.updateFormula(); self.schedulePreview();};
    weightsSizer.add(this.normalizeCheck);
+   this.powerExponentControl = new NumericControl(this.weightsGroup);
+   this.powerExponentControl.label.text = tr("Exposant p","Exponent p");
+   this.powerExponentControl.setReal(true);
+   this.powerExponentControl.setRange(1,MAX_POWER_EXPONENT);
+   this.powerExponentControl.setPrecision(1);
+   this.powerExponentControl.enableFixedPrecision(true);
+   this.powerExponentControl.slider.setRange(10,10*MAX_POWER_EXPONENT);
+   this.powerExponentControl.slider.stepSize = 1;
+   this.powerExponentControl.slider.pageSize = 10;
+   this.powerExponentControl.sliderValueToControl = function(tick){return powerExponentValue(tick/10);};
+   this.powerExponentControl.controlValueToSlider = function(value){return Math.round(10*powerExponentValue(value));};
+   this.powerExponentControl.toolTip = tr(
+      "p = 1 : moyenne pondérée. p = 2 : moyenne quadratique (RMS). Plus p augmente, plus les valeurs fortes dominent. Pour p > 1, les sources après correction du pied doivent être positives ou nulles.",
+      "p = 1: weighted mean. p = 2: root mean square (RMS). Higher p gives brighter values more influence. For p > 1, sources must be nonnegative after histogram foot correction.");
+   this.powerExponentControl.setValue(P.powerExponent);
+   this.powerExponentControl.onValueUpdated = function(value){
+      if(self.updating || P.combination!=POWER_MEAN)return;
+      P.powerExponent=powerExponentValue(value);self.updateFormula();self.schedulePreview();
+   };
+   weightsSizer.add(this.powerExponentControl);
    this.formulaLabel = makeLabel(this.weightsGroup,""); this.formulaLabel.wordWrapping = true;
    weightsSizer.add(this.formulaLabel);
    this.combinationHelp = makeLabel(this.weightsGroup,""); this.combinationHelp.wordWrapping=true;
@@ -1720,7 +1805,7 @@ assignSourceCandidate(window,lines)
 {
    if(window==null||window.isNull)return 0;
    var label=sourceWindowLabel(window),image=window.mainView.image;
-   if(sourceIsAuxiliary(window)||/^SHO_Luminance_(Mean|Lighten|Screen)\d*$/.test(window.mainView.id))
+   if(sourceIsAuxiliary(window)||/^SHO_Luminance_(Mean|Lighten|Screen|PowerMean)\d*$/.test(window.mainView.id))
    {
       lines.push(label+tr(" : carte ou résultat ignoré."," : map or generated result skipped."));return 0;
    }
@@ -1848,6 +1933,11 @@ commitEdits()
       this.weightControls[s].evaluate();
       activeWeights()[s]=Math.round(clamp(this.weightControls[s].value,0,P.combination==2?100:300)*10)/1000;
    }
+   if(P.combination==POWER_MEAN)
+   {
+      this.powerExponentControl.evaluate();
+      P.powerExponent=powerExponentValue(this.powerExponentControl.value);
+   }
    this.floorTargetControl.evaluate();
    P.histFloorTarget=Math.round(clamp(this.floorTargetControl.value,0,0.5)*10000)/10000;
    for(var s=0;s<3;++s)
@@ -1922,7 +2012,8 @@ renderPreview()
    }
    if(mix.displayTransform && mix.displayTransform.applied)
       this.statusLabel.text+=format(tr(" — affichage remis à l'échelle : ajout %.5f, ×%.5f"," — display rescaled: addition %.5f, ×%.5f"),mix.displayTransform.addition,mix.displayTransform.scale);
-   if(P.combination!=0 && CACHE.step>1)this.statusLabel.text+=tr(" — estimation sur sources réduites."," — estimate from reduced sources.");
+   if(CACHE.step>1 && (P.combination==1 || P.combination==2 || isNonlinearPowerMean()))
+      this.statusLabel.text+=tr(" — estimation sur sources réduites."," — estimate from reduced sources.");
 }
 
 refreshPreview()
@@ -1966,6 +2057,7 @@ updateFormula()
       var w=weightsForCalculation();
       if(P.combination==1)this.formulaLabel.text=format("L = max(%.3f SII ; %.3f Ha ; %.3f OIII)",w[0],w[1],w[2]);
       else if(P.combination==2)this.formulaLabel.text=format("L = 1 − (1 − %.3f SII)(1 − %.3f Ha)(1 − %.3f OIII)",w[0],w[1],w[2]);
+      else if(P.combination==POWER_MEAN)this.formulaLabel.text=format("L = (%.3f × SII^p + %.3f × Ha^p + %.3f × OIII^p)^(1/p)",w[0],w[1],w[2]);
       else this.formulaLabel.text=P.normalizeWeights ?
          format(tr("Contributions : SII %.2f %% · Ha %.2f %% · OIII %.2f %%","Contributions: SII %.2f%% · Ha %.2f%% · OIII %.2f%%"),100*w[0],100*w[1],100*w[2]) :
          format("L = %.3f SII + %.3f Ha + %.3f OIII",w[0],w[1],w[2]);
@@ -1989,10 +2081,15 @@ updateCombinationControls()
             tr("Poids de 0 à 300 %. Zéro exclut la source.","Weight from 0 to 300%. Zero excludes the source."));
       }
       this.normalizeCheck.enabled=P.combination==0;this.normalizeCheck.checked=P.normalizeWeights;
+      this.normalizeCheck.visible=P.combination!=POWER_MEAN;
+      this.powerExponentControl.visible=P.combination==POWER_MEAN;
+      this.powerExponentControl.setValue(P.powerExponent);
       this.combinationHelp.text=[
          tr("Poids relatifs ; désactiver la normalisation pour une somme directe.","Relative weights; disable normalization for a direct sum."),
          tr("Gains avant maximum. Aucune division par la somme des poids.","Gains before maximum. No division by the weight sum."),
-         tr("Opacités indépendantes. Sources dans [0,1] ; aucun écrêtage des entrées.","Independent opacities. Sources in [0,1]; no input clipping.")
+         tr("Opacités indépendantes. Sources dans [0,1] ; aucun écrêtage des entrées.","Independent opacities. Sources in [0,1]; no input clipping."),
+         tr("Poids relatifs normalisés. p = 1 : moyenne ; p = 2 : RMS. Plus p augmente, plus les valeurs fortes dominent.",
+            "Normalized relative weights. p = 1: mean; p = 2: RMS. Higher p gives brighter values more influence.")
       ][P.combination];
       this.presetCombo.clear();
       var labels=screen ? ["100 / 100 / 100", "50 / 100 / 50", "33.3 / 100 / 33.3", "0 / 100 / 100"] :

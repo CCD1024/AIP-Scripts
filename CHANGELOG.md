@@ -1,5 +1,11 @@
 # Historique AIP-Scripts
 
+## SHOLuminance-AIP 1.01 — 27 novembre 2026
+
+- Ajout de la moyenne puissance pondérée. Exposant réglable de 1,0 à 8,0 par pas de 0,1, à 2,0 (RMS) par défaut. À 1,0, le résultat est équivalent à la moyenne pondérée.
+- Poids indépendants pour le nouveau mode. L’exposant s’applique à l’aperçu, à l’histogramme final et au rendu en pleine résolution.
+- Vérifié dans PixInsight 1.9.6 sur macOS. Variantes pour la mise à jour et l’installation manuelle signées séparément par CCD1024.
+
 ## SHORGB-AIP 1.07 et SHOLuminance-AIP 1.00 — 12 novembre 2026
 
 - Publication des versions validées, signées avec l’identité CPD CCD1024 ; variantes manuelles signées séparément, puis catalogue signé après création des archives.

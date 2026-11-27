@@ -1,17 +1,17 @@
-SHOLuminance-AIP — Version 1.00
+SHOLuminance-AIP — Version 1.01
 Philippe Bernhard
 
 Pour PixInsight 1.9.4 ou ultérieur, moteur V8.
 Vérifié dans PixInsight 1.9.6 sur Mac avec des images synthétiques.
 
-INSTALLATION DEPUIS GITHUB — V1.00
+INSTALLATION DEPUIS GITHUB — V1.01
 
 Adresse du dépôt de mises à jour PixInsight :
 https://ccd1024.github.io/AIP-Scripts/
 
 Dans PixInsight : Resources > Updates > Manage Repositories,
 ajouter cette adresse si elle n’est pas déjà présente, puis rechercher
-les mises à jour. Installer SHOLuminance-AIP 1.00 et redémarrer PixInsight
+les mises à jour. Installer SHOLuminance-AIP 1.01 et redémarrer PixInsight
 si demandé. Le script se trouve ensuite dans :
 Script > CCD1024 > SHOLuminance-AIP.
 
@@ -21,7 +21,7 @@ les mentions tierces dans doc/scripts/SHOLuminance-AIP.
 Le script est signé par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
 
 Installation manuelle : télécharger
-https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.00-manual-signed.zip
+https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.01-manual-signed.zip
 et extraire cette archive dans un dossier personnel de votre choix ;
 conserver SHOLuminance-AIP.js, SHOLuminance-AIP.xsgn et AIP.svg dans le même dossier, puis ajouter
 ce dossier avec Script > Feature Scripts. Pour un lancement direct,
@@ -103,7 +103,7 @@ si des sources corrigées contiennent des valeurs négatives ou supérieures
 Il n’y a pas de normalisation individuelle des courbes sources.
 
 Le zoom horizontal, le champ Début et l’échelle verticale restent disponibles
-pour les quatre choix. Début est exprimé dans les unités de l’axe affiché.
+pour tous les choix. Début est exprimé dans les unités de l’axe affiché.
 Les histogrammes sont calculés sur les données réduites de l’aperçu.
 Les réglages de STF ne modifient pas les histogrammes.
 
@@ -124,13 +124,13 @@ sont initialisées à partir de leur pied commun mémorisé.
 
 Ordre des opérations :
 Sources → pieds communs ou séparés → poids / gains / opacités
-→ Moyenne, Lighten ou Screen → remise à l’échelle de sortie si nécessaire
+→ Moyenne, Lighten, Screen ou Moyenne puissance → remise à l’échelle de sortie si nécessaire
 → histogramme → STF d’affichage facultative.
 
 Les images originales restent intactes : les corrections sont appliquées
 uniquement aux données utilisées pour le calcul de la luminance.
 
-GESTION DES FICHIERS — VERSION 1.00
+GESTION DES FICHIERS
 
 Ouvrir des fichiers permet de sélectionner plusieurs images et de proposer
 leur attribution. Attribuer les images ouvertes utilise les fenêtres déjà
@@ -146,8 +146,8 @@ Après modification d’une image source, cliquer sur Préparer / rafraîchir.
 La plage de normalisation du mélange est calculée en pleine résolution
 lorsque la combinaison l’exige, puis mise en cache. Un changement de STF ou
 d’histogramme réutilise les données préparées. Les histogrammes restent des
-estimations sur le preview réduit ; Lighten et Screen peuvent présenter des
-écarts locaux avec le mélange pleine résolution.
+estimations sur l’aperçu réduit. Lighten, Screen et Moyenne puissance
+(p > 1) peuvent différer localement du mélange en pleine résolution.
 
 DÉMARRAGE
 
@@ -245,6 +245,16 @@ L = 1 − (1 − aS*S)*(1 − aH*H)*(1 − aO*O).
 La somme des opacités n’est pas normalisée.
 À 100 / 100 / 100, il s’agit du Screen standard des trois sources.
 
+Moyenne puissance : poids relatifs de 0 à 300 %, normalisés par leur somme.
+L = ((wS*S^p + wH*H^p + wO*O^p) / (wS + wH + wO))^(1/p).
+Le réglage Exposant p va de 1,0 à 8,0 par pas de 0,1. À p = 1 on
+retrouve la moyenne pondérée et à p = 2, la valeur par défaut, la moyenne
+quadratique (RMS). Plus p augmente, plus les valeurs fortes dominent.
+Un poids nul exclut la source. Pour p > 1, si une source active contient
+des valeurs négatives, activer le pied commun ou les pieds séparés pour
+les rendre positives avant le mélange. L’exposant et les poids de ce
+mode sont mémorisés dans les préférences et les icônes de processus.
+
 Dans ces formules, S, H et O désignent les sources après leur alignement
 facultatif. Chaque mode conserve ses propres curseurs et préréglages.
 Choisir un préréglage puis cliquer sur Appliquer.
@@ -281,8 +291,9 @@ les poids et la combinaison, sur un axe commun qui s’étend si nécessaire.
 Les pourcentages indiquent les valeurs < 0 et > 1 : avant remise à l’échelle
 pour le mélange final, ou dans les données de la source pour les autres choix.
 
-L’aperçu combine des sources réduites par moyenne de blocs. En Lighten
-et Screen, il reste une estimation lorsque les sources sont réduites.
+L’aperçu combine des sources réduites par moyenne de blocs. En Lighten,
+Screen et Moyenne puissance (p > 1), il reste une estimation lorsque
+les sources sont réduites.
 Le maximum de Lighten tient compte des maxima à pleine résolution,
 après chaque décalage de source.
 

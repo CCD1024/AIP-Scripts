@@ -1,6 +1,6 @@
 # AIP-Scripts
 
-**Scripts PixInsight de Philippe Bernhard — SHORGB-AIP 1.07 et SHOLuminance-AIP 1.00**
+**Scripts PixInsight de Philippe Bernhard — SHORGB-AIP 1.07 et SHOLuminance-AIP 1.01**
 
 Les deux scripts partagent le même dépôt de mises à jour et apparaissent dans **Script > CCD1024**, avec l’icône AIP. Leur interface est disponible en français et en anglais.
 
@@ -30,19 +30,20 @@ Compose une image RGB à partir de six sources possibles : SII, Ha, OIII, R, G e
 
 [Code source](src/SHORGB-AIP.js) · [Notice](documentation/SHORGB-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.07](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.07-manual-signed.zip)
 
-## SHOLuminance-AIP 1.00
+## SHOLuminance-AIP 1.01
 
 Crée une luminance monochrome à partir de SII, Ha et OIII déjà alignées, de mêmes dimensions et au même stade de traitement.
 
 - Gestion des fichiers et attribution automatique adaptées aux trois sources monochromes ; les images couleur sont refusées.
-- Moyenne pondérée ou Somme, Lighten/Maximum et Screen/Écran, avec poids mémorisés séparément pour chaque combinaison.
+- Moyenne pondérée ou Somme, Lighten/Maximum, Screen/Écran et Moyenne puissance, avec des poids mémorisés séparément pour chaque mode.
+- Moyenne puissance : exposant réglable de 1,0 à 8,0 par pas de 0,1. À 1,0, moyenne pondérée ; à 2,0 (par défaut), moyenne quadratique (RMS).
 - Pied commun ou pieds de source séparés, avant les poids et la combinaison. Les réglages séparés restent actifs lorsque le panneau avancé est replié.
 - Aperçu monochrome avec STF d’affichage à médiane cible réglable de 0,05 à 0,50 ; affichage brut facultatif et Direct en non-linéaire.
 - Histogrammes DATA individuels ou superposés : SII rouge, Ha vert, OIII bleu, finale blanche, avant STF.
 - Normalisation de l’aperçu cohérente avec la plage du mélange en pleine résolution ; cache des calculs pour les réglages d’affichage.
-- Nouvelle image monochrome 32 bits flottants en pleine résolution. Calculs des trois combinaisons conservés.
+- Nouvelle image monochrome 32 bits flottants en pleine résolution.
 
-[Code source](src/SHOLuminance-AIP/SHOLuminance-AIP.js) · [Notice](documentation/SHOLuminance-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.00](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.00-manual-signed.zip)
+[Code source](src/SHOLuminance-AIP/SHOLuminance-AIP.js) · [Notice](documentation/SHOLuminance-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.01](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.01-manual-signed.zip)
 
 ## Affichage STF et données
 
@@ -50,7 +51,7 @@ La STF ne modifie que l’affichage. En mode linéaire, elle peut être transfé
 
 Dans SHORGB-AIP, une liaison RGB faible ou nulle modifie l’équilibre apparent des couleurs. Seule la liaison à 100 % applique une transformation commune aux trois canaux.
 
-Les histogrammes de l’aperçu sont estimés depuis des pixels réduits par moyenne de blocs. SHORGB-AIP recompte tous les pixels de sortie après création. Dans SHOLuminance-AIP, Lighten et Screen sur des sources réduites restent des estimations du calcul pleine résolution.
+Les histogrammes de l’aperçu sont estimés depuis des pixels réduits par moyenne de blocs. SHORGB-AIP recompte tous les pixels de sortie après création. Dans SHOLuminance-AIP, Lighten, Screen et Moyenne puissance (p > 1) sur des sources réduites restent des estimations du calcul en pleine résolution.
 
 ## Installation manuelle
 
@@ -65,7 +66,7 @@ Chaque variante manuelle possède sa propre signature, car la référence à l�
 
 **SHORGB-AIP 1.07** is a six-source SII/Ha/OIII/R/G/B matrix mixer with 18 coefficients (0–3, step 0.01), file loading and automatic source assignment, protected histogram-foot alignment, combined coarse/fine RGB offsets, and a full-resolution RGB output. Display-only STF provides a target median and progressive RGB linking.
 
-**SHOLuminance-AIP 1.00** combines three monochrome sources using weighted Mean/Sum, Lighten/Maximum or Screen. It includes file assignment, common or separate source-foot targets, monochrome display-only STF, and source/final DATA histogram overlays.
+**SHOLuminance-AIP 1.01** combines three monochrome sources using weighted Mean/Sum, Lighten/Maximum, Screen, or Power mean. The power mean exponent ranges from 1.0 to 8.0 in steps of 0.1 and defaults to 2.0 (RMS). It includes file assignment, common or separate source-foot targets, monochrome display-only STF, and source/final DATA histogram overlays.
 
 For linear sources, both scripts can attach their display STF to the new image without stretching its pixels. Nonlinear sources use Direct display. Output is normalized into [0,1] only when needed, without hard clipping. Reduced previews remain estimates, especially for nonlinear blend operations.
 

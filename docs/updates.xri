@@ -13,15 +13,15 @@
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
-      <package fileName="packages/SHOLuminance-AIP-1.00-signed.zip" sha1="3b8e1e4dd39368064f9fb107a30f6ef70c0df789" type="script" releaseDate="20261112">
-         <title>SHOLuminance-AIP 1.00</title>
+      <package fileName="packages/SHOLuminance-AIP-1.01-signed.zip" sha1="8e2bf275a2a43bf3273f9b16cb49a0fcac16a46f" type="script" releaseDate="20261127">
+         <title>SHOLuminance-AIP 1.01</title>
          <description>
-            <p>Synthetic monochrome luminance from SII/Ha/OIII: weighted Mean/Sum, Lighten/Maximum and Screen. English/French interface, common or separate protected source-foot targets, source/final DATA histogram overlays.</p>
-            <p>Version 1.00: file loading and automatic monochrome source assignment; display-only STF target median, attached to linear output without stretching its pixels; preview range normalization based on full-resolution blend extrema when needed, with cached display updates. Existing blend calculations preserved.</p>
-            <p>Luminance monochrome, gestion des fichiers, pieds communs ou separes et STF d affichage. Les pixels restent lineaires en mode lineaire.</p>
+            <p>Synthetic monochrome luminance from SII/Ha/OIII: weighted Mean/Sum, Lighten/Maximum, Screen, and Power mean. English/French interface, common or separate protected source-foot targets, source/final DATA histogram overlays.</p>
+            <p>Version 1.01: weighted power mean with p from 1.0 to 8.0 in steps of 0.1, default p = 2.0 (RMS). Independent weights and live updates of the preview and final histogram.</p>
+            <p>Version 1.01 : moyenne puissance, exposant de 1,0 à 8,0 par pas de 0,1, avec 2,0 par défaut (RMS). Poids indépendants, aperçu et histogramme final interactifs.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-11-12T16:42:25.856Z" encoding="Base64">lFYTGxs+ACfx2bUwQl4O63Ae9HBaz2fC6yPH9oVU69eUL5q8rM48jyk10010owhaD3S1Tjm2AsQFbZMiaLEeCQ==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-11-27T15:20:07.123Z" encoding="Base64">I09J1Iyy2N7mGAHYjrCnQSXAikLX3UCrYVofmpl6mdODHD8eLMeRaHTt7ZIvN1zdOHFKA9i/PEMPVHrM3MXBBg==</Signature>
