@@ -4,11 +4,12 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.07-signed.zip" sha1="3c6e745031d31c93f77ce00cf8079a69ba3f3c36" type="script" releaseDate="20261112">
-         <title>SHORGB-AIP 1.07</title>
+      <package fileName="packages/SHORGB-AIP-1.08-signed.zip" sha1="840ffe0a5d246923c624cad7bfdff63db06b3bde" type="script" releaseDate="20261127">
+         <title>SHORGB-AIP 1.08</title>
          <description>
             <p>Six-source SII/Ha/OIII/R/G/B matrix mixer, 18 coefficients from 0 to 3 with 0.01 steps, file loading and automatic source assignment. English/French interface.</p>
-            <p>Version 1.07: protected histogram-foot control in the main options; total RGB offsets with coarse and fine sliders (fine step 0.00001 on +/-0.01). Display-only STF target median and progressive RGB linking, attached to linear output without stretching its pixels. DATA histogram before STF, full-resolution output with common RGB range normalization.</p>
+            <p>New in 1.08: H-alpha RGB, H-alpha OIII RGB and Direct HOO presets.</p>
+            <p>Protected histogram-foot control in the main options; total RGB offsets with coarse and fine sliders (fine step 0.00001 on +/-0.01). Display-only STF target median and progressive RGB linking, attached to linear output without stretching its pixels. DATA histogram before STF, full-resolution output with common RGB range normalization.</p>
             <p>Mixage six sources, gestion des fichiers, pied protege, offsets RGB grossiers/fins et STF d affichage. Les pixels restent lineaires en mode lineaire.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
@@ -24,4 +25,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-11-27T15:20:07.123Z" encoding="Base64">I09J1Iyy2N7mGAHYjrCnQSXAikLX3UCrYVofmpl6mdODHD8eLMeRaHTt7ZIvN1zdOHFKA9i/PEMPVHrM3MXBBg==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-11-27T15:28:34.648Z" encoding="Base64">fQTLV4aRojYFLVXCytAfdXYA62A3qI26okdyVWrDuKqRNEjX+LGEGX6Ilt5VywrDUbg+lH23WC9kiH0qkqepCA==</Signature>

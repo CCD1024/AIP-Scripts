@@ -6,7 +6,7 @@
    18 independent coefficients, live preview with display-only STF target median and progressive RGB linking, transferable to linear output, RGB/L histogram, clipping monitor, positive histogram-foot alignment, independent coarse and fine signed R/G/B offsets and full-resolution output. English/French interface.
 
 /*
- * SHORGB-AIP 1.07
+ * SHORGB-AIP 1.08
  * Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8
  *
@@ -49,7 +49,7 @@
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
 
 var TITLE = "SHORGB-AIP";
-var VERSION = "1.07";
+var VERSION = "1.08";
 // Preserve existing preferences and process-icon parameters after the rename.
 var INSTANCE_KEY = "NB_RGB_Matrix_Mixer_configuration";
 var SETTINGS_KEY = "NB_RGB_Matrix_Mixer/settings_v02";
@@ -69,7 +69,10 @@ var PRESET_MATRICES = [
    [ [0,0,0,1,0,0], [0,0,0,0,1,0], [0,0,0,0,0,1] ], // RGB
    [ [0.8,0,0,0.2,0,0], [0,0.8,0,0,0.2,0], [0,0,0.8,0,0,0.2] ], // SHORGB 80/20
    [ [0,0.8,0,0.2,0,0], [0,0.4,0.4,0,0.2,0], [0,0,0.8,0,0,0.2] ], // HOORGB 80/20
-   [ [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0] ] // Zero
+   [ [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0] ], // Zero
+   [ [0,0.3,0,1,0,0], [0,0,0,0,1,0], [0,0,0,0,0,1] ], // HaRGB
+   [ [0,0.3,0,1,0,0], [0,0,0.25,0,1,0], [0,0,0.25,0,0,1] ], // Ha-OIII-RGB
+   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [0,0,1,0,0,0] ] // Direct HOO
 ];
 var PRESET_CUSTOM = PRESET_MATRICES.length;
 
@@ -1615,7 +1618,7 @@ constructor()
 
    this.titleLabel = new Label( this );
    this.titleLabel.useRichText = true;
-   this.titleLabel.text = "<b>SHORGB-AIP 1.07</b> — Philippe Bernhard — SII · Ha · OIII · R · G · B → RGB";
+   this.titleLabel.text = "<b>" + TITLE + " " + VERSION + "</b> — Philippe Bernhard — SII · Ha · OIII · R · G · B → RGB";
 
    this.languageLabel = new Label( this );
    this.languageLabel.text = "Langue / Language :";
@@ -2172,7 +2175,9 @@ constructor()
 
    // Presets -----------------------------------------------------------------
    this.presetCombo = new ComboBox( this );
-   [ "SHO", "HOO", "RGB", "SHORGB 80/20", "HOORGB 80/20", tr( "Zéro", "Zero" ), tr( "Personnalisé", "Custom" ) ].forEach( function(x){ self.presetCombo.addItem(x); } );
+   [ "SHO", "HOO", "RGB", "SHORGB 80/20", "HOORGB 80/20", tr("Zéro","Zero"),
+     "HαRGB", "Hα–OIII–RGB", tr("HOO direct","Direct HOO"), tr("Personnalisé","Custom") ]
+      .forEach(function(name) { self.presetCombo.addItem(name); });
    this.presetButton = new PushButton( this );
    this.presetButton.text = tr( "Charger preset", "Load preset" );
    this.presetButton.onClick = function() { self.applyPreset( self.presetCombo.currentItem ); };

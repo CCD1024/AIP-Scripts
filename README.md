@@ -1,6 +1,6 @@
 # AIP-Scripts
 
-**Scripts PixInsight de Philippe Bernhard — SHORGB-AIP 1.07 et SHOLuminance-AIP 1.01**
+**Scripts PixInsight de Philippe Bernhard — SHORGB-AIP 1.08 et SHOLuminance-AIP 1.01**
 
 Les deux scripts partagent le même dépôt de mises à jour et apparaissent dans **Script > CCD1024**, avec l’icône AIP. Leur interface est disponible en français et en anglais.
 
@@ -16,9 +16,11 @@ Rechercher ensuite les mises à jour, installer les scripts et redémarrer PixIn
 
 Les scripts demandent PixInsight 1.9.4 ou ultérieur avec V8. Le catalogue cible les versions 1.9.4 à 1.9.6. Les vérifications ont été effectuées dans PixInsight 1.9.6 sur macOS ; Windows et Linux n’ont pas été testés dans cette session.
 
-## SHORGB-AIP 1.07
+## SHORGB-AIP 1.08
 
 Compose une image RGB à partir de six sources possibles : SII, Ha, OIII, R, G et B.
+
+La version 1.08 ajoute **HαRGB**, **Hα–OIII–RGB** et **HOO direct**. Les deux premiers partent d’une base RVB à 100 % pour ajouter les couches d’émission. HOO direct affecte Ha au rouge et OIII au vert et au bleu.
 
 - Ouverture de plusieurs fichiers, attribution automatique par filtre ou nom, attribution des images déjà ouvertes, remplacement et retrait individuels des sources.
 - Matrice de 18 coefficients de 0 à 3,00 (300 %), curseurs et boutons −/+ au pas de 0,01, préréglages et base Auto SHO.
@@ -28,7 +30,7 @@ Compose une image RGB à partir de six sources possibles : SII, Ha, OIII, R, G e
 - Aperçu interactif, zoom et histogramme DATA avant STF, avec échelles d’effectifs et zoom horizontal.
 - Sortie RGB en pleine résolution ; si nécessaire, remise à l’échelle commune aux trois canaux pour rester dans [0,1] sans écrêtage dur.
 
-[Code source](src/SHORGB-AIP.js) · [Notice](documentation/SHORGB-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.07](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.07-manual-signed.zip)
+[Code source](src/SHORGB-AIP.js) · [Notice](documentation/SHORGB-AIP/Lisez-moi.txt) · [Archive manuelle signée 1.08](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.08-manual-signed.zip)
 
 ## SHOLuminance-AIP 1.01
 
@@ -64,7 +66,7 @@ Chaque variante manuelle possède sa propre signature, car la référence à l�
 
 ## English
 
-**SHORGB-AIP 1.07** is a six-source SII/Ha/OIII/R/G/B matrix mixer with 18 coefficients (0–3, step 0.01), file loading and automatic source assignment, protected histogram-foot alignment, combined coarse/fine RGB offsets, and a full-resolution RGB output. Display-only STF provides a target median and progressive RGB linking.
+**SHORGB-AIP 1.08** is a six-source SII/Ha/OIII/R/G/B matrix mixer with 18 coefficients (0–3, step 0.01), file loading and automatic source assignment, protected histogram-foot alignment, combined coarse/fine RGB offsets, and a full-resolution RGB output. Display-only STF provides a target median and progressive RGB linking. Version 1.08 adds HαRGB, Hα–OIII–RGB and Direct HOO presets.
 
 **SHOLuminance-AIP 1.01** combines three monochrome sources using weighted Mean/Sum, Lighten/Maximum, Screen, or Power mean. The power mean exponent ranges from 1.0 to 8.0 in steps of 0.1 and defaults to 2.0 (RMS). It includes file assignment, common or separate source-foot targets, monochrome display-only STF, and source/final DATA histogram overlays.
 

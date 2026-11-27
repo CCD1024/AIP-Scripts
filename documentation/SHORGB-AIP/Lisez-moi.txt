@@ -1,4 +1,4 @@
-SHORGB-AIP — Version 1.07
+SHORGB-AIP — Version 1.08
 Philippe Bernhard
 
 INSTALLATION
@@ -9,7 +9,7 @@ rechercher les mises à jour et redémarrer si demandé.
 Menu : Script > CCD1024 > SHORGB-AIP.
 Le script est signé avec l’identité CPD CCD1024.
 
-Installation manuelle : extraire SHORGB-AIP-1.07-manual-signed.zip dans un
+Installation manuelle : extraire SHORGB-AIP-1.08-manual-signed.zip dans un
 dossier personnel, garder ensemble le .js, le .xsgn, AIP.svg et les notices,
 puis ajouter le dossier avec Script > Feature Scripts > Add.
 
@@ -25,6 +25,12 @@ Préparer / rafraîchir après un changement des images sources.
 Les 18 coefficients définissent les contributions de chaque source à chaque
 canal de sortie. Plage 0 à 3,00 (300 %), pas de 0,01. Choisir un préréglage
 ou une base Auto SHO, puis affiner le mélange et examiner l’histogramme DATA.
+
+PRÉRÉGLAGES AJOUTÉS EN 1.08
+HαRGB : R + 30 % Ha, V, B.
+Hα–OIII–RGB : R + 30 % Ha, V + 25 % OIII, B + 25 % OIII.
+HOO direct : Ha, OIII, OIII à 100 %.
+Ces coefficients servent de point de départ et se règlent dans la matrice.
 
 PIED ET OFFSETS
 L’alignement protégé du pied des histogrammes est dans les options

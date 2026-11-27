@@ -1,5 +1,12 @@
 # Historique AIP-Scripts
 
+## SHORGB-AIP 1.08 — 27 novembre 2026
+
+- HαRGB conserve chaque canal RVB à 100 % et ajoute Ha au rouge à 30 %.
+- Hα–OIII–RGB ajoute aussi OIII au vert et au bleu à 25 %.
+- HOO direct affecte Ha au rouge et OIII au vert et au bleu, chacun à 100 %.
+- Les coefficients de départ restent éditables dans la matrice de mixage.
+
 ## SHOLuminance-AIP 1.01 — 27 novembre 2026
 
 - Ajout de la moyenne puissance pondérée. Exposant réglable de 1,0 à 8,0 par pas de 0,1, à 2,0 (RMS) par défaut. À 1,0, le résultat est équivalent à la moyenne pondérée.
