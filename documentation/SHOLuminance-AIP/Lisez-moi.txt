@@ -1,17 +1,17 @@
-SHOLuminance-AIP — Version 1.01
+SHOLuminance-AIP — Version 1.02
 Philippe Bernhard
 
 Pour PixInsight 1.9.4 ou ultérieur, moteur V8.
 Vérifié dans PixInsight 1.9.6 sur Mac avec des images synthétiques.
 
-INSTALLATION DEPUIS GITHUB — V1.01
+INSTALLATION DEPUIS GITHUB — V1.02
 
 Adresse du dépôt de mises à jour PixInsight :
 https://ccd1024.github.io/AIP-Scripts/
 
 Dans PixInsight : Resources > Updates > Manage Repositories,
 ajouter cette adresse si elle n’est pas déjà présente, puis rechercher
-les mises à jour. Installer SHOLuminance-AIP 1.01 et redémarrer PixInsight
+les mises à jour. Installer SHOLuminance-AIP 1.02 et redémarrer PixInsight
 si demandé. Le script se trouve ensuite dans :
 Script > CCD1024 > SHOLuminance-AIP.
 
@@ -21,7 +21,7 @@ les mentions tierces dans doc/scripts/SHOLuminance-AIP.
 Le script est signé par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
 
 Installation manuelle : télécharger
-https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.01-manual-signed.zip
+https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.02-manual-signed.zip
 et extraire cette archive dans un dossier personnel de votre choix ;
 conserver SHOLuminance-AIP.js, SHOLuminance-AIP.xsgn et AIP.svg dans le même dossier, puis ajouter
 ce dossier avec Script > Feature Scripts. Pour un lancement direct,
@@ -124,7 +124,7 @@ sont initialisées à partir de leur pied commun mémorisé.
 
 Ordre des opérations :
 Sources → pieds communs ou séparés → poids / gains / opacités
-→ Moyenne, Lighten, Screen ou Moyenne puissance → remise à l’échelle de sortie si nécessaire
+→ combinaison choisie → remise à l’échelle de sortie si nécessaire
 → histogramme → STF d’affichage facultative.
 
 Les images originales restent intactes : les corrections sont appliquées
@@ -146,8 +146,9 @@ Après modification d’une image source, cliquer sur Préparer / rafraîchir.
 La plage de normalisation du mélange est calculée en pleine résolution
 lorsque la combinaison l’exige, puis mise en cache. Un changement de STF ou
 d’histogramme réutilise les données préparées. Les histogrammes restent des
-estimations sur l’aperçu réduit. Lighten, Screen et Moyenne puissance
-(p > 1) peuvent différer localement du mélange en pleine résolution.
+estimations sur l’aperçu réduit. Lighten, Screen, Moyenne puissance
+(p > 1) et Fusion multiscale peuvent différer localement du mélange
+en pleine résolution.
 
 DÉMARRAGE
 
@@ -255,6 +256,26 @@ des valeurs négatives, activer le pied commun ou les pieds séparés pour
 les rendre positives avant le mélange. L’exposant et les poids de ce
 mode sont mémorisés dans les préférences et les icônes de processus.
 
+Fusion multiscale : deux jeux de poids indépendants, Détails fins et
+Grandes structures. Dans Poids à régler, choisir le jeu à modifier puis
+ajuster SII, Ha et OIII. Dans chaque jeu, les poids vont de 0 à 300 % et
+sont normalisés par leur somme. Chaque jeu doit avoir un poids positif.
+Un zéro dans un seul jeu laisse la source disponible dans l’autre.
+
+Transition : 2, 4, 8, 16, 32 ou 64 pixels de l’image originale, 16 par
+défaut. La valeur correspond à l’écart-type approximatif du lissage.
+La transition est progressive. En augmentant la valeur, les poids des
+détails fins agissent aussi sur des structures plus larges.
+Le script combine le mélange des détails fins avec une correction lissée
+égale à la différence entre les mélanges des grandes structures et des
+détails fins. Si les proportions sont identiques dans les deux jeux,
+le résultat est celui de la moyenne pondérée.
+
+Exemple : Ha seule pour Détails fins, OIII seule pour Grandes structures.
+Préparer l’aperçu à 16 px puis comparer avec 8 et 32 px. Les réglages sont
+mémorisés. Sur un aperçu réduit, les structures très fines restent
+sous-échantillonnées. Juger la sortie à 100 % après création.
+
 Dans ces formules, S, H et O désignent les sources après leur alignement
 facultatif. Chaque mode conserve ses propres curseurs et préréglages.
 Choisir un préréglage puis cliquer sur Appliquer.
@@ -292,8 +313,8 @@ Les pourcentages indiquent les valeurs < 0 et > 1 : avant remise à l’échelle
 pour le mélange final, ou dans les données de la source pour les autres choix.
 
 L’aperçu combine des sources réduites par moyenne de blocs. En Lighten,
-Screen et Moyenne puissance (p > 1), il reste une estimation lorsque
-les sources sont réduites.
+Screen, Moyenne puissance (p > 1) et Fusion multiscale, il reste
+une estimation lorsque les sources sont réduites.
 Le maximum de Lighten tient compte des maxima à pleine résolution,
 après chaque décalage de source.
 

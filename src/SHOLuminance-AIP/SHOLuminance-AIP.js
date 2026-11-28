@@ -3,10 +3,10 @@
 #feature-id SHOLuminance_AIP : CCD1024 > SHOLuminance-AIP
 #feature-icon @script_icons_dir/AIP.svg
 #feature-info Combine three monochrome SII/Ha/OIII images into a full-resolution synthetic luminance. \
-   Weighted mean, Lighten, Screen and power mean; linear/nonlinear source selector; live grayscale preview, display-only STF, DATA histogram, FR/EN and process instances.
+   Weighted mean, Lighten, Screen, power mean and multiscale fusion; linear/nonlinear source selector; live grayscale preview, display-only STF, DATA histogram, FR/EN and process instances.
 
 /*
- * SHOLuminance-AIP 1.01 — Philippe Bernhard
+ * SHOLuminance-AIP 1.02 — Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8.
  * Adapted from SHORGB-AIP 0.2.26: block-based image access, preview zoom,
  * histogram and median/MAD/MTF display. Independent settings and instance keys.
@@ -15,6 +15,7 @@
  * Screen: 1-product(1-opacity*source), opacities in [0,1], sources in [0,1].
  * Power mean: (sum(w * source^p) / sum(w))^(1/p); p >= 1.
  * At p=1 this is the weighted mean; p>1 requires nonnegative corrected inputs.
+ * Multiscale fusion: fineMix + lowPass(broadMix - fineMix).
  * Weights are stored independently for each combination.
  * Preview range normalization precedes direct display and STF statistics.
  * Final histogram uses the normalized preview samples before STF.
@@ -60,7 +61,7 @@
  */
 
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
-var TITLE = "SHOLuminance-AIP", VERSION = "1.01";
+var TITLE = "SHOLuminance-AIP", VERSION = "1.02";
 var INSTANCE_KEY = "SHOLuminance_AIP_configuration_v01";
 var SETTINGS_KEY = "SHOLuminance_AIP/settings_v01";
 var LANGUAGE_KEY = "SHOLuminance_AIP/language";
@@ -71,12 +72,15 @@ var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
 var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
 var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ];
 var POWER_MEAN = 3, MAX_POWER_EXPONENT = 8;
+var MULTISCALE = 4;
+var FUSION_SCALES = [2,4,8,16,32,64];
 var PRESETS = [ [1,1,1], [1,2,1], [1,3,1], [0,1,1], [1,0,0], [0,1,0], [0,0,1] ];
 var SCREEN_PRESETS = [ [1,1,1], [0.5,1,0.5], [0.333,1,0.333], [0,1,1], [1,0,0], [0,1,0], [0,0,1] ];
 var DEFAULTS = {
    language: "fr", ids: ["","",""], weights: [1,1,1], normalizeWeights: true,
    combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], powerWeights: [1,1,1],
-   powerExponent: 2, sourceMode: 0,
+   powerExponent: 2, detailWeights: [1,1,1], broadWeights: [1,1,1],
+   fusionScaleIndex: 3, fusionBand: 0, sourceMode: 0,
    alignHistogramFoot: false, histFloorTarget: 0.0050,
    showAdvanced: false, separateFootTargets: false, footTargets: [0.0050,0.0050,0.0050],
    useSTF: true, stfTargetMedian: 0.25, previewSizeIndex: 0,
@@ -112,10 +116,12 @@ function loadSettings()
       // Old icons retain common-foot mode and seed the new controls from it.
       for ( var s = 0; s < 3; ++s )
          P.footTargets[s] = Math.round(clamp(safeNumber(Array.isArray(o.footTargets) && o.footTargets.length==3 ? o.footTargets[s] : null,P.histFloorTarget),0,0.5)*10000)/10000;
-      P.combination = clamp(Math.round(safeNumber(o.combination,0)),0,POWER_MEAN);
+      P.combination = clamp(Math.round(safeNumber(o.combination,0)),0,MULTISCALE);
       P.powerExponent = powerExponentValue(o.powerExponent);
+      P.fusionScaleIndex = clamp(Math.round(safeNumber(o.fusionScaleIndex,DEFAULTS.fusionScaleIndex)),0,FUSION_SCALES.length-1);
+      P.fusionBand = clamp(Math.round(safeNumber(o.fusionBand,0)),0,1);
       P.sourceMode = clamp(Math.round(safeNumber(o.sourceMode,0)),0,1);
-      for ( var key of ["lightWeights","screenWeights","powerWeights"] )
+      for ( var key of ["lightWeights","screenWeights","powerWeights","detailWeights","broadWeights"] )
          if ( Array.isArray(o[key]) && o[key].length == 3 )
             for ( var s = 0; s < 3; ++s ) P[key][s] = clamp(safeNumber(o[key][s],1),0,key=="screenWeights"?1:3);
       var legacyLevel=clamp(Math.round(safeNumber(o.stfLevel,1)),0,2);
@@ -619,6 +625,7 @@ setBitmap( bmp )
 
 function activeWeights()
 {
+   if ( P.combination == MULTISCALE ) return P.fusionBand == 0 ? P.detailWeights : P.broadWeights;
    if ( P.combination == POWER_MEAN ) return P.powerWeights;
    return P.combination == 2 ? P.screenWeights : (P.combination == 1 ? P.lightWeights : P.weights);
 }
@@ -628,7 +635,12 @@ function activePresets() { return P.combination == 2 ? SCREEN_PRESETS : PRESETS;
 function combinationLabels()
 {
    return [tr("Moyenne / Somme","Mean / Sum"),"Lighten / Maximum",tr("Screen / Écran","Screen"),
-      tr("Moyenne puissance","Power mean")];
+      tr("Moyenne puissance","Power mean"),tr("Fusion multiscale","Multiscale fusion")];
+}
+
+function fusionBandLabels()
+{
+   return [tr("Détails fins","Fine detail"),tr("Grandes structures","Large structures")];
 }
 
 function isNonlinearPowerMean()
@@ -636,16 +648,41 @@ function isNonlinearPowerMean()
    return P.combination == POWER_MEAN && P.powerExponent > 1;
 }
 
-function weightsForCalculation()
+function checkedWeightSum( values, limit, band )
 {
-   var values = activeWeights(), limit = P.combination == 2 ? 1 : 3, w = [], sum = 0;
+   var sum = 0;
    for ( var s = 0; s < 3; ++s )
    {
       if ( !isFinite(values[s]) || values[s] < 0 || values[s] > limit )
          throw new Error(tr("Poids invalide : ","Invalid weight: ") + SOURCE_NAMES[s]);
       sum += values[s];
    }
-   if ( !(sum > 0) ) throw new Error(tr("Au moins un poids doit être supérieur à zéro.","At least one weight must be greater than zero."));
+   if ( !(sum > 0) )
+   {
+      var message = tr("Au moins un poids doit être supérieur à zéro.","At least one weight must be greater than zero.");
+      throw new Error(band ? band + " — " + message : message);
+   }
+   return sum;
+}
+
+function fusionWeights()
+{
+   var labels = fusionBandLabels();
+   var fineSum = checkedWeightSum(P.detailWeights,3,labels[0]);
+   var broadSum = checkedWeightSum(P.broadWeights,3,labels[1]);
+   var fine = P.detailWeights.map(function(w){return w/fineSum;});
+   var broad = P.broadWeights.map(function(w){return w/broadSum;});
+   return {fine:fine, broad:broad};
+}
+
+function weightsForCalculation()
+{
+   if ( P.combination == MULTISCALE )
+   {
+      var bands = fusionWeights();
+      return bands.fine.map(function(w,s){return Math.max(w,bands.broad[s]);});
+   }
+   var values = activeWeights(), sum = checkedWeightSum(values,P.combination == 2 ? 1 : 3), w = [];
    var normalize = P.combination == POWER_MEAN || (P.combination == 0 && P.normalizeWeights);
    for ( var s = 0; s < 3; ++s ) w[s] = values[s]/(normalize ? sum : 1);
    return w;
@@ -827,6 +864,98 @@ function sourceFootCorrection( cache, weights )
    return correction;
 }
 
+// Three box filters approximate a Gaussian with standard deviation sigma.
+// Use a mix of neighboring integer radii to approximate the target variance.
+function fusionFilter( bands, step )
+{
+   var sigma = FUSION_SCALES[P.fusionScaleIndex]/step;
+   var delta = bands.broad.map(function(w,s){return w-bands.fine[s];});
+   var radii = [];
+   if ( delta.some(function(w){return w!=0;}) )
+   {
+      var radius = Math.floor((Math.sqrt(1+4*sigma*sigma)-1)/2);
+      var wider = clamp(Math.round(3*(sigma*sigma-radius*(radius+1))/(2*(radius+1))),0,3);
+      for ( var pass = 0; pass < 3; ++pass )
+      {
+         var r = radius + (pass<wider ? 1 : 0);
+         if ( r > 0 ) radii.push(r);
+      }
+   }
+   return {fine:radii.length ? bands.fine : bands.broad,delta:delta,radii:radii,
+      halo:radii.reduce(function(sum,r){return sum+r;},0)};
+}
+
+// Sliding sums with replicated edge samples. Vertical passes also walk rows
+// contiguously to keep the working set small on wide images.
+function blurFusionPass( samples, output, width, height, radius, horizontal )
+{
+   var inverseWidth = 1/(2*radius+1);
+   if ( horizontal )
+   {
+      for ( var y = 0; y < height; ++y )
+      {
+         var row = y*width, last = width-1;
+         var sum = (radius+1)*samples[row];
+         for ( var k = 1; k <= radius; ++k ) sum += samples[row+Math.min(k,last)];
+         for ( var x = 0; x < width; ++x )
+         {
+            output[row+x] = sum*inverseWidth;
+            sum += samples[row+Math.min(x+radius+1,last)]-samples[row+Math.max(x-radius,0)];
+         }
+      }
+      return;
+   }
+   var sums = new Float64Array(width);
+   for ( var x = 0; x < width; ++x ) sums[x] = (radius+1)*samples[x];
+   for ( var k = 1; k <= radius; ++k )
+   {
+      var row = Math.min(k,height-1)*width;
+      for ( var x = 0; x < width; ++x ) sums[x] += samples[row+x];
+   }
+   for ( var y = 0; y < height; ++y )
+   {
+      var row = y*width;
+      var enter = Math.min(y+radius+1,height-1)*width, leave = Math.max(y-radius,0)*width;
+      for ( var x = 0; x < width; ++x )
+      {
+         output[row+x] = sums[x]*inverseWidth;
+         sums[x] += samples[enter+x]-samples[leave+x];
+      }
+   }
+}
+
+// L = fineMix + lowPass(broadMix - fineMix). By linearity only one field
+// needs filtering. first/count specify the output samples inside the halo.
+function fuseMultiscale( width, height, first, count, filter, correction, readSource )
+{
+   var fine = new Float64Array(count);
+   var difference = filter.halo ? new Float64Array(width*height) : null;
+   for ( var s = 0; s < 3; ++s )
+   {
+      var w = filter.fine[s], delta = difference ? filter.delta[s] : 0;
+      if ( w == 0 && delta == 0 ) continue;
+      var samples = readSource(s);
+      var shift = correction.shifts[s], scale = correction.scale;
+      if ( w != 0 )
+         for ( var i = 0; i < count; ++i )
+            fine[i] += w*((samples[first+i]+shift)*scale);
+      if ( delta != 0 )
+         for ( var i = 0; i < difference.length; ++i )
+            difference[i] += delta*((samples[i]+shift)*scale);
+   }
+   if ( difference )
+   {
+      var buffer = new Float64Array(difference.length);
+      for ( var radius of filter.radii )
+      {
+         blurFusionPass(difference,buffer,width,height,radius,true);
+         blurFusionPass(buffer,difference,width,height,radius,false);
+      }
+      for ( var i = 0; i < count; ++i ) fine[i] += difference[first+i];
+   }
+   return fine;
+}
+
 function mixReduced( cache )
 {
    var weights = weightsForCalculation();
@@ -842,10 +971,17 @@ function mixReduced( cache )
       for ( var s = 0; s < 3; ++s )
          if ( weights[s] > 0 && cache.minima[s]+correction.shifts[s] < 0 ) throw powerMeanRangeError(s);
    var n = cache.ww*cache.wh, out = new Float32Array(n), hist = new Uint32Array(HIST_BINS);
-   var combined = initializeMix(n);
-   for ( var s = 0; s < 3; ++s )
-      if ( weights[s] > 0 ) combineInto(combined,cache.data[s],weights[s],P.combination,correction.shifts[s],correction.scale,P.powerExponent);
-   finishMix(combined);
+   var combined;
+   if ( P.combination == MULTISCALE )
+      combined = fuseMultiscale(cache.ww,cache.wh,0,n,fusionFilter(fusionWeights(),cache.step),correction,
+         function(s){return cache.data[s];});
+   else
+   {
+      combined = initializeMix(n);
+      for ( var s = 0; s < 3; ++s )
+         if ( weights[s] > 0 ) combineInto(combined,cache.data[s],weights[s],P.combination,correction.shifts[s],correction.scale,P.powerExponent);
+      finishMix(combined);
+   }
    var low = 0, high = 0, minimum = Infinity, maximum = -Infinity;
    for ( var i = 0; i < n; ++i )
    {
@@ -892,13 +1028,15 @@ function transferMonoSTF(view, stf)
 
 function luminanceDataKey()
 {
-   return JSON.stringify([P.combination,activeWeights(),P.normalizeWeights,P.powerExponent,
+   var mix = P.combination == MULTISCALE ? [P.detailWeights,P.broadWeights,P.fusionScaleIndex] : activeWeights();
+   return JSON.stringify([P.combination,mix,P.normalizeWeights,P.powerExponent,
       P.alignHistogramFoot,P.histFloorTarget,P.separateFootTargets,P.footTargets]);
 }
 
 function luminanceRangeKey(weights,correction)
 {
-   return JSON.stringify([P.combination,weights,correction.shifts,correction.scale,P.powerExponent]);
+   var mix = P.combination == MULTISCALE ? [P.detailWeights,P.broadWeights,P.fusionScaleIndex] : weights;
+   return JSON.stringify([P.combination,mix,correction.shifts,correction.scale,P.powerExponent]);
 }
 
 function rememberLuminanceRange(cache,weights,correction,range)
@@ -917,6 +1055,16 @@ function luminancePreviewRange(cache,mix)
 {
    var weights=mix.weights,correction=mix.floorCorrection;
    var key=luminanceRangeKey(weights,correction);
+   if ( P.combination == MULTISCALE )
+   {
+      // A reduced image can lose detail or gain extrema at the transition.
+      // Use its measured range for interactive display, enlarged to include
+      // the native range if it is available from a previous full render.
+      for ( var entry of cache.rangeCache || [] )
+         if ( entry.key == key )
+            return {minimum:Math.min(mix.minimum,entry.range.minimum),maximum:Math.max(mix.maximum,entry.range.maximum)};
+      return {minimum:mix.minimum,maximum:mix.maximum};
+   }
    for(var entry of cache.rangeCache || [])if(entry.key==key)return entry.range;
    var nonlinearPower = isNonlinearPowerMean();
    var lower=P.combination==1?-Infinity:0,upper=P.combination==1?-Infinity:0;
@@ -1085,9 +1233,24 @@ function previewBitmap( cache, mix )
    finally { image.free(); }
 }
 
-function readMixedBlock( sources, weights, rect, count, correction )
+function readMixedBlock( sources, weights, rect, count, correction, fusion )
 {
    if ( correction == null ) correction = {shifts:[0,0,0],scale:1};
+   if ( fusion )
+   {
+      // Include the full support of every pass. Internal block boundaries
+      // never act as image edges for pixels kept in the result.
+      var top = Math.max(0,rect.y0-fusion.halo), bottom = Math.min(sources.height,rect.y1+fusion.halo);
+      var width = sources.width, height = bottom-top;
+      var padded = new Rect(0,top,width,bottom);
+      var buffer = new Float64Array(width*height);
+      return fuseMultiscale(width,height,(rect.y0-top)*width,count,fusion,correction,function(s){
+         sources.views[s].image.getSamples(buffer,padded,0);
+         for ( var i = 0; i < buffer.length; ++i )
+            if ( !isFinite(buffer[i]) ) throw new Error(tr("Pixel source non valide : ","Non-finite source pixel: ")+SOURCE_NAMES[s]);
+         return buffer;
+      });
+   }
    var out = initializeMix(count);
    var nonlinearPower = isNonlinearPowerMean();
    for ( var s = 0; s < 3; ++s )
@@ -1110,6 +1273,8 @@ function readMixedBlock( sources, weights, rect, count, correction )
 function fullRender( dialog )
 {
    var weights = weightsForCalculation(), sources = collectSources(weights);
+   var bands = P.combination == MULTISCALE ? fusionWeights() : null;
+   var fusion = bands ? fusionFilter(bands,1) : null;
    var correction = {shifts:[0,0,0],scale:1,guarded:false};
    // Re-read originals for export so the guard and percentile cannot be based
    // on stale minima. Cache preparation never calls mixReduced or fullRender.
@@ -1119,7 +1284,7 @@ function fullRender( dialog )
    for ( var y = 0; y < H; y += BLOCK_ROWS )
    {
       var bottom = Math.min(H,y+BLOCK_ROWS), rect = new Rect(0,y,W,bottom);
-      var samples = readMixedBlock(sources,weights,rect,W*(bottom-y),correction);
+      var samples = readMixedBlock(sources,weights,rect,W*(bottom-y),correction,fusion);
       for ( var i = 0; i < samples.length; ++i )
       {
          var value = samples[i];
@@ -1130,7 +1295,7 @@ function fullRender( dialog )
       CoreApplication.processEvents();
    }
    var transform = normalizationForExport(minimum,maximum);
-   var id = validId("SHO_Luminance_"+["Mean","Lighten","Screen","PowerMean"][P.combination]);
+   var id = validId("SHO_Luminance_"+["Mean","Lighten","Screen","PowerMean","Multiscale"][P.combination]);
    var window = new ImageWindow(W,H,1,32,true,false,id);
    if ( window == null || window.isNull ) throw new Error(tr("Création de l'image impossible.","Cannot create the image."));
    var view = window.mainView, completed = false;
@@ -1140,7 +1305,7 @@ function fullRender( dialog )
       for ( var y = 0; y < H; y += BLOCK_ROWS )
       {
          var bottom = Math.min(H,y+BLOCK_ROWS), rect = new Rect(0,y,W,bottom);
-         var raw = readMixedBlock(sources,weights,rect,W*(bottom-y),correction), out = new Float32Array(raw.length);
+         var raw = readMixedBlock(sources,weights,rect,W*(bottom-y),correction,fusion), out = new Float32Array(raw.length);
          for ( var i = 0; i < raw.length; ++i )
          {
             var value = Math.fround((raw[i]+transform.addition)*transform.scale);
@@ -1159,9 +1324,17 @@ function fullRender( dialog )
    console.writeln("SII="+P.ids[0]+" | Ha="+P.ids[1]+" | OIII="+P.ids[2]);
    var combination = combinationLabels()[P.combination];
    if ( P.combination == POWER_MEAN ) combination += format(" (p = %.1f)",P.powerExponent);
+   if ( bands ) combination += format(" (σ = %d px)",FUSION_SCALES[P.fusionScaleIndex]);
    console.writeln(combination+" | "+
       ["Linear sources", "Nonlinear sources"][P.sourceMode]);
-   console.writeln(format("SII %.8f | Ha %.8f | OIII %.8f",weights[0],weights[1],weights[2]));
+   var weightFormat = "SII %.8f | Ha %.8f | OIII %.8f";
+   if ( bands )
+   {
+      var labels = fusionBandLabels();
+      console.writeln(labels[0]+" | "+format(weightFormat,bands.fine[0],bands.fine[1],bands.fine[2]));
+      console.writeln(labels[1]+" | "+format(weightFormat,bands.broad[0],bands.broad[1],bands.broad[2]));
+   }
+   else console.writeln(format(weightFormat,weights[0],weights[1],weights[2]));
    if ( footCorrectionEnabled() )
    {
       console.writeln(P.separateFootTargets?tr("Pieds séparés AVANT combinaison","Separate feet BEFORE combination"):tr("Pied commun AVANT combinaison","Common foot BEFORE combination"));
@@ -1471,6 +1644,29 @@ constructor()
    var combinationRow=new HorizontalSizer; combinationRow.spacing=5;
    combinationRow.add(makeLabel(this.weightsGroup,tr("Combinaison :","Combination:"))); combinationRow.add(this.combinationCombo,100);
    weightsSizer.add(combinationRow);
+   this.fusionOptions = new Control(this.weightsGroup);
+   this.fusionBandCombo = makeCombo(this.fusionOptions,fusionBandLabels(),P.fusionBand,function(index){
+      if(self.updating || self.busy || P.combination!=MULTISCALE || index==P.fusionBand)return;
+      self.commitEdits();
+      P.fusionBand=index;
+      self.updateCombinationControls();
+   });
+   this.fusionBandCombo.toolTip = tr("Choisir la bande dont les trois poids sont affichés.","Choose the band whose three weights are displayed.");
+   this.fusionScaleCombo = makeCombo(this.fusionOptions,FUSION_SCALES.map(function(px){return px+" px";}),P.fusionScaleIndex,function(index){
+      if(self.updating || self.busy || P.combination!=MULTISCALE || index<0 || index==P.fusionScaleIndex)return;
+      P.fusionScaleIndex=index;
+      self.schedulePreview();
+   });
+   this.fusionScaleCombo.toolTip = tr(
+      "Écart-type (sigma) du lissage en pixels de l’image originale. En l’augmentant, les poids « Détails fins » agissent sur des structures plus larges.",
+      "Smoothing standard deviation (sigma) in original image pixels. Increasing it lets the fine-detail weights affect larger structures.");
+   var fusionRow = new HorizontalSizer; fusionRow.spacing=5;
+   fusionRow.add(makeLabel(this.fusionOptions,tr("Poids à régler :","Edit weights:")));
+   fusionRow.add(this.fusionBandCombo,100);
+   fusionRow.add(makeLabel(this.fusionOptions,tr("Transition :","Transition:")));
+   fusionRow.add(this.fusionScaleCombo);
+   this.fusionOptions.sizer=fusionRow;
+   weightsSizer.add(this.fusionOptions);
    this.weightControls = [];
    for ( let s = 0; s < 3; ++s )
    {
@@ -1805,7 +2001,7 @@ assignSourceCandidate(window,lines)
 {
    if(window==null||window.isNull)return 0;
    var label=sourceWindowLabel(window),image=window.mainView.image;
-   if(sourceIsAuxiliary(window)||/^SHO_Luminance_(Mean|Lighten|Screen|PowerMean)\d*$/.test(window.mainView.id))
+   if(sourceIsAuxiliary(window)||/^SHO_Luminance_(Mean|Lighten|Screen|PowerMean|Multiscale)\d*$/.test(window.mainView.id))
    {
       lines.push(label+tr(" : carte ou résultat ignoré."," : map or generated result skipped."));return 0;
    }
@@ -2014,6 +2210,8 @@ renderPreview()
       this.statusLabel.text+=format(tr(" — affichage remis à l'échelle : ajout %.5f, ×%.5f"," — display rescaled: addition %.5f, ×%.5f"),mix.displayTransform.addition,mix.displayTransform.scale);
    if(CACHE.step>1 && (P.combination==1 || P.combination==2 || isNonlinearPowerMean()))
       this.statusLabel.text+=tr(" — estimation sur sources réduites."," — estimate from reduced sources.");
+   if(CACHE.step>1 && P.combination==MULTISCALE)
+      this.statusLabel.text+=tr(" — les détails fins sont estimés sur les sources réduites."," — fine detail is estimated from reduced sources.");
 }
 
 refreshPreview()
@@ -2054,6 +2252,14 @@ updateFormula()
    this.presetCombo.currentItem=preset; this.presetButton.enabled=preset<presets.length;
    try
    {
+      if(P.combination==MULTISCALE)
+      {
+         var bands=fusionWeights(), labels=fusionBandLabels();
+         var shares="SII %.1f %% · Ha %.1f %% · OIII %.1f %%";
+         this.formulaLabel.text=labels[0]+" : "+format(shares,100*bands.fine[0],100*bands.fine[1],100*bands.fine[2])+"\n"+
+            labels[1]+" : "+format(shares,100*bands.broad[0],100*bands.broad[1],100*bands.broad[2]);
+         return;
+      }
       var w=weightsForCalculation();
       if(P.combination==1)this.formulaLabel.text=format("L = max(%.3f SII ; %.3f Ha ; %.3f OIII)",w[0],w[1],w[2]);
       else if(P.combination==2)this.formulaLabel.text=format("L = 1 − (1 − %.3f SII)(1 − %.3f Ha)(1 − %.3f OIII)",w[0],w[1],w[2]);
@@ -2081,15 +2287,19 @@ updateCombinationControls()
             tr("Poids de 0 à 300 %. Zéro exclut la source.","Weight from 0 to 300%. Zero excludes the source."));
       }
       this.normalizeCheck.enabled=P.combination==0;this.normalizeCheck.checked=P.normalizeWeights;
-      this.normalizeCheck.visible=P.combination!=POWER_MEAN;
+      this.normalizeCheck.visible=P.combination!=POWER_MEAN && P.combination!=MULTISCALE;
       this.powerExponentControl.visible=P.combination==POWER_MEAN;
       this.powerExponentControl.setValue(P.powerExponent);
+      this.fusionOptions.visible=P.combination==MULTISCALE;
+      this.fusionBandCombo.currentItem=P.fusionBand;
+      this.fusionScaleCombo.currentItem=P.fusionScaleIndex;
       this.combinationHelp.text=[
          tr("Poids relatifs ; désactiver la normalisation pour une somme directe.","Relative weights; disable normalization for a direct sum."),
          tr("Gains avant maximum. Aucune division par la somme des poids.","Gains before maximum. No division by the weight sum."),
          tr("Opacités indépendantes. Sources dans [0,1] ; aucun écrêtage des entrées.","Independent opacities. Sources in [0,1]; no input clipping."),
          tr("Poids relatifs normalisés. p = 1 : moyenne ; p = 2 : RMS. Plus p augmente, plus les valeurs fortes dominent.",
-            "Normalized relative weights. p = 1: mean; p = 2: RMS. Higher p gives brighter values more influence.")
+            "Normalized relative weights. p = 1: mean; p = 2: RMS. Higher p gives brighter values more influence."),
+         tr("Les poids de chaque bande sont normalisés.", "Weights are normalized within each band.")
       ][P.combination];
       this.presetCombo.clear();
       var labels=screen ? ["100 / 100 / 100", "50 / 100 / 50", "33.3 / 100 / 33.3", "0 / 100 / 100"] :

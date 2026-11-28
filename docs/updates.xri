@@ -4,25 +4,22 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.08-signed.zip" sha1="840ffe0a5d246923c624cad7bfdff63db06b3bde" type="script" releaseDate="20261127">
-         <title>SHORGB-AIP 1.08</title>
+      <package fileName="packages/SHORGB-AIP-1.15-signed.zip" sha1="85c0788f7bbc556cea78a52313771e40848d621f" type="script" releaseDate="20261128">
+         <title>SHORGB-AIP 1.15</title>
          <description>
-            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer, 18 coefficients from 0 to 3 with 0.01 steps, file loading and automatic source assignment. English/French interface.</p>
-            <p>New in 1.08: H-alpha RGB, H-alpha OIII RGB and Direct HOO presets.</p>
-            <p>Protected histogram-foot control in the main options; total RGB offsets with coarse and fine sliders (fine step 0.00001 on +/-0.01). Display-only STF target median and progressive RGB linking, attached to linear output without stretching its pixels. DATA histogram before STF, full-resolution output with common RGB range normalization.</p>
-            <p>Mixage six sources, gestion des fichiers, pied protege, offsets RGB grossiers/fins et STF d affichage. Les pixels restent lineaires en mode lineaire.</p>
+            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer with matrix presets, FORAXX SHO and HOO palettes, adjustable colors, output midtone gamma with neutral protection, and named personal presets. English/French interface.</p>
+            <p>Version 1.15 : palettes FORAXX, préréglages personnels, gamma de sortie en non-linéaire et choix du délai de l’aperçu automatique (0,10, 0,30 ou 0,50 s). Le bouton Actualiser réutilise les couches préparées en mode manuel.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
-      <package fileName="packages/SHOLuminance-AIP-1.01-signed.zip" sha1="8e2bf275a2a43bf3273f9b16cb49a0fcac16a46f" type="script" releaseDate="20261127">
-         <title>SHOLuminance-AIP 1.01</title>
+      <package fileName="packages/SHOLuminance-AIP-1.02-signed.zip" sha1="a1a661af5bdfe1d727d301aace944986a4566f27" type="script" releaseDate="20261128">
+         <title>SHOLuminance-AIP 1.02</title>
          <description>
-            <p>Synthetic monochrome luminance from SII/Ha/OIII: weighted Mean/Sum, Lighten/Maximum, Screen, and Power mean. English/French interface, common or separate protected source-foot targets, source/final DATA histogram overlays.</p>
-            <p>Version 1.01: weighted power mean with p from 1.0 to 8.0 in steps of 0.1, default p = 2.0 (RMS). Independent weights and live updates of the preview and final histogram.</p>
-            <p>Version 1.01 : moyenne puissance, exposant de 1,0 à 8,0 par pas de 0,1, avec 2,0 par défaut (RMS). Poids indépendants, aperçu et histogramme final interactifs.</p>
+            <p>Synthetic monochrome luminance from SII/Ha/OIII: Mean/Sum, Lighten, Screen, weighted Power mean and Multiscale fusion. Source/final DATA histogram overlays and protected common or separate source-foot targets. English/French interface.</p>
+            <p>Version 1.02 : fusion multiscale avec poids indépendants pour les détails fins et les grandes structures. Transition progressive de 2 à 64 px (16 px par défaut).</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-11-27T15:28:34.648Z" encoding="Base64">fQTLV4aRojYFLVXCytAfdXYA62A3qI26okdyVWrDuKqRNEjX+LGEGX6Ilt5VywrDUbg+lH23WC9kiH0qkqepCA==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-11-28T14:10:26.493Z" encoding="Base64">ajdct2VoYv05cIqOcMwlABVgLpuF75zVZaHQCJk/CBDcw6K9xxNwznL0YSMut5mN+cQtIobZ44UOANIOfyIfAQ==</Signature>

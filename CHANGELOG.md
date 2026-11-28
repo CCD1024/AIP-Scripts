@@ -1,5 +1,12 @@
 # Historique AIP-Scripts
 
+## SHORGB-AIP 1.15 et SHOLuminance-AIP 1.02 — 28 novembre 2026
+
+- SHORGB-AIP : palettes FORAXX SHO et HOO avec réglages de couleur, préréglages personnels et gamma des tons moyens en non-linéaire avec protection des neutres.
+- SHORGB-AIP : aperçu automatique à 0,10, 0,30 ou 0,50 s et bouton Actualiser en mode manuel, avec réutilisation des couches préparées.
+- SHOLuminance-AIP : fusion multiscale avec des poids indépendants pour les détails fins et les grandes structures. Transition de 2 à 64 px, à 16 px par défaut.
+- Variantes pour la mise à jour et l’installation manuelle signées séparément. Catalogue commun signé après la création des archives.
+
 ## SHORGB-AIP 1.08 — 27 novembre 2026
 
 - HαRGB conserve chaque canal RVB à 100 % et ajoute Ha au rouge à 30 %.

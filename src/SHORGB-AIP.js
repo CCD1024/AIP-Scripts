@@ -3,10 +3,10 @@
 #feature-id    SHORGB_AIP : CCD1024 > SHORGB-AIP
 #feature-icon  @script_icons_dir/AIP.svg
 #feature-info  Interactive six-source SII/Ha/OIII/R/G/B matrix mixer for PixInsight 1.9.4+. \
-   18 independent coefficients, live preview with display-only STF target median and progressive RGB linking, transferable to linear output, RGB/L histogram, clipping monitor, positive histogram-foot alignment, independent coarse and fine signed R/G/B offsets and full-resolution output. English/French interface.
+   Matrix presets and dynamic FORAXX SHO and HOO palettes with adjustable colors, output gamma with neutral protection, named presets and automatic or manual preview updates. English/French interface.
 
 /*
- * SHORGB-AIP 1.08
+ * SHORGB-AIP 1.15
  * Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8
  *
@@ -49,11 +49,12 @@
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
 
 var TITLE = "SHORGB-AIP";
-var VERSION = "1.08";
-// Preserve existing preferences and process-icon parameters after the rename.
+var VERSION = "1.15";
+// Keep the released preference and process-icon keys.
 var INSTANCE_KEY = "NB_RGB_Matrix_Mixer_configuration";
 var SETTINGS_KEY = "NB_RGB_Matrix_Mixer/settings_v02";
 var LANGUAGE_KEY = "SHORGB-AIP/language";
+var PERSONAL_PRESETS_KEY = "SHORGB-AIP/personal-presets";
 
 var SOURCE_NAMES = [ "SII", "Ha", "OIII", "R", "G", "B" ];
 var OUTPUT_NAMES = [ "R", "G", "B" ];
@@ -62,6 +63,9 @@ var BLOCK_ROWS = 128;
 var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
 var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
 var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ]; // Migrate older display levels.
+var MIDTONES_GAMMA_MIN_TICK = 80;
+var MIDTONES_GAMMA_MAX_TICK = 125;
+var PREVIEW_UPDATE_DELAYS = [ 0.10, 0.30, 0.50 ];
 
 var PRESET_MATRICES = [
    [ [1,0,0,0,0,0], [0,1,0,0,0,0], [0,0,1,0,0,0] ], // SHO
@@ -72,9 +76,50 @@ var PRESET_MATRICES = [
    [ [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0] ], // Zero
    [ [0,0.3,0,1,0,0], [0,0,0,0,1,0], [0,0,0,0,0,1] ], // HaRGB
    [ [0,0.3,0,1,0,0], [0,0,0.25,0,1,0], [0,0,0.25,0,0,1] ], // Ha-OIII-RGB
-   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [0,0,1,0,0,0] ] // Direct HOO
+   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [0,0,1,0,0,0] ], // Direct HOO
+   [ [0,1,0,0,0,0], [1,0,0,0,0,0], [0,0,1,0,0,0] ], // HSO
+   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [1,0,0,0,0,0] ] // HOS
 ];
-var PRESET_CUSTOM = PRESET_MATRICES.length;
+var DYNAMIC_PALETTES = [
+   { id: "foraxx-sho", french: "FORAXX SHO", english: "FORAXX SHO",
+     used: [true,true,true,false,false,false] },
+   { id: "dynamic-hoo", french: "FORAXX HOO", english: "FORAXX HOO",
+     used: [false,true,true,false,false,false] }
+];
+var FORAXX_RAW = { yellow:0, hue:0, saturation:0, blueCyan:0, blueCyanHue:0 };
+var FORAXX_ADJUSTMENTS = [
+   { key:"yellow", limit:100, fr:"Jaune Ha (%) :", en:"Ha yellow (%):",
+     helpFr:"Augmente ou réduit la part de jaune dans les zones dominées par Ha.",
+     helpEn:"Adds or reduces yellow in Ha-dominant regions." },
+   { key:"hue", limit:30, fr:"Teinte chaude (°) :", en:"Warm hue (°):",
+     helpFr:"Valeur positive : déplace les tons chauds vers l’or. Valeur négative : vers le rouge.",
+     helpEn:"Positive values move warm colors toward gold. Negative values move them toward red." },
+   { key:"saturation", limit:100, fr:"Saturation (%) :", en:"Saturation (%):",
+     helpFr:"Règle l’intensité des couleurs en préservant les pixels neutres et leur valeur maximale.",
+     helpEn:"Adjusts color intensity while preserving neutral pixels and their maximum channel value." },
+   { key:"blueCyan", limit:100, fr:"Bleu / cyan (%) :", en:"Blue / cyan (%):",
+     helpFr:"Renforce ou atténue la saturation du bleu et du cyan. Les teintes chaudes sont préservées.",
+     helpEn:"Increases or reduces blue and cyan saturation. Warm hues are preserved." },
+   { key:"blueCyanHue", limit:100, fr:"Teinte cyan ↔ bleu (%) :", en:"Cyan ↔ blue hue (%):",
+     helpFr:"Valeurs négatives vers le cyan, positives vers le bleu. Agit sur la teinte des couleurs froides.",
+     helpEn:"Negative values move cool hues toward cyan; positive values move them toward blue." }
+];
+var FIRST_DYNAMIC_PRESET = PRESET_MATRICES.length;
+var PRESET_CUSTOM = FIRST_DYNAMIC_PRESET + DYNAMIC_PALETTES.length;
+
+function dynamicPaletteById( id )
+{
+   for ( var i = 0; i < DYNAMIC_PALETTES.length; ++i )
+      if ( DYNAMIC_PALETTES[i].id == id ) return DYNAMIC_PALETTES[i];
+   return null;
+}
+
+function requireNonlinearPaletteMode()
+{
+   if ( P.mode != 1 )
+      throw new Error(tr("Choisir Données → Non-linéaire et fournir des couches déjà étirées.",
+                         "Select Data → Nonlinear and supply already stretched channels."));
+}
 
 function presetIndexForMatrix( matrix )
 {
@@ -102,7 +147,12 @@ var DEFAULTS = {
       [ 0, 1, 0, 0, 0, 0 ],
       [ 0, 0, 1, 0, 0, 0 ]
    ],
-   mode: 0,                 // 0 linear, 1 non-linear (informational)
+   mode: 0,                 // 0 linear, 1 non-linear
+   dynamicPalette: "",      // Empty selects the matrix; retain its weights in either mode.
+   foraxxFinishes: {
+      "foraxx-sho": { yellow:15, hue:8, saturation:15, blueCyan:0, blueCyanHue:0 },
+      "dynamic-hoo": { yellow:30, hue:8, saturation:15, blueCyan:0, blueCyanHue:0 }
+   },
    backgroundNormalization: false, // Positive histogram-foot alignment (legacy setting name)
    histFloorTarget: 0.01, // 0..0.5, step 0.01
    offsetsCoarse: [ 0.000, 0.000, 0.000 ], // R, G, B: +/-0.2, step 0.001
@@ -110,7 +160,10 @@ var DEFAULTS = {
    linearDisplayMode: 0, // 0 display-only STF, 2 linear raw
    stfTargetMedian: 0.25,
    stfLink: 100,          // 0 independent channels, 100 pooled RGB statistics
+   midtonesGamma: { linked:true, common:1, channels:null, neutralProtection:0 },
    displayGamma: 0.35,
+   previewAuto: true,
+   previewDelay: 0.50,
    previewSizeIndex: 1,
    histMode: 0,             // 0 RGB, 1 R, 2 G, 3 B, 4 L
    histScale: 1,            // 0 linear, 1 logarithm, 2 square root, 3 square
@@ -120,6 +173,11 @@ var DEFAULTS = {
 
 var P = null;
 var CACHE = null;
+
+function previewUpdateItem()
+{
+   return P.previewAuto ? PREVIEW_UPDATE_DELAYS.indexOf(P.previewDelay) : PREVIEW_UPDATE_DELAYS.length;
+}
 
 // FR/EN selector follows the interface pattern shown in Badassium238
 // (Jacques Pouyaud); all image-processing operations remain those of SHORGB-AIP.
@@ -132,7 +190,7 @@ function preferredLanguage()
 {
    try
    {
-      var language = Settings.read( LANGUAGE_KEY, DataType.String );
+      var language = Settings.read(LANGUAGE_KEY,DataType.String);
       if ( language == "fr" || language == "en" ) return language;
    }
    catch ( e ) {}
@@ -162,6 +220,71 @@ function safeNumber( x, d )
 function coefficientValue( value )
 {
    return Math.round(clamp(safeNumber(value,0),0,3)*100)/100;
+}
+
+function midtonesGammaValue( value, fallback )
+{
+   return clamp(Math.round(safeNumber(value,fallback)*100),MIDTONES_GAMMA_MIN_TICK,MIDTONES_GAMMA_MAX_TICK)/100;
+}
+
+function neutralProtectionValue( value )
+{
+   return clamp(Math.round(safeNumber(value,0)),0,100);
+}
+
+function restoreMidtonesGamma( saved )
+{
+   if ( !saved || typeof saved != "object" ) return;
+   var common = midtonesGammaValue(saved.common,1);
+   P.midtonesGamma = {
+      linked: saved.linked !== false,
+      common: common,
+      channels: Array.isArray(saved.channels) && saved.channels.length == 3 ?
+         saved.channels.map(function(gamma) { return midtonesGammaValue(gamma,common); }) : null,
+      neutralProtection: neutralProtectionValue(saved.neutralProtection)
+   };
+}
+
+function independentMidtonesGamma()
+{
+   var gamma = P.midtonesGamma;
+   return gamma.channels || [gamma.common,gamma.common,gamma.common];
+}
+
+function activeMidtonesGammaExponents()
+{
+   if ( P.mode != 1 ) return null;
+   var gamma = P.midtonesGamma;
+   var values = gamma.linked ? [gamma.common,gamma.common,gamma.common] : independentMidtonesGamma();
+   return values.every(function(value) { return value == 1; }) ? null :
+      values.map(function(value) { return 1/value; });
+}
+
+function activeNeutralProtection( exponents )
+{
+   return exponents && (exponents[0] != exponents[1] || exponents[1] != exponents[2]) ?
+      P.midtonesGamma.neutralProtection/100 : 0;
+}
+
+function foraxxAdjustmentValue( setting, value, fallback )
+{
+   return clamp(Math.round(safeNumber(value,fallback)),-setting.limit,setting.limit);
+}
+
+function restoreForaxxFinishes( saved )
+{
+   for ( var palette of DYNAMIC_PALETTES )
+   {
+      var stored = saved.foraxxFinishes && saved.foraxxFinishes[palette.id];
+      var finish = P.foraxxFinishes[palette.id];
+      if ( stored )
+         for ( var setting of FORAXX_ADJUSTMENTS )
+            finish[setting.key] = foraxxAdjustmentValue(setting,stored[setting.key],finish[setting.key]);
+   }
+   // Carry over a custom test2 HOO look without adding a new hue/saturation shift.
+   var oldYellow = foraxxAdjustmentValue(FORAXX_ADJUSTMENTS[0],saved.hooYellow,0);
+   if ( oldYellow != 0 && !(saved.foraxxFinishes && saved.foraxxFinishes["dynamic-hoo"]) )
+      P.foraxxFinishes["dynamic-hoo"] = Object.assign({},FORAXX_RAW,{yellow:oldYellow});
 }
 
 function roundedOffset( value, limit, precision )
@@ -228,6 +351,54 @@ function showError( parent, msg )
    ( new MessageBox( "<p>" + msg + "</p>", TITLE, StdIcon.Error, StdButton.Ok ) ).execute();
 }
 
+function restoreMixSettings( o )
+{
+   if ( o.weights && o.weights.length == 3 )
+   {
+      var ok = true;
+      for ( var r = 0; r < 3; ++r )
+         ok = ok && o.weights[r] && o.weights[r].length == 6;
+      if ( ok )
+      {
+         P.weights = [ [], [], [] ];
+         for ( var r = 0; r < 3; ++r )
+            for ( var c = 0; c < 6; ++c )
+               P.weights[r][c] = coefficientValue(safeNumber(o.weights[r][c],DEFAULTS.weights[r][c]));
+      }
+   }
+   P.mode = clamp(Math.round(safeNumber(o.mode,P.mode)),0,1);
+   P.dynamicPalette = P.mode == 1 && dynamicPaletteById(o.dynamicPalette) != null ? o.dynamicPalette : "";
+   restoreForaxxFinishes(o);
+   P.backgroundNormalization =
+      ( o.backgroundNormalization === undefined ) ?
+         P.backgroundNormalization :
+         !!o.backgroundNormalization;
+   P.histFloorTarget = histogramFootValue( safeNumber(o.histFloorTarget,P.histFloorTarget) );
+   var hasCoarse = Array.isArray( o.offsetsCoarse ) && o.offsetsCoarse.length == 3;
+   var hasFine = Array.isArray( o.offsetsFine ) && o.offsetsFine.length == 3;
+   var hasOffsets = Array.isArray( o.offsets ) && o.offsets.length == 3;
+   var oldOffset = clamp( safeNumber( o.rgbOffset, 0 ), 0, 0.1 );
+   for ( var c = 0; c < 3; ++c )
+   {
+      if ( hasCoarse || hasFine )
+      {
+         var pair = savedOffsetPair(hasCoarse ? o.offsetsCoarse[c] : 0,
+                                    hasFine ? o.offsetsFine[c] : 0);
+         P.offsetsCoarse[c] = pair[0];
+         P.offsetsFine[c] = pair[1];
+      }
+      else
+      {
+         // Migrate earlier per-channel or common offsets, preserving the total
+         // wherever the new combined range [-0.21,+0.21] permits it.
+         var total = roundedOffset( hasOffsets ? o.offsets[c] : oldOffset, 0.21, 5 );
+         P.offsetsCoarse[c] = roundedOffset( total, 0.2, 3 );
+         P.offsetsFine[c] = roundedOffset( total - P.offsetsCoarse[c], 0.01, 5 );
+      }
+   }
+   restoreMidtonesGamma(o.midtonesGamma);
+}
+
 function loadSettings()
 {
    P = cloneDefaults();
@@ -245,53 +416,15 @@ function loadSettings()
       P.showAdvanced = !!o.showAdvanced;
       if ( o.ids && o.ids.length == 6 )
          P.ids = o.ids.slice( 0 );
-      if ( o.weights && o.weights.length == 3 )
-      {
-         var ok = true;
-         for ( var r = 0; r < 3; ++r )
-            ok = ok && o.weights[r] && o.weights[r].length == 6;
-         if ( ok )
-         {
-            P.weights = [ [], [], [] ];
-            for ( var r = 0; r < 3; ++r )
-               for ( var c = 0; c < 6; ++c )
-                  P.weights[r][c] = coefficientValue(safeNumber(o.weights[r][c],DEFAULTS.weights[r][c]));
-         }
-      }
-      P.mode = Math.round( safeNumber( o.mode, P.mode ) );
-      P.backgroundNormalization =
-         ( o.backgroundNormalization === undefined ) ?
-            P.backgroundNormalization :
-            !!o.backgroundNormalization;
-      P.histFloorTarget = histogramFootValue( safeNumber(o.histFloorTarget,P.histFloorTarget) );
-      var hasCoarse = Array.isArray( o.offsetsCoarse ) && o.offsetsCoarse.length == 3;
-      var hasFine = Array.isArray( o.offsetsFine ) && o.offsetsFine.length == 3;
-      var hasOffsets = Array.isArray( o.offsets ) && o.offsets.length == 3;
-      var oldOffset = clamp( safeNumber( o.rgbOffset, 0 ), 0, 0.1 );
-      for ( var c = 0; c < 3; ++c )
-      {
-         if ( hasCoarse || hasFine )
-         {
-            var pair = savedOffsetPair(hasCoarse ? o.offsetsCoarse[c] : 0,
-                                       hasFine ? o.offsetsFine[c] : 0);
-            P.offsetsCoarse[c] = pair[0];
-            P.offsetsFine[c] = pair[1];
-         }
-         else
-         {
-            // Migrate earlier per-channel or common offsets, preserving the total
-            // wherever the new combined range [-0.21,+0.21] permits it.
-            var total = roundedOffset( hasOffsets ? o.offsets[c] : oldOffset, 0.21, 5 );
-            P.offsetsCoarse[c] = roundedOffset( total, 0.2, 3 );
-            P.offsetsFine[c] = roundedOffset( total - P.offsetsCoarse[c], 0.01, 5 );
-         }
-      }
+      restoreMixSettings(o);
       // Legacy output-clipping choices are ignored; export normalization is automatic.
       var display = restoredDisplaySettings(o);
       P.linearDisplayMode = display.mode;
       P.stfTargetMedian = display.target;
       P.stfLink = display.link;
       P.displayGamma = clamp( safeNumber( o.displayGamma, P.displayGamma ), 0.10, 1.00 );
+      P.previewAuto = o.previewAuto !== false;
+      if ( PREVIEW_UPDATE_DELAYS.indexOf(o.previewDelay) >= 0 ) P.previewDelay = o.previewDelay;
       P.previewSizeIndex = clamp( Math.round( safeNumber( o.previewSizeIndex, P.previewSizeIndex ) ), 0, PREVIEW_SIZES.length - 1 );
       P.histMode = clamp( Math.round( safeNumber( o.histMode, P.histMode ) ), 0, 4 );
       P.histScale = clamp( Math.round( safeNumber( o.histScale, P.histScale ) ), 0, 3 );
@@ -320,6 +453,104 @@ function saveSettings()
 function exportInstanceParameters()
 {
    Parameters.set( INSTANCE_KEY, JSON.stringify( P ) );
+}
+
+function personalPresetName( value )
+{
+   if ( typeof value != "string" ) return "";
+   var name = value.trim().normalize("NFC");
+   return name.length > 0 && name.length <= 64 && !/[\x00-\x1f\x7f]/.test(name) ? name : "";
+}
+
+function readPersonalPresets()
+{
+   var stored = Settings.read(PERSONAL_PRESETS_KEY,DataType.String);
+   if ( !stored ) return [];
+   var presets = JSON.parse(stored);
+   if ( !Array.isArray(presets) || presets.some(function(preset)
+   {
+      return !preset || !personalPresetName(preset.name) || !preset.settings ||
+         !Array.isArray(preset.settings.weights) || preset.settings.weights.length != 3 ||
+         preset.settings.weights.some(function(row) { return !Array.isArray(row) || row.length != 6; });
+   }) )
+      throw new Error(tr("Impossible de lire les préréglages personnels.","Cannot read personal presets."));
+   return presets;
+}
+
+function personalPresetIndex( presets, name )
+{
+   var key = personalPresetName(name).toLowerCase();
+   return presets.findIndex(function(preset) { return personalPresetName(preset.name).toLowerCase() == key; });
+}
+
+function capturePersonalPreset()
+{
+   var finishes = {};
+   if ( P.dynamicPalette != "" )
+      finishes[P.dynamicPalette] = Object.assign({},P.foraxxFinishes[P.dynamicPalette]);
+   return {
+      mode: P.mode,
+      weights: matrixForCalculation(),
+      dynamicPalette: P.dynamicPalette,
+      foraxxFinishes: finishes,
+      backgroundNormalization: P.backgroundNormalization,
+      histFloorTarget: P.histFloorTarget,
+      offsetsCoarse: P.offsetsCoarse.slice(),
+      offsetsFine: P.offsetsFine.slice(),
+      midtonesGamma: JSON.parse(JSON.stringify(P.midtonesGamma))
+   };
+}
+
+function writePersonalPreset( name, replace )
+{
+   name = personalPresetName(name);
+   if ( !name )
+      throw new Error(tr("Entrer un nom de 1 à 64 caractères.","Enter a name of 1 to 64 characters."));
+   var presets = readPersonalPresets(), index = personalPresetIndex(presets,name);
+   if ( index >= 0 && !replace )
+      throw new Error(tr("Ce nom est déjà utilisé.","This name is already in use."));
+   var item = {name:name,settings:capturePersonalPreset()};
+   if ( index < 0 ) presets.push(item); else presets[index] = item;
+   if ( Settings.write(PERSONAL_PRESETS_KEY,DataType.String,JSON.stringify(presets)) === false )
+      throw new Error(tr("Échec de l’enregistrement du préréglage.","Could not save the preset."));
+   return presets;
+}
+
+function askPersonalPresetName( initial )
+{
+   var dialog = new Dialog;
+   dialog.windowTitle = tr("Enregistrer un préréglage","Save a preset");
+   var label = new Label(dialog);
+   label.text = tr("Nom du préréglage","Preset name");
+   var edit = new Edit(dialog);
+   edit.text = initial;
+   edit.setScaledMinWidth(300);
+   var save = new PushButton(dialog);
+   save.text = tr("Enregistrer","Save");
+   save.defaultButton = true;
+   var cancel = new PushButton(dialog);
+   cancel.text = tr("Annuler","Cancel");
+   var name = "";
+   save.onClick = function()
+   {
+      name = personalPresetName(edit.text);
+      if ( name ) dialog.ok();
+      else label.text = tr("Entrer un nom de 1 à 64 caractères.","Enter a name of 1 to 64 characters.");
+   };
+   cancel.onClick = function() { dialog.cancel(); };
+   var buttons = new HorizontalSizer;
+   buttons.spacing = 6;
+   buttons.addStretch();
+   buttons.add(save);
+   buttons.add(cancel);
+   dialog.sizer = new VerticalSizer;
+   dialog.sizer.margin = 10;
+   dialog.sizer.spacing = 8;
+   dialog.sizer.add(label);
+   dialog.sizer.add(edit);
+   dialog.sizer.add(buttons);
+   edit.hasFocus = true;
+   return dialog.execute() ? name : "";
 }
 
 function sourceChannel( sourceIndex, image )
@@ -351,7 +582,7 @@ function sourceNeeded( sourceIndex, matrix )
    return false;
 }
 
-function collectSources( matrix, requireNB )
+function collectSources( matrix, palette )
 {
    var views = new Array( 6 );
    var channels = new Array( 6 );
@@ -359,8 +590,8 @@ function collectSources( matrix, requireNB )
 
    for ( var s = 0; s < 6; ++s )
    {
-      var required = requireNB ? ( s < 3 ) : sourceNeeded( s, matrix );
-      var v = findView( P.ids[s] );
+      var required = palette ? palette.used[s] : sourceNeeded(s,matrix);
+      var v = palette && !required ? null : findView(P.ids[s]);
       if ( v == null )
       {
          if ( required )
@@ -449,8 +680,11 @@ function blockAverageView( view, channel, step, ww, wh, statistics )
 
 function buildPreviewCache( dialog, force, matrix )
 {
+   // An explicit matrix is used by Auto SHO even while a dynamic palette is active.
+   var palette = matrix == null ? dynamicPaletteById(P.dynamicPalette) : null;
+   if ( palette ) requireNonlinearPaletteMode();
    var m = matrix == null ? matrixForCalculation() : matrix;
-   var src = collectSources( m, false );
+   var src = collectSources(m,palette);
 
    var maxDim = PREVIEW_SIZES[P.previewSizeIndex];
    var key = cacheKey( src, maxDim );
@@ -651,8 +885,192 @@ function zeroHist4()
             new Uint32Array( HIST_BINS ), new Uint32Array( HIST_BINS ) ];
 }
 
+function validateDynamicRange( minimum, maximum, source )
+{
+   if ( !(minimum >= 0 && maximum <= 1) )
+      throw new Error(SOURCE_NAMES[source] +
+         tr(" : la palette dynamique exige des pixels finis dans [0,1]. Préparer la couche étirée avant le mélange.",
+            ": dynamic palettes require finite samples in [0,1]. Prepare the stretched channel before mixing."));
+}
+
+function foraxxHSVComponent( offset, hue, value, chroma )
+{
+   var k = (offset+hue)%6;
+   return value-chroma*clamp01(Math.min(k,4-k));
+}
+
+function adjustForaxxChroma( chroma, value, strength )
+{
+   return strength > 0 ? chroma + strength*chroma*(1-chroma/value) : chroma*(1+strength);
+}
+
+// A warm-hue shift and smooth HSV saturation change. Preserve the value of
+// the brightest channel and keep achromatic pixels on the neutral axis.
+function writeForaxxColor( out, index, red, green, blue, hueShift, saturation, blueCyan, blueCyanHue )
+{
+   var value = Math.max(red,green,blue), chroma = value-Math.min(red,green,blue);
+   if ( chroma > 0 )
+   {
+      var hue;
+      if ( value == red ) hue = (green-blue)/chroma;
+      else if ( value == green ) hue = 2+(blue-red)/chroma;
+      else hue = 4+(red-green)/chroma;
+
+      var warm = clamp01(1-Math.abs(hue-0.4)/0.6);
+      var rotation = hueShift*warm*warm*(3-2*warm);
+      if ( rotation > 0 ) hue += Math.min(rotation,1-hue);
+      else if ( rotation < 0 ) hue += Math.max(rotation,-Math.max(0,hue));
+      if ( hue < 0 ) hue += 6;
+
+      var coolSaturation = 0;
+      var coolHueShift = 0;
+      if ( blueCyan != 0 || blueCyanHue != 0 )
+      {
+         // Hue is measured in 60° sectors. Fade in from 150° to cyan and
+         // fade out from blue to 270°, keeping the neighboring hues smooth.
+         var cool = clamp01(2*Math.min(hue-2.5,4.5-hue));
+         var weight = cool*cool*(3-2*cool);
+         coolSaturation = blueCyan*cool*cool*(3-2*cool);
+         var targetHue = blueCyanHue > 0 ? 4 : 3;
+         coolHueShift = Math.abs(blueCyanHue)*weight*(targetHue-hue);
+         hue += coolHueShift;
+      }
+      if ( hueShift != 0 || saturation != 0 || coolSaturation != 0 || coolHueShift != 0 )
+      {
+         chroma = adjustForaxxChroma(chroma,value,saturation);
+         if ( coolSaturation != 0 ) chroma = adjustForaxxChroma(chroma,value,coolSaturation);
+         red = foraxxHSVComponent(5,hue,value,chroma);
+         green = foraxxHSVComponent(3,hue,value,chroma);
+         blue = foraxxHSVComponent(1,hue,value,chroma);
+      }
+   }
+   out[0][index] = red;
+   out[1][index] = green;
+   out[2][index] = blue;
+}
+
+// Original per-pixel recipes by Ludo (ForaxX), The Coldest Nights:
+// https://thecoldestnights.com/2020/06/pixinsight-dynamic-narrowband-combinations-with-pixelmath/
+// Independently implemented here from the published equations.
+function dynamicRGB( inputs, palette, count, validateSamples, finish )
+{
+   if ( validateSamples )
+      for ( var source = 0; source < 3; ++source )
+         if ( palette.used[source] )
+            for ( var i = 0; i < count; ++i )
+            {
+               var sample = inputs[source][i];
+               if ( !(sample >= 0 && sample <= 1) )
+                  validateDynamicRange(sample,sample,source);
+            }
+
+   var out = [new Float32Array(count),new Float32Array(count),new Float32Array(count)];
+   var sulfur = inputs[0], hydrogen = inputs[1], oxygen = inputs[2];
+   var yellow = finish.yellow/100, hueShift = finish.hue/60, saturation = finish.saturation/100;
+   var blueCyan = finish.blueCyan/100;
+   var blueCyanHue = finish.blueCyanHue/100;
+   var adjustColor = hueShift != 0 || saturation != 0 || blueCyan != 0 || blueCyanHue != 0;
+   for ( var i = 0; i < count; ++i )
+   {
+      var h = hydrogen[i], o = oxygen[i], product = h*o;
+      var greenWeight = Math.pow(product,1-product);
+      var red = h;
+      if ( palette.used[0] )
+      {
+         var redWeight = Math.pow(o,1-o);
+         red = redWeight*sulfur[i] + (1-redWeight)*h;
+      }
+      var green = greenWeight*h + (1-greenWeight)*o;
+      // Move green toward the red channel for yellow, or back toward OIII.
+      // Use Ha-dominant pixels where the red output also exceeds blue.
+      if ( yellow != 0 && h > o && red > o )
+      {
+         var target = yellow > 0 ? red : o;
+         green += Math.abs(yellow)*(1-o/h)*(target-green);
+      }
+      if ( adjustColor )
+         writeForaxxColor(out,i,red,green,o,hueShift,saturation,blueCyan,blueCyanHue);
+      else
+      {
+         out[0][i] = red;
+         out[1][i] = green;
+         out[2][i] = o;
+      }
+   }
+   return out;
+}
+
+function accumulateRGBHistogram( out, hist, count )
+{
+   for ( var i = 0; i < count; ++i )
+   {
+      var r = out[0][i], g = out[1][i], b = out[2][i];
+      ++hist[0][Math.round(r*(HIST_BINS-1))];
+      ++hist[1][Math.round(g*(HIST_BINS-1))];
+      ++hist[2][Math.round(b*(HIST_BINS-1))];
+      var luminance = 0.2126*r + 0.7152*g + 0.0722*b;
+      ++hist[3][Math.round(clamp01(luminance)*(HIST_BINS-1))];
+   }
+}
+
+// Gamma grades the normalized output. The endpoints of [0,1] are fixed.
+// Share this stage between the preview DATA and the full-resolution export.
+function applyMidtonesGamma( out, count, exponents, protection )
+{
+   if ( exponents == null ) return;
+   if ( protection > 0 )
+   {
+      var common = (exponents[0]+exponents[1]+exponents[2])/3;
+      var red = out[0], green = out[1], blue = out[2];
+      for ( var i = 0; i < count; ++i )
+      {
+         var r = red[i], g = green[i], b = blue[i];
+         var maximum = Math.max(r,g,b);
+         if ( maximum == 0 ) continue;
+         var saturation = (maximum-Math.min(r,g,b))/maximum;
+         // Smooth falloff from grays to fully independent gamma at 20% saturation.
+         var neutral = 1-clamp01(saturation/0.20);
+         var weight = protection*neutral*neutral*(3-2*neutral);
+         red[i] = Math.pow(r,(1-weight)*exponents[0]+weight*common);
+         green[i] = Math.pow(g,(1-weight)*exponents[1]+weight*common);
+         blue[i] = Math.pow(b,(1-weight)*exponents[2]+weight*common);
+      }
+      return;
+   }
+   for ( var channel = 0; channel < 3; ++channel )
+   {
+      var exponent = exponents[channel];
+      if ( exponent == 1 ) continue;
+      var samples = out[channel];
+      for ( var i = 0; i < count; ++i ) samples[i] = Math.pow(samples[i],exponent);
+   }
+}
+
+function mixDynamicPreview( cache, palette )
+{
+   requireNonlinearPaletteMode();
+   for ( var source = 0; source < 3; ++source )
+      if ( palette.used[source] )
+      {
+         if ( !cache.present[source] )
+            throw new Error(tr("Source manquante : ","Missing source: ") + SOURCE_NAMES[source]);
+         validateDynamicRange(cache.minima[source],cache.maxima[source],source);
+      }
+   // The same recipe runs on the preview block means, and on the original
+   // pixels at export. A reduced preview is therefore an estimate.
+   var n = cache.ww*cache.wh;
+   var out = dynamicRGB(cache.data,palette,n,false,P.foraxxFinishes[palette.id]), hist = zeroHist4();
+   var gamma = activeMidtonesGammaExponents();
+   applyMidtonesGamma(out,n,gamma,activeNeutralProtection(gamma));
+   accumulateRGBHistogram(out,hist,n);
+   return {out:out,hist:hist,n:n,low:[0,0,0],high:[0,0,0],
+           transform:normalizationForExport(0,1)};
+}
+
 function mixReduced( cache, dialog )
 {
+   var palette = dynamicPaletteById(P.dynamicPalette);
+   if ( palette ) return mixDynamicPreview(cache,palette);
    var matrix = matrixForCalculation(), offsets = effectiveOffsets();
    for ( var source = 0; source < 6; ++source )
       if ( sourceNeeded(source,matrix) && !cache.present[source] )
@@ -667,7 +1085,6 @@ function mixReduced( cache, dialog )
    var transform = normalizationForExport(range.minimum,range.maximum);
    var n = cache.ww*cache.wh;
    var out = [new Float32Array(n),new Float32Array(n),new Float32Array(n)];
-   var hist = zeroHist4(), low = [0,0,0], high = [0,0,0];
    for ( var i = 0; i < n; ++i )
    {
       for ( var channel = 0; channel < 3; ++channel )
@@ -676,16 +1093,14 @@ function mixReduced( cache, dialog )
          for ( var source = 0; source < 6; ++source )
             if ( matrix[channel][source] != 0 ) value += matrix[channel][source]*cache.data[source][i];
          value = value + correction.shifts[channel] + offsets[channel];
-         var stored = normalizedOutputSample(value,transform,true);
-         out[channel][i] = stored;
-         if ( stored < 0 ) ++low[channel];
-         if ( stored > 1 ) ++high[channel];
-         ++hist[channel][Math.round(stored*(HIST_BINS-1))];
+         out[channel][i] = normalizedOutputSample(value,transform,true);
       }
-      var luminance = 0.2126*out[0][i] + 0.7152*out[1][i] + 0.0722*out[2][i];
-      ++hist[3][Math.round(clamp01(luminance)*(HIST_BINS-1))];
    }
-   return { out: out, hist: hist, low: low, high: high, n: n,
+   var hist = zeroHist4();
+   var gamma = activeMidtonesGammaExponents();
+   applyMidtonesGamma(out,n,gamma,activeNeutralProtection(gamma));
+   accumulateRGBHistogram(out,hist,n);
+   return { out: out, hist: hist, low: [0,0,0], high: [0,0,0], n: n,
             floorCorrection: correction, offsets: offsets.slice(0),
             transform: transform, range: range };
 }
@@ -828,7 +1243,10 @@ function displaySTFParameters( mix )
 
 function previewDataKey()
 {
-   return JSON.stringify([P.weights,P.backgroundNormalization,P.histFloorTarget,P.offsetsCoarse,P.offsetsFine]);
+   var gamma = activeMidtonesGammaExponents();
+   var protection = activeNeutralProtection(gamma);
+   if ( P.dynamicPalette != "" ) return JSON.stringify([P.dynamicPalette,P.foraxxFinishes[P.dynamicPalette],gamma,protection]);
+   return JSON.stringify([P.weights,P.backgroundNormalization,P.histFloorTarget,P.offsetsCoarse,P.offsetsFine,gamma,protection]);
 }
 
 // ScreenTransferFunction is a display process. It never transforms pixels.
@@ -981,7 +1399,7 @@ function previewMixedRanges( cache, matrix, dialog )
    {
       // Blended sources can peak at different pixels: summing their individual
       // maxima would give an incorrect scale. Scan the actual weighted mixture.
-      var sources = collectSources(matrix,false);
+      var sources = collectSources(matrix,null);
       if ( cache.key != cacheKey(sources,PREVIEW_SIZES[P.previewSizeIndex]) )
          throw new Error(tr("Les sources ont changé. Préparer/rafraîchir le preview.","Sources have changed. Prepare/refresh the preview."));
       var wasEnabled = dialog ? dialog.enabled : false;
@@ -1068,7 +1486,7 @@ constructor( parent )
    this.scale = P.histScale;
    this.zoom = HIST_ZOOMS[P.histZoomIndex];
    this.start = P.histStart;
-   this.setMinSize( this.logicalPixelsToPhysical( 390 ), this.logicalPixelsToPhysical( 170 ) );
+   this.setMinSize( this.logicalPixelsToPhysical( 390 ), this.logicalPixelsToPhysical( 80 ) );
    var self = this;
 
    // PJSR painting callbacks must be assigned explicitly. Defining a class
@@ -1277,22 +1695,41 @@ setBitmap( bmp )
 
 function fullRender( dialog )
 {
+   var palette = dynamicPaletteById(P.dynamicPalette);
+   if ( palette ) requireNonlinearPaletteMode();
+   var finish = palette ? Object.assign({},P.foraxxFinishes[palette.id]) : null;
+   var gamma = activeMidtonesGammaExponents();
+   var neutralProtection = activeNeutralProtection(gamma);
    var matrix = matrixForCalculation(), offsets = effectiveOffsets();
-   var sources = collectSources(matrix,false), plan = makeMixPlan(matrix);
+   var sources = collectSources(matrix,palette), plan = palette || makeMixPlan(matrix);
    var correction = { shifts: [0,0,0] };
-   if ( P.backgroundNormalization )
-      correction = estimateMixedFootCorrection(buildPreviewCache(dialog,false),matrix);
    var W = sources.width, H = sources.height, total = W*H;
-   // Always validate the current sources again at export, even if the preview
-   // already measured this matrix. Changes cannot bypass output validation.
-   var range = rangeAfterAdjustments(scanMixedRanges(sources,matrix,dialog),correction.shifts,offsets);
-   var minimum = range.minimum, maximum = range.maximum;
-   var transform = normalizationForExport(minimum,maximum);
-   console.writeln(format(tr("Sortie brute : min %.8f | max %.8f","Raw output: min %.8f | max %.8f"),minimum,maximum));
-   if ( transform.applied )
-      console.writeln(format(tr("Normalisation commune RGB sans écrêtage : ajout %.8f | facteur %.8f","Common RGB normalization without clipping: addition %.8f | scale %.8f"),transform.addition,transform.scale));
+   var transform = normalizationForExport(0,1);
+   if ( palette )
+   {
+      console.writeln(tr(palette.french,palette.english) + " — The Coldest Nights");
+      console.writeln(format(tr("Finition : jaune Ha %+d %% | teinte chaude %+d° | saturation %+d %% | bleu/cyan %+d %% | teinte cyan–bleu %+d %%",
+                               "Finish: Ha yellow %+d %% | warm hue %+d° | saturation %+d %% | blue/cyan %+d %% | cyan–blue hue %+d %%"),
+                             finish.yellow,finish.hue,finish.saturation,finish.blueCyan,finish.blueCyanHue));
+   }
+   else
+   {
+      if ( P.backgroundNormalization )
+         correction = estimateMixedFootCorrection(buildPreviewCache(dialog,false),matrix);
+      // Recheck the current source pixels even if a preview range exists.
+      var range = rangeAfterAdjustments(scanMixedRanges(sources,matrix,dialog),correction.shifts,offsets);
+      transform = normalizationForExport(range.minimum,range.maximum);
+      console.writeln(format(tr("Sortie brute : min %.8f | max %.8f","Raw output: min %.8f | max %.8f"),
+                             range.minimum,range.maximum));
+      if ( transform.applied )
+         console.writeln(format(tr("Normalisation commune RGB sans écrêtage : ajout %.8f | facteur %.8f","Common RGB normalization without clipping: addition %.8f | scale %.8f"),transform.addition,transform.scale));
+   }
 
-   var id = validId("SHORGB_AIP_Mix");
+   if ( gamma )
+      console.writeln(format(tr("Gamma de sortie R/V/B : %.2f / %.2f / %.2f | protection des neutres %.0f %%",
+                                "Output gamma R/G/B: %.2f / %.2f / %.2f | neutral protection %.0f %%"),
+                             1/gamma[0],1/gamma[1],1/gamma[2],100*neutralProtection));
+   var id = validId(palette ? "SHORGB_AIP_" + palette.id.replace(/-/g,"_") : "SHORGB_AIP_Mix");
    var window = new ImageWindow(W,H,3,32,true,true,id);
    if ( window == null || window.isNull )
       throw new Error(tr("Impossible de créer l'image de sortie.","Cannot create the output image."));
@@ -1305,20 +1742,21 @@ function fullRender( dialog )
       {
          var y1 = Math.min(H,y0+BLOCK_ROWS), rect = new Rect(0,y0,W,y1), n = W*(y1-y0);
          var input = readMixBlock(sources,plan,rect,n);
-         var output = [new Float32Array(n),new Float32Array(n),new Float32Array(n)];
-         for ( var channel = 0; channel < 3; ++channel )
-            for ( var i = 0; i < n; ++i )
-            {
-               var value = mixedSample(input,plan,channel,i) + correction.shifts[channel] + offsets[channel];
-               var stored = normalizedOutputSample(value,transform,false);
-               output[channel][i] = stored;
-               ++hist[channel][Math.round(stored*(HIST_BINS-1))];
-            }
-         for ( var i = 0; i < n; ++i )
+         var output;
+         if ( palette )
+            output = dynamicRGB(input,palette,n,true,finish);
+         else
          {
-            var luminance = 0.2126*output[0][i] + 0.7152*output[1][i] + 0.0722*output[2][i];
-            ++hist[3][Math.round(clamp01(luminance)*(HIST_BINS-1))];
+            output = [new Float32Array(n),new Float32Array(n),new Float32Array(n)];
+            for ( var channel = 0; channel < 3; ++channel )
+               for ( var i = 0; i < n; ++i )
+               {
+                  var value = mixedSample(input,plan,channel,i) + correction.shifts[channel] + offsets[channel];
+                  output[channel][i] = normalizedOutputSample(value,transform,false);
+               }
          }
+         applyMidtonesGamma(output,n,gamma,neutralProtection);
+         accumulateRGBHistogram(output,hist,n);
          for ( var channel = 0; channel < 3; ++channel ) image.setSamples(output[channel],rect,channel);
          if ( y0 % (BLOCK_ROWS*8) == 0 )
          {
@@ -1341,7 +1779,7 @@ function fullRender( dialog )
       var displayMix=mixReduced(displayCache,dialog);
       displayMix.cacheReference=displayCache;
       displayMix.dataKey=previewDataKey();
-      dialog.lastMix=displayMix;
+      if ( P.previewAuto ) dialog.lastMix=displayMix;
       outputSTF=displaySTFParameters(displayMix);
    }
    transferDisplaySTF(view,outputSTF);
@@ -1611,6 +2049,7 @@ constructor()
    this.rendering = false;
    this.previewRefreshing = false;
    this.previewPending = false;
+   this.previewDirty = true;
    this.checkingPreviewRange = false;
    this.onClose = function() { return !self.sourceIOBusy(); };
    this.compactSize = null;
@@ -1634,6 +2073,8 @@ constructor()
       var language = index == 1 ? "en" : "fr";
       if ( self.updating || self.sourceIOBusy() || language == P.language ) return;
       self.syncIds();
+      self.commitForaxxFinish();
+      self.commitMidtonesGamma();
       self.timer.stop();
       self.relaunchState = self.captureInterfaceState();
       P.language = language;
@@ -1764,13 +2205,14 @@ constructor()
    this.advancedCheck.text = tr( "Réglages avancés", "Advanced settings" );
    this.advancedCheck.checked = P.showAdvanced;
    this.advancedCheck.toolTip = tr(
-      "Afficher ou masquer les offsets RGB et la qualité du preview. Les valeurs restent appliquées lorsque le panneau est replié.",
-      "Show or hide RGB offsets and preview quality. Values remain applied when the panel is collapsed." );
+      "Afficher les offsets, la qualité du preview et le gamma des tons moyens. Les réglages actifs restent appliqués lorsque les panneaux sont repliés.",
+      "Show offsets, preview quality and midtone gamma. Active adjustments are applied when the panels are collapsed." );
    this.advancedGroup = new GroupBox( this.optionsGroup );
    this.advancedGroup.title = tr( "Offsets RGB et qualité", "RGB offsets and quality" );
    this.advancedCheck.onCheck = function( value )
    {
       if ( self.updating ) return;
+      if ( !value ) self.commitMidtonesGamma();
       P.showAdvanced = !!value;
       self.updateAdvancedVisibility();
    };
@@ -1782,8 +2224,17 @@ constructor()
    this.modeCombo.currentItem = P.mode;
    this.modeCombo.onItemSelected = function( idx )
    {
+      if ( self.updating || self.sourceIOBusy() ) return;
+      self.commitMidtonesGamma();
       P.mode = idx;
+      if ( idx == 0 && P.dynamicPalette != "" )
+      {
+         self.returnToMatrix();
+         return;
+      }
       self.updateDisplayControls();
+      self.syncMidtonesGammaControls();
+      self.updatePresetButton();
       self.schedulePreview();
    };
 
@@ -1836,7 +2287,7 @@ constructor()
       if ( self.updating ) return;
       P.histFloorTarget = histogramFootValue(value);
       self.floorTargetControl.setValue(P.histFloorTarget);
-      self.schedulePreview( true );
+      self.schedulePreview();
    };
    this.floorTargetControl.stepTarget = function( direction )
    {
@@ -1968,6 +2419,8 @@ constructor()
    {
       P.previewSizeIndex = idx;
       CACHE = null;
+      self.previewDirty = true;
+      self.timer.stop();
       self.statusLabel.text = tr( "<b><font color=\"#cc2020\">Qualité modifiée : préparer/rafraîchir le preview.</font></b>", "<b><font color=\"#cc2020\">Quality changed: prepare/refresh the preview.</font></b>" );
    };
 
@@ -2003,8 +2456,8 @@ constructor()
    this.histGroup = new GroupBox( this );
    this.histGroup.title = tr( "Histogramme DATA de sortie", "Output DATA histogram" );
    this.histGroup.toolTip = tr(
-      "<p>Données après le mixage, le pied, les offsets et la normalisation commune de sortie ; avant tout STF.</p><p>Le preview utilise la même plage en pleine résolution que l'export. Les courbes restent une estimation issue des pixels moyennés du preview ; après la création, l'histogramme compte tous les pixels de l'image finale.</p>",
-      "<p>Data after mixing, foot alignment, offsets and common output normalization; before any STF.</p><p>The preview uses the same full-resolution range as export. Curves remain an estimate from averaged preview pixels; after creation, the histogram counts every final-image pixel.</p>" );
+      "<p>Données après le mixage, la normalisation de sortie et, en non-linéaire, le gamma des tons moyens. La STF ne modifie que l’affichage.</p><p>Les courbes du preview sont une estimation issue des pixels moyennés. Après la création, l’histogramme compte tous les pixels de l’image finale.</p>",
+      "<p>Data after mixing, output normalization and, in nonlinear mode, midtone gamma. STF only affects the display.</p><p>Preview curves are estimated from averaged pixels. After creation, the histogram counts every final-image pixel.</p>" );
    this.histControl = new HistogramControl( this.histGroup );
    this.histModeCombo = new ComboBox( this.histGroup );
    [ "RGB", "R", "G", "B", "L" ].forEach( function( x ) { self.histModeCombo.addItem( x ); } );
@@ -2056,25 +2509,25 @@ constructor()
    var hs = new VerticalSizer;
    hs.margin = 6;
    hs.spacing = 4;
-   var hm = new HorizontalSizer;
-   hm.spacing = 5;
-   hm.add( new Label( this.histGroup ) );
-   hm.addStretch();
-   var hml = new Label( this.histGroup ); hml.text = tr( "Canal :", "Channel:" );
-   hm.add( hml ); hm.add( this.histModeCombo );
-   hs.add( hm );
    var scaleRow = new HorizontalSizer;
    scaleRow.spacing = 5;
    var scaleLabel = new Label( this.histGroup );
    scaleLabel.text = tr( "Échelle verticale :", "Vertical scale:" );
+   var channelLabel = new Label( this.histGroup );
+   channelLabel.text = tr( "Canal :", "Channel:" );
    scaleRow.add( scaleLabel );
    scaleRow.add( this.histScaleCombo );
    scaleRow.addStretch();
+   scaleRow.add( channelLabel );
+   scaleRow.add( this.histModeCombo );
    hs.add( scaleRow );
    var zoomRow = new HorizontalSizer;
    zoomRow.spacing = 5;
    var zoomLabel = new Label( this.histGroup );
    zoomLabel.text = tr( "Zoom horizontal :", "Horizontal zoom:" );
+   var labelWidth = Math.max(this.font.width(scaleLabel.text),this.font.width(zoomLabel.text));
+   scaleLabel.minWidth = labelWidth;
+   zoomLabel.minWidth = labelWidth;
    zoomRow.add( zoomLabel );
    zoomRow.add( this.histZoomCombo );
    zoomRow.addSpacing( 8 );
@@ -2130,7 +2583,7 @@ constructor()
             if ( nc.value != value ) nc.setValue(value);
             self.updateSums();
             self.updatePresetFromMatrix();
-            self.schedulePreview(true);
+            self.schedulePreview();
          };
          // Integer hundredths keep every click exact, including after typing.
          nc.stepCoefficient = function( direction )
@@ -2176,17 +2629,23 @@ constructor()
    // Presets -----------------------------------------------------------------
    this.presetCombo = new ComboBox( this );
    [ "SHO", "HOO", "RGB", "SHORGB 80/20", "HOORGB 80/20", tr("Zéro","Zero"),
-     "HαRGB", "Hα–OIII–RGB", tr("HOO direct","Direct HOO"), tr("Personnalisé","Custom") ]
+     "HαRGB", "Hα–OIII–RGB", tr("HOO direct","Direct HOO"), "HSO", "HOS" ]
       .forEach(function(name) { self.presetCombo.addItem(name); });
+   for ( var palette of DYNAMIC_PALETTES )
+      this.presetCombo.addItem(tr(palette.french,palette.english));
+   this.presetCombo.addItem(tr("Personnalisé / Matrice","Custom / Matrix"));
    this.presetButton = new PushButton( this );
    this.presetButton.text = tr( "Charger preset", "Load preset" );
    this.presetButton.onClick = function() { self.applyPreset( self.presetCombo.currentItem ); };
    this.presetCombo.toolTip = tr(
-      "Choisir un préréglage puis cliquer sur Charger preset. Personnalisé indique que la matrice ne correspond à aucun préréglage ; ses coefficients sont conservés.",
-      "Choose a preset, then click Load preset. Custom means the matrix does not match a preset; its coefficients are preserved." );
+      "FORAXX SHO (SII, Ha, OIII) et FORAXX HOO (Ha, OIII) utilisent des couches déjà étirées en mode Non-linéaire. Charger preset prépare leur aperçu et applique leur finition réglable. Personnalisé / Matrice retrouve la matrice précédente.",
+      "FORAXX SHO (SII, Ha, OIII) and FORAXX HOO (Ha, OIII) use already stretched channels in Nonlinear mode. Load preset prepares their preview and applies the adjustable finish. Custom / Matrix returns to the previous matrix." );
    this.presetCombo.onItemSelected = function( index )
    {
-      self.presetButton.enabled = index >= 0 && index < PRESET_CUSTOM;
+      self.updatePresetButton();
+      if ( P.mode != 1 && index >= FIRST_DYNAMIC_PRESET && index < PRESET_CUSTOM )
+         self.statusLabel.text = tr("Choisir Données → Non-linéaire pour charger cette palette.",
+                                    "Select Data → Nonlinear to load this palette.");
    };
 
 
@@ -2209,6 +2668,7 @@ constructor()
          var cache = buildPreviewCache( self, false, sho );
          var result = calculateAutoSHO( cache );
          // Apply only after all three sources have passed validation.
+         P.dynamicPalette = "";
          P.backgroundNormalization = true;
          P.histFloorTarget = 0.05;
          P.offsetsCoarse = [ 0, 0, 0 ];
@@ -2217,9 +2677,11 @@ constructor()
          P.stfLink = 100;
          self.setMatrix( result.weights, false );
          self.refreshControlsFromP();
-         self.refreshPreview();
+         if ( P.previewAuto ) self.refreshPreview();
+         else self.schedulePreview();
          self.statusLabel.text = format( tr( "Auto SHO : S %.2f · H %.2f · O %.2f — pied cible 0,0500", "Auto SHO: S %.2f · H %.2f · O %.2f — foot target 0.0500" ),
                                         result.coefficients[0], result.coefficients[1], result.coefficients[2] );
+         if ( !P.previewAuto ) self.statusLabel.text += "<br/>" + self.manualPreviewMessage();
       }
       catch ( e )
       {
@@ -2238,19 +2700,37 @@ constructor()
 
    this.prepareButton = new PushButton( this );
    this.prepareButton.text = tr( "Préparer / Rafraîchir", "Prepare / Refresh" );
-   this.prepareButton.onClick = function()
+   this.prepareButton.toolTip = tr("Relit les couches sources et reconstruit les données de l’aperçu.",
+                                  "Reads the source images again and rebuilds the preview data.");
+   this.prepareButton.onClick = function() { self.preparePreview(true); };
+
+   this.updatePreviewButton = new PushButton(this);
+   this.updatePreviewButton.text = tr("Actualiser","Update");
+   this.updatePreviewButton.toolTip = tr(
+      "Applique les réglages actuels en réutilisant les sources préparées. Prépare les sources si nécessaire.",
+      "Applies the current adjustments using cached source data. Prepares the sources if needed.");
+   this.updatePreviewButton.onClick = function() { self.preparePreview(false); };
+
+   this.previewUpdateCombo = new ComboBox(this);
+   for ( var delay of PREVIEW_UPDATE_DELAYS )
    {
-      self.syncIds();
-      try
-      {
-         buildPreviewCache( self, true );
-         self.refreshPreview();
-      }
-      catch ( e )
-      {
-         showError( self, errText(e) );
-         self.statusLabel.text = tr( "<b>Erreur de préparation.</b>", "<b>Preparation error.</b>" );
-      }
+      var seconds = delay.toFixed(1);
+      this.previewUpdateCombo.addItem(tr("Aperçu auto · " + seconds.replace(".",",") + " s",
+                                         "Auto preview · " + seconds + " s"));
+   }
+   this.previewUpdateCombo.addItem(tr("Aperçu manuel","Manual preview"));
+   this.previewUpdateCombo.currentItem = previewUpdateItem();
+   this.previewUpdateCombo.toolTip = tr(
+      "Le délai choisi démarre après le dernier réglage. En manuel, cliquer sur Actualiser.",
+      "The selected delay starts after the last adjustment. In manual mode, click Update.");
+   this.previewUpdateCombo.onItemSelected = function(index)
+   {
+      if ( self.updating || self.sourceIOBusy() || index < 0 || index > PREVIEW_UPDATE_DELAYS.length ) return;
+      P.previewAuto = index < PREVIEW_UPDATE_DELAYS.length;
+      if ( P.previewAuto ) P.previewDelay = PREVIEW_UPDATE_DELAYS[index];
+      self.timer.stop();
+      self.timer.interval = P.previewDelay;
+      if ( self.previewDirty ) self.schedulePreview(P.previewAuto);
    };
 
    this.fitButton = new PushButton( this );
@@ -2265,7 +2745,7 @@ constructor()
    this.statusLabel = new Label( this );
    this.statusLabel.useRichText = true;
    this.statusLabel.wordWrapping = true;
-   this.statusLabel.setFixedWidth(this.logicalPixelsToPhysical(360));
+   this.statusLabel.setFixedWidth(this.logicalPixelsToPhysical(252));
    this.statusLabel.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
    this.statusLabel.text = tr( "<b><font color=\"#cc2020\">Sélectionner les sources puis préparer le preview.</font></b>", "<b><font color=\"#cc2020\">Select the sources, then prepare the preview.</font></b>" );
 
@@ -2275,9 +2755,162 @@ constructor()
    this.unlinkedWarningLabel.text = "";
    this.updateDisplayControls();
 
+   this.foraxxFinishGroup = new GroupBox(this);
+   this.foraxxFinishGroup.title = tr("Finition FORAXX","FORAXX finish");
+   this.foraxxControls = {};
+   var finishPanel = new HorizontalSizer;
+   finishPanel.margin = 6;
+   finishPanel.spacing = 8;
+   var finishSliders = new VerticalSizer;
+   finishSliders.spacing = 4;
+   var finishRows = [new HorizontalSizer,new HorizontalSizer,new HorizontalSizer];
+   for ( var row of finishRows )
+   {
+      row.spacing = 8;
+      finishSliders.add(row);
+   }
+   finishPanel.add(finishSliders,100);
+   var finishButtons = new VerticalSizer;
+   finishButtons.spacing = 4;
+   finishPanel.add(finishButtons);
+   var finishLabelWidth = 0;
+   for ( var setting of FORAXX_ADJUSTMENTS )
+      finishLabelWidth = Math.max(finishLabelWidth,this.font.width(tr(setting.fr,setting.en))+4);
+   var sliderIndex = 0;
+   for ( let setting of FORAXX_ADJUSTMENTS )
+   {
+      let control = new NumericControl(this.foraxxFinishGroup);
+      control.label.text = tr(setting.fr,setting.en);
+      control.label.minWidth = finishLabelWidth;
+      control.toolTip = tr(setting.helpFr,setting.helpEn);
+      control.setReal(false);
+      control.setRange(-setting.limit,setting.limit);
+      control.sliderValueToControl = function(tick) { return foraxxAdjustmentValue(setting,tick-setting.limit,0); };
+      control.controlValueToSlider = function(value) { return foraxxAdjustmentValue(setting,value,0)+setting.limit; };
+      control.slider.setRange(0,2*setting.limit);
+      control.slider.stepSize = 1;
+      control.slider.pageSize = 5;
+      control.slider.setScaledMinWidth(48);
+      control.onValueUpdated = function(value)
+      {
+         if ( self.updating || self.sourceIOBusy() || P.dynamicPalette == "" ) return;
+         var finish = P.foraxxFinishes[P.dynamicPalette];
+         finish[setting.key] = foraxxAdjustmentValue(setting,value,0);
+         if ( control.value != finish[setting.key] ) control.setValue(finish[setting.key]);
+         self.schedulePreview();
+      };
+      this.foraxxControls[setting.key] = control;
+      finishRows[Math.floor(sliderIndex/2)].add(control,100);
+      ++sliderIndex;
+   }
+   this.foraxxAutoButton = new PushButton(this.foraxxFinishGroup);
+   this.foraxxAutoButton.text = "Auto";
+   this.foraxxAutoButton.toolTip = tr("Rétablir les réglages de départ de la palette.","Restore this palette’s starting adjustments.");
+   this.foraxxAutoButton.onClick = function() { self.setForaxxFinish(DEFAULTS.foraxxFinishes[P.dynamicPalette]); };
+   finishButtons.add(this.foraxxAutoButton);
+   this.foraxxRawButton = new PushButton(this.foraxxFinishGroup);
+   this.foraxxRawButton.text = tr("Brut","Raw");
+   this.foraxxRawButton.toolTip = tr("Remettre la finition à zéro et le gamma à 1,00 pour retrouver FORAXX d’origine.",
+                                   "Zero the finish and reset gamma to 1.00 to restore the original FORAXX mix.");
+   this.foraxxRawButton.onClick = function()
+   {
+      self.resetMidtonesGamma();
+      self.setForaxxFinish(FORAXX_RAW);
+   };
+   finishButtons.add(this.foraxxRawButton);
+   this.foraxxFinishGroup.sizer = finishPanel;
+
+   this.gammaGroup = new GroupBox(this);
+   this.gammaGroup.title = tr("Gamma des tons moyens · non-linéaire","Midtone gamma · nonlinear");
+   this.gammaGroup.toolTip = tr("Agit sur les pixels de sortie en non-linéaire, après le mixage et la normalisation.",
+                               "Adjusts nonlinear output pixels after mixing and normalization.");
+   var gammaRow = new HorizontalSizer;
+   gammaRow.margin = 6;
+   gammaRow.spacing = 8;
+   this.gammaLinkCheck = new CheckBox(this.gammaGroup);
+   this.gammaLinkCheck.text = tr("Lier R, V et B","Link R, G and B");
+   this.gammaLinkCheck.toolTip = tr(
+      "Au premier déliage, les canaux reprennent le gamma commun. Les valeurs communes et individuelles sont ensuite mémorisées séparément.",
+      "The channels start at the common gamma the first time you unlink. Linked and individual settings are then remembered separately.");
+   this.gammaLinkCheck.onCheck = function(checked)
+   {
+      if ( self.updating || self.sourceIOBusy() || P.mode != 1 ) return;
+      self.commitMidtonesGamma();
+      P.midtonesGamma.linked = checked;
+      self.syncMidtonesGammaControls();
+      self.schedulePreview();
+   };
+   gammaRow.add(this.gammaLinkCheck);
+   this.gammaControls = [];
+   var gammaLabels = [tr("Commun :","Common:"), "R", tr("V","G"), "B"];
+   for ( let i = 0; i < gammaLabels.length; ++i )
+   {
+      let control = new NumericControl(this.gammaGroup);
+      control.label.text = gammaLabels[i];
+      control.setReal(true);
+      control.setRange(MIDTONES_GAMMA_MIN_TICK/100,MIDTONES_GAMMA_MAX_TICK/100);
+      control.setPrecision(2);
+      control.enableFixedPrecision(true);
+      control.sliderValueToControl = function(tick) { return midtonesGammaValue(tick/100,1); };
+      control.controlValueToSlider = function(value) { return Math.round(midtonesGammaValue(value,1)*100); };
+      control.slider.setRange(MIDTONES_GAMMA_MIN_TICK,MIDTONES_GAMMA_MAX_TICK);
+      control.slider.stepSize = 1;
+      control.slider.pageSize = 1;
+      control.slider.setScaledMinWidth(64);
+      control.toolTip = tr("Au-dessus de 1,00, les tons moyens s’éclaircissent. En dessous, ils s’assombrissent.",
+                           "Above 1.00, midtones are brighter. Below 1.00, they are darker.");
+      control.onValueUpdated = function(value)
+      {
+         if ( self.updating || self.sourceIOBusy() || P.mode != 1 ) return;
+         var gamma = P.midtonesGamma;
+         if ( gamma.linked != (i == 0) ) return;
+         var adjusted = midtonesGammaValue(value,1);
+         if ( i == 0 ) gamma.common = adjusted;
+         else
+         {
+            gamma.channels = independentMidtonesGamma();
+            gamma.channels[i-1] = adjusted;
+         }
+         if ( control.value != adjusted ) control.setValue(adjusted);
+         self.schedulePreview();
+      };
+      this.gammaControls.push(control);
+      gammaRow.add(control,100);
+   }
+   this.gammaResetButton = new PushButton(this.gammaGroup);
+   this.gammaResetButton.text = tr("1,00","1.00");
+   this.gammaResetButton.toolTip = tr("Remettre tous les gammas à 1,00.","Reset all gamma values to 1.00.");
+   this.gammaResetButton.onClick = function() { self.resetMidtonesGamma(); };
+   gammaRow.add(this.gammaResetButton);
+   this.neutralProtectionControl = new NumericControl(this.gammaGroup);
+   this.neutralProtectionControl.label.text = tr("Protection des neutres (%) :","Neutral protection (%):");
+   this.neutralProtectionControl.setReal(false);
+   this.neutralProtectionControl.setRange(0,100);
+   this.neutralProtectionControl.slider.setRange(0,100);
+   this.neutralProtectionControl.slider.stepSize = 1;
+   this.neutralProtectionControl.slider.pageSize = 5;
+   this.neutralProtectionControl.toolTip = tr(
+      "Avec des gammas déliés, rapproche leurs effets sur les pixels peu saturés. À 100 %, un pixel gris reste gris.",
+      "With unlinked gamma, brings the channel adjustments together on low-saturation pixels. At 100%, gray remains gray.");
+   this.neutralProtectionControl.onValueUpdated = function(value)
+   {
+      if ( self.updating || self.sourceIOBusy() || P.mode != 1 || P.midtonesGamma.linked ) return;
+      P.midtonesGamma.neutralProtection = neutralProtectionValue(value);
+      self.neutralProtectionControl.setValue(P.midtonesGamma.neutralProtection);
+      self.schedulePreview();
+   };
+   var gammaSizer = new VerticalSizer;
+   gammaSizer.margin = 6;
+   gammaSizer.spacing = 4;
+   gammaRow.margin = 0;
+   gammaSizer.add(gammaRow);
+   gammaSizer.add(this.neutralProtectionControl);
+   this.gammaGroup.sizer = gammaSizer;
+
    var pr = new HorizontalSizer;
    pr.spacing = 5;
-   pr.add( this.prepareButton ); pr.add( this.fitButton ); pr.add( this.oneButton );
+   pr.add( this.prepareButton ); pr.add( this.updatePreviewButton );
+   pr.add( this.previewUpdateCombo ); pr.add( this.fitButton ); pr.add( this.oneButton );
    pr.addStretch(); pr.add( this.statusLabel );
 
    var presetRow = new HorizontalSizer;
@@ -2285,6 +2918,28 @@ constructor()
    var pLab = new Label( this ); pLab.text = tr( "Preset :", "Preset:" );
    presetRow.add( pLab ); presetRow.add( this.presetCombo ); presetRow.add( this.presetButton );
    presetRow.add( this.autoSHOButton ); presetRow.addStretch();
+
+   var personalRow = new HorizontalSizer;
+   personalRow.spacing = 5;
+   var personalLabel = new Label(this);
+   personalLabel.text = tr("Préréglages perso :","Personal presets:");
+   this.personalPresetCombo = new ComboBox(this);
+   this.personalPresetCombo.setScaledFixedWidth(140);
+   this.personalPresetCombo.onItemSelected = function() { self.updatePersonalPresetButtons(); };
+   this.loadPersonalPresetButton = new PushButton(this);
+   this.loadPersonalPresetButton.text = tr("Charger","Load");
+   this.loadPersonalPresetButton.onClick = function() { self.applyPersonalPreset(); };
+   this.savePersonalPresetButton = new PushButton(this);
+   this.savePersonalPresetButton.text = tr("Enregistrer…","Save…");
+   this.savePersonalPresetButton.onClick = function() { self.savePersonalPreset(); };
+   this.personalPresets = [];
+   try { this.refreshPersonalPresets(""); }
+   catch ( e ) { this.statusLabel.text = sourceHtml(errText(e)); }
+   personalRow.add(personalLabel);
+   personalRow.add(this.personalPresetCombo);
+   personalRow.add(this.loadPersonalPresetButton);
+   personalRow.add(this.savePersonalPresetButton);
+   personalRow.addStretch();
 
    // Left / right columns ----------------------------------------------------
    this.leftColumn = new Control( this );
@@ -2294,6 +2949,7 @@ constructor()
    ls.add( this.optionsGroup );
    ls.add( this.histGroup, 100 );
    ls.add( presetRow );
+   ls.add( personalRow );
    this.leftColumn.sizer = ls;
    this.leftColumn.setMinWidth( this.logicalPixelsToPhysical( 430 ) );
 
@@ -2302,6 +2958,8 @@ constructor()
    rs.spacing = 6;
    rs.add( pr );
    rs.add( this.unlinkedWarningLabel );
+   rs.add( this.foraxxFinishGroup );
+   rs.add( this.gammaGroup );
    rs.add( this.previewBox, 100 );
    rs.add( this.matrixGroup );
    this.rightColumn.sizer = rs;
@@ -2319,6 +2977,8 @@ constructor()
       tr( "Nouvelle instance : glisser sur le bureau PixInsight pour mémoriser les sources et réglages.", "New instance: drag to the PixInsight workspace to save the sources and settings." );
    this.newInstanceButton.onMousePress = function()
    {
+      self.commitForaxxFinish();
+      self.commitMidtonesGamma();
       this.hasFocus = true;
       this.pushed = false;
       self.syncIds();
@@ -2330,12 +2990,18 @@ constructor()
    this.resetButton.text = tr( "Réinitialiser", "Reset" );
    this.resetButton.onClick = function()
    {
-      var ids = P.ids.slice(0), language = P.language;
+      if ( self.sourceIOBusy() ) return;
+      var wasDynamic = P.dynamicPalette != "";
+      var ids = P.ids.slice(0), language = P.language, previewAuto = P.previewAuto;
+      var previewDelay = P.previewDelay;
       P = cloneDefaults();
       P.ids = ids;
       P.language = language;
+      P.previewAuto = previewAuto;
+      P.previewDelay = previewDelay;
       self.refreshControlsFromP();
-      self.schedulePreview();
+      if ( wasDynamic ) self.refreshPalettePreview();
+      else self.schedulePreview();
    };
 
    this.applyButton = new PushButton( this );
@@ -2343,15 +3009,19 @@ constructor()
    this.applyButton.toolTip = tr(
       "<p>Calcule l'image finale depuis les sources originales. Les valeurs déjà dans [0,1] sont conservées.</p>" +
       "<p>Si nécessaire, une translation et une remise à l'échelle communes R/G/B ramènent la sortie dans [0,1], sans écrêtage. Elles s'appliquent après le mixage, le pied cible et les offsets, uniquement à l'image finale.</p>" +
+      "<p>En non-linéaire, le gamma des tons moyens s’applique ensuite aux pixels exportés.</p>" +
       "<p>En mode linéaire, la STF du preview accompagne l'affichage de l'image créée ; aucun étirement n'est appliqué à ses pixels.</p>" +
       "<p>Le facteur et le décalage sont indiqués dans la console après le calcul.</p>",
       "<p>Renders the final image from the original sources. Values already in [0,1] are preserved.</p>" +
       "<p>If needed, a common R/G/B shift and scale bring the output into [0,1] without clipping. They apply after mixing, the foot target and offsets, to the final image only.</p>" +
+      "<p>In nonlinear mode, midtone gamma is then applied to the exported pixels.</p>" +
       "<p>In linear mode the preview STF accompanies the created-image display; no stretch is applied to its pixels.</p>" +
       "<p>The scale and shift are reported in the console after rendering.</p>" );
    this.applyButton.onClick = function()
    {
       if ( self.rendering || self.checkingPreviewRange ) return;
+      self.commitForaxxFinish();
+      self.commitMidtonesGamma();
       self.syncIds();
       self.timer.stop();
       self.rendering = true;
@@ -2359,6 +3029,8 @@ constructor()
       try
       {
          fullRender(self);
+         if ( !P.previewAuto && self.previewDirty )
+            self.statusLabel.text += "<br/>" + self.manualPreviewMessage();
          saveSettings();
       }
       catch ( e )
@@ -2378,6 +3050,8 @@ constructor()
    this.closeButton.onClick = function()
    {
       if ( self.rendering || self.checkingPreviewRange ) return;
+      self.commitForaxxFinish();
+      self.commitMidtonesGamma();
       self.timer.stop();
       self.syncIds();
       saveSettings();
@@ -2403,21 +3077,24 @@ constructor()
    // Deferred preview --------------------------------------------------------
    this.timer = new Timer;
    this.timer.periodic = false;
-   this.timer.interval = 0.12;
+   this.timer.interval = P.previewDelay;
    this.timer.onTimeout = function()
    {
-      if ( self.previewRefreshing || self.rendering || self.checkingPreviewRange )
+      if ( !P.previewAuto ) return;
+      if ( self.sourceIOBusy() )
       {
          self.previewPending = true;
          return;
       }
-      self.refreshPreview();
+      self.preparePreview(false);
    };
 
    this.updateSums();
    this.updatePresetFromMatrix();
+   this.updatePaletteControls();
    // Measure the compact layout even when saved preferences open the panel.
    this.advancedGroup.visible = false;
+   this.gammaGroup.visible = false;
    this.adjustToContents();
    this.setMinWidth( this.logicalPixelsToPhysical( 1320 ) );
    this.setMinHeight( this.logicalPixelsToPhysical( 820 ) );
@@ -2436,7 +3113,9 @@ captureInterfaceState()
       x: this.previewBox.horizontalScrollPosition,
       y: this.previewBox.verticalScrollPosition,
       lastMix: this.lastMix,
+      previewDirty: this.previewDirty,
       presetItem: this.presetCombo.currentItem,
+      personalPresetName: this.selectedPersonalPresetName(),
       windowWidth: this.width,
       windowHeight: this.height,
       compactWidth: this.advancedExpanded ? this.compactSize.width : this.width,
@@ -2457,9 +3136,13 @@ restoreInterfaceState( state )
    this.resize( safeNumber( state.windowWidth, this.width ),
                 safeNumber( state.windowHeight, this.height ) );
    this.presetCombo.currentItem = state.presetItem;
-   this.presetButton.enabled = state.presetItem >= 0 && state.presetItem < PRESET_CUSTOM;
-   if ( CACHE != null )
-      this.refreshPreview();
+   this.updatePresetButton();
+   var personalIndex = personalPresetIndex(this.personalPresets,state.personalPresetName);
+   if ( personalIndex >= 0 ) this.personalPresetCombo.currentItem = personalIndex;
+   this.updatePersonalPresetButtons();
+   this.previewDirty = state.previewDirty !== false;
+   if ( P.previewAuto && CACHE != null )
+      this.preparePreview(false);
    else if ( state.bitmap != null )
    {
       this.lastMix = state.lastMix;
@@ -2470,9 +3153,11 @@ restoreInterfaceState( state )
          this.setClipLabel( state.lastMix.low, state.lastMix.high, state.lastMix.n,
                            tr( "Ancienne sortie estimée", "Previous output estimate" ), state.lastMix.transform );
       }
-      this.statusLabel.text = tr(
-         "<b><font color=\"#cc2020\">Préparer/rafraîchir le preview pour activer le calcul live.</font></b>",
-         "<b><font color=\"#cc2020\">Prepare/refresh the preview to enable live updates.</font></b>" );
+      if ( P.previewAuto )
+         this.statusLabel.text = tr("Préparer / Rafraîchir pour reprendre l’aperçu automatique.",
+                                    "Prepare / Refresh to resume automatic preview.");
+      else if ( this.previewDirty ) this.statusLabel.text = this.manualPreviewMessage();
+      else this.statusLabel.text = tr("Aperçu manuel à jour.","Manual preview is up to date.");
    }
    this.previewBox.fit = state.fit;
    this.previewBox.zoom = state.zoom;
@@ -2494,6 +3179,7 @@ invalidateSourcePreview()
    CACHE = null;
    if ( this.timer ) this.timer.stop();
    this.previewPending = false;
+   this.previewDirty = true;
    this.lastMix = null;
    if ( this.previewBox ) this.previewBox.setBitmap(null);
    if ( this.histControl ) this.histControl.setData(zeroHist4());
@@ -2667,6 +3353,7 @@ runSourceImport( paths, targetIndex )
       this.enabled = true;
       this.refreshSourceLists();
       if ( P.ids.join("\n") != before ) this.invalidateSourcePreview();
+      else if ( P.previewAuto && this.previewDirty && CACHE != null ) this.schedulePreview();
    }
    if ( lines.length == 0 ) lines.push(tr("Aucune nouvelle attribution.","No new assignment."));
    this.recordSourceReport(lines,assigned);
@@ -2728,9 +3415,172 @@ syncIds()
 
 updatePresetFromMatrix()
 {
-   var index = presetIndexForMatrix( P.weights );
+   var palette = dynamicPaletteById(P.dynamicPalette);
+   var index = palette ? FIRST_DYNAMIC_PRESET + DYNAMIC_PALETTES.indexOf(palette) :
+                         presetIndexForMatrix(P.weights);
    this.presetCombo.currentItem = index;
-   this.presetButton.enabled = index < PRESET_CUSTOM;
+   this.updatePresetButton();
+}
+
+updatePresetButton()
+{
+   var index = this.presetCombo.currentItem;
+   var dynamic = index >= FIRST_DYNAMIC_PRESET && index < PRESET_CUSTOM;
+   this.presetButton.enabled = (index >= 0 && index < PRESET_CUSTOM && (!dynamic || P.mode == 1)) ||
+                               (index == PRESET_CUSTOM && P.dynamicPalette != "");
+   this.presetButton.toolTip = dynamic && P.mode != 1 ?
+      tr("Choisir Données → Non-linéaire pour accéder à cette palette.",
+         "Select Data → Nonlinear to use this palette.") : "";
+}
+
+selectedPersonalPresetName()
+{
+   var preset = this.personalPresets[this.personalPresetCombo.currentItem];
+   return preset ? preset.name : "";
+}
+
+updatePersonalPresetButtons()
+{
+   var name = this.selectedPersonalPresetName();
+   this.loadPersonalPresetButton.enabled = name != "";
+   this.personalPresetCombo.toolTip = name;
+}
+
+refreshPersonalPresets( selectedName )
+{
+   this.personalPresets = readPersonalPresets();
+   this.personalPresetCombo.clear();
+   for ( var preset of this.personalPresets ) this.personalPresetCombo.addItem(preset.name);
+   this.personalPresetCombo.enabled = this.personalPresets.length > 0;
+   if ( this.personalPresets.length )
+      this.personalPresetCombo.currentItem = Math.max(0,personalPresetIndex(this.personalPresets,selectedName));
+   else
+      this.personalPresetCombo.addItem(tr("Aucun préréglage","No presets"));
+   this.updatePersonalPresetButtons();
+}
+
+savePersonalPreset()
+{
+   if ( this.sourceIOBusy() ) return;
+   this.commitForaxxFinish();
+   this.commitMidtonesGamma();
+   var selected = this.selectedPersonalPresetName();
+   try
+   {
+      var name = askPersonalPresetName(selected);
+      if ( !name ) return;
+      var presets = readPersonalPresets(), replace = personalPresetIndex(presets,name) >= 0;
+      if ( replace )
+      {
+         var prompt = format(tr("Remplacer le préréglage « %s » ?","Replace the preset “%s”?"),sourceHtml(name));
+         if ( new MessageBox(prompt,TITLE,StdIcon.Question,StdButton.Yes,StdButton.No).execute() != StdButton.Yes )
+            return;
+      }
+      writePersonalPreset(name,replace);
+      this.refreshPersonalPresets(name);
+      this.statusLabel.text = tr("Préréglage enregistré : ","Preset saved: ") + sourceHtml(name);
+   }
+   catch ( e ) { showError(this,sourceHtml(errText(e))); }
+}
+
+applyPersonalPreset()
+{
+   if ( this.sourceIOBusy() ) return;
+   var name = this.selectedPersonalPresetName();
+   if ( !name ) return;
+   try
+   {
+      this.refreshPersonalPresets(name);
+      var index = personalPresetIndex(this.personalPresets,name);
+      if ( index < 0 ) throw new Error(tr("Préréglage introuvable.","Preset not found."));
+      restoreMixSettings(this.personalPresets[index].settings);
+      this.refreshControlsFromP();
+      if ( P.previewAuto ) this.preparePreview(false);
+      else this.schedulePreview();
+   }
+   catch ( e ) { showError(this,sourceHtml(errText(e))); }
+}
+
+updatePaletteControls()
+{
+   var matrixActive = P.dynamicPalette == "";
+   this.matrixGroup.enabled = matrixActive;
+   this.backgroundCheck.enabled = matrixActive;
+   this.floorTargetControl.enabled = matrixActive && P.backgroundNormalization;
+   for ( var c = 0; c < 3; ++c ) this.offsetControls[c].enabled = matrixActive;
+   this.foraxxFinishGroup.visible = !matrixActive;
+   if ( !matrixActive ) this.syncForaxxFinishControls();
+   this.syncMidtonesGammaControls();
+   this.updateDisplayControls();
+}
+
+syncForaxxFinishControls()
+{
+   var finish = P.foraxxFinishes[P.dynamicPalette];
+   var updating = this.updating;
+   this.updating = true;
+   try
+   {
+      for ( var setting of FORAXX_ADJUSTMENTS )
+         this.foraxxControls[setting.key].setValue(finish[setting.key]);
+   }
+   finally { this.updating = updating; }
+}
+
+setForaxxFinish( finish )
+{
+   if ( P.dynamicPalette == "" || this.sourceIOBusy() ) return;
+   P.foraxxFinishes[P.dynamicPalette] = Object.assign({},finish);
+   this.syncForaxxFinishControls();
+   this.schedulePreview();
+}
+
+commitForaxxFinish()
+{
+   if ( P.dynamicPalette != "" )
+      for ( var setting of FORAXX_ADJUSTMENTS ) this.foraxxControls[setting.key].evaluate();
+}
+
+syncMidtonesGammaControls()
+{
+   var gamma = P.midtonesGamma, channels = independentMidtonesGamma();
+   var updating = this.updating;
+   this.updating = true;
+   try
+   {
+      this.gammaGroup.enabled = P.mode == 1;
+      this.gammaLinkCheck.checked = gamma.linked;
+      this.gammaControls[0].visible = gamma.linked;
+      this.gammaControls[0].setValue(gamma.common);
+      this.neutralProtectionControl.visible = !gamma.linked;
+      this.neutralProtectionControl.setValue(gamma.neutralProtection);
+      for ( var channel = 0; channel < 3; ++channel )
+      {
+         this.gammaControls[channel+1].visible = !gamma.linked;
+         this.gammaControls[channel+1].setValue(channels[channel]);
+      }
+   }
+   finally { this.updating = updating; }
+}
+
+commitMidtonesGamma()
+{
+   if ( P.mode != 1 || !P.showAdvanced ) return;
+   if ( P.midtonesGamma.linked ) this.gammaControls[0].evaluate();
+   else
+   {
+      for ( var channel = 1; channel <= 3; ++channel ) this.gammaControls[channel].evaluate();
+      this.neutralProtectionControl.evaluate();
+   }
+}
+
+resetMidtonesGamma()
+{
+   if ( this.sourceIOBusy() ) return;
+   P.midtonesGamma.common = 1;
+   P.midtonesGamma.channels = null;
+   this.syncMidtonesGammaControls();
+   this.schedulePreview();
 }
 
 updateAdvancedVisibility()
@@ -2740,12 +3590,14 @@ updateAdvancedVisibility()
    if ( expanded == this.advancedExpanded )
    {
       this.advancedGroup.visible = expanded;
+      this.gammaGroup.visible = expanded;
       return;
    }
    if ( expanded )
       this.compactSize = { width: this.width, height: this.height };
    this.advancedExpanded = expanded;
    this.advancedGroup.visible = expanded;
+   this.gammaGroup.visible = expanded;
    if ( expanded )
    {
       this.adjustToContents();
@@ -2762,12 +3614,21 @@ updateAdvancedVisibility()
 
 updateDisplayControls()
 {
+   var palette=dynamicPaletteById(P.dynamicPalette);
    var usesSTF=P.mode==0 && P.linearDisplayMode!=2;
    this.linearDisplayCombo.enabled=P.mode==0;
    this.displayLabel.text=P.mode==0 ? tr("Affichage linéaire :","Linear display:") : tr("Affichage : Direct","Display: Direct");
    this.stfTargetControl.enabled=usesSTF;
    this.stfLinkControl.enabled=usesSTF;
-   this.unlinkedWarningLabel.visible=usesSTF;
+   this.unlinkedWarningLabel.visible=usesSTF || palette != null;
+   if ( palette )
+   {
+      var layers = palette.used[0] ? "SII, Ha, OIII" : "Ha, OIII";
+      this.unlinkedWarningLabel.text = "<b>" + tr(palette.french,palette.english) + "</b> · " +
+         tr("Couches déjà étirées : ","Already stretched channels: ") + layers +
+         tr(". Matrice, pied et offsets suspendus.", ". Matrix, histogram foot and offsets suspended.");
+      return;
+   }
    this.unlinkedWarningLabel.text = usesSTF && P.stfLink<100 ?
       tr("<b><font color=\"#b35a08\">Liaison STF &lt; 100 % : équilibre apparent des couleurs modifié.</font></b> La même STF accompagne l'image créée ; ses pixels restent linéaires.",
          "<b><font color=\"#b35a08\">STF link &lt; 100%: apparent color balance is modified.</font></b> The same STF accompanies the created image; its pixels remain linear.") :
@@ -2794,6 +3655,8 @@ refreshControlsFromP()
       this.stfTargetControl.setValue(P.stfTargetMedian);
       this.stfLinkControl.setValue(P.stfLink);
       this.updateDisplayControls();
+      this.previewUpdateCombo.currentItem = previewUpdateItem();
+      this.timer.interval = P.previewDelay;
       this.previewSizeCombo.currentItem = P.previewSizeIndex;
       this.histModeCombo.currentItem = P.histMode;
       this.histControl.setMode( P.histMode );
@@ -2807,6 +3670,7 @@ refreshControlsFromP()
    }
    this.updateSums();
    this.updatePresetFromMatrix();
+   this.updatePaletteControls();
    this.updateAdvancedVisibility();
 }
 
@@ -2857,28 +3721,109 @@ setMatrix( m, schedule )
 
 applyPreset( index )
 {
-   if ( index < 0 || index >= PRESET_MATRICES.length ) return;
-   this.setMatrix( PRESET_MATRICES[index] );
+   if ( this.sourceIOBusy() || index < 0 || index > PRESET_CUSTOM ) return;
+   this.commitForaxxFinish();
+   this.commitMidtonesGamma();
+   if ( index == PRESET_CUSTOM )
+   {
+      this.returnToMatrix();
+      return;
+   }
+   if ( index < FIRST_DYNAMIC_PRESET )
+   {
+      var wasDynamic = P.dynamicPalette != "";
+      P.dynamicPalette = "";
+      this.setMatrix(PRESET_MATRICES[index],!wasDynamic);
+      if ( wasDynamic )
+      {
+         this.updatePaletteControls();
+         this.refreshPalettePreview();
+      }
+      return;
+   }
+   if ( P.mode != 1 )
+   {
+      this.statusLabel.text = tr("Choisir Données → Non-linéaire pour charger cette palette.",
+                                 "Select Data → Nonlinear to load this palette.");
+      return;
+   }
+   P.dynamicPalette = DYNAMIC_PALETTES[index-FIRST_DYNAMIC_PRESET].id;
+   this.updatePresetFromMatrix();
+   this.updatePaletteControls();
+   if ( P.previewAuto ) this.preparePreview(false);
+   else this.schedulePreview();
 }
 
-schedulePreview( live )
+returnToMatrix()
+{
+   if ( P.dynamicPalette == "" ) return;
+   P.dynamicPalette = "";
+   this.updatePresetFromMatrix();
+   this.updatePaletteControls();
+   this.refreshPalettePreview();
+}
+
+refreshPalettePreview()
+{
+   if ( P.previewAuto && CACHE != null ) this.preparePreview(false);
+   else this.schedulePreview();
+}
+
+preparePreview( force )
+{
+   if ( this.sourceIOBusy() ) return;
+   this.syncIds();
+   this.timer.stop();
+   this.checkingPreviewRange = true;
+   var enabled = this.enabled, failure = null;
+   this.enabled = false;
+   try { buildPreviewCache(this,force); }
+   catch ( e ) { failure = e; this.invalidateSourcePreview(); }
+   finally
+   {
+      this.enabled = enabled;
+      this.checkingPreviewRange = false;
+   }
+   if ( failure == null ) this.refreshPreview();
+   else
+   {
+      this.statusLabel.text = "<b>" + sourceHtml(errText(failure)) + "</b>";
+      if ( force ) showError(this,sourceHtml(errText(failure)));
+   }
+}
+
+manualPreviewMessage()
+{
+   return tr("<b><font color=\"#92580d\">Aperçu en attente. Cliquer sur Actualiser.</font></b>",
+             "<b><font color=\"#92580d\">Preview pending. Click Update.</font></b>");
+}
+
+schedulePreview( allowUnprepared )
 {
    if ( this.updating )
       return;
-   if ( CACHE == null )
+   this.previewDirty = true;
+   if ( !P.previewAuto )
    {
       this.timer.stop();
-      this.statusLabel.text = tr( "<b><font color=\"#cc2020\">Préparer le preview pour activer le calcul live.</font></b>", "<b><font color=\"#cc2020\">Prepare the preview to enable live updates.</font></b>" );
+      this.previewPending = false;
+      this.statusLabel.text = this.manualPreviewMessage();
       return;
    }
-   // Keep the first scheduled frame while input continues, instead of delaying
-   // every frame until the mouse stops. At most one follow-up frame is queued.
-   if ( this.previewRefreshing || this.rendering || this.checkingPreviewRange )
+   if ( CACHE == null && !allowUnprepared )
+   {
+      this.timer.stop();
+      this.statusLabel.text = tr("<b><font color=\"#cc2020\">Préparer l’aperçu pour activer le rafraîchissement automatique.</font></b>",
+                                 "<b><font color=\"#cc2020\">Prepare the preview to enable automatic refresh.</font></b>");
+      return;
+   }
+   if ( this.sourceIOBusy() )
    {
       this.previewPending = true;
       return;
    }
-   if ( this.timer.isRunning ) return;
+   // Reuse the prepared sources and wait for a pause in the edits.
+   this.timer.stop();
    this.timer.start();
 }
 
@@ -2920,6 +3865,7 @@ refreshPreview()
       var bmp = previewBitmap( CACHE, mix );
       this.lastMix = mix;
       this.previewBox.setBitmap( bmp );
+      this.previewDirty = false;
       if ( dataChanged )
       {
          this.histControl.setData( mix.hist );
@@ -2929,9 +3875,11 @@ refreshPreview()
    }
    catch ( e )
    {
+      this.previewDirty = true;
       console.criticalln( TITLE + " preview : " + errText(e) );
       if ( e && e.stack ) console.writeln( e.stack );
-      this.statusLabel.text = tr( "<b>Erreur preview :</b> ", "<b>Preview error:</b> " ) + errText(e);
+      if ( P.dynamicPalette != "" ) this.invalidateSourcePreview();
+      this.statusLabel.text = tr( "<b>Erreur preview :</b> ", "<b>Preview error:</b> " ) + sourceHtml(errText(e));
    }
    finally
    {

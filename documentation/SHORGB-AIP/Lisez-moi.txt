@@ -1,4 +1,4 @@
-SHORGB-AIP — Version 1.08
+SHORGB-AIP — Version 1.15
 Philippe Bernhard
 
 INSTALLATION
@@ -9,7 +9,7 @@ rechercher les mises à jour et redémarrer si demandé.
 Menu : Script > CCD1024 > SHORGB-AIP.
 Le script est signé avec l’identité CPD CCD1024.
 
-Installation manuelle : extraire SHORGB-AIP-1.08-manual-signed.zip dans un
+Installation manuelle : extraire SHORGB-AIP-1.15-manual-signed.zip dans un
 dossier personnel, garder ensemble le .js, le .xsgn, AIP.svg et les notices,
 puis ajouter le dossier avec Script > Feature Scripts > Add.
 
@@ -31,6 +31,27 @@ HαRGB : R + 30 % Ha, V, B.
 Hα–OIII–RGB : R + 30 % Ha, V + 25 % OIII, B + 25 % OIII.
 HOO direct : Ha, OIII, OIII à 100 %.
 Ces coefficients servent de point de départ et se règlent dans la matrice.
+
+PALETTES ET PRÉRÉGLAGES PERSONNELS
+FORAXX SHO utilise SII, Ha et OIII. FORAXX HOO utilise Ha et OIII.
+Ces deux palettes demandent des couches déjà étirées et le mode
+Données > Non-linéaire. Choisir la palette puis Charger preset.
+Les réglages de finition incluent le jaune Ha, la teinte chaude, la
+saturation et la couleur des zones bleu/cyan. Personnalisé / Matrice
+permet de reprendre la matrice précédente. Les préréglages personnels
+permettent d’enregistrer et de recharger des réglages sous un nom.
+
+APERÇU AUTOMATIQUE OU MANUEL
+Choisir un délai de 0,10, 0,30 ou 0,50 s pour l’aperçu automatique.
+Le délai commence après le dernier réglage. En mode manuel, cliquer sur
+Actualiser pour recalculer avec les couches déjà préparées. Après un
+changement de source, préparer de nouveau les couches.
+
+GAMMA DES TONS MOYENS
+En mode Non-linéaire, le gamma des tons moyens s’applique à la sortie.
+Le réglage peut être commun ou indépendant pour R, V et B. La protection
+des neutres peut être réglée en mode indépendant. La STF, elle, reste un
+réglage d’affichage en mode linéaire.
 
 PIED ET OFFSETS
 L’alignement protégé du pied des histogrammes est dans les options
