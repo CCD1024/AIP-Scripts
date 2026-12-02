@@ -4,11 +4,11 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.15-signed.zip" sha1="85c0788f7bbc556cea78a52313771e40848d621f" type="script" releaseDate="20261128">
-         <title>SHORGB-AIP 1.15</title>
+      <package fileName="packages/SHORGB-AIP-1.16-signed.zip" sha1="32a1409a58bba253ebb92b56eb57baf107b36178" type="script" releaseDate="20261202">
+         <title>SHORGB-AIP 1.16</title>
          <description>
             <p>Six-source SII/Ha/OIII/R/G/B matrix mixer with matrix presets, FORAXX SHO and HOO palettes, adjustable colors, output midtone gamma with neutral protection, and named personal presets. English/French interface.</p>
-            <p>Version 1.15 adds FORAXX palettes, personal presets, nonlinear output gamma and a choice of automatic preview delays (0.10, 0.30 or 0.50 seconds). In manual mode, Update reuses the prepared source layers.</p>
+            <p>Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
@@ -22,4 +22,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-02T16:51:27.463Z" encoding="Base64">vWZe3z7UsN4Cj3wTIMpq9qo80dpW9XMCntiqWEZcozeP0gtWCyMuvH3nlFWUsmxLGzu8GvR3UN+looegPriaBw==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-02T17:11:54.545Z" encoding="Base64">UMuO9y0JBIH2o59FqYc0eHPNzq0loVUlKpEqx7ll6nb5Qf4ru5UVj80mMEMnzjZXBRX7qyjTZYFa0sFqxZMvBg==</Signature>

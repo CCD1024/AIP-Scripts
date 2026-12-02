@@ -6,7 +6,7 @@
    Matrix presets and dynamic FORAXX SHO and HOO palettes with adjustable colors, output gamma with neutral protection, named presets and automatic or manual preview updates. English/French interface.
 
 /*
- * SHORGB-AIP 1.15
+ * SHORGB-AIP 1.16
  * Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8
  *
@@ -49,7 +49,7 @@
 CoreApplication.ensureMinimumVersion( 1, 9, 4 );
 
 var TITLE = "SHORGB-AIP";
-var VERSION = "1.15";
+var VERSION = "1.16";
 // Keep the released preference and process-icon keys.
 var INSTANCE_KEY = "NB_RGB_Matrix_Mixer_configuration";
 var SETTINGS_KEY = "NB_RGB_Matrix_Mixer/settings_v02";
@@ -293,30 +293,41 @@ function roundedOffset( value, limit, precision )
    return Math.round( clamp( safeNumber( value, 0 ), -limit, limit )*scale )/scale;
 }
 
-// Preserve older combined offsets when narrowing the fine-control range.
-function savedOffsetPair( coarse, fine )
+// Single-value presets historically accepted up to 0.25 per channel.
+function splitOffsetTotal( value, coarseLimit )
 {
-   coarse = roundedOffset(coarse,0.2,3);
-   fine = safeNumber(fine,0);
-   if ( Math.abs(fine) > 0.01 )
-   {
-      var total = roundedOffset(coarse + fine,0.21,5);
-      coarse = roundedOffset(total,0.2,3);
-      fine = total - coarse;
-   }
-   return [coarse,roundedOffset(fine,0.01,5)];
+   var total = roundedOffset(value,0.25,5);
+   var coarse = roundedOffset(total,coarseLimit,3);
+   return [coarse,roundedOffset(total-coarse,0.02,5)];
+}
+
+function storedChannel( values, channel )
+{
+   return Array.isArray(values) ? safeNumber(values[channel],null) : null;
+}
+
+function readOffsetPair( saved, channel )
+{
+   var coarse = storedChannel(saved.offsetsCoarse,channel);
+   var fine = storedChannel(saved.offsetsFine,channel);
+   if ( coarse != null || fine != null )
+      return [roundedOffset(coarse,0.24,3),roundedOffset(fine,0.02,5)];
+   var total = storedChannel(saved.offsets,channel);
+   if ( total == null ) total = storedChannel(saved.backgroundOffsets,channel);
+   if ( total == null ) total = clamp(safeNumber(saved.rgbOffset,0),0,0.1);
+   return splitOffsetTotal(total,Math.abs(total)>0.21 ? 0.24 : 0.2);
 }
 
 function histogramFootValue( value )
 {
-   return Math.round(clamp(safeNumber(value,DEFAULTS.histFloorTarget),0,0.5)*100)/100;
+   return Math.round(clamp(safeNumber(value,DEFAULTS.histFloorTarget),0,0.5)*10000)/10000;
 }
 
 function effectiveOffsets()
 {
    var offsets = [];
    for ( var c = 0; c < 3; ++c )
-      offsets[c] = roundedOffset( P.offsetsCoarse[c] + P.offsetsFine[c], 0.21, 5 );
+      offsets[c] = roundedOffset( P.offsetsCoarse[c] + P.offsetsFine[c], 0.25, 5 );
    return offsets;
 }
 
@@ -374,27 +385,11 @@ function restoreMixSettings( o )
          P.backgroundNormalization :
          !!o.backgroundNormalization;
    P.histFloorTarget = histogramFootValue( safeNumber(o.histFloorTarget,P.histFloorTarget) );
-   var hasCoarse = Array.isArray( o.offsetsCoarse ) && o.offsetsCoarse.length == 3;
-   var hasFine = Array.isArray( o.offsetsFine ) && o.offsetsFine.length == 3;
-   var hasOffsets = Array.isArray( o.offsets ) && o.offsets.length == 3;
-   var oldOffset = clamp( safeNumber( o.rgbOffset, 0 ), 0, 0.1 );
    for ( var c = 0; c < 3; ++c )
    {
-      if ( hasCoarse || hasFine )
-      {
-         var pair = savedOffsetPair(hasCoarse ? o.offsetsCoarse[c] : 0,
-                                    hasFine ? o.offsetsFine[c] : 0);
-         P.offsetsCoarse[c] = pair[0];
-         P.offsetsFine[c] = pair[1];
-      }
-      else
-      {
-         // Migrate earlier per-channel or common offsets, preserving the total
-         // wherever the new combined range [-0.21,+0.21] permits it.
-         var total = roundedOffset( hasOffsets ? o.offsets[c] : oldOffset, 0.21, 5 );
-         P.offsetsCoarse[c] = roundedOffset( total, 0.2, 3 );
-         P.offsetsFine[c] = roundedOffset( total - P.offsetsCoarse[c], 0.01, 5 );
-      }
+      var pair = readOffsetPair(o,c);
+      P.offsetsCoarse[c] = pair[0];
+      P.offsetsFine[c] = pair[1];
    }
    restoreMidtonesGamma(o.midtonesGamma);
 }
@@ -1921,8 +1916,8 @@ constructor(parent,channel,dialog)
    this.totalControl.enableFixedPrecision(true);
    this.totalControl.enableFixedSign(true);
    this.totalControl.toolTip=tr(
-      "Offset total = grossier + fin, de −0,21000 à +0,21000. Saisir le total ici, puis valider avec Entrée. Les deux curseurs ajustent cette même valeur. Le total est appliqué aux données, après le pied des histogrammes.",
-      "Total offset = coarse + fine, from −0.21000 to +0.21000. Enter the total here and press Enter. Both sliders adjust this same value. The total is applied to the data after histogram-foot alignment.");
+      "Offset total = grossier + fin, avec reprise de la plage des anciens réglages si nécessaire. Saisir le total ici, puis valider avec Entrée. Les deux curseurs ajustent cette même valeur. Le total est appliqué aux données, après le pied des histogrammes.",
+      "Total offset = coarse + fine, including the historical range when restoring older values. Enter the total here and press Enter. Both sliders adjust this same value. The total is applied to the data after histogram-foot alignment.");
    this.totalControl.onValueUpdated=function(value)
    {
       if(self.synchronizing||dialog.updating)return;
@@ -1943,7 +1938,7 @@ constructor(parent,channel,dialog)
    this.sizer.spacing=8;
    this.sizer.add(left);
    this.sizer.add(right,100);
-   this.syncFromParameters();
+   this.syncFromParameters(true);
 }
 
 makePart(isFine)
@@ -1952,6 +1947,12 @@ makePart(isFine)
    var center=isFine?1000:200,step=isFine?0.00001:0.001;
    var limit=isFine?0.01:0.2,precision=isFine?5:3;
    var part={};
+   part.configureRange=function(extended)
+   {
+      limit=isFine?(extended?0.02:0.01):(extended?0.24:0.2);
+      center=Math.round(limit/step);
+      part.slider.setRange(0,2*center);
+   };
    part.label=new Label(this);
    part.label.text=isFine?tr("Fin","Fine"):tr("Grossier","Coarse");
    part.label.setFixedWidth(this.font.width(tr("Grossier","Coarse"))+4);
@@ -1963,9 +1964,9 @@ makePart(isFine)
    part.slider.setScaledMinWidth(66);
    part.slider.setFixedHeight(this.totalControl.edit.height);
    part.slider.toolTip=isFine ?
-      tr("Composante fine : −0,01 à +0,01, par pas de 0,00001. Ajoutée à la composante grossière. Les boutons −/+ donnent un pas exact.",
+      tr("Composante fine (plage étendue pour les anciens réglages), par pas de 0,00001. Ajoutée à la composante grossière. Les boutons −/+ donnent un pas exact.",
          "Fine component: −0.01 to +0.01 in 0.00001 steps. Added to the coarse component. The −/+ buttons move exactly one step.") :
-      tr("Composante grossière : −0,2 à +0,2, par pas de 0,001. La composante fine est conservée.",
+      tr("Composante grossière (plage étendue pour les anciens réglages), par pas de 0,001. La composante fine est conservée.",
          "Coarse component: −0.2 to +0.2 in 0.001 steps. The fine component is preserved.");
    Object.defineProperty(part,"value",{get:function(){return isFine?P.offsetsFine[self.channel]:P.offsetsCoarse[self.channel];}});
    part.edit=this.totalControl.edit; // The only numeric field, shared by both rows.
@@ -2016,18 +2017,26 @@ makePart(isFine)
 
 setTotal(value)
 {
-   var total=roundedOffset(value,0.21,5);
-   var coarse=roundedOffset(total,0.2,3);
-   P.offsetsCoarse[this.channel]=coarse;
-   P.offsetsFine[this.channel]=roundedOffset(total-coarse,0.01,5);
+   if ( value == effectiveOffsets()[this.channel] ) return;
+   var pair=splitOffsetTotal(value,this.coarse.slider.maxValue/2000);
+   P.offsetsCoarse[this.channel]=pair[0];
+   P.offsetsFine[this.channel]=pair[1];
    this.syncFromParameters();
 }
 
-syncFromParameters()
+syncFromParameters(restoreRange)
 {
    this.synchronizing=true;
    try
    {
+      if ( restoreRange )
+      {
+         var oldCoarse=Math.abs(this.coarse.value)>0.2, oldFine=Math.abs(this.fine.value)>0.01;
+         this.coarse.configureRange(oldCoarse);
+         this.fine.configureRange(oldFine);
+         var totalLimit=Math.min(0.25,(oldCoarse?0.24:0.2)+(oldFine?0.02:0.01));
+         this.totalControl.setRange(-totalLimit,totalLimit);
+      }
       this.totalControl.setValue(effectiveOffsets()[this.channel]);
       if(this.coarse)this.coarse.slider.value=this.coarse.controlValueToSlider(this.coarse.value);
       if(this.fine)this.fine.slider.value=this.fine.controlValueToSlider(this.fine.value);
@@ -2051,7 +2060,12 @@ constructor()
    this.previewPending = false;
    this.previewDirty = true;
    this.checkingPreviewRange = false;
-   this.onClose = function() { return !self.sourceIOBusy(); };
+   this.onClose = function()
+   {
+      if ( self.sourceIOBusy() ) return false;
+      self.commitBackgroundControls();
+      return true;
+   };
    this.compactSize = null;
    this.advancedExpanded = false;
 
@@ -2073,6 +2087,7 @@ constructor()
       var language = index == 1 ? "en" : "fr";
       if ( self.updating || self.sourceIOBusy() || language == P.language ) return;
       self.syncIds();
+      self.commitBackgroundControls();
       self.commitForaxxFinish();
       self.commitMidtonesGamma();
       self.timer.stop();
@@ -2259,7 +2274,7 @@ constructor()
    this.floorTargetControl.label.minWidth = this.font.width( tr( "Offset R grossier :", "R coarse offset:" ) ) + 8;
    this.floorTargetControl.setReal( true );
    this.floorTargetControl.setRange( 0, 0.5 );
-   this.floorTargetControl.setPrecision( 2 );
+   this.floorTargetControl.setPrecision( 4 );
    this.floorTargetControl.enableFixedPrecision( true );
    // One tick is 0.01 across the histogram-foot range [0,0.5].
    this.floorTargetControl.sliderValueToControl = function( tick )
@@ -2292,7 +2307,8 @@ constructor()
    this.floorTargetControl.stepTarget = function( direction )
    {
       this.evaluate();
-      var tick = clamp( this.controlValueToSlider( this.value ) + ( direction < 0 ? -1 : 1 ),
+      var grid = Math.round(this.value*10000)/100;
+      var tick = clamp( direction < 0 ? Math.ceil(grid)-1 : Math.floor(grid)+1,
                         this.slider.minValue, this.slider.maxValue );
       var value = this.sliderValueToControl( tick );
       if ( value != this.value )
@@ -2696,7 +2712,8 @@ constructor()
 
    // Preview -----------------------------------------------------------------
    this.previewBox = new PreviewBox( this );
-   this.previewBox.setMinSize( this.logicalPixelsToPhysical( 700 ), this.logicalPixelsToPhysical( 430 ) );
+   // The preview takes the remaining height after the palette and gamma panels.
+   this.previewBox.setMinSize( this.logicalPixelsToPhysical( 700 ), this.logicalPixelsToPhysical( 160 ) );
 
    this.prepareButton = new PushButton( this );
    this.prepareButton.text = tr( "Préparer / Rafraîchir", "Prepare / Refresh" );
@@ -2977,6 +2994,7 @@ constructor()
       tr( "Nouvelle instance : glisser sur le bureau PixInsight pour mémoriser les sources et réglages.", "New instance: drag to the PixInsight workspace to save the sources and settings." );
    this.newInstanceButton.onMousePress = function()
    {
+      self.commitBackgroundControls();
       self.commitForaxxFinish();
       self.commitMidtonesGamma();
       this.hasFocus = true;
@@ -3020,6 +3038,7 @@ constructor()
    this.applyButton.onClick = function()
    {
       if ( self.rendering || self.checkingPreviewRange ) return;
+      self.commitBackgroundControls();
       self.commitForaxxFinish();
       self.commitMidtonesGamma();
       self.syncIds();
@@ -3050,6 +3069,7 @@ constructor()
    this.closeButton.onClick = function()
    {
       if ( self.rendering || self.checkingPreviewRange ) return;
+      self.commitBackgroundControls();
       self.commitForaxxFinish();
       self.commitMidtonesGamma();
       self.timer.stop();
@@ -3462,6 +3482,7 @@ refreshPersonalPresets( selectedName )
 savePersonalPreset()
 {
    if ( this.sourceIOBusy() ) return;
+   this.commitBackgroundControls();
    this.commitForaxxFinish();
    this.commitMidtonesGamma();
    var selected = this.selectedPersonalPresetName();
@@ -3533,6 +3554,13 @@ setForaxxFinish( finish )
    P.foraxxFinishes[P.dynamicPalette] = Object.assign({},finish);
    this.syncForaxxFinishControls();
    this.schedulePreview();
+}
+
+commitBackgroundControls()
+{
+   if ( P.dynamicPalette != "" ) return;
+   this.floorTargetControl.evaluate();
+   for ( var control of this.offsetControls ) control.totalControl.evaluate();
 }
 
 commitForaxxFinish()
@@ -3650,7 +3678,7 @@ refreshControlsFromP()
       this.floorTargetControl.setValue( P.histFloorTarget );
       this.floorTargetControl.enabled = P.backgroundNormalization;
       for ( var c = 0; c < 3; ++c )
-         this.offsetControls[c].syncFromParameters();
+         this.offsetControls[c].syncFromParameters(true);
       this.linearDisplayCombo.currentItem = P.linearDisplayMode == 2 ? 1 : 0;
       this.stfTargetControl.setValue(P.stfTargetMedian);
       this.stfLinkControl.setValue(P.stfLink);
@@ -3722,6 +3750,7 @@ setMatrix( m, schedule )
 applyPreset( index )
 {
    if ( this.sourceIOBusy() || index < 0 || index > PRESET_CUSTOM ) return;
+   this.commitBackgroundControls();
    this.commitForaxxFinish();
    this.commitMidtonesGamma();
    if ( index == PRESET_CUSTOM )

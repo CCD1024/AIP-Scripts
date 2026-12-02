@@ -1,5 +1,10 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 1.16 — December 2, 2026
+
+- Restored legacy per-channel offsets, shared offsets and saved histogram-foot targets when loading preferences, process icons and personal presets.
+- Fixed matrix controls overlapping the preview in nonlinear FORAXX SHO and HOO, including when resizing the window.
+
 ## SHORGB-AIP 1.15 and SHOLuminance-AIP 1.02 — November 28, 2026
 
 - SHORGB-AIP added FORAXX SHO and HOO palettes with adjustable colors, named personal presets and nonlinear midtone gamma with neutral protection.

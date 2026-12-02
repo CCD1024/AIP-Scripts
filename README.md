@@ -6,7 +6,7 @@ PixInsight scripts by Philippe Bernhard for combining narrowband and RGB images.
 
 | Script | Illustrated PDF in English | Illustrated PDF in French | Manual installation |
 | --- | --- | --- | --- |
-| SHORGB-AIP 1.15 | [English guide (8 pages)](docs/guides/SHORGB-AIP-1.15-EN.pdf) | [Guide français (8 pages)](docs/guides/SHORGB-AIP-1.15-FR.pdf) | [Signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.15-manual-signed.zip) |
+| SHORGB-AIP 1.16 | [English guide (v1.15, 8 pages)](docs/guides/SHORGB-AIP-1.15-EN.pdf) | [Guide français (v1.15, 8 pages)](docs/guides/SHORGB-AIP-1.15-FR.pdf) | [Signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.16-manual-signed.zip) |
 | SHOLuminance-AIP 1.02 | [English guide (7 pages)](docs/guides/SHOLuminance-AIP-1.02-EN.pdf) | [Guide français (7 pages)](docs/guides/SHOLuminance-AIP-1.02-FR.pdf) | [Signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.02-manual-signed.zip) |
 
 ## Install through PixInsight
@@ -23,7 +23,9 @@ The catalog targets PixInsight 1.9.4 through 1.9.6 with V8. Both scripts were te
 
 For manual installation, download the signed ZIP for your script from the table above. Extract it into a personal folder, keeping the script, its `.xsgn` signature, `AIP.svg` and the accompanying notices together. Add the extracted folder under **Script > Feature Scripts > Add**. Each manual variant has its own signature because it uses a local icon path.
 
-## SHORGB-AIP 1.15
+## SHORGB-AIP 1.16
+
+Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.
 
 Mix up to six aligned sources (SII, Ha, OIII, R, G and B) into three output channels.
 

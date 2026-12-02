@@ -1,12 +1,14 @@
-# SHORGB-AIP 1.15 user guide
+# SHORGB-AIP 1.16 user guide
 
 Philippe Bernhard · PixInsight 1.9.4 or later with V8 · Tested on macOS with PixInsight 1.9.6
 
-Illustrated PDF guide with a screenshot of the interface: [English](../../docs/guides/SHORGB-AIP-1.15-EN.pdf) · [Français](../../docs/guides/SHORGB-AIP-1.15-FR.pdf)
+Illustrated PDF guide for version 1.15 with a screenshot of the interface: [English](../../docs/guides/SHORGB-AIP-1.15-EN.pdf) · [Français](../../docs/guides/SHORGB-AIP-1.15-FR.pdf)
+
+Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.
 
 ## Install and assign sources
 
-Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.15 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
+Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.16 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
 
 Use aligned images of the same dimensions and processing stage. Open several files together or assign views already open in PixInsight. Assignment checks filter metadata first, then the filename and view identifier. Existing assignments are preserved. You can select, replace or remove a source individually. The six slots accept SII, Ha, OIII, R, G and B. A color image can supply its RGB channels. After editing a source image, click **Prepare / Refresh**.
 
