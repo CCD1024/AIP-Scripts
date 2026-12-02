@@ -8,7 +8,7 @@
          <title>SHORGB-AIP 1.15</title>
          <description>
             <p>Six-source SII/Ha/OIII/R/G/B matrix mixer with matrix presets, FORAXX SHO and HOO palettes, adjustable colors, output midtone gamma with neutral protection, and named personal presets. English/French interface.</p>
-            <p>Version 1.15 : palettes FORAXX, préréglages personnels, gamma de sortie en non-linéaire et choix du délai de l’aperçu automatique (0,10, 0,30 ou 0,50 s). Le bouton Actualiser réutilise les couches préparées en mode manuel.</p>
+            <p>Version 1.15 adds FORAXX palettes, personal presets, nonlinear output gamma and a choice of automatic preview delays (0.10, 0.30 or 0.50 seconds). In manual mode, Update reuses the prepared source layers.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
@@ -16,10 +16,10 @@
          <title>SHOLuminance-AIP 1.02</title>
          <description>
             <p>Synthetic monochrome luminance from SII/Ha/OIII: Mean/Sum, Lighten, Screen, weighted Power mean and Multiscale fusion. Source/final DATA histogram overlays and protected common or separate source-foot targets. English/French interface.</p>
-            <p>Version 1.02 : fusion multiscale avec poids indépendants pour les détails fins et les grandes structures. Transition progressive de 2 à 64 px (16 px par défaut).</p>
+            <p>Version 1.02 adds Multiscale fusion with independent weights for fine detail and large structures. The transition ranges from 2 to 64 pixels and defaults to 16.</p>
             <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-11-28T14:10:26.493Z" encoding="Base64">ajdct2VoYv05cIqOcMwlABVgLpuF75zVZaHQCJk/CBDcw6K9xxNwznL0YSMut5mN+cQtIobZ44UOANIOfyIfAQ==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-02T16:51:27.463Z" encoding="Base64">vWZe3z7UsN4Cj3wTIMpq9qo80dpW9XMCntiqWEZcozeP0gtWCyMuvH3nlFWUsmxLGzu8GvR3UN+looegPriaBw==</Signature>

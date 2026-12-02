@@ -1,14 +1,36 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIP-Scripts — Philippe Bernhard</title></head>
-<body><h1>AIP-Scripts</h1><p>Scripts PixInsight par Philippe Bernhard. Interface Français / English, menu <strong>Script &gt; CCD1024</strong> et icône AIP.</p>
-<h2>SHORGB-AIP 1.15</h2><p>Palettes FORAXX SHO et HOO avec réglages de couleur, préréglages personnels et gamma de sortie. Aperçu automatique à 0,10, 0,30 ou 0,50 s, ou manuel avec le bouton Actualiser.</p><p>Mixage de six sources SII, Ha, OIII, R, G, B ; 18 coefficients de 0 à 300 % au pas de 0,01. Gestion des fichiers et attribution automatique, pied protégé dans les options principales, offsets R/V/B avec curseurs grossier et fin jusqu’au pas de 0,00001. STF d’affichage à médiane cible et liaison RGB progressive.</p>
-<p><a href="packages/SHORGB-AIP-1.15-signed.zip">Paquet de mise à jour 1.15</a> · <a href="manual/SHORGB-AIP-1.15-manual-signed.zip">Installation manuelle 1.15</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/documentation/SHORGB-AIP/Lisez-moi.txt">Notice</a></p>
-<h2>SHOLuminance-AIP 1.02</h2><p>Luminance monochrome à partir de SII, Ha et OIII : Moyenne/Somme, Lighten, Screen, Moyenne puissance et Fusion multiscale. La Fusion multiscale règle séparément les poids des détails fins et des grandes structures, avec une transition de 2 à 64 px (16 px par défaut). Gestion des fichiers, pieds communs ou séparés, aperçu monochrome avec médiane cible STF, histogrammes DATA individuels ou superposés et sortie en pleine résolution.</p>
-<p><a href="packages/SHOLuminance-AIP-1.02-signed.zip">Paquet de mise à jour 1.02</a> · <a href="manual/SHOLuminance-AIP-1.02-manual-signed.zip">Installation manuelle 1.02</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/documentation/SHOLuminance-AIP/Lisez-moi.txt">Notice</a></p>
-<h2>Installer dans PixInsight</h2><p>Dans <strong>Resources &gt; Updates &gt; Manage Repositories</strong>, ajouter :</p><pre>https://ccd1024.github.io/AIP-Scripts/</pre><p>Rechercher les mises à jour, puis redémarrer PixInsight si demandé. L’adresse reste identique pour les versions précédentes.</p>
-<p>Installation manuelle : extraire l’archive manuelle dans un dossier personnel puis l’ajouter avec <strong>Script &gt; Feature Scripts &gt; Add</strong>. Garder le .xsgn à côté du .js et de l’icône AIP.svg.</p>
-<h2>Affichage et données</h2><p>La STF règle uniquement l’affichage. En mode linéaire, elle accompagne la nouvelle image comme ScreenTransferFunction standard ; les pixels restent linéaires. En non-linéaire, affichage Direct. Histogrammes DATA avant STF et remise à l’échelle de sortie dans [0,1] si nécessaire, sans écrêtage dur.</p>
-<p>Les histogrammes du preview sont estimés sur les images réduites. Lighten, Screen, Moyenne puissance (p &gt; 1) et Fusion multiscale sur des sources réduites restent des approximations du calcul en pleine résolution.</p>
-<p>Scripts et <a href="updates.xri">catalogue de mises à jour</a> signés avec l’identité de développeur certifié PixInsight (CPD) <strong>CCD1024</strong>. Compatibilité déclarée : PixInsight 1.9.4 à 1.9.6 avec V8 ; vérifications sous 1.9.6 sur macOS.</p>
-<p>Les scripts réutilisent et adaptent PreviewBox et des fonctions auxiliaires de Badassium238 1.2.3 par Jacques Pouyaud (MIT). Copyright et permission inclus dans les scripts et leurs paquets.</p>
-<p><a href="https://github.com/CCD1024/AIP-Scripts">Code source, historique et documentation</a></p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIP-Scripts — PixInsight scripts by Philippe Bernhard</title>
+</head>
+<body>
+  <main>
+    <h1>AIP-Scripts</h1>
+    <p>Philippe Bernhard’s narrowband imaging scripts for PixInsight. Open either script under <strong>Script &gt; CCD1024</strong> and select English or French in the interface.</p>
+
+    <h2>Install in PixInsight</h2>
+    <p>Open <strong>Resources &gt; Updates &gt; Manage Repositories</strong> and add this address. An existing AIP-Scripts entry covers both scripts.</p>
+    <pre>https://ccd1024.github.io/AIP-Scripts/</pre>
+    <p>Check for updates, install and restart PixInsight if prompted. For manual installation, extract the appropriate manual ZIP into a personal folder and add it under <strong>Script &gt; Feature Scripts &gt; Add</strong>. Keep the .js file, its .xsgn signature and AIP.svg together.</p>
+
+    <h2>SHORGB-AIP 1.15</h2>
+    <p>Mix SII, Ha, OIII, R, G and B into a color image. The matrix has 18 coefficients from 0 to 300%, adjustable in steps of 0.01. FORAXX SHO and HOO provide adjustable colors for stretched data. The script also offers personal presets, output midtone gamma, automatic source assignment, protected histogram feet and coarse and fine RGB offsets down to 0.00001.</p>
+    <p>For linear data, adjust the STF target median and the amount of RGB linking. Refresh automatically after 0.10, 0.30 or 0.50 seconds or use <strong>Update</strong> in manual mode.</p>
+    <p>Illustrated technical guide (PDF, 8 pages): <a href="guides/SHORGB-AIP-1.15-EN.pdf" hreflang="en">English</a> · <a href="guides/SHORGB-AIP-1.15-FR.pdf" hreflang="fr" lang="fr">Français</a>.</p>
+    <p><a href="packages/SHORGB-AIP-1.15-signed.zip">Update package 1.15</a> · <a href="manual/SHORGB-AIP-1.15-manual-signed.zip">Manual installation 1.15</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/documentation/SHORGB-AIP/README.md">Online user guide</a></p>
+
+    <h2>SHOLuminance-AIP 1.02</h2>
+    <p>Create full-resolution monochrome luminance from SII, Ha and OIII using Mean / Sum, Lighten, Screen, Power mean or Multiscale fusion. Multiscale fusion gives fine detail and large structures independent source weights, with a 2–64 pixel transition (default 16). Set a common or individual histogram foot, preview with a monochrome display STF and compare individual or overlaid DATA histograms.</p>
+    <p>Illustrated technical guide (PDF, 7 pages): <a href="guides/SHOLuminance-AIP-1.02-EN.pdf" hreflang="en">English</a> · <a href="guides/SHOLuminance-AIP-1.02-FR.pdf" hreflang="fr" lang="fr">Français</a>.</p>
+    <p><a href="packages/SHOLuminance-AIP-1.02-signed.zip">Update package 1.02</a> · <a href="manual/SHOLuminance-AIP-1.02-manual-signed.zip">Manual installation 1.02</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/documentation/SHOLuminance-AIP/README.md">Online user guide</a></p>
+
+    <h2>Display and output data</h2>
+    <p>Linear output stays linear. Its ScreenTransferFunction controls display only. Stretched sources use Direct display. DATA histograms precede the STF, and out-of-range output is rescaled into [0,1] without hard clipping. Reduced previews estimate the full-resolution result, particularly for Lighten, Screen, Power mean with an exponent above 1, and Multiscale fusion.</p>
+    <p>Philippe Bernhard signs the scripts and <a href="updates.xri">update catalog</a> with his Certified PixInsight Developer identity, CCD1024. The catalog targets PixInsight 1.9.4–1.9.6 with V8. Testing was performed on macOS with PixInsight 1.9.6.</p>
+    <p>The scripts adapt PreviewBox and helper functions from Jacques Pouyaud’s Badassium238 1.2.3. The scripts and their packages include the original MIT copyright and permission notice.</p>
+    <p><a href="https://github.com/CCD1024/AIP-Scripts">Source code, change history and documentation on GitHub</a></p>
+  </main>
+</body>
+</html>

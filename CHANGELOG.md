@@ -1,83 +1,75 @@
-# Historique AIP-Scripts
+# AIP-Scripts change history
 
-## SHORGB-AIP 1.15 et SHOLuminance-AIP 1.02 — 28 novembre 2026
+## SHORGB-AIP 1.15 and SHOLuminance-AIP 1.02 — November 28, 2026
 
-- SHORGB-AIP : palettes FORAXX SHO et HOO avec réglages de couleur, préréglages personnels et gamma des tons moyens en non-linéaire avec protection des neutres.
-- SHORGB-AIP : aperçu automatique à 0,10, 0,30 ou 0,50 s et bouton Actualiser en mode manuel, avec réutilisation des couches préparées.
-- SHOLuminance-AIP : fusion multiscale avec des poids indépendants pour les détails fins et les grandes structures. Transition de 2 à 64 px, à 16 px par défaut.
-- Variantes pour la mise à jour et l’installation manuelle signées séparément. Catalogue commun signé après la création des archives.
+- SHORGB-AIP added FORAXX SHO and HOO palettes with adjustable colors, named personal presets and nonlinear midtone gamma with neutral protection.
+- Automatic preview updates can run after 0.10, 0.30 or 0.50 seconds. In manual mode, **Update** reuses the prepared source layers.
+- SHOLuminance-AIP added Multiscale fusion with separate weights for fine detail and large structures. The transition ranges from 2 to 64 pixels and defaults to 16.
+- The updater and manual variants were signed separately. The shared catalog was signed after the archives were built.
 
-## SHORGB-AIP 1.08 — 27 novembre 2026
+## SHORGB-AIP 1.08 — November 27, 2026
 
-- HαRGB conserve chaque canal RVB à 100 % et ajoute Ha au rouge à 30 %.
-- Hα–OIII–RGB ajoute aussi OIII au vert et au bleu à 25 %.
-- HOO direct affecte Ha au rouge et OIII au vert et au bleu, chacun à 100 %.
-- Les coefficients de départ restent éditables dans la matrice de mixage.
+- HαRGB keeps each RGB input channel at 100% and adds 30% Ha to red.
+- Hα–OIII–RGB also adds 25% OIII to green and blue.
+- Direct HOO assigns 100% Ha to red and 100% OIII to both green and blue.
+- Each preset provides starting coefficients that users can edit in the matrix.
 
-## SHOLuminance-AIP 1.01 — 27 novembre 2026
+## SHOLuminance-AIP 1.01 — November 27, 2026
 
-- Ajout de la moyenne puissance pondérée. Exposant réglable de 1,0 à 8,0 par pas de 0,1, à 2,0 (RMS) par défaut. À 1,0, le résultat est équivalent à la moyenne pondérée.
-- Poids indépendants pour le nouveau mode. L’exposant s’applique à l’aperçu, à l’histogramme final et au rendu en pleine résolution.
-- Vérifié dans PixInsight 1.9.6 sur macOS. Variantes pour la mise à jour et l’installation manuelle signées séparément par CCD1024.
+- Added weighted Power mean with an exponent from 1.0 to 8.0 in steps of 0.1. At 1.0 it gives the weighted mean. At the default 2.0 it gives the weighted root mean square.
+- The mode stores its own weights. The exponent applies to the preview, final histogram and full-resolution output.
+- Verified in PixInsight 1.9.6 on macOS. CCD1024 signed the updater and manual variants separately.
 
-## SHORGB-AIP 1.07 et SHOLuminance-AIP 1.00 — 12 novembre 2026
+## SHORGB-AIP 1.07 and SHOLuminance-AIP 1.00 — November 12, 2026
 
-- Publication des versions validées, signées avec l’identité CPD CCD1024 ; variantes manuelles signées séparément, puis catalogue signé après création des archives.
-- Gestion des fichiers : ouverture multiple, attribution automatique par filtre/nom/identifiant, réutilisation des images ouvertes, retrait et remplacement par source, contrôle des dimensions. SHOLuminance accepte uniquement des sources monochromes.
-- STF d’affichage à médiane cible réglable, transférée à l’image finale en mode linéaire sans modifier ses pixels ; Direct en non-linéaire. Liaison progressive RGB pour SHORGB, STF monochrome pour SHOLuminance.
-- SHORGB : pied protégé déplacé dans les options principales au pas de 0,01 ; offset total par canal avec deux curseurs grossier/fin ; finesse de 0,00001 sur ±0,01.
-- SHOLuminance : calculs Mean/Sum, Lighten et Screen préservés ; normalisation du preview fondée sur la plage pleine résolution du mélange lorsque nécessaire ; cache des plages et statistiques. Histogrammes DATA conservés avant STF.
-- Préférences de production et paramètres des anciennes icônes conservés ; migration des anciens niveaux STF vers la médiane cible. Menu CCD1024, icônes et notices MIT conservés.
-- Vérifications de syntaxe, attribution des sources, migration, précision, STF native et cohérence des sorties dans PixInsight 1.9.6 sur macOS. Les données restent linéaires lorsque le mode linéaire est choisi.
+- Released the tested versions under the CCD1024 Certified PixInsight Developer identity. The manual variants received separate signatures. The catalog was signed after packaging.
+- Added multi-file loading, automatic assignment by filter, filename or view ID, reuse of open images, per-source removal and replacement, and dimension checks. SHOLuminance accepts monochrome sources.
+- Added display STF with an adjustable target median. Linear output can carry this display setting while preserving its pixel data. Nonlinear data uses Direct display. SHORGB supports progressive RGB linking, and SHOLuminance uses a monochrome STF.
+- SHORGB moved protected histogram-foot alignment to the main options with a 0.01 step. Each output channel gained a total offset with coarse and fine controls. The fine range is ±0.01 in steps of 0.00001.
+- SHOLuminance retained the Mean / Sum, Lighten and Screen calculations. The preview uses the full-resolution blend range when required and caches ranges and statistics. DATA histograms are measured before the STF.
+- Existing preferences and process-icon settings were retained. Older STF levels migrate to target medians. Both scripts keep the CCD1024 menu, icons and MIT notices.
+- Syntax, source assignment, migration, precision, native STF and output consistency were checked in PixInsight 1.9.6 on macOS.
 
-## Publication signée — 10 novembre 2026
+## Signed release — November 10, 2026
 
-- SHORGB-AIP 1.03 et SHOLuminance-AIP 0.6.2 signés par Philippe Bernhard, développeur certifié PixInsight (CPD), identifiant CCD1024.
-- Signatures propres aux variantes pour installation manuelle.
-- Nouvelles archives avec suffixe signed, nouvelles empreintes et remplacement des entrées précédentes ; catalogue signé en dernier.
-- Retrait des anciennes archives non signées, dont SHORGB-AIP 1.02.
-- Calculs et paramètres inchangés.
+- Philippe Bernhard signed SHORGB-AIP 1.03 and SHOLuminance-AIP 0.6.2 under his Certified PixInsight Developer identity, CCD1024. Manual installation variants received their own signatures.
+- New archives with a signed suffix and new checksums replaced the previous catalog entries. The catalog was signed last.
+- Older unsigned archives, including SHORGB-AIP 1.02, were removed. The release retained the existing calculations and settings.
 
-## SHORGB-AIP 1.03 — 7 novembre 2026
+## SHORGB-AIP 1.03 — November 7, 2026
 
-- Coefficients sur deux décimales, de 0 à 3,00 ; curseurs et boutons -/+ au pas de 0,01. Les anciennes valeurs sont arrondies au centième à leur chargement pour correspondre à l’affichage.
-- Actualisation du preview pendant le déplacement des curseurs, avec regroupement des demandes et protection contre les rendus imbriqués.
-- Histogramme et calcul de sortie identiques à la version 1.02 ; aucune transformation supplémentaire de niveaux.
-- Offsets fins conservés au pas de 0,0001. Préférences, instances, menu CCD1024 et icône AIP conservés.
-- Version issue de l’essai 1.03-test2 validé par Philippe Bernhard. Contrôles français/anglais, rafraîchissements pendant un glissement et cohérence preview/sortie/histogramme vérifiés dans PixInsight 1.9.6 sur macOS.
+- Coefficients use two decimal places from 0 to 3.00. Sliders and −/+ buttons move in steps of 0.01. Loading earlier values rounds them to the nearest hundredth for consistency with the display.
+- The preview updates during slider drags. Multiple update requests are combined and nested renders prevented.
+- Output and histogram calculations follow 1.02. Fine offsets retain their 0.0001 step. Preferences, process instances, the CCD1024 menu and the AIP icon were preserved.
+- Based on 1.03-test2, validated by Philippe Bernhard. French and English controls, updates during slider drags and agreement between preview, output and histogram were checked in PixInsight 1.9.6 on macOS.
 
-## SHORGB-AIP 1.02 et SHOLuminance-AIP 0.6.2 — 7 novembre 2026
+## SHORGB-AIP 1.02 and SHOLuminance-AIP 0.6.2 — November 7, 2026
 
-- Attribution explicite du code réutilisé de Badassium238 1.2.3 (PreviewBox, findView, validId, errText), copyright et texte MIT intégral dans chaque script et les paquets.
-- SHOLuminance : icône dans rsc/icons/script/SHOLuminance_AIP ; notice et mentions tierces dans doc/scripts/SHOLuminance-AIP.
-- Certification : texte corrigé pour désigner l’identité du développeur, candidature en cours.
-- Notices et archives manuelles cohérentes ; installation manuelle dans un dossier personnel.
-- Une seule entrée active par script dans updates.xri. Anciennes archives retirées du site de mises à jour.
-- Aucun changement des calculs ni des identifiants de préférences.
+- Both scripts and packages explicitly credit the code reused from Badassium238 1.2.3 (PreviewBox, findView, validId and errText) and include the copyright and full MIT license.
+- SHOLuminance installs its icon in `rsc/icons/script/SHOLuminance_AIP` and documentation and third-party notices in `doc/scripts/SHOLuminance-AIP`.
+- Updated the certification wording to refer to the developer’s identity. The application was pending at the time.
+- Aligned the user guides with the manual archives and documented installation in a personal folder.
+- Kept one active entry per script in `updates.xri` and removed older archives from the update site. Calculations and preference identifiers were preserved.
 
+## SHOLuminance-AIP 0.6.1 — October 31, 2026
 
-## SHOLuminance-AIP 0.6.1 - 31 octobre 2026
+- First SHOLuminance-AIP distribution through the shared PixInsight update repository, under **Script > CCD1024 > SHOLuminance-AIP**, with the AIP.svg icon supplied by Philippe Bernhard.
+- Added weighted Mean, Lighten and Screen, a monochrome preview and full-resolution output.
+- Source histogram feet can share one target or use independent targets. Selecting the separate-foot checkbox activates those targets.
+- Individual and overlaid histograms show SII in red, Ha in green and OIII in blue, with optional final luminance in white.
+- Preserved settings from the 0.x releases. Verified in PixInsight 1.9.6 on macOS.
 
-- Première distribution de SHOLuminance-AIP par le dépôt de mises à jour PixInsight commun.
-- Menu **Script > CCD1024 > SHOLuminance-AIP**, avec l'icône AIP.svg fournie par Philippe Bernhard.
-- Moyenne pondérée, Lighten et Screen, aperçu monochrome et sortie pleine résolution.
-- Pieds de source communs ou indépendants ; pieds séparés actifs dès que leur case est cochée.
-- Histogrammes individuels et superpositions SII rouge / Ha vert / OIII bleu, avec finale blanche facultative.
-- Paramètres des versions 0.x conservés. Vérifications dans PixInsight 1.9.6 sur macOS.
+## SHORGB-AIP 1.01 — October 31, 2026
 
-## 1.01 - 31 octobre 2026
+- Moved the script to **Script > CCD1024 > SHORGB-AIP**.
+- Added the AIP icon supplied by Philippe Bernhard and installed it with the script resources.
+- Preserved the mixing calculation and saved settings.
 
-- Rangement sous **Script > CCD1024 > SHORGB-AIP**.
-- Ajout de l’icône AIP fournie par Philippe Bernhard.
-- Icône installée avec les ressources du script.
-- Calcul du mixage et réglages enregistrés inchangés.
+## SHORGB-AIP 1.00 — October 31, 2026
 
-## 1.00 - 31 octobre 2026
+The first 1.00 release was based on version 0.2.28.
 
-Première version numérotée 1.00, reprenant la V0.2.28.
-
-- 18 coefficients avec boutons -/+ au pas de 0,001.
-- Preview et histogramme avec normalisation commune conforme à la sortie.
-- Comptage de tous les pixels dans l'histogramme de l'image finale.
-- Conservation des préférences des versions 0.2.x.
-
+- Added −/+ buttons for the 18 coefficients in steps of 0.001.
+- The preview and histogram use the same common normalization as the output.
+- The final image histogram counts all output pixels.
+- Settings from the 0.2.x releases are retained.
