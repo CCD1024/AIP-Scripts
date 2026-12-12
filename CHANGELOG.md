@@ -1,5 +1,11 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 1.5 — December 12, 2026
+
+- Combined SHORGB, Mono mixing, Continuum subtraction and Dual-band OSC in one signed script. The standalone SHOLuminance-AIP package is retired from the active catalogue.
+- Added per-line continuum estimation, starless workflows, OSC method comparison, independent display STFs, OIII channel blending and transfer to either mixer.
+- Published full illustrated English and French guides. SHORGB-AIP 1.5 is licensed as a whole under GPL-3.0-only, with upstream notices included.
+
 ## SHORGB-AIP 1.16 — December 2, 2026
 
 - Restored legacy per-channel offsets, shared offsets and saved histogram-foot targets when loading preferences, process icons and personal presets.

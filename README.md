@@ -1,64 +1,39 @@
 # AIP-Scripts
 
-PixInsight scripts by Philippe Bernhard for combining narrowband and RGB images. **SHORGB-AIP** builds a color image. **SHOLuminance-AIP** builds a monochrome luminance image. Both appear under **Script > CCD1024** and have English and French interfaces.
+**SHORGB-AIP 1.5** is Philippe Bernhard’s English/French PixInsight script for working with narrowband, RGB and dual-band OSC images. Open **Script > CCD1024 > SHORGB-AIP** and choose the tab for your data.
 
-## Downloads and guides
+## Downloads and user guides
 
-| Script | Illustrated PDF in English | Illustrated PDF in French | Manual installation |
-| --- | --- | --- | --- |
-| SHORGB-AIP 1.16 | [English guide (v1.15, 8 pages)](docs/guides/SHORGB-AIP-1.15-EN.pdf) | [Guide français (v1.15, 8 pages)](docs/guides/SHORGB-AIP-1.15-FR.pdf) | [Signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.16-manual-signed.zip) |
-| SHOLuminance-AIP 1.02 | [English guide (7 pages)](docs/guides/SHOLuminance-AIP-1.02-EN.pdf) | [Guide français (7 pages)](docs/guides/SHOLuminance-AIP-1.02-FR.pdf) | [Signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHOLuminance-AIP-1.02-manual-signed.zip) |
+- [English user guide — illustrated PDF, 12 pages](docs/guides/SHORGB-AIP-1.5-EN.pdf)
+- [Notice d’utilisation en français — PDF illustré, 12 pages](docs/guides/SHORGB-AIP-1.5-FR.pdf)
+- [Signed manual installation ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.5-manual-signed.zip)
+- [Signed PixInsight update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-1.5-signed.zip)
 
-## Install through PixInsight
+## Choose a tab
 
-1. Open **Resources > Updates > Manage Repositories** and add the address below. If you already use AIP-Scripts, your existing entry covers both scripts.
-2. Check for updates, install the scripts and restart PixInsight if prompted.
-3. Open **Script > CCD1024** and select a script.
+| Tab | Inputs and output |
+| --- | --- |
+| SHORGB | Mix up to six SII, Ha, OIII and RGB sources into a colour image. Use the 18-coefficient matrix, Auto SHO or the nonlinear FORAXX palettes. Linear previews have adjustable STF linking. |
+| Mono mixing | Combine narrowband layers into luminance using Mean / Sum, Lighten, Screen, Power mean or Multiscale fusion. |
+| Continuum subtraction | Correct each narrowband line with its own broadband reference and amount. Estimate the amount on stellar masters and inspect the original and corrected images before creating the layers. |
+| Dual-band OSC | Extract Ha, SII and OIII from linear colour data with one or two dual-band filters. Compare sensor-response and Gaia estimates, blend green or blue into OIII and transfer the chosen outputs to a mixer. |
 
-```text
+**Upgrading from SHOLuminance-AIP.** Monochrome mixing and continuum subtraction are now built into SHORGB-AIP. The update catalogue offers SHORGB-AIP 1.5 as a single package. Previously installed standalone copies may still appear in the Script menu.
+
+## Install
+
+1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is new to your installation, add the address below.
+2. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
+3. Open **Script > CCD1024 > SHORGB-AIP**.
+
+~~~
 https://ccd1024.github.io/AIP-Scripts/
-```
+~~~
 
-The catalog targets PixInsight 1.9.4 through 1.9.6 with V8. Both scripts were tested in PixInsight 1.9.6 on macOS. Testing on Windows and Linux is pending.
+For manual installation, extract the signed manual ZIP into a personal folder. Keep the JavaScript, signature, icon and notices together, then add the folder under **Script > Feature Scripts > Add**. The update catalogue targets PixInsight 1.9.4 through 1.9.6 with V8. The 1.5 release was tested on macOS with PixInsight 1.9.6.
 
-For manual installation, download the signed ZIP for your script from the table above. Extract it into a personal folder, keeping the script, its `.xsgn` signature, `AIP.svg` and the accompanying notices together. Add the extracted folder under **Script > Feature Scripts > Add**. Each manual variant has its own signature because it uses a local icon path.
+## Author, credits and license
 
-## SHORGB-AIP 1.16
+Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 1.5 as a whole is distributed under GNU GPL version 3 (GPL-3.0-only).
 
-Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.
-
-Mix up to six aligned sources (SII, Ha, OIII, R, G and B) into three output channels.
-
-- Open several files together or assign existing views. The script uses filter metadata and names to match sources. Replace or remove individual assignments as needed.
-- Adjust 18 matrix coefficients from 0 to 3.00 (300%) in steps of 0.01. Start with a preset or let **Auto SHO** set the initial mix. Presets include HαRGB, Hα–OIII–RGB and Direct HOO.
-- For stretched sources, use **FORAXX SHO** or **FORAXX HOO** to adjust warm and cool colors. Save named personal presets. Nonlinear output also supports linked or per-channel midtone gamma with neutral protection.
-- Align the low end of the RGB histograms with a protected foot target from 0 to 0.50 in steps of 0.01. Each channel has one total offset with coarse (±0.20, step 0.001) and fine (±0.01, step 0.00001) controls.
-- Preview linear data with a display STF, setting the target median from 0.05 to 0.50 and RGB linking from 0% to 100%, or view the raw data. Stretched sources use **Direct** display.
-- Refresh the preview automatically after 0.10, 0.30 or 0.50 seconds. In manual mode, **Update** reuses the prepared source data. Inspect the DATA histogram with horizontal zoom and several count scales.
-- Create a full-resolution RGB image. When necessary, a common shift and scale bring all three channels into [0,1] without hard clipping.
-
-[SHORGB-AIP user guide](documentation/SHORGB-AIP/README.md) · [Source code](src/SHORGB-AIP.js)
-
-## SHOLuminance-AIP 1.02
-
-Combine aligned monochrome SII, Ha and OIII images of the same dimensions and processing stage into a full-resolution, 32-bit floating-point luminance image.
-
-- Open files or assign existing views. The script checks image dimensions and accepts monochrome sources.
-- Choose **Mean / Sum**, **Lighten / Maximum**, **Screen**, **Power mean** or **Multiscale fusion**. Each mode remembers its own weights.
-- For Power mean, set the exponent from 1.0 to 8.0 in steps of 0.1. Use 1.0 for a weighted mean or 2.0 (the default) for a weighted root mean square.
-- For Multiscale fusion, set independent weights for fine detail and large structures. The transition ranges from 2 to 64 pixels and defaults to 16.
-- Set one histogram foot target for all sources or a separate target for each source before weighting and blending. Separate targets stay active when you collapse the advanced panel.
-- Preview linear luminance with a monochrome STF (target median 0.05–0.50) or view the raw data. Nonlinear sources use Direct display.
-- Display individual or overlaid DATA histograms for SII (red), Ha (green), OIII (blue) and final luminance (white). The script uses the full-resolution range when required and caches it for display changes.
-
-[SHOLuminance-AIP user guide](documentation/SHOLuminance-AIP/README.md) · [Source code](src/SHOLuminance-AIP/SHOLuminance-AIP.js)
-
-## Reading the preview
-
-The ScreenTransferFunction (STF) changes how linear pixels appear on screen. Both scripts can attach this display setting to the output image. Turn it off in PixInsight to see the raw linear data. The STF target median controls display brightness. In SHORGB-AIP, a link of 100% applies the same stretch to R, G and B. Lower linking can change the apparent color balance.
-
-The DATA histogram shows values before the display STF. A reduced preview averages blocks of source pixels. SHORGB-AIP counts all output pixels after creating the final image. In SHOLuminance-AIP, Lighten, Screen, Power mean with an exponent above 1 and Multiscale fusion can differ locally between the reduced preview and the full-resolution result.
-
-## Author, signatures and credits
-
-Philippe Bernhard signs the scripts and update catalog with his Certified PixInsight Developer identity, **CCD1024**. Both scripts reuse and adapt PreviewBox and helper functions from Jacques Pouyaud’s *Badassium238* 1.2.3 under the MIT license. The scripts and archives include the copyright and permission notice. [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Change history](CHANGELOG.md)
+The sensor-response method adapts profiles and OIII weighting from **Raúl Hussein’s DBXtract 1.7**. The Gaia method follows the stellar calibration workflow in **Lighthouse Suite’s NBExtractPI 1.3.0**, which credits **Franklin Marek / Seti Astro** for the design of NBExtract. The preview adapts components of **Jacques Pouyaud’s Badassium238 1.2.3** under the MIT license. [GPLv3](COPYING) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Change history](CHANGELOG.md)

@@ -1,14 +1,10 @@
-# SHORGB-AIP 1.16 user guide
+# SHORGB-AIP 1.5 user guide
 
-Philippe Bernhard · PixInsight 1.9.4 or later with V8 · Tested on macOS with PixInsight 1.9.6
-
-Illustrated PDF guide for version 1.15 with a screenshot of the interface: [English](../../docs/guides/SHORGB-AIP-1.15-EN.pdf) · [Français](../../docs/guides/SHORGB-AIP-1.15-FR.pdf)
-
-Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.
+Download the full illustrated guide for the four tabs in [English](../../docs/guides/SHORGB-AIP-1.5-EN.pdf) or [French](../../docs/guides/SHORGB-AIP-1.5-FR.pdf). The quick reference below covers the SHORGB colour mixer.
 
 ## Install and assign sources
 
-Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.16 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
+Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.5 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
 
 Use aligned images of the same dimensions and processing stage. Open several files together or assign views already open in PixInsight. Assignment checks filter metadata first, then the filename and view identifier. Existing assignments are preserved. You can select, replace or remove a source individually. The six slots accept SII, Ha, OIII, R, G and B. A color image can supply its RGB channels. After editing a source image, click **Prepare / Refresh**.
 
@@ -56,6 +52,6 @@ The result is a new, full-resolution 32-bit floating-point RGB image. When neede
 
 Drag the blue triangle onto the PixInsight workspace to create a process icon. Switching the interface between English and French preserves your settings. Earlier preferences and process icons can be loaded. Older STF levels map to their corresponding target medians.
 
-## Credits
+## Credits and license
 
-The script adapts components of *Badassium238* 1.2.3 by Jacques Pouyaud under the MIT license. The JavaScript and release archives include the copyright and permission notice. [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
+SHORGB-AIP 1.5 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)

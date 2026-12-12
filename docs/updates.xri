@@ -4,22 +4,14 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.16-signed.zip" sha1="32a1409a58bba253ebb92b56eb57baf107b36178" type="script" releaseDate="20261202">
-         <title>SHORGB-AIP 1.16</title>
+      <package fileName="packages/SHORGB-AIP-1.5-signed.zip" sha1="69c6b66d706488ab7a42e7170d48d761255fe433" type="script" releaseDate="20261212">
+         <title>SHORGB-AIP 1.5</title>
          <description>
-            <p>Six-source SII/Ha/OIII/R/G/B matrix mixer with matrix presets, FORAXX SHO and HOO palettes, adjustable colors, output midtone gamma with neutral protection, and named personal presets. English/French interface.</p>
-            <p>Version 1.16 restores saved RGB offsets and histogram-foot settings from older versions. The preview also adapts to the available height when the FORAXX SHO or HOO panel is open.</p>
-            <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
-         </description>
-      </package>
-      <package fileName="packages/SHOLuminance-AIP-1.02-signed.zip" sha1="a1a661af5bdfe1d727d301aace944986a4566f27" type="script" releaseDate="20261128">
-         <title>SHOLuminance-AIP 1.02</title>
-         <description>
-            <p>Synthetic monochrome luminance from SII/Ha/OIII: Mean/Sum, Lighten, Screen, weighted Power mean and Multiscale fusion. Source/final DATA histogram overlays and protected common or separate source-foot targets. English/French interface.</p>
-            <p>Version 1.02 adds Multiscale fusion with independent weights for fine detail and large structures. The transition ranges from 2 to 64 pixels and defaults to 16.</p>
-            <p>Menu: Script &gt; CCD1024. Signed by Philippe Bernhard, Certified PixInsight Developer (CCD1024). Badassium238 1.2.3 components credited with their MIT notice.</p>
+            <p>SHORGB-AIP combines RGB mixing, monochrome luminance mixing, continuum subtraction and OSC dual-band extraction. English and French interface.</p>
+            <p>The Mono mixing and Continuum subtraction tabs replace the standalone SHOLuminance-AIP package. Dual-band OSC can send extracted layers to the colour or monochrome mixer.</p>
+            <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-02T17:11:54.545Z" encoding="Base64">UMuO9y0JBIH2o59FqYc0eHPNzq0loVUlKpEqx7ll6nb5Qf4ru5UVj80mMEMnzjZXBRX7qyjTZYFa0sFqxZMvBg==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-12T15:09:58.191Z" encoding="Base64">MaL83e67OrJT2WDCOxA6Mi1Hb2urSJFPZayhH2Jf+LMBj8nCO7x2xVjmioeCNTmnyowZ97264RuNGyU8/Uy0DA==</Signature>
