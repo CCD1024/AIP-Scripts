@@ -4,27 +4,30 @@
 #feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction and OSC dual-band extraction. English/French.
 
 /*
- * SHORGB-AIP 1.5 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 1.5.2 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
- * Combined release, 2026-12-12: RGB and monochrome mixing, continuum
- * subtraction and dual-band OSC extraction in a single PixInsight script.
+ * Modified 2026-12-13 for SHORGB-AIP 1.5.2. Added spectral catalogue selection,
+ * optional star removal, broadband assignments and manual layer selection.
  */
+// Use PixInsight's native StarDetector when available.
+#iflt __PI_VERSION__ 1.9.6
 #define __PJSR_USE_STAR_DETECTOR_V2
 #define __PJSR_NO_STAR_DETECTOR_TEST_ROUTINES
 #include <pjsr/StarDetector.jsh>
+#endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="1.5";
+var suiteVersion="1.5.2";
 var suiteRoot="SHORGB-AIP/suite/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
@@ -54,7 +57,7 @@ function suiteTabs(d,section,language) {
 }
 var suiteRGB=(function(){
 /*
- * SHORGB-AIP 1.16
+ * SHORGB-AIP RGB mixer
  * Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8
  *
@@ -3315,19 +3318,6 @@ setSourceView( index, view )
    return changed;
 }
 
-assignOscLayers(views)
-{
-   if(this.sourceIOBusy())throw Error(tr("SHORGB est occupé.","SHORGB is busy."));
-   var ids=views.map(view=>view ? view.id : "").concat(P.ids.slice(3));
-   for(var index=0;index<3;index++){
-      var problem=sourceAssignmentProblem(views[index],index,ids);
-      if(problem)throw Error(problem);
-   }
-   P.ids=ids;
-   this.invalidateSourcePreview();
-   this.refreshSourceLists();
-}
-
 clearSourceAssignments()
 {
    if ( this.sourceIOBusy() ) return;
@@ -3979,7 +3969,7 @@ return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:I
 })();
 var suiteMono=(function(){
 /*
- * SHOLuminance-AIP 1.03-test8 — Philippe Bernhard
+ * SHORGB-AIP monochrome mixing and continuum subtraction — Philippe Bernhard
  * PixInsight >= 1.9.4 / PJSR V8.
  * Adapted from SHORGB-AIP 0.2.26: block-based image access, preview zoom,
  * histogram and median/MAD/MTF display. Independent settings and instance keys.
@@ -5415,6 +5405,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
       throw new Error(tr("Image trop petite pour mesurer les étoiles et leur fond local.",
                          "Image is too small to measure stars and their local background."));
    var detector = new StarDetector;
+   detector.allowClusteredSources = false;
    detector.upperLimit = 0.98;
    detector.minSNR = 8;
    var measurements=[], columns=Math.min(3,Math.ceil(width/896)), rows=Math.min(3,Math.ceil(height/896));
@@ -5438,7 +5429,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
             var star = stars[s];
             var radius=Math.max(measureWidth?9:6,minimumRadius||0,
                                 Math.ceil(0.8*Math.max(star.rect.width,star.rect.height)));
-            if ( star.nmax>1 || radius>Math.max(21,minimumRadius||0) ) continue;
+            if ( radius>Math.max(21,minimumRadius||0) ) continue;
             var x = star.pos.x, y = star.pos.y, margin = radius+8;
             if ( x < margin || x >= tileWidth-margin || y < margin || y >= tileHeight-margin ) continue;
             var separation = 2*radius+7;
@@ -6248,7 +6239,7 @@ function sourceIndexFromLabel( value )
       /(?:^|[^a-z0-9])(?:b|blue|bleu)(?=$|[^a-z0-9])/
    ];
    var matches = [];
-   for ( var s = 0; s < 3; ++s )
+   for ( var s = 0; s < patterns.length; ++s )
    {
       var match = patterns[s].test(label);
       if ( s == 0 ) match = match || /(?:sulfur|sulphur)(?:ii|2)/.test(compact);
@@ -6291,14 +6282,14 @@ function sourceIdentity( window )
    return { index: -1, evidence: tr("filtre non reconnu","unrecognized filter") };
 }
 
-function sourceAssignmentProblem( view, index, ids, operation=P.operation )
+function sourceAssignmentProblem( view, index, ids )
 {
    if ( view == null || view.isNull ) return "";
    var image = view.image;
    if ( image.isComplex ) return tr("Les images complexes ne sont pas prises en charge.","Complex images are not supported.");
    if ( !supportedSourceImage(image) )
       return SOURCE_NAMES[index]+tr(" nécessite une couche mono ou une image SHO couleur."," requires a mono layer or a color SHO image.");
-   if ( operation==1 ) return "";
+   if ( P.operation==1 ) return "";
    for ( var s = 0; s < 3; ++s )
    {
       if ( s == index ) continue;
@@ -6331,7 +6322,7 @@ function sourceWindowsForPath( path )
 }
 
 
-// OSC dual-band extraction, SHORGB-AIP 1.5 (2026-12-12).
+// OSC dual-band extraction, SHORGB-AIP 1.5.2 (2026-12-13).
 // Method A adapts the sensor profiles and green/blue OIII weighting from
 // DBXtract 1.7 by Raúl Hussein (GPLv3). Each row stores the sensor name
 // followed by approximate RGB responses in percent for H-alpha, SII and OIII.
@@ -6352,7 +6343,7 @@ var oscSensors=[
    ["678",93,28,9,85,32,12,7,85,45], ["676",93,28,10,85,40,13,5,85,45],
    ["366",80,13,4,67,14,5,8,88,47], ["193",15,2,1,5,1,1,7,60,50]
 ];
-var oscKey="SHORGB_AIP_dualBand", oscNames=["Ha","OIII_filtre_Ha_OIII","SII","OIII_filtre_SII_OIII"];
+var oscKey="SHORGB_AIP_dualBand", oscNames=["Ha","OIII_filtreOH","SII","OIII_filtreOS"];
 var oscP;
 function oscFilter(slot){return slot ? "SII + OIII" : "Ha + OIII";}
 function oscLineName(line){
@@ -6381,9 +6372,8 @@ function oscLoad(){
    oscP={ids:[0,1].map(i=>typeof (raw.ids||[])[i]=="string"?raw.ids[i]:""),
       sensor:index(raw.sensor,oscSensors.length),fusion:index(raw.fusion,5),line:index(raw.line,4),
       starlessIds:[0,1].map(i=>typeof (raw.starlessIds||[])[i]=="string"?raw.starlessIds[i]:""),
+      starRemoval:oscStarSettings(raw.starRemoval),
       exportStarless:raw.exportStarless===true,
-      autoTransfer:raw.autoTransfer===true,transferDestination:index(raw.transferDestination,2),
-      autoSeries:index(raw.autoSeries,2),autoOxygen:index(raw.autoOxygen,2),
       previewSTF:readOscPreviewSTF(raw.previewSTF),
       inspectStarless:raw.inspectStarless===true,comparison:index(raw.comparison,3),
       // Earlier instances stored the OIII percentage under "green".
@@ -6420,7 +6410,14 @@ function oscBand(f,start,step,center,width){
 }
 function oscCatalog(win){
    if(!win.hasAstrometricSolution)throw Error(tr("Résoudre l’image couleur avec ImageSolver pour la méthode B.","Plate solve the color image with ImageSolver for method B."));
-   if(typeof Gaia=="undefined"||Gaia.DataRelease_3_SP===undefined)throw Error("Gaia DR3/SP XPSD "+tr("indisponible.","unavailable."));
+   var unavailable=tr("Configurer Gaia DR4/SP ou DR3/SP (spectres BP/RP, fichiers XPSD) dans le processus Gaia.",
+                      "Configure Gaia DR4/SP or DR3/SP (BP/RP spectra, XPSD files) in the Gaia process.");
+   if(typeof Gaia=="undefined")throw Error(unavailable);
+   // BestAvailable_SP resolves to the newest installed spectral database.
+   // Earlier Gaia modules only expose the explicit DR3/SP selection.
+   var spectralRelease=Gaia.DataRelease_BestAvailable_SP;
+   if(spectralRelease===undefined)spectralRelease=Gaia.DataRelease_3_SP;
+   if(spectralRelease===undefined)throw Error(unavailable);
    var im=win.mainView.image,rad=Math.PI/180,c=win.imageToCelestial(im.width/2,im.height/2),radius=0;
    for(var x of [0,im.width])for(var y of [0,im.height]){
       var p=win.imageToCelestial(x,y);
@@ -6428,20 +6425,33 @@ function oscCatalog(win){
       radius=Math.max(radius,2*Math.asin(Math.sqrt(clamp(v,0,1)))/rad);
    }
    var g=new Gaia;
-   g.dataRelease=Gaia.DataRelease_3_SP;g.command="search";
+   g.dataRelease=spectralRelease;g.command="search";
    g.centerRA=c.x;g.centerDec=c.y;g.radius=radius*1.03+.003;
    g.sourceLimit=12000;g.magnitudeLow=-1.5;g.magnitudeHigh=16.5;
    g.normalizeSpectrum=false;g.photonFluxUnits=false;g.sortBy=Gaia.SortBy_G;
    g.generateTextOutput=false;g.verbosity=0;
-   if(!g.executeGlobal()||!g.databaseHasMeanSpectrumData||!(g.databaseSpectrumStep>0))
-      throw Error(tr("Vérifier la base locale Gaia DR3/SP (XPSD) dans le processus Gaia.","Check the local Gaia DR3/SP XPSD database in the Gaia process."));
-   return {rows:g.sources,start:g.databaseSpectrumStart,step:g.databaseSpectrumStep};
+   try{
+      var ok=g.executeGlobal();
+   }catch(error){
+      if(console.abortRequested)throw error;
+      throw Error(unavailable+" "+errText(error));
+   }
+   if(!ok||!g.databaseHasMeanSpectrumData||!(g.databaseSpectrumStep>0))throw Error(unavailable);
+   var actual=g.outputDataRelease===undefined?spectralRelease:g.outputDataRelease;
+   var dr3=actual===Gaia.DataRelease_3_SP;
+   var release=dr3?"Gaia DR3/SP":actual===Gaia.DataRelease_4_SP?"Gaia DR4/SP":"Gaia/SP";
+   // Legacy DR3 modules have no databaseEpoch. DR3 coordinates are at J2016.0.
+   var epoch=g.databaseEpoch>0?g.databaseEpoch:dr3?2457389:null;
+   return {rows:g.sources,start:g.databaseSpectrumStart,step:g.databaseSpectrumStep,
+           count:g.databaseSpectrumCount,epoch:epoch,release:release};
 }
 function oscPhotometry(view,slot,catalog){
    var im=view.image,win=view.window,rows=[],used=[],years=0;
    for(var key of win.keywords)if(key.name=="DATE-OBS"||key.name=="DATE-BEG"){
-      var year=parseInt(String(key.value).replace(/[^0-9]/g,"").slice(0,4),10);
-      if(year>1900&&year<2150){years=year-2016;break;}
+      var date=String(key.value).replace(/['"]/g,"").trim();
+      if(/^\d{4}-\d{2}-\d{2}T[\d:.]+$/i.test(date))date+="Z";
+      var time=Date.parse(date);
+      if(isFinite(time)&&catalog.epoch!=null){years=(2440587.5+time/86400000-catalog.epoch)/365.25;break;}
    }
    var examined=0;
    for(var star of catalog.rows){
@@ -6453,7 +6463,11 @@ function oscPhotometry(view,slot,catalog){
       try{pt=win.celestialToImage(ra,dec);}catch(e){continue;}
       if(!pt||!(pt.x>17&&pt.x<im.width-17&&pt.y>17&&pt.y<im.height-17))continue;
       if(used.some(u=>Math.hypot(u.x-pt.x,u.y-pt.y)<22))continue;
-      var f=star[9]&&star[9].length?star[9]:star.slice(9);
+      var fluxColumn=Gaia.sources_flux===undefined?9:Gaia.sources_flux;
+      var f=star[fluxColumn];
+      if(typeof f=="number"&&catalog.count>0&&star.length===fluxColumn+catalog.count)
+         f=star.slice(fluxColumn);
+      if(!f||!f.length)continue;
       var a=oscBand(f,catalog.start,catalog.step,slot?671.64:656.28,oscP.widths[2*slot]);
       var b=oscBand(f,catalog.start,catalog.step,500.70,oscP.widths[2*slot+1]);
       if(!(a>0&&b>0&&isFinite(a+b)))continue;
@@ -6586,10 +6600,12 @@ function oscPrepare(view,slot,notify,calibration){
       item.models=calibration.models;
       item.error=calibration.error;
    }else{
-   notify(view.id+tr(" · Photométrie Gaia DR3/SP…"," · Gaia DR3/SP photometry…"));
+   notify(view.id+tr(" · Photométrie Gaia/SP…"," · Gaia/SP photometry…"));
    try{
-      var rows=oscPhotometry(view,slot,oscCatalog(view.window));
-      item.models.push(oscFit(rows));
+      var catalog=oscCatalog(view.window);
+      var model=oscFit(oscPhotometry(view,slot,catalog));
+      model.release=catalog.release;
+      item.models.push(model);
    }catch(e){if(console.abortRequested)throw e;item.error=errText(e);console.warningln(view.id+" · Gaia · "+item.error);}
    }
    for(var j=0;j<2;j++){
@@ -6722,6 +6738,293 @@ function oscRender(plans,notify){
 }
 
 
+// Star removal is explicitly requested and runs on a separate full-size RGB view.
+// Store only process parameters, never images or references to process instances.
+function oscStarEngines(){
+   var engines=[];
+   if(typeof StarXTerminator!="undefined")engines.push("StarXTerminator");
+   if(typeof StarNet2!="undefined")engines.push("StarNet2");
+   return engines;
+}
+function oscStarProcess(name){
+   if(name=="StarXTerminator"&&typeof StarXTerminator!="undefined")return new StarXTerminator;
+   if(name=="StarNet2"&&typeof StarNet2!="undefined")return new StarNet2;
+   throw Error(name+tr(" est indisponible."," is unavailable."));
+}
+function oscStarFields(name){
+   if(name=="StarXTerminator")return [
+      ["ml_version",tr("Modèle IA (0 = dernier)","AI model (0 = latest)"),0,99,1],
+      ["overlap",tr("Recouvrement (%)","Overlap (%)"),0,50,0,100],
+      ["remove_stars",tr("Supprimer les étoiles","Remove stars")],
+      ["remove_spikes",tr("Supprimer les aigrettes","Remove diffraction spikes")],
+      ["remove_aureoles",tr("Supprimer les auréoles","Remove aureoles")],
+      ["remove_reflections",tr("Supprimer les réflexions","Remove reflections")],
+      ["output_stars",tr("Générer une image des étoiles","Generate star image")],
+      ["unscreen",tr("Étoiles pour fusion Écran (Unscreen)","Unscreen stars")]
+   ];
+   return [
+      ["stride","Stride"],
+      ["upsample",tr("Suréchantillonnage ×2","2× upsample")],
+      ["highlightProtection",tr("Protéger les hautes lumières","Protect highlights")],
+      ["linear",tr("Données linéaires","Linear data")],
+      ["restoreClippedPixels",tr("Restaurer les pixels écrêtés","Restore clipped pixels")],
+      ["shadows_clipping",tr("Seuil des ombres (σ)","Shadows clipping (σ)"),-10,0,2],
+      ["target_background",tr("Fond cible","Target background"),0.01,0.99,2],
+      ["mask",tr("Générer le masque d’étoiles","Generate starmask")],
+      ["unscreen",tr("Générer les étoiles Unscreen","Generate unscreen stars")]
+   ];
+}
+function oscStarSettings(raw){
+   var saved=raw&&typeof raw=="object"?raw:{};
+   var settings={engine:saved.engine=="StarNet2"?"StarNet2":"StarXTerminator",assign:saved.assign!==false};
+   for(var name of ["StarXTerminator","StarNet2"]){
+      var input=saved[name]||{},values={};
+      for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
+         var value=input[key];
+         if(key=="stride"){
+            if(Number.isInteger(value)&&value>=0&&value<=2)values[key]=value;
+         }else if(lo!==undefined){
+            if(Number.isFinite(value))values[key]=clamp(value*(factor||1),lo,hi)/(factor||1);
+         }else if(typeof value=="boolean")values[key]=value;
+      }
+      settings[name]=values;
+   }
+   return settings;
+}
+function oscConfigureStarProcess(name,settings){
+   var process=oscStarProcess(name);
+   for(var [key] of oscStarFields(name))
+      if(process[key]!==undefined&&settings[key]!==undefined)process[key]=settings[key];
+   if(name=="StarXTerminator"&&!process.output_stars)process.unscreen=false;
+   process.validateOrThrow();
+   return process;
+}
+
+var OscStarDialog=class extends Dialog {
+constructor(){
+   super();
+   var d=this;
+   this.windowTitle=tr("Générer les images starless","Generate starless images");
+   this.engines=oscStarEngines();
+   this.settings=oscStarSettings(oscP.starRemoval);
+   this.slots=[];
+   this.panels={};
+   this.sizer=new VerticalSizer;
+   this.sizer.margin=12;this.sizer.spacing=8;
+   function group(title){
+      var box=new GroupBox(d);
+      box.title=title;box.sizer=new VerticalSizer;box.sizer.margin=9;box.sizer.spacing=5;
+      d.sizer.add(box);return box;
+   }
+   function check(parent,text,value){
+      var control=new CheckBox(parent);
+      control.text=text;control.checked=value;
+      parent.sizer.add(control);
+      return control;
+   }
+   var engineRow=new HorizontalSizer;engineRow.spacing=8;
+   engineRow.add(makeLabel(this,tr("Processus","Process")));
+   var start=Math.max(0,this.engines.indexOf(this.settings.engine));
+   this.engineCombo=makeCombo(this,this.engines,start,index=>d.selectEngine(index));
+   engineRow.add(this.engineCombo,100);
+   this.sizer.add(engineRow);
+   if(this.engines.length==1){
+      var missingName=this.engines[0]=="StarNet2"?"StarXTerminator":"StarNet2";
+      this.sizer.add(makeLabel(this,missingName+tr(" · module indisponible"," · module unavailable")));
+   }
+   var inputs=group(tr("Originaux à traiter","Originals to process"));
+   for(let slot=0;slot<2;slot++){
+      let v=findView(oscP.ids[slot]),old=findView(oscP.starlessIds[slot]);
+      let desc=v?v.id+"  ·  "+v.image.width+" × "+v.image.height:tr("Aucune source","No input");
+      let text=oscFilter(slot)+"   ·   "+desc;
+      if(old)text+=tr("   ·   déjà créée","   ·   already assigned");
+      let c=check(inputs,text.length>74?text.slice(0,71)+"…":text,!!v&&!old);
+      c.enabled=!!v;
+      c.toolTip=text+(old?"\n"+old.id:"");
+      c.onCheck=()=>d.sync();
+      this.slots.push(c);
+   }
+   var missing=makeButton(inputs,tr("Cocher les starless manquantes","Select missing starless images"),()=>{
+      for(var slot=0;slot<2;slot++)d.slots[slot].checked=d.slots[slot].enabled&&!findView(oscP.starlessIds[slot]);
+      d.sync();
+   });
+   inputs.sizer.add(missing);
+   for(let name of this.engines){
+      let box=group(name);
+      let fields=this.panels[name]={box:box,controls:{}};
+      let process=oscStarProcess(name);
+      for(let [key,label,lo,hi,precision,factor] of oscStarFields(name)){
+         let c;
+         if(key=="stride"){
+            let row=new HorizontalSizer;row.spacing=6;
+            row.add(makeLabel(box,label));
+            c=makeCombo(box,[tr("Grand","Large"),"Standard",tr("Petit","Small")],1,()=>{});
+            row.add(c,100);box.sizer.add(row);
+         }else if(lo!==undefined){
+            c=key=="ml_version"?new NumericEdit(box):new NumericControl(box);
+            c.label.text=label;c.label.setScaledMinWidth(165);
+            c.setReal(precision>0);c.setRange(lo,hi);c.setPrecision(precision);
+            if(key=="ml_version"){
+               c.sizer.addStretch();
+               c.toolTip=tr("0 choisit le dernier modèle. Saisir une version disponible ou importer une icône.",
+                  "0 selects the latest model. Enter an available version or import an icon.");
+            }else{
+               c.slider.setRange(0,Math.round((hi-lo)*Math.pow(10,precision)));
+               c.slider.setScaledMinWidth(155);
+               c.slider.stepSize=1;
+            }
+            box.sizer.add(c);
+         }else{
+            c=check(box,label,false);c.onCheck=()=>d.sync();
+         }
+         if(process[key]===undefined){
+            c.enabled=false;c.toolTip=tr("Paramètre absent de cette version.","Unavailable in this version.");
+         }else fields.controls[key]=c;
+      }
+      var info=makeLabel(box,name=="StarNet2"?
+         tr("En linéaire, StarNet2 utilise la STF de la copie ou son étirement automatique.",
+            "For linear data, StarNet2 uses the copy’s STF or its automatic stretch."):
+         tr("Indiquer un modèle disponible dans RC Astro ou laisser 0.",
+            "Use a model available in RC Astro or leave 0 selected."));
+      info.wordWrapping=true;info.setScaledMinHeight(30);box.sizer.add(info);
+      this.fill(name,process,this.settings[name]);
+      box.visible=false;
+   }
+   var iconRow=new HorizontalSizer;iconRow.spacing=6;
+   this.icons=new ComboBox(this);iconRow.add(this.icons,100);
+   this.importButton=makeButton(this,tr("Importer une instance","Import instance"),()=>{
+      try{
+         var icon=ProcessInstance.fromIcon(d.iconIds[d.icons.currentItem]);
+         if(!icon)throw Error(tr("Icône introuvable.","Icon not found."));
+         d.fill(d.settings.engine,icon,{});d.sync();
+      }catch(e){showError(d,sourceHtml(errText(e)));}
+   });
+   iconRow.add(this.importButton);this.sizer.add(iconRow);
+   var options=group(tr("Après la création","After generation"));
+   this.assign=check(options,tr("Attribuer les nouvelles starless","Assign new starless images"),this.settings.assign);
+   this.inspect=check(options,tr("Contrôler sur la starless","Inspect starless image"),true);
+   this.exportStarless=check(options,tr("Utiliser les starless pour les couches finales","Use starless images for final layers"),oscP.exportStarless);
+   this.assign.onCheck=()=>d.sync();
+   this.message=makeLabel(this,"");this.message.wordWrapping=true;this.message.setScaledMinHeight(32);
+   this.sizer.add(this.message);
+   var buttons=new HorizontalSizer;buttons.spacing=6;
+   this.reset=makeButton(this,tr("Réinitialiser","Reset"),()=>{
+      d.fill(d.settings.engine,oscStarProcess(d.settings.engine),{});d.sync();
+   });
+   buttons.add(this.reset);buttons.addStretch();
+   this.generate=makeButton(this,tr("Générer","Generate"),()=>{
+      try{
+         d.request=d.readRequest();
+         d.ok();
+      }catch(e){showError(d,sourceHtml(errText(e)));}
+   });
+   buttons.add(this.generate);
+   buttons.add(makeButton(this,tr("Annuler","Cancel"),()=>d.cancel()));
+   this.sizer.add(buttons);
+   this.setScaledMinWidth(510);
+   this.selectEngine(start);
+}
+fill(name,process,values){
+   var controls=this.panels[name].controls;
+   for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
+      var c=controls[key];if(!c)continue;
+      var v=values[key]===undefined?process[key]:values[key];
+      if(key=="stride")c.currentItem=v;
+      else if(lo!==undefined)c.setValue(v*(factor||1));
+      else c.checked=!!v;
+   }
+}
+selectEngine(index){
+   var name=this.engines[index];this.settings.engine=name;
+   for(var id of this.engines)this.panels[id].box.visible=id==name;
+   this.icons.clear();
+   this.iconIds=ProcessInstance.iconsByProcessId(name);
+   for(var icon of this.iconIds)this.icons.addItem(icon);
+   if(!this.iconIds.length)this.icons.addItem(tr("Aucune icône de ce processus","No icons for this process"));
+   this.icons.currentItem=0;
+   this.icons.enabled=this.importButton.enabled=this.iconIds.length>0;
+   this.sync();this.adjustToContents();
+}
+sync(){
+   var fields=this.panels[this.settings.engine].controls;
+   if(fields.output_stars&&fields.unscreen)fields.unscreen.enabled=fields.output_stars.checked;
+   if(fields.linear){
+      for(var key of ["restoreClippedPixels","shadows_clipping","target_background"])
+         if(fields[key])fields[key].enabled=fields.linear.checked;
+   }
+   this.inspect.enabled=this.assign.checked;
+   var complete=this.slots.every((c,i)=>!c.enabled||c.checked||!!findView(oscP.starlessIds[i]));
+   this.exportStarless.enabled=this.assign.checked&&complete;
+   var selected=this.slots.some(c=>c.enabled&&c.checked);
+   this.generate.enabled=selected;
+   this.message.text=!selected?tr("Cocher au moins un filtre. Une nouvelle image sera créée pour chaque sélection.",
+      "Select at least one filter. Each selection creates a new image."):
+      !complete&&this.assign.checked?tr("La sortie starless exige une starless par filtre chargé.",
+      "Starless output requires a starless image for each loaded filter."):
+      tr("Le traitement crée des copies. Gaia mesure les étoiles des originaux.",
+         "Processing creates copies. Gaia measures stars on the originals.");
+}
+readRequest(){
+   for(var name of this.engines){
+      var controls=this.panels[name].controls;
+      for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
+         var c=controls[key];if(!c)continue;
+         var values=this.settings[name];
+         if(key=="stride")values[key]=c.currentItem;
+         else if(lo!==undefined){
+            c.evaluate();values[key]=c.value/(factor||1);
+         }else values[key]=c.checked;
+      }
+   }
+   this.settings.assign=this.assign.checked;
+   var name=this.settings.engine;
+   oscConfigureStarProcess(name,this.settings[name]);
+   return {settings:this.settings,selected:this.slots.map(c=>c.enabled&&c.checked),
+      inspect:this.inspect.enabled&&this.inspect.checked,exportStarless:this.exportStarless.enabled&&this.exportStarless.checked};
+}
+};
+
+function oscRemoveStars(original,name,settings){
+   var process=oscConfigureStarProcess(name,settings);
+   var image=original.image;
+   var id=validId(original.id+(name=="StarNet2"?"_SN2":"_SXT"));
+   var work=new ImageWindow(image.width,image.height,3,image.isReal&&image.bitsPerSample==64?64:32,true,true,id);
+   if(!work||work.isNull)throw Error(tr("Création impossible : ","Cannot create ")+id);
+   try{
+      var copy=work.mainView;
+      copy.beginProcess(UndoFlag.NoSwapFile);
+      try{
+         copy.image.assign(image,new Rect(0,0,image.width,image.height),0,2);
+         work.keywords=original.window.keywords;
+         work.rgbWorkingSpace=original.window.rgbWorkingSpace;
+      }finally{copy.endProcess();}
+      if(original.window.hasAstrometricSolution)work.copyAstrometricSolution(original.window);
+      copy.stf=original.stf;
+      var existing=new Set(ImageWindow.windows.map(w=>w.mainView.id));
+      if(!process.executeOn(copy,false))throw Error(name+tr(" a échoué sur "," failed on ")+original.id);
+      if(!copy.image.isColor||copy.image.width!=image.width||copy.image.height!=image.height)
+         throw Error(tr("Dimensions ou canaux de sortie incompatibles.","Incompatible output dimensions or channels."));
+      for(var extra of ImageWindow.windows){
+         var label=extra.mainView.id;
+         if(existing.has(label)||label==copy.id)continue;
+         var suffix="";
+         if(name=="StarNet2"){
+            if(process.mask&&/^star_mask\d*$/i.test(label))suffix="_stars";
+            if(process.unscreen&&/^star_unscreen\d*$/i.test(label))suffix="_unscreen";
+         }else if(process.output_stars&&label.indexOf(id)==0&&/star/i.test(label.slice(id.length))){
+            suffix=process.unscreen?"_unscreen":"_stars";
+         }
+         if(suffix&&label!=id+suffix)extra.mainView.id=validId(id+suffix);
+      }
+      work.show();work.zoomToFit();
+      return copy;
+   }catch(error){
+      if(!work.isNull)work.forceClose();
+      throw error;
+   }
+}
+
+
 var OscPanel=class extends Control {
 constructor(host){
    super(host);this.host=host;this.busy=false;this.updating=false;this.relaunch=false;
@@ -6744,10 +7047,10 @@ constructor(host){
       var credits=tr(
          "<p><b>A · Réponse du capteur</b><br/>Les profils des capteurs et la pondération du vert et du bleu pour extraire l’OIII sont adaptés de DBXtract 1.7, de Raúl Hussein.</p>"+
          "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
-         "<p>SHORGB-AIP 1.5 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
+         "<p>SHORGB-AIP 1.5.2 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
          "<p><b>A · Sensor response</b><br/>The sensor profiles and the green and blue weights used to extract OIII are adapted from DBXtract 1.7 by Raúl Hussein.</p>"+
          "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
-         "<p>SHORGB-AIP 1.5 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
+         "<p>SHORGB-AIP 1.5.2 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
       new MessageBox(credits,creditsTitle,StdIcon.Information,StdButton.Ok).execute();
    }));
    this.languageCombo=makeCombo(this,["Français","English"],P.language=="en"?1:0,i=>{
@@ -6776,13 +7079,17 @@ constructor(host){
       var clear=new ToolButton(src);clear.icon=this.scaledResource(":/icons/clear.png");clear.setScaledFixedSize(22,22);
       clear.onClick=()=>d.assign(s,null);r.add(open);r.add(clear);src.sizer.add(r);
    }
+   this.starButton=makeButton(src,tr("Générer les starless…","Generate starless images…"),()=>d.openStarGenerator());
+   this.starButton.toolTip=tr("Traiter une copie des originaux avec StarXTerminator ou StarNet2.",
+      "Process a copy of the originals with StarXTerminator or StarNet2.");
+   src.sizer.add(this.starButton);
    var qe=section(tr("A   ·   Réponse du capteur","A   ·   Sensor response"));
    var sr=row();sr.add(makeLabel(qe,tr("Capteur OSC","OSC sensor")));
    this.sensor=makeCombo(qe,oscSensors.map(p=>"Sony IMX"+p[0]),oscP.sensor,i=>{if(i!=oscP.sensor){oscP.sensor=i;d.invalidate();}});
    sr.add(this.sensor,100);qe.sizer.add(sr);
    qe.sizer.add(wrap(qe,tr("Profil indicatif du capteur. Fonctionne aussi sans étoiles ni astrométrie.","Approximate sensor profile. Also works on starless or unsolved images."),32));
-   var ga=section(tr("B   ·   Photométrie Gaia DR3/SP","B   ·   Gaia DR3/SP photometry"));
-   ga.sizer.add(wrap(ga,tr("Utiliser des images résolues avec étoiles et la base locale XPSD. Indiquer les largeurs de bande à mi-hauteur en nm.","Use solved images with stars and the local XPSD database. Enter the filter FWHM values in nm."),42));
+   var ga=section(tr("B   ·   Photométrie Gaia/SP","B   ·   Gaia/SP photometry"));
+   ga.sizer.add(wrap(ga,tr("DR4/SP si configuré, sinon DR3/SP. Utiliser des images résolues avec étoiles et indiquer les largeurs de bande à mi-hauteur en nm.","Uses DR4/SP when configured, otherwise DR3/SP. Use solved images with stars and enter the filter FWHM in nm."),42));
    for(let s=0;s<2;s++){
       var wr=row();
       for(let j=2*s;j<2*s+2;j++){
@@ -6936,38 +7243,6 @@ constructor(host){
    right.add(previews,100);
    right.add(wrap(d,tr("La STF règle uniquement la luminosité des aperçus. Gaia mesure les étoiles des originaux. Le canal ajouté peut aussi contenir du signal Hα ou SII.","STF adjusts preview brightness only. Gaia measures stars in the originals. The added channel can also contain Hα or SII signal."),32));
    this.status=wrap(d,"",52);right.add(this.status);
-   var routing=row();
-   routing.add(makeLabel(d,tr("Envoyer vers","Send to")));
-   this.destination=makeCombo(d,["SHORGB",tr("SHOLuminance · Mixage mono","SHOLuminance · Mono mix")],
-      oscP.transferDestination,index=>{oscP.transferDestination=index;});
-   routing.add(this.destination);
-   this.autoTransfer=new CheckBox(d);
-   this.autoTransfer.text=tr("Envoyer automatiquement après création","Send automatically after creation");
-   this.autoTransfer.checked=oscP.autoTransfer;
-   this.autoTransfer.onCheck=checked=>{oscP.autoTransfer=checked;d.updateActions();};
-   routing.add(this.autoTransfer);routing.addStretch();right.add(routing);
-   this.autoOptions=new Control(d);
-   var prefsRow=row(),prefs=this.autoOptions;
-   prefsRow.add(makeLabel(prefs,tr("Si deux séries","If both sets are created")));
-   this.autoSeries=makeCombo(prefs,[tr("A · Capteur","A · Sensor"),"B · Gaia"],oscP.autoSeries,index=>{oscP.autoSeries=index;});
-   prefsRow.add(this.autoSeries);
-   this.autoOxygenLabel=makeLabel(prefs,tr("Si deux OIII séparés","If two separate OIII layers"));
-   prefsRow.add(this.autoOxygenLabel);
-   this.autoOxygen=makeCombo(prefs,[oscFilter(0),oscFilter(1)],oscP.autoOxygen,index=>{oscP.autoOxygen=index;});
-   prefsRow.add(this.autoOxygen);prefsRow.addStretch();
-   prefs.sizer=prefsRow;right.add(prefs);
-   var transfer=row();
-   transfer.add(makeLabel(d,tr("Dernière création","Last output")));
-   this.transferSet=new ComboBox(d);
-   this.transferSet.setScaledMinWidth(205);
-   this.transferSet.onItemSelected=index=>d.showTransferOxygen(index);
-   this.transferOxygen=new ComboBox(d);
-   transfer.add(this.transferSet);transfer.add(this.transferOxygen,100);
-   this.transferButton=makeButton(d,tr("Envoyer","Send"),()=>d.tryTransfer());
-   this.transferButton.toolTip=tr("Ouvrir l’onglet choisi avec les couches de cette série. Une raie absente libère son entrée.",
-      "Open the selected tab with this output set. A missing line clears its input.");
-   transfer.add(this.transferButton);right.add(transfer);
-   this.setTransferOutputs(null);
    var columns=row();columns.add(leftControl);columns.add(right,100);
    var footer=row();
    var instance=new ToolButton(d);instance.icon=d.scaledResource(":/process-interface/new-instance.png");instance.setScaledFixedSize(24,24);
@@ -6984,8 +7259,8 @@ constructor(host){
    this.outputSource.toolTip=tr("Ce choix s’applique aux deux boutons de création. Gaia utilise les originaux avec étoiles.",
       "Applies to both creation buttons. Gaia uses the original images with stars.");
    footer.add(this.outputSource);
-   this.both=makeButton(d,tr("Créer les deux séries A et B","Create both sets A and B"),()=>d.createAndTransfer(true));
-   this.createButton=makeButton(d,tr("Créer les couches retenues","Create selected layers"),()=>d.createAndTransfer(false));
+   this.both=makeButton(d,tr("Créer les deux séries A et B","Create both sets A and B"),()=>d.run(()=>d.create(true)));
+   this.createButton=makeButton(d,tr("Créer les couches retenues","Create selected layers"),()=>d.run(()=>d.create(false)));
    this.createButton.toolTip=tr("Créer les couches indiquées dans le résumé avec la méthode cochée pour chacune.",
       "Create the layers listed in the summary using the selected method for each.");
    this.both.toolTip=tr("Créer toutes les couches avec A, puis avec B, quels que soient les choix cochés.",
@@ -7011,7 +7286,10 @@ assign(s,v){
    if(v&&!v.isNull&&(!v.image.isColor||v.image.isComplex||v.image.numberOfNominalChannels!=3)){
       this.refreshSourceLists();this.status.text=tr("Choisir une image couleur RVB.","Select an RGB image.");return;
    }
-   (s<2?oscP.ids:oscP.starlessIds)[s%2]=v&&!v.isNull?v.id:"";this.refreshSourceLists();this.invalidate();
+   var id=v&&!v.isNull?v.id:"";
+   if(s<2&&oscP.ids[s]&&oscP.ids[s]!=id)oscP.starlessIds[s]="";
+   (s<2?oscP.ids:oscP.starlessIds)[s%2]=id;
+   this.refreshSourceLists();this.invalidate();
 }
 refreshSourceLists(){
    this.updating=true;
@@ -7022,7 +7300,13 @@ refreshSourceLists(){
          if(!v)ids[slot]="";
          this.lists[s].getMainViews();this.lists[s].currentView=v;
          var item=this.items[slot];
-         if(item&&s>=2)item=item.inspection;
+         if(item&&s>=2){
+            if(item.inspection&&(!v||item.inspection.view.isNull||item.inspection.view.id!=v.id)){
+               item.inspection=null;
+               if(!this.busy)this.invalidate();
+            }
+            continue;
+         }
          if(item&&(!v||item.view.isNull||item.view.id!=v.id))this.invalidate();
       }
    }finally{this.updating=false;}
@@ -7034,8 +7318,65 @@ invalidate(){
    this.updateActions();
 }
 notify(msg){this.status.text=msg;CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));}
-prepareImages(){
-   this.commitEdits();this.invalidate();
+openStarGenerator(){
+   if(this.busy)return;
+   if(!oscStarEngines().length){
+      showError(this,tr("Installer StarXTerminator ou StarNet2 pour générer une starless.",
+         "Install StarXTerminator or StarNet2 to generate a starless image."));
+      return;
+   }
+   try{
+      this.commitEdits();
+      var dialog=new OscStarDialog;
+      if(dialog.execute())this.run(()=>this.generateStarless(dialog.request));
+   }catch(e){showError(this,sourceHtml(errText(e)));}
+}
+generateStarless(request){
+   var settings=request.settings,name=settings.engine;
+   var selected=[];
+   for(var slot=0;slot<2;slot++){
+      if(!request.selected[slot])continue;
+      var v=findView(oscP.ids[slot]);
+      if(!v||v.image.isComplex||!v.image.isColor||v.image.numberOfNominalChannels!=3)
+         throw Error(oscFilter(slot)+tr(" · vérifier la source RVB."," · check the RGB source."));
+      selected.push(slot);
+   }
+   if(!selected.length)return;
+   if(oscP.ids[0]&&oscP.ids[0]==oscP.ids[1])
+      throw Error(tr("Attribuer deux originaux distincts.","Assign two different originals."));
+   oscP.starRemoval=oscStarSettings(settings);
+   var created=[];
+   this.redraw.stop();
+   try{
+      for(var slot of selected){
+         this.notify(name+" · "+oscFilter(slot)+" · "+(created.length+1)+" / "+selected.length);
+         var original=findView(oscP.ids[slot]);
+         if(!original)throw Error(tr("Original fermé.","Original closed."));
+         var result=oscRemoveStars(original,name,settings[name]);
+         created.push(result.id);
+         if(settings.assign)oscP.starlessIds[slot]=result.id;
+      }
+   }catch(error){
+      if(settings.assign&&created.length)this.invalidate();
+      var prefix=created.length?tr("Images déjà créées : ","Images already created: ")+created.join(", ")+"\n":"";
+      throw Error(prefix+errText(error));
+   }finally{
+      if(created.length&&settings.assign){
+         oscP.inspectStarless=request.inspect;
+         oscP.exportStarless=request.exportStarless&&!oscP.ids.some((id,i)=>id&&!findView(oscP.starlessIds[i]));
+         this.outputSource.currentItem=oscP.exportStarless?1:0;
+         if(request.inspect&&!request.selected[oscP.line>>1])oscP.line=2*selected[0]+(oscP.line%2);
+      }
+      this.refreshSourceLists();
+   }
+   if(settings.assign)this.prepareImages(true);
+   else this.status.text=tr("Images créées : ","Images created: ")+created.join(", ");
+   return created;
+}
+prepareImages(reuseOriginals=false){
+   this.commitEdits();
+   var previous=reuseOriginals?this.items:[];
+   this.invalidate();
    if(!oscP.ids.some(Boolean))throw Error(tr("Choisir au moins une image OSC.","Select at least one OSC image."));
    var ids=oscP.ids.concat(oscP.starlessIds).filter(Boolean);
    if(new Set(ids).size!=ids.length)throw Error(tr("Attribuer une vue distincte à chaque entrée.","Assign a different view to each input."));
@@ -7048,7 +7389,11 @@ prepareImages(){
          if(!companion||!original)throw Error(tr("Vue fermée. Revoir les sources.","View closed. Check inputs."));
          oscCheckGeometry(original,companion,oscFilter(slot)+tr(" · vérifier les dimensions et l’alignement de la starless."," · check the starless dimensions and registration."));
       }
-      var item=oscPrepare(original,slot,msg=>this.notify(msg));
+      var item=previous[slot];
+      if(item&&original&&!item.view.isNull&&item.view.id==original.id&&item.W==original.image.width&&item.H==original.image.height&&
+         item.signature==oscSignature(original)){
+         item.inspection=null;
+      }else item=oscPrepare(original,slot,msg=>this.notify(msg));
       if(companion)item.inspection=oscPrepare(companion,slot,msg=>this.notify(msg),item);
       return item;
    });
@@ -7057,7 +7402,7 @@ prepareImages(){
    if(oscP.comparison)oscP.line|=1;
    this.display();
    this.status.text=items.filter(Boolean).map(it=>oscFilter(it.slot)+" · "+it.view.id+" · "+(it.error?it.error:
-      format(tr("Gaia · %d étoiles · résidu RVB %.2f %%","Gaia · %d stars · RGB residual %.2f%%"),it.models[1].stars,100*it.models[1].rms))).join("\n");
+      it.models[1].release+format(tr(" · %d étoiles · résidu RVB %.2f %%"," · %d stars · RGB residual %.2f%%"),it.models[1].stars,100*it.models[1].rms))).join("\n");
 }
 retainPane(side){
    var line=oscP.line,slot=line>>1;
@@ -7112,8 +7457,6 @@ display(){
 }
 updateActions(){
    var dual=!!(oscP.ids[0]&&oscP.ids[1]),ready=this.items.some(Boolean),all=true,valid=true;
-   this.autoOptions.visible=oscP.autoTransfer;
-   this.autoOxygen.enabled=this.autoOxygenLabel.enabled=dual&&oscP.fusion==4;
    this.mergeRow.visible=dual;
    this.merge.enabled=dual;
    this.emptyFilters.visible=!oscP.ids.some(Boolean);
@@ -7168,7 +7511,7 @@ updateActions(){
       this.keep[side].enabled=!!active&&!!this.boxes[side].bitmap&&this.methods[oscP.line].enabled;
       this.keep[side].text=(this.keep[side].enabled&&selected==side?"✓ ":"")+labels[side];
    }
-   this.prepare.enabled=oscP.ids.some(Boolean);
+   this.starButton.enabled=this.prepare.enabled=oscP.ids.some(Boolean);
    var missing=this.missingStarless();
    this.both.enabled=ready&&all&&!missing;
    this.createButton.enabled=ready&&valid&&!missing;
@@ -7198,64 +7541,6 @@ selectedLayersSummary(){
    return red+"\n"+tr("OIII combiné","Combined OIII")+" = "+
       layer(oscFilter(0),1)+" + "+layer(oscFilter(1),3);
 }
-setTransferOutputs(output){
-   this.transferOutput=output;
-   this.transferSet.clear();
-   if(output){
-      var source=output.starless?tr("Starless","Starless"):tr("Originaux","Originals");
-      for(var index=0;index<output.sets.length;index++){
-         var series=output.sets.length==1?tr("Couches retenues","Selected layers"):(index==0?tr("A · Capteur","A · Sensor"):"B · Gaia");
-         this.transferSet.addItem(series+" · "+source);
-      }
-   }else this.transferSet.addItem(tr("Aucune couche créée","No output yet"));
-   this.transferSet.currentItem=0;
-   this.transferSet.enabled=!!output&&output.sets.length>1;
-   this.showTransferOxygen(0);
-}
-showTransferOxygen(index){
-   this.transferOxygen.clear();
-   var set=this.transferOutput&&this.transferOutput.sets[index];
-   if(set){
-      for(var entry of set.oxygen){
-         var name=entry.combined?tr("OIII combiné","Combined OIII"):oscLineName(2*entry.slot+1);
-         this.transferOxygen.addItem(name);
-      }
-      this.transferOxygen.currentItem=0;
-   }
-   this.transferOxygen.enabled=!!set&&set.oxygen.length>1;
-   this.transferButton.enabled=!!set;
-}
-createAndTransfer(both){
-   var created=this.run(()=>this.create(both));
-   if(!created||!oscP.autoTransfer)return;
-   var index=both?oscP.autoSeries:0;
-   this.transferSet.currentItem=index;
-   this.showTransferOxygen(index);
-   var oxygen=this.transferOutput.sets[index].oxygen;
-   if(oxygen.length>1){
-      var selected=oxygen.findIndex(entry=>entry.slot==oscP.autoOxygen);
-      if(selected>=0)this.transferOxygen.currentItem=selected;
-   }
-   this.tryTransfer();
-}
-tryTransfer(){
-   try{this.sendLayers();}
-   catch(error){this.status.text=errText(error);showError(this,sourceHtml(errText(error)));}
-}
-sendLayers(){
-   if(this.busy||!this.transferOutput)return;
-   var set=this.transferOutput.sets[this.transferSet.currentItem];
-   var oxygen=set.oxygen[this.transferOxygen.currentItem];
-   var views=[set.sulfur,set.hydrogen,oxygen.window].map(window=>{
-      if(!window)return null;
-      if(window.isNull||window.mainView.isNull)
-         throw Error(tr("Une couche créée a été fermée. Recréer la série avant le transfert.","An output layer was closed. Create the set again before transferring."));
-      return window.mainView;
-   });
-   var destination=oscP.transferDestination;
-   (destination==1?this.host.mono:this.host.rgb).assignOscLayers(views);
-   this.host.selectSection(destination,true);
-}
 missingStarless(){
    if(!oscP.exportStarless)return "";
    var filters=[];
@@ -7277,21 +7562,8 @@ create(both){
       oscVerifyPrepared(starless,oscP.starlessIds[slot]);
       return starless;
    });
-   var batches=both?[oscPlans(inputs,[0,0,0,0]),oscPlans(inputs,[1,1,1,1])]:[oscPlans(inputs,oscP.choice)];
-   var result=oscRender([].concat(...batches),msg=>this.notify(msg));
-   // Bind each planned line to its actual output window, including names with collision suffixes.
-   var offset=0;
-   var sets=batches.map(batch=>{
-      var set={sulfur:null,hydrogen:null,oxygen:[]};
-      for(var plan of batch){
-         var window=result[offset++],slot=plan.source.item.slot;
-         if(plan.source.line==1)set.oxygen.push({window:window,slot:slot,combined:!!plan.other});
-         else if(slot==0)set.hydrogen=window;
-         else set.sulfur=window;
-      }
-      return set;
-   });
-   this.setTransferOutputs({sets:sets,starless:oscP.exportStarless});
+   var plans=both ? oscPlans(inputs,[0,0,0,0]).concat(oscPlans(inputs,[1,1,1,1])) : oscPlans(inputs,oscP.choice);
+   var result=oscRender(plans,msg=>this.notify(msg));
    this.status.text=tr("Couches créées : ","Created layers: ")+result.map(w=>w.mainView.id).join(", ");
    return result;
 }
@@ -8071,6 +8343,7 @@ updateOperation()
 {
    var continuum=P.operation==1;
    this.rgbGroup.visible=this.continuumGroup.visible=this.continuumPreviewTools.visible=continuum;
+   this.sourceInfoLabel.text=this.sourceCountText();
    this.continuumBatchButton.visible=continuum;
    this.weightsGroup.visible=this.shoHistSelector.visible=!continuum;
    this.continuumRangeCombo.visible=continuum;
@@ -8102,7 +8375,6 @@ invalidateSourcePreview()
 
 updateSourceMetadata()
 {
-   var count = 0;
    for ( var s = 0; s < 3; ++s )
    {
       var view = findView(P.ids[s]);
@@ -8114,7 +8386,6 @@ updateSourceMetadata()
          this.sourceDimensions[s].toolTip = "";
          continue;
       }
-      ++count;
       var image = view.image;
       this.sourceDimensions[s].text = image.width + " x " + image.height;
       var type=image.isColor?tr("Canal ","Channel ")+rgbLabel(s)+tr(" du SHO couleur"," from the color SHO image"):
@@ -8124,7 +8395,14 @@ updateSourceMetadata()
       this.sourceLists[s].toolTip = tip;
       this.sourceDimensions[s].toolTip = tip;
    }
-   if ( this.sourceInfoLabel ) this.sourceInfoLabel.text = count + tr(" / 3 sources attribuées"," / 3 assigned sources");
+   if ( this.sourceInfoLabel ) this.sourceInfoLabel.text = this.sourceCountText();
+}
+
+sourceCountText()
+{
+   var ids=P.operation==1?P.ids.concat(P.rgbIds):P.ids;
+   var count=ids.filter(id=>findView(id)!=null).length;
+   return count+" / "+ids.length+tr(" sources attribuées"," assigned sources");
 }
 
 refreshSourceLists()
@@ -8160,19 +8438,6 @@ refreshSourceLists()
    this.updateSourceMetadata();
    this.updateContinuumActions();
    if ( changed ) this.invalidateSourcePreview();
-}
-
-assignOscLayers(views)
-{
-   if(this.sourceIOBusy())throw Error(tr("SHOLuminance est occupé.","SHOLuminance is busy."));
-   var ids=views.map(view=>view?view.id:"");
-   for(var index=0;index<3;index++){
-      var problem=sourceAssignmentProblem(views[index],index,ids,0);
-      if(problem)throw Error(problem);
-   }
-   P.ids=ids;
-   this.invalidateSourcePreview();
-   this.refreshSourceLists();
 }
 
 assignReferenceView(channel,view)
@@ -8249,8 +8514,7 @@ recordSourceReport( lines, assigned )
    this.sourceReportLines = lines.slice();
    this.sourceReportSummary = format(tr("%d attribution(s) effectuée(s).","%d assignment(s) made."),assigned);
    this.sourceDetailsButton.enabled = lines.length > 0;
-   var count = P.ids.filter(function(id) { return findView(id) != null; }).length;
-   this.sourceInfoLabel.text = count + tr(" / 3 sources - "," / 3 sources - ") + assigned + tr(" nouvelle(s)"," new");
+   this.sourceInfoLabel.text = this.sourceCountText() + " · " + assigned + tr(" nouvelle(s)"," new");
    this.sourceInfoLabel.toolTip = sourceHtml(this.sourceReportSummary) + "<br/>" + tr("Bilan : détails du dernier chargement.","Report: details of the last load.");
    console.writeln(TITLE + " " + VERSION + " - " + this.sourceReportSummary + "\n" + lines.join("\n"));
 }
@@ -8268,20 +8532,37 @@ assignSourceCandidate(window,lines)
    {
       lines.push(label+tr(" : image couleur ignorée ; une source monochrome est requise."," : color image skipped; a monochrome input is required."));return 0;
    }
-   if(P.ids.indexOf(window.mainView.id)>=0)return 0;
+   var view=window.mainView;
+   if(P.ids.indexOf(view.id)>=0 || (P.operation==1 && P.rgbIds.indexOf(view.id)>=0))return 0;
    var identity=sourceIdentity(window),index=identity.index;
-   if(index<0||index>2)
+   if(index<0)
    {
       lines.push(label+tr(" : filtre inconnu ou ambigu, attribution manuelle."," : unknown or ambiguous filter, assign manually."));return 0;
    }
-   if(findView(P.ids[index])!=null)
+   var broadband=index>=3;
+   if(broadband && P.operation!=1)return 0;
+   var slot=broadband?index-3:index;
+   var ids=broadband?P.rgbIds:P.ids;
+   var name=sourceSlotLabel(index);
+   if(findView(ids[slot])!=null)
    {
-      lines.push(label+" -> "+SOURCE_NAMES[index]+tr(" : emplacement occupé, conservé."," : occupied slot kept."));return 0;
+      lines.push(label+" -> "+name+tr(" : emplacement occupé, conservé."," : occupied slot kept."));return 0;
    }
-   var problem=sourceAssignmentProblem(window.mainView,index,P.ids);
-   if(problem){lines.push(label+" : "+problem);return 0;}
-   P.ids[index]=window.mainView.id;
-   lines.push(label+" -> "+SOURCE_NAMES[index]+" ("+identity.evidence+")");
+   if(broadband)
+   {
+      if(!supportedSourceImage(image))
+      {
+         lines.push(label+tr(" : référence incompatible."," : incompatible reference."));return 0;
+      }
+      this.assignReferenceView(slot,view);
+   }
+   else
+   {
+      var problem=sourceAssignmentProblem(view,index,P.ids);
+      if(problem){lines.push(label+" : "+problem);return 0;}
+      P.ids[index]=view.id;
+   }
+   lines.push(label+" -> "+name+" ("+identity.evidence+")");
    return 1;
 }
 
@@ -8871,7 +9152,6 @@ constructor(section,visited,restore) {
    this.resize(this.logicalPixelsToPhysical(1320),this.logicalPixelsToPhysical(984));
    if(restore) {
       this.resize(restore.width,restore.height);
-      this.osc.setTransferOutputs(restore.oscTransfer);
       if(section==0)this.rgb.restoreInterfaceState(restore.state);
       else if(section==3){
          this.osc.items=restore.state;
@@ -8887,13 +9167,13 @@ commitActive() {
    else this.active.commitEdits();
    if(this.active.timer)this.active.timer.stop();
 }
-selectSection(index,explicitSources) {
+selectSection(index) {
    if(this.switching||index==this.section||index<0||index>3||this.active.updating||this.active.sourceIOBusy())return;
    this.switching=true;
    try {
       this.commitActive();
       var side=index==3?2:index==0?0:1, next=[this.rgb,this.mono,this.osc][side];
-      if(!this.visited[side]){if(side<2&&!explicitSources)suiteSeed(!side);this.visited[side]=true;}
+      if(!this.visited[side]){if(side<2)suiteSeed(!side);this.visited[side]=true;}
       if(side==1 && suiteMono.state().operation!=index-1) {
          suiteMono.state().operation=index-1;
          this.mono.invalidatePreview();
@@ -8936,7 +9216,7 @@ function suiteMain() {
             section=host.section;
             if(!host.active.relaunch)break;
             lang=(section==0?suiteRGB:suiteMono).state().language;
-            restore={width:host.width,height:host.height,oscTransfer:host.osc.transferOutput,state:section==3?host.osc.items:section==0?host.rgb.relaunchState:suiteMono.capture(host.mono)};
+            restore={width:host.width,height:host.height,state:section==3?host.osc.items:section==0?host.rgb.relaunchState:suiteMono.capture(host.mono)};
             (section==0?suiteMono:suiteRGB).clear();
          } finally { host.releasePanels(); }
       }

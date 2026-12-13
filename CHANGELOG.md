@@ -1,5 +1,13 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 1.5.2 — December 13, 2026
+
+- Dual-band OSC uses Gaia DR4/SP when configured, with DR3/SP support for earlier installations. Calibration uses the original images with stars.
+- Generate starless copies with an installed StarXTerminator or StarNet2 process, import a process icon and choose the preview and output sources independently.
+- Individual OIII outputs use filtreOH for Ha + OIII and filtreOS for SII + OIII. Output views stay open for manual selection in either mixer. The transfer controls have been removed.
+- Continuum subtraction recognises individual red, green and blue references and uses the native star detector on PixInsight 1.9.6.
+- Updated the English and French illustrated user guides with both star-removal dialogs and a worked HOO example.
+
 ## SHORGB-AIP 1.5 — December 12, 2026
 
 - Combined SHORGB, Mono mixing, Continuum subtraction and Dual-band OSC in one signed script. The standalone SHOLuminance-AIP package is retired from the active catalogue.

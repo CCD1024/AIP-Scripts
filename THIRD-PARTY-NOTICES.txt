@@ -1,4 +1,4 @@
-SHORGB-AIP 1.5 — third-party notices
+SHORGB-AIP 1.5.2 — third-party notices
 
 DBXtract 1.7 — Raúl Hussein
 

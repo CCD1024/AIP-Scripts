@@ -1,10 +1,10 @@
-# SHORGB-AIP 1.5 user guide
+# SHORGB-AIP 1.5.2 user guide
 
-Download the full illustrated guide for the four tabs in [English](../../docs/guides/SHORGB-AIP-1.5-EN.pdf) or [French](../../docs/guides/SHORGB-AIP-1.5-FR.pdf). The quick reference below covers the SHORGB colour mixer.
+Download the full illustrated guide for the four tabs in [English](../../docs/guides/SHORGB-AIP-1.5.2-EN.pdf) or [French](../../docs/guides/SHORGB-AIP-1.5.2-FR.pdf). The quick reference below covers the SHORGB colour mixer.
 
 ## Install and assign sources
 
-Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.5 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
+Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.5.2 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
 
 Use aligned images of the same dimensions and processing stage. Open several files together or assign views already open in PixInsight. Assignment checks filter metadata first, then the filename and view identifier. Existing assignments are preserved. You can select, replace or remove a source individually. The six slots accept SII, Ha, OIII, R, G and B. A color image can supply its RGB channels. After editing a source image, click **Prepare / Refresh**.
 
@@ -54,4 +54,4 @@ Drag the blue triangle onto the PixInsight workspace to create a process icon. S
 
 ## Credits and license
 
-SHORGB-AIP 1.5 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
+SHORGB-AIP 1.5.2 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
