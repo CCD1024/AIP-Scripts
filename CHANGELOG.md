@@ -1,5 +1,13 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 1.7 — December 15, 2026
+
+- **SHORGB** adapts presets to the assigned images. With Ha and OIII, use **Auto HOO** and adjust how much each line contributes to synthetic green.
+- **Mono mixing** uses the available layers and disables controls for missing sources.
+- **Continuum subtraction** estimates coefficients on stars and shows the photometric results for each line. Process the originals or use paired starless layers. You can generate the starless layers in the script.
+- **Dual-band OSC** lets you balance the OIII signal from two filters and mix sensor response (QE), Gaia and a green, blue or averaged channel. You can estimate the weights and then adjust them by hand.
+- **Help** opens the included English or French PIDoc guide from any tab. Select the language and click **?**.
+
 ## SHORGB-AIP 1.5.2 — December 13, 2026
 
 - Dual-band OSC uses Gaia DR4/SP when configured, with DR3/SP support for earlier installations. Calibration uses the original images with stars.

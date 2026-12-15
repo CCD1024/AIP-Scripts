@@ -4,15 +4,16 @@
 #feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction and OSC dual-band extraction. English/French.
 
 /*
- * SHORGB-AIP 1.5.2 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 1.7 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
- * Modified 2026-12-13 for SHORGB-AIP 1.5.2. Added spectral catalogue selection,
- * optional star removal, broadband assignments and manual layer selection.
+ * Modified 2026-12-15 for SHORGB-AIP 1.7. Separated pure A/B extraction from
+ * optional OIII fusion and added channel averaging and mix estimation.
+ * 1.7: adjustable Ha/OIII balance in the synthetic green channel of Auto HOO.
  */
 // Use PixInsight's native StarDetector when available.
 #iflt __PI_VERSION__ 1.9.6
@@ -22,17 +23,47 @@
 #endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="1.5.2";
-var suiteRoot="SHORGB-AIP/suite/";
+var suiteVersion="1.7";
+var suiteRoot="SHORGB-AIP/suite-1.7/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
    return null;
 }
+// Open the complete PIDoc manual in the language selected at click time.
+function suiteHelpButton(panel)
+{
+   var button=new ToolButton(panel);
+   button.text="?";
+   button.setScaledFixedSize(26,22);
+   button.toolTip=panel.languageCombo.currentItem==1 ?
+      "Open the user guide" : "Ouvrir la notice d’utilisation";
+   button.onClick=function()
+   {
+      var english=panel.languageCombo.currentItem==1;
+      var docRoot=CoreApplication.docDirPath+"/scripts/";
+      var title="SHORGB-AIP "+suiteVersion;
+      for(var id of (english ? ["SHORGB_AIP","SHORGB_AIP_FR"] : ["SHORGB_AIP_FR","SHORGB_AIP"]))
+      {
+         var path=docRoot+id+"/"+id+".html";
+         if(!File.exists(path))continue;
+         var en=id=="SHORGB_AIP";
+         var uri=typeof File.fileURI=="function" ? File.fileURI(path) : path;
+         Dialog.openBrowser(uri,title+(en?" — User guide":" — Notice d’utilisation"));
+         return;
+      }
+      var msg=english ? "The SHORGB-AIP user guide is missing. Install both PIDoc folders in " :
+                         "La notice SHORGB-AIP est introuvable. Installer les deux dossiers PIDoc dans ";
+      (new MessageBox(msg+docRoot,title,StdIcon.Information,StdButton.Ok)).execute();
+   };
+   return button;
+}
+
+
 // One modal window owns all processing panels. A tab change never ends
 // the modal event loop or requests a new window geometry.
 function suiteTabs(d,section,language) {
@@ -129,8 +160,13 @@ var PRESET_MATRICES = [
    [ [0,0.3,0,1,0,0], [0,0,0.25,0,1,0], [0,0,0.25,0,0,1] ], // Ha-OIII-RGB
    [ [0,1,0,0,0,0], [0,0,1,0,0,0], [0,0,1,0,0,0] ], // Direct HOO
    [ [0,1,0,0,0,0], [1,0,0,0,0,0], [0,0,1,0,0,0] ], // HSO
-   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [1,0,0,0,0,0] ] // HOS
+   [ [0,1,0,0,0,0], [0,0,1,0,0,0], [1,0,0,0,0,0] ], // HOS
+   [ [1,0,0,0,0,0], [0,1,0,0,0,0], [0.5,0.5,0,0,0,0] ], // SII + Ha
+   [ [1,0,0,0,0,0], [0.5,0,0.5,0,0,0], [0,0,1,0,0,0] ] // SII + OIII
 ];
+var FIRST_MONO_PRESET=PRESET_MATRICES.length;
+for(let s=0;s<6;++s)
+   PRESET_MATRICES.push([0,1,2].map(()=>SOURCE_NAMES.map((name,i)=>i==s?1:0)));
 var DYNAMIC_PALETTES = [
    { id: "foraxx-sho", french: "FORAXX SHO", english: "FORAXX SHO",
      used: [true,true,true,false,false,false] },
@@ -199,6 +235,7 @@ var DEFAULTS = {
       [ 0, 0, 1, 0, 0, 0 ]
    ],
    mode: 0,                 // 0 linear, 1 non-linear
+   hooOxygen: 50, hooGains: null,
    dynamicPalette: "",      // Empty selects the matrix; retain its weights in either mode.
    foraxxFinishes: {
       "foraxx-sho": { yellow:15, hue:8, saturation:15, blueCyan:0, blueCyanHue:0 },
@@ -415,6 +452,7 @@ function showError( parent, msg )
 
 function restoreMixSettings( o )
 {
+   restoreHooBalance(o);
    if ( o.weights && o.weights.length == 3 )
    {
       var ok = true;
@@ -537,6 +575,8 @@ function capturePersonalPreset()
    return {
       mode: P.mode,
       weights: matrixForCalculation(),
+      hooOxygen: P.hooOxygen,
+      hooGains: P.hooGains && autoPalette(rgbAvailability())=="HOO" ? P.hooGains.slice() : null,
       dynamicPalette: P.dynamicPalette,
       foraxxFinishes: finishes,
       backgroundNormalization: P.backgroundNormalization,
@@ -608,17 +648,36 @@ function sourceChannel( sourceIndex, image )
    return sourceIndex - 3;
 }
 
-function matrixForCalculation()
+function rgbAvailability()
 {
-   // V0.2.3: matrix coefficients are always used exactly as entered.
-   // Optional positive-foot alignment and coarse + fine RGB offsets follow the matrix.
-   // Coefficients are never rescaled or renormalized.
-   var m = [ [], [], [] ];
-   for ( var o = 0; o < 3; ++o )
-      for ( var s = 0; s < 6; ++s )
-         m[o][s] = P.weights[o][s];
-   return m;
+   return P.ids.map(id=>findView(id)!=null);
 }
+
+function matrixForCalculation(present=rgbAvailability())
+{
+   // Keep the stored coefficients intact. Missing inputs contribute zero.
+   // RGB coefficients are gains, never normalized by the number of sources.
+   return P.weights.map(row=>row.map((w,s)=>present[s]?w:0));
+}
+
+function matrixFits(matrix,present)
+{
+   return present.every((loaded,s)=>loaded || !sourceNeeded(s,matrix));
+}
+
+function paletteFits(palette,present)
+{
+   return P.mode==1 && palette.used.every((required,s)=>!required || present[s]);
+}
+
+function rgbMixIssue(matrix,present)
+{
+   if(!present.some(Boolean))return tr("Sélectionner les sources.","Select sources.");
+   if(!P.dynamicPalette && !matrix.some(row=>row.some(w=>w>0)))
+      return tr("Charger un preset ou augmenter un coefficient.","Load a preset or increase a coefficient.");
+   return "";
+}
+
 
 function sourceNeeded( sourceIndex, matrix )
 {
@@ -630,6 +689,10 @@ function sourceNeeded( sourceIndex, matrix )
 
 function collectSources( matrix, palette )
 {
+   if(!palette){
+      var problem=rgbMixIssue(matrix,rgbAvailability());
+      if(problem)throw new Error(problem);
+   }
    var views = new Array( 6 );
    var channels = new Array( 6 );
    var width = -1, height = -1;
@@ -726,7 +789,7 @@ function blockAverageView( view, channel, step, ww, wh, statistics )
 
 function buildPreviewCache( dialog, force, matrix )
 {
-   // An explicit matrix is used by Auto SHO even while a dynamic palette is active.
+   // An explicit matrix is used by Auto SHO and Auto HOO even while a dynamic palette is active.
    var palette = matrix == null ? dynamicPaletteById(P.dynamicPalette) : null;
    if ( palette ) requireNonlinearPaletteMode();
    var m = matrix == null ? matrixForCalculation() : matrix;
@@ -892,38 +955,127 @@ function estimateMixedFootCorrection( cache, matrix )
    return histogramFootCorrection( raw, cache, matrix );
 }
 
-// Auto SHO compares the source signal between the low tail and percentile 90.
-// No histogram peak or white point is used in this estimate.
-function autoSHOSignal( values )
+// An explicit HOO run is safe only when the two narrowband planes stand alone.
+// Keep the original three-line action when SII, Ha and OIII are all assigned.
+function autoPalette(present)
 {
-   if ( values.length < 16 )
-      throw new Error( tr( "Auto SHO : pas assez de pixels pour analyser les sources.", "Auto SHO: not enough pixels to analyse the sources." ) );
-   var percentiles = sampledPercentiles( values, [0.001, 0.9] );
-   var signal = percentiles[1] - percentiles[0];
-   if ( !( signal > 1e-10 ) )
-      throw new Error( tr( "Auto SHO : signal insuffisant au-dessus du pied dans une des sources.", "Auto SHO: insufficient signal above the histogram foot in one of the sources." ) );
-   return { signal: signal, lowTail: percentiles[0] };
+   if(!present[1] || !present[2])return "";
+   if(present[0])return "SHO";
+   return present.slice(3).some(Boolean) ? "" : "HOO";
 }
 
-function calculateAutoSHO( cache )
+function autoLineSignal(values,source)
 {
-   var stats = [];
-   for ( var c = 0; c < 3; ++c )
-   {
-      if ( !cache.present[c] )
-         throw new Error( tr( "Auto SHO : source manquante : ", "Auto SHO: missing source: " ) + SOURCE_NAMES[c] );
-      stats[c] = autoSHOSignal( cache.data[c] );
-   }
-   // Symmetric reference: no single source is assumed to have the correct gain.
-   var reference = Math.exp( ( Math.log( stats[0].signal ) + Math.log( stats[1].signal ) + Math.log( stats[2].signal ) )/3 );
-   var coefficients = [], weights = [ [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0] ];
-   for ( var c = 0; c < 3; ++c )
-   {
-      coefficients[c] = coefficientValue(clamp(reference/stats[c].signal,0.2,2.5));
-      weights[c][c] = coefficients[c];
-   }
-   return { weights: weights, coefficients: coefficients, statistics: stats };
+   if(values.length<16)
+      throw new Error(source+tr(" · trop peu de pixels."," · too few pixels."));
+   var p=sampledPercentiles(values,[0.001,0.9]), span=p[1]-p[0];
+   if(!(span>1e-10) || !isFinite(span))
+      throw new Error(source+tr(" · signal insuffisant au-dessus du pied."," · insufficient signal above the histogram foot."));
+   return span;
 }
+
+// Keep the measurement separate from the editable red and blue matrix cells.
+// Integer hundredths preserve the test7 rounding at the centre and prevent drift.
+function hooPercent(value)
+{
+   return Math.round(clamp(safeNumber(value,50),0,100));
+}
+
+function hooGreenWeights(gains,oxygen)
+{
+   var share=hooPercent(oxygen);
+   return gains.map((value,i)=>Math.round(Math.round(100*value)*(i?share:100-share)/100)/100);
+}
+
+function restoreHooBalance(o)
+{
+   P.hooOxygen=hooPercent(o.hooOxygen);
+   var a=o.hooGains;
+   P.hooGains=Array.isArray(a) && a.length==2 && a.every(v=>typeof v=="number" && v>=0.2 && v<=2.5)
+      ? a.map(coefficientValue) : null;
+}
+
+function buildHooBalance(d)
+{
+   var panel=d.hooPanel=new Control(d);
+   var row=panel.sizer=new HorizontalSizer;
+   row.spacing=5;
+   var title=d.hooTitle=new Label(panel);
+   title.useRichText=true;
+   title.minWidth=d.font.width(tr("Vert synthétique","Synthetic green"))+20;
+   row.add(title);
+   d.hooEdits=[];
+   for(let i=0;i<2;++i)
+   {
+      let edit=new NumericEdit(panel);
+      edit.label.text=(i?"OIII":"Ha")+" (%)";
+      edit.setReal(false);
+      edit.setRange(0,100);
+      edit.onValueUpdated=value=>d.setHooBalance(i?value:100-value);
+      d.hooEdits.push(edit);
+   }
+   row.add(d.hooEdits[0]);
+   var slider=d.hooSlider=new HorizontalSlider(panel);
+   slider.setRange(0,100);
+   slider.stepSize=1;
+   slider.pageSize=1;
+   slider.setScaledMinWidth(110);
+   slider.onValueUpdated=tick=>d.setHooBalance(tick);
+   panel.toolTip=slider.toolTip=tr(
+      "À gauche, Ha seul. À droite, OIII seul. Les pourcentages s’appliquent aux gains mesurés par Auto HOO. Modifier la balance remplace uniquement les deux coefficients du vert, arrondis au centième.",
+      "Left for Ha only, right for OIII only. Percentages apply to the gains measured by Auto HOO. Changing the balance replaces only the two green coefficients, rounded to hundredths.");
+   for(let dir of [-1,1])
+   {
+      let btn=new ToolButton(panel);
+      btn.setScaledFixedSize(20,20);
+      btn.text=dir<0?"◀":"▶";
+      btn.toolTip=tr("Ajouter un point à ","Add one percentage point to ")+(dir<0?"Ha":"OIII");
+      btn.onClick=()=>d.setHooBalance(P.hooOxygen+dir);
+      row.add(btn);
+      if(dir<0){d.hooLeft=btn;row.add(slider,100);}
+      else d.hooRight=btn;
+   }
+   row.add(d.hooEdits[1]);
+   var reset=d.hooReset=new PushButton(panel);
+   reset.text="50 / 50";
+   reset.setScaledFixedWidth(70);
+   reset.toolTip=tr("Rétablir le vert à parts égales après équilibrage.","Restore equal contributions after gain balancing.");
+   reset.onClick=()=>d.setHooBalance(50);
+   row.add(reset);
+   panel.visible=false;
+}
+
+
+function calculateAutoPalette(cache,kind)
+{
+   var planes=kind=="HOO"?[1,2]:[0,1,2], signals=[], gains=[0,0,0], logSum=0;
+   for(var s of planes)
+   {
+      if(!cache.present[s])throw new Error(tr("Source manquante · ","Missing source · ")+SOURCE_NAMES[s]);
+      signals[s]=autoLineSignal(cache.data[s],SOURCE_NAMES[s]);
+      logSum+=Math.log(signals[s]);
+   }
+   // The reference is symmetric in the measured spans. Scale each input once
+   // before splitting it between outputs according to the existing preset.
+   var reference=Math.exp(logSum/planes.length), limited=[];
+   for(var s of planes)
+   {
+      var gain=reference/signals[s];
+      if(gain<0.2 || gain>2.5)limited.push(SOURCE_NAMES[s]);
+      gains[s]=coefficientValue(clamp(gain,0.2,2.5));
+   }
+   var base=PRESET_MATRICES[kind=="HOO"?1:0];
+   var weights=base.map(row=>row.map((v,s)=>v?Math.round(v*Math.round(100*gains[s]))/100:0));
+   var hoo=kind=="HOO"?gains.slice(1,3):null;
+   if(hoo)
+   {
+      var green=hooGreenWeights(hoo,P.hooOxygen);
+      weights[1][1]=green[0];
+      weights[1][2]=green[1];
+   }
+   return {weights:weights,coefficients:gains,limited:limited,hooGains:hoo};
+}
+
 
 function zeroHist4()
 {
@@ -1292,7 +1444,7 @@ function previewDataKey()
    var gamma = activeMidtonesGammaExponents();
    var protection = activeNeutralProtection(gamma);
    if ( P.dynamicPalette != "" ) return JSON.stringify([P.dynamicPalette,P.foraxxFinishes[P.dynamicPalette],gamma,protection]);
-   return JSON.stringify([P.weights,P.backgroundNormalization,P.histFloorTarget,P.offsetsCoarse,P.offsetsFine,gamma,protection]);
+   return JSON.stringify([matrixForCalculation(),P.backgroundNormalization,P.histFloorTarget,P.offsetsCoarse,P.offsetsFine,gamma,protection]);
 }
 
 // ScreenTransferFunction is a display process. It never transforms pixels.
@@ -2150,6 +2302,8 @@ constructor(host)
    headerRow.addStretch();
    headerRow.add( this.languageLabel );
    headerRow.add( this.languageCombo );
+   this.helpButton=suiteHelpButton(this);
+   headerRow.add(this.helpButton);
 
    this.subtitleLabel = new Label( this );
    this.subtitleLabel.wordWrapping = true;
@@ -2295,9 +2449,7 @@ constructor(host)
          self.returnToMatrix();
          return;
       }
-      self.updateDisplayControls();
-      self.syncMidtonesGammaControls();
-      self.updatePresetButton();
+      self.refreshRGBInputs();
       self.schedulePreview();
    };
 
@@ -2603,6 +2755,7 @@ constructor(host)
    this.histGroup.sizer = hs;
 
    // Matrix ------------------------------------------------------------------
+   this.rgbPresent=rgbAvailability();
    this.matrixGroup = new GroupBox( this );
    this.matrixGroup.title = tr( "Matrice 6 → 3", "6 → 3 matrix" );
    this.weightControls = [ [], [], [] ];
@@ -2641,9 +2794,10 @@ constructor(host)
          nc.setValue( P.weights[o][s] );
          nc.onValueUpdated = function( value )
          {
-            if ( self.updating ) return;
+            if ( self.updating || P.dynamicPalette || !self.rgbPresent[s] ) return;
             value = coefficientValue(value);
             P.weights[o][s] = value;
+            if(o==1 && (s==1 || s==2) && P.hooGains)self.syncHooBalance();
             if ( nc.value != value ) nc.setValue(value);
             self.updateSums();
             self.updatePresetFromMatrix();
@@ -2652,7 +2806,7 @@ constructor(host)
          // Integer hundredths keep every click exact, including after typing.
          nc.stepCoefficient = function( direction )
          {
-            if ( self.updating || self.rendering || self.checkingPreviewRange ) return;
+            if ( self.updating || self.rendering || self.checkingPreviewRange || P.dynamicPalette || !self.rgbPresent[s] ) return;
             this.evaluate();
             var tick = clamp( Math.round(this.value*100) + (direction < 0 ? -1 : 1), 0, 300 );
             var value = tick/100;
@@ -2689,74 +2843,70 @@ constructor(host)
       ms.add( box, 100 );
    }
    this.matrixGroup.sizer = ms;
+   buildHooBalance(this);
 
    // Presets -----------------------------------------------------------------
    this.presetCombo = new ComboBox( this );
-   [ "SHO", "HOO", "RGB", "SHORGB 80/20", "HOORGB 80/20", tr("Zéro","Zero"),
-     "HαRGB", "Hα–OIII–RGB", tr("HOO direct","Direct HOO"), "HSO", "HOS" ]
-      .forEach(function(name) { self.presetCombo.addItem(name); });
-   for ( var palette of DYNAMIC_PALETTES )
-      this.presetCombo.addItem(tr(palette.french,palette.english));
-   this.presetCombo.addItem(tr("Personnalisé / Matrice","Custom / Matrix"));
+   this.rgbPresetIds=[];
    this.presetButton = new PushButton( this );
    this.presetButton.text = tr( "Charger preset", "Load preset" );
-   this.presetButton.onClick = function() { self.applyPreset( self.presetCombo.currentItem ); };
+   this.presetButton.onClick = function() { self.applyPreset(self.rgbPresetIds[self.presetCombo.currentItem]); };
    this.presetCombo.toolTip = tr(
       "FORAXX SHO (SII, Ha, OIII) et FORAXX HOO (Ha, OIII) utilisent des couches déjà étirées en mode Non-linéaire. Charger preset prépare leur aperçu et applique leur finition réglable. Personnalisé / Matrice retrouve la matrice précédente.",
       "FORAXX SHO (SII, Ha, OIII) and FORAXX HOO (Ha, OIII) use already stretched channels in Nonlinear mode. Load preset prepares their preview and applies the adjustable finish. Custom / Matrix returns to the previous matrix." );
-   this.presetCombo.onItemSelected = function( index )
-   {
-      self.updatePresetButton();
-      if ( P.mode != 1 && index >= FIRST_DYNAMIC_PRESET && index < PRESET_CUSTOM )
-         self.statusLabel.text = tr("Choisir Données → Non-linéaire pour charger cette palette.",
-                                    "Select Data → Nonlinear to load this palette.");
-   };
-
+   this.presetCombo.onItemSelected=function(){if(!self.updating)self.updatePresetButton();};
 
    this.autoSHOButton = new PushButton( this );
-   this.autoSHOButton.text = "Auto SHO";
-   this.autoSHOButton.setScaledFixedWidth( 78 );
-   this.autoSHOButton.toolTip =
-      tr( "<p>Crée une base SII→R, Ha→G, OIII→B en remplaçant la matrice actuelle.</p>", "<p>Creates an SII→R, Ha→G, OIII→B base, replacing the current matrix.</p>" ) +
-      tr( "<p>Équilibre le signal entre le pied et le percentile 90, avec trois coefficients entre 0,2 et 2,5.</p>", "<p>Balances the signal between the histogram foot and the 90th percentile, with three coefficients between 0.2 and 2.5.</p>" ) +
-      tr( "<p>Active le pied protégé à 0,0500, remet les offsets manuels à 0 ", "<p>Enables the protected foot at 0.0500, resets manual offsets to 0 " ) +
-      tr( "et active la STF commune (liaison 100 %).</p>", "and enables a shared STF (100% link).</p>" );
+   this.autoSHOButton.setScaledFixedWidth(82);
    this.autoSHOButton.onClick = function()
    {
+      if(!self.autoSHOButton.enabled || self.sourceIOBusy())return;
       self.timer.stop();
       self.syncIds();
-      self.autoSHOButton.enabled = false;
+      var kind=autoPalette(rgbAvailability());
+      if(!kind){self.refreshSourceLists();return;}
+      self.autoSHOButton.enabled=false;
+      var enabled=self.enabled;
+      self.enabled=false;
       try
       {
-         var sho = [ [1,0,0,0,0,0], [0,1,0,0,0,0], [0,0,1,0,0,0] ];
-         var cache = buildPreviewCache( self, false, sho );
-         var result = calculateAutoSHO( cache );
-         // Apply only after all three sources have passed validation.
-         P.dynamicPalette = "";
-         P.backgroundNormalization = true;
-         P.histFloorTarget = 0.05;
-         P.offsetsCoarse = [ 0, 0, 0 ];
-         P.offsetsFine = [ 0, 0, 0 ];
-         P.linearDisplayMode = 0;
-         P.stfLink = 100;
-         self.setMatrix( result.weights, false );
+         var cache=buildPreviewCache(self,false,PRESET_MATRICES[kind=="HOO"?1:0]);
+         var result=calculateAutoPalette(cache,kind);
+         // Only modify the mix once every required plane has been measured.
+         P.dynamicPalette="";
+         P.backgroundNormalization=true;
+         P.histFloorTarget=0.05;
+         P.offsetsCoarse=[0,0,0];
+         P.offsetsFine=[0,0,0];
+         P.linearDisplayMode=0;
+         P.stfLink=100;
+         self.setMatrix(result.weights,false,result.hooGains);
          self.refreshControlsFromP();
-         if ( P.previewAuto ) self.refreshPreview();
+         if(P.previewAuto)
+         {
+            self.refreshPreview();
+            if(self.previewDirty)return;
+         }
          else self.schedulePreview();
-         self.statusLabel.text = format( tr( "Auto SHO : S %.2f · H %.2f · O %.2f — pied cible 0,0500", "Auto SHO: S %.2f · H %.2f · O %.2f — foot target 0.0500" ),
-                                        result.coefficients[0], result.coefficients[1], result.coefficients[2] );
-         if ( !P.previewAuto ) self.statusLabel.text += "<br/>" + self.manualPreviewMessage();
+         var c=result.coefficients;
+         var msg="Auto "+kind+" · "+(kind=="SHO"?format("SII %.2f · ",c[0]):"")+format("Ha %.2f · OIII %.2f",c[1],c[2]);
+         if(result.limited.length)msg+=tr(" · limite atteinte pour "," · gain limited for ")+result.limited.join(", ");
+         if(!P.previewAuto)msg+="<br/>"+self.manualPreviewMessage();
+         self.statusLabel.text=msg;
       }
-      catch ( e )
+      catch(e)
       {
-         self.statusLabel.text = tr( "<b><font color=\"#cc2020\">Auto SHO impossible : ", "<b><font color=\"#cc2020\">Auto SHO failed: " ) + errText( e ) + "</font></b>";
-         showError( self, errText( e ) );
+         var msg="Auto "+kind+" · "+errText(e);
+         self.statusLabel.text='<b><font color="#cc2020">'+sourceHtml(msg)+'</font></b>';
+         showError(self,sourceHtml(msg));
       }
       finally
       {
-         self.autoSHOButton.enabled = true;
+         self.enabled=enabled;
+         self.updateAutoButton();
       }
    };
+
 
    // Preview -----------------------------------------------------------------
    this.previewBox = new PreviewBox( this );
@@ -2998,8 +3148,6 @@ constructor(host)
    this.savePersonalPresetButton.text = tr("Enregistrer…","Save…");
    this.savePersonalPresetButton.onClick = function() { self.savePersonalPreset(); };
    this.personalPresets = [];
-   try { this.refreshPersonalPresets(""); }
-   catch ( e ) { this.statusLabel.text = sourceHtml(errText(e)); }
    personalRow.add(personalLabel);
    personalRow.add(this.personalPresetCombo);
    personalRow.add(this.loadPersonalPresetButton);
@@ -3026,6 +3174,7 @@ constructor(host)
    rs.add( this.foraxxFinishGroup );
    rs.add( this.gammaGroup );
    rs.add( this.previewBox, 100 );
+   rs.add( this.hooPanel );
    rs.add( this.matrixGroup );
    this.rightColumn.sizer = rs;
 
@@ -3157,9 +3306,7 @@ constructor(host)
       self.preparePreview(false);
    };
 
-   this.updateSums();
-   this.updatePresetFromMatrix();
-   this.updatePaletteControls();
+   this.refreshRGBInputs();
    this.advancedExpanded=!!P.showAdvanced;
    this.advancedGroup.visible=this.gammaGroup.visible=this.advancedExpanded;
    this.adjustToContents();
@@ -3186,7 +3333,7 @@ captureInterfaceState()
       y: this.previewBox.verticalScrollPosition,
       lastMix: this.lastMix,
       previewDirty: this.previewDirty,
-      presetItem: this.presetCombo.currentItem,
+      presetId: this.rgbPresetIds[this.presetCombo.currentItem],
       personalPresetName: this.selectedPersonalPresetName(),
       windowWidth: this.width,
       windowHeight: this.height,
@@ -3205,7 +3352,8 @@ restoreInterfaceState( state )
       width: safeNumber( state.compactWidth, this.compactSize.width ),
       height: safeNumber( state.compactHeight, this.compactSize.height )
    };
-   this.presetCombo.currentItem = state.presetItem;
+   var item=this.rgbPresetIds.indexOf(state.presetId);
+   if(item>=0)this.presetCombo.currentItem=item;
    this.updatePresetButton();
    var personalIndex = personalPresetIndex(this.personalPresets,state.personalPresetName);
    if ( personalIndex >= 0 ) this.personalPresetCombo.currentItem = personalIndex;
@@ -3254,7 +3402,7 @@ invalidateSourcePreview()
    if ( this.previewBox ) this.previewBox.setBitmap(null);
    if ( this.histControl ) this.histControl.setData(zeroHist4());
    if ( this.clipLabel ) this.clipLabel.text = "";
-   if ( this.statusLabel ) this.statusLabel.text = tr(
+   if ( this.statusLabel ) this.statusLabel.text = this.rgbError || tr(
       "<b><font color=\"#cc2020\">Sources modifiées : préparer/rafraîchir le preview.</font></b>",
       "<b><font color=\"#cc2020\">Sources changed: prepare/refresh the preview.</font></b>");
 }
@@ -3301,6 +3449,7 @@ refreshSourceLists()
    }
    finally { this.updating = previous; }
    this.updateSourceMetadata();
+   this.refreshRGBInputs();
    if ( changed ) this.invalidateSourcePreview();
 }
 
@@ -3483,25 +3632,141 @@ syncIds()
    }
 }
 
+syncHooBalance()
+{
+   var active=P.hooGains!=null && !P.dynamicPalette && autoPalette(this.rgbPresent)=="HOO";
+   this.hooPanel.visible=active;
+   if(!active)return;
+   var old=this.updating;
+   this.updating=true;
+   try
+   {
+      var share=P.hooOxygen, green=hooGreenWeights(P.hooGains,share);
+      var manual=green[0]!=P.weights[1][1] || green[1]!=P.weights[1][2];
+      this.hooTitle.text="<b>"+(manual?tr("Vert manuel","Manual green"):tr("Vert synthétique","Synthetic green"))+"</b>";
+      this.hooTitle.toolTip=manual?tr(
+         "Le vert a été ajusté dans la matrice. La prochaine modification de la balance réappliquera les gains Auto HOO au vert.",
+         "Green was edited in the matrix. The next balance change will reapply the Auto HOO gains to green."):this.hooPanel.toolTip;
+      this.hooSlider.value=share;
+      this.hooEdits[0].setValue(100-share);
+      this.hooEdits[1].setValue(share);
+      this.hooLeft.enabled=share>0;
+      this.hooRight.enabled=share<100;
+   }
+   finally{this.updating=old;}
+}
+
+setHooBalance(value)
+{
+   if(this.updating || this.sourceIOBusy() || !P.hooGains || P.dynamicPalette || autoPalette(this.rgbPresent)!="HOO")return;
+   P.hooOxygen=hooPercent(value);
+   var green=hooGreenWeights(P.hooGains,P.hooOxygen);
+   this.updating=true;
+   try
+   {
+      for(var i=0;i<2;++i)
+      {
+         P.weights[1][1+i]=green[i];
+         this.weightControls[1][1+i].setValue(green[i]);
+      }
+   }
+   finally{this.updating=false;}
+   this.syncHooBalance();
+   this.updateSums();
+   this.updatePresetFromMatrix();
+   this.schedulePreview();
+}
+
+
+updateAutoButton()
+{
+   var kind=autoPalette(this.rgbPresent);
+   this.autoSHOButton.text="Auto "+(kind||"SHO");
+   this.autoSHOButton.enabled=!!kind;
+   var tip=kind=="HOO"?
+      tr("Ha donne le rouge et OIII le bleu. Après Auto HOO, ajuster le vert synthétique avec la balance Ha/OIII au-dessus de la matrice.",
+         "Ha supplies red and OIII supplies blue. After Auto HOO, adjust synthetic green with the Ha/OIII balance above the matrix."):
+      tr("SII donne le rouge, Ha le vert et OIII le bleu.","SII supplies red, Ha green and OIII blue.");
+   this.autoSHOButton.toolTip=kind?
+      "<p>"+tip+"</p>"+tr("<p>Remplace la matrice. Les gains de 0,20 à 2,50 équilibrent le signal entre les centiles 0,1 et 90. Les curseurs restent modifiables.</p><p>Pied protégé à 0,05, offsets à zéro et STF liée en linéaire.</p>",
+         "<p>Replaces the matrix. Gains from 0.20 to 2.50 balance signal between the 0.1st and 90th percentiles. Sliders remain editable.</p><p>Protected foot at 0.05, zero offsets and linked STF for linear data.</p>"):
+      tr("Charger SII, Ha et OIII pour Auto SHO, ou uniquement Ha et OIII pour Auto HOO.",
+         "Load SII, Ha and OIII for Auto SHO, or just Ha and OIII for Auto HOO.");
+}
+
+
+refreshRGBInputs()
+{
+   var present=rgbAvailability(), count=present.filter(Boolean).length;
+   var palette=dynamicPaletteById(P.dynamicPalette);
+   if(palette && !paletteFits(palette,present))
+   {
+      P.dynamicPalette="";
+      this.invalidateSourcePreview();
+   }
+   var old=this.updating;
+   this.updating=true;
+   try
+   {
+      this.rgbPresent=present;
+      for(var row=0;row<3;++row)
+         for(var s=0;s<6;++s)
+         {
+            var control=this.weightControls[row][s];
+            control.enabled=present[s];
+            control.setValue(present[s]?P.weights[row][s]:0);
+            control.toolTip=present[s]?"":tr("Source absente. Coefficient mémorisé.","No source assigned. Coefficient retained.");
+         }
+      this.updateAutoButton();
+      this.presetCombo.clear();
+      this.rgbPresetIds=[];
+      var add=(id,name)=>{this.rgbPresetIds.push(id);this.presetCombo.addItem(name);};
+      if(count)
+      {
+         var names=["SHO","HOO","RGB","SHORGB 80/20","HOORGB 80/20",tr("Zéro","Zero"),
+            "HαRGB","Hα–OIII–RGB",tr("HOO direct","Direct HOO"),"HSO","HOS",
+            tr("SII + Ha · B moyen","SII + Ha · mean B"),tr("SII + OIII · V moyen","SII + OIII · mean G")];
+         for(var i=0;i<PRESET_MATRICES.length;++i)
+         {
+            if(i==5 || !matrixFits(PRESET_MATRICES[i],present))continue;
+            if((i==11 && present[2]) || (i==12 && present[1]))continue;
+            if(i>=FIRST_MONO_PRESET && count!=1)continue;
+            add(i,i<FIRST_MONO_PRESET?names[i]:SOURCE_NAMES[i-FIRST_MONO_PRESET]+tr(" · gris"," · gray"));
+         }
+         DYNAMIC_PALETTES.forEach((p,i)=>{
+            if(paletteFits(p,present))add(FIRST_DYNAMIC_PRESET+i,tr(p.french,p.english));
+         });
+         add(5,names[5]);
+         add(PRESET_CUSTOM,tr("Personnalisé / Matrice","Custom / Matrix"));
+      }
+      else this.presetCombo.addItem(tr("Aucune source","No sources"));
+      this.presetCombo.enabled=count>0;
+      try{this.refreshPersonalPresets(this.selectedPersonalPresetName());}
+      catch(e){this.statusLabel.text=sourceHtml(errText(e));}
+   }
+   finally{this.updating=old;}
+   this.updatePaletteControls();
+   this.updateSums();
+   this.updatePresetFromMatrix();
+}
+
 updatePresetFromMatrix()
 {
-   var palette = dynamicPaletteById(P.dynamicPalette);
-   var index = palette ? FIRST_DYNAMIC_PRESET + DYNAMIC_PALETTES.indexOf(palette) :
-                         presetIndexForMatrix(P.weights);
-   this.presetCombo.currentItem = index;
+   var palette=dynamicPaletteById(P.dynamicPalette);
+   var id=palette?FIRST_DYNAMIC_PRESET+DYNAMIC_PALETTES.indexOf(palette):
+      presetIndexForMatrix(matrixForCalculation(this.rgbPresent));
+   var item=this.rgbPresetIds.indexOf(id);
+   if(item<0)item=this.rgbPresetIds.indexOf(PRESET_CUSTOM);
+   this.presetCombo.currentItem=Math.max(0,item);
    this.updatePresetButton();
 }
 
 updatePresetButton()
 {
-   var index = this.presetCombo.currentItem;
-   var dynamic = index >= FIRST_DYNAMIC_PRESET && index < PRESET_CUSTOM;
-   this.presetButton.enabled = (index >= 0 && index < PRESET_CUSTOM && (!dynamic || P.mode == 1)) ||
-                               (index == PRESET_CUSTOM && P.dynamicPalette != "");
-   this.presetButton.toolTip = dynamic && P.mode != 1 ?
-      tr("Choisir Données → Non-linéaire pour accéder à cette palette.",
-         "Select Data → Nonlinear to use this palette.") : "";
+   var id=this.rgbPresetIds[this.presetCombo.currentItem];
+   this.presetButton.enabled=id!==undefined && (id!=PRESET_CUSTOM || P.dynamicPalette!="");
 }
+
 
 selectedPersonalPresetName()
 {
@@ -3518,14 +3783,19 @@ updatePersonalPresetButtons()
 
 refreshPersonalPresets( selectedName )
 {
-   this.personalPresets = readPersonalPresets();
+   var present=this.rgbPresent;
+   this.personalPresets=readPersonalPresets().filter(item=>{
+      var cfg=item.settings, palette=dynamicPaletteById(cfg.dynamicPalette);
+      if(palette)return paletteFits(palette,present);
+      return matrixFits(cfg.weights,present) && cfg.weights.some(row=>row.some(v=>v>0));
+   });
    this.personalPresetCombo.clear();
    for ( var preset of this.personalPresets ) this.personalPresetCombo.addItem(preset.name);
    this.personalPresetCombo.enabled = this.personalPresets.length > 0;
    if ( this.personalPresets.length )
       this.personalPresetCombo.currentItem = Math.max(0,personalPresetIndex(this.personalPresets,selectedName));
    else
-      this.personalPresetCombo.addItem(tr("Aucun préréglage","No presets"));
+      this.personalPresetCombo.addItem(tr("Aucun compatible","None compatible"));
    this.updatePersonalPresetButtons();
 }
 
@@ -3564,7 +3834,11 @@ applyPersonalPreset()
       this.refreshPersonalPresets(name);
       var index = personalPresetIndex(this.personalPresets,name);
       if ( index < 0 ) throw new Error(tr("Préréglage introuvable.","Preset not found."));
+      var stored=P.weights;
       restoreMixSettings(this.personalPresets[index].settings);
+      for(var c=0;c<3;++c)
+         for(var s=0;s<6;++s)
+            if(!this.rgbPresent[s])P.weights[c][s]=stored[c][s];
       this.refreshControlsFromP();
       if ( P.previewAuto ) this.preparePreview(false);
       else this.schedulePreview();
@@ -3576,6 +3850,7 @@ updatePaletteControls()
 {
    var matrixActive = P.dynamicPalette == "";
    this.matrixGroup.enabled = matrixActive;
+   this.syncHooBalance();
    this.backgroundCheck.enabled = matrixActive;
    this.floorTargetControl.enabled = matrixActive && P.backgroundNormalization;
    for ( var c = 0; c < 3; ++c ) this.offsetControls[c].enabled = matrixActive;
@@ -3711,9 +3986,6 @@ refreshControlsFromP()
    this.updating = true;
    try
    {
-      for ( var o = 0; o < 3; ++o )
-         for ( var s = 0; s < 6; ++s )
-            this.weightControls[o][s].setValue( P.weights[o][s] );
       this.languageCombo.currentItem = P.language == "en" ? 1 : 0;
       this.modeCombo.currentItem = P.mode;
       this.backgroundCheck.checked = P.backgroundNormalization;
@@ -3738,9 +4010,7 @@ refreshControlsFromP()
    {
       this.updating = false;
    }
-   this.updateSums();
-   this.updatePresetFromMatrix();
-   this.updatePaletteControls();
+   this.refreshRGBInputs();
    this.updateAdvancedVisibility();
 }
 
@@ -3758,23 +4028,37 @@ updateHistogramViewport( zoomIndex, start )
 
 updateSums()
 {
-   for ( var o = 0; o < 3; ++o )
+   var present=this.rgbPresent, matrix=matrixForCalculation(present);
+   var count=present.filter(Boolean).length, empty=[];
+   for(var o=0;o<3;++o)
    {
-      var sum = 0;
-      for ( var s = 0; s < 6; ++s )
-         sum += P.weights[o][s];
-      this.sumLabels[o].text = "Σ = " + sum.toFixed(2);
+      var sum=matrix[o].reduce((x,y)=>x+y,0);
+      if(sum==0)empty.push(OUTPUT_NAMES[o]);
+      this.sumLabels[o].text="Σ = "+sum.toFixed(2);
+   }
+   this.matrixGroup.title=tr("Matrice ","Matrix ")+count+" → 3"+
+      (!P.dynamicPalette && count && empty.length ? tr(" · Sans contribution — "," · No input — ")+empty.join(", "):"");
+   this.rgbError=rgbMixIssue(matrix,present);
+   this.prepareButton.enabled=this.updatePreviewButton.enabled=this.applyButton.enabled=
+      this.savePersonalPresetButton.enabled=!this.rgbError;
+   if(this.rgbError)
+   {
+      this.timer.stop();this.previewDirty=true;this.previewPending=false;this.lastMix=null;
+      this.previewBox.setBitmap(null);this.histControl.setData(zeroHist4());this.clipLabel.text="";
+      this.statusLabel.text=this.rgbError;
    }
 }
 
-setMatrix( m, schedule )
+setMatrix( m, schedule, hooGains=null )
 {
+   P.hooGains=hooGains;
    this.updating = true;
    try
    {
       for ( var o = 0; o < 3; ++o )
          for ( var s = 0; s < 6; ++s )
          {
+            if(!this.rgbPresent[s])continue;
             P.weights[o][s] = coefficientValue(m[o][s]);
             this.weightControls[o][s].setValue(P.weights[o][s]);
          }
@@ -3783,6 +4067,7 @@ setMatrix( m, schedule )
    {
       this.updating = false;
    }
+   this.syncHooBalance();
    this.updateSums();
    this.updatePresetFromMatrix();
    if ( schedule !== false )
@@ -3791,7 +4076,7 @@ setMatrix( m, schedule )
 
 applyPreset( index )
 {
-   if ( this.sourceIOBusy() || index < 0 || index > PRESET_CUSTOM ) return;
+   if ( this.sourceIOBusy() || this.rgbPresetIds.indexOf(index)<0 ) return;
    this.commitBackgroundControls();
    this.commitForaxxFinish();
    this.commitMidtonesGamma();
@@ -3819,6 +4104,7 @@ applyPreset( index )
       return;
    }
    P.dynamicPalette = DYNAMIC_PALETTES[index-FIRST_DYNAMIC_PRESET].id;
+   this.updateSums();
    this.updatePresetFromMatrix();
    this.updatePaletteControls();
    if ( P.previewAuto ) this.preparePreview(false);
@@ -3829,8 +4115,7 @@ returnToMatrix()
 {
    if ( P.dynamicPalette == "" ) return;
    P.dynamicPalette = "";
-   this.updatePresetFromMatrix();
-   this.updatePaletteControls();
+   this.refreshRGBInputs();
    this.refreshPalettePreview();
 }
 
@@ -3842,7 +4127,7 @@ refreshPalettePreview()
 
 preparePreview( force )
 {
-   if ( this.sourceIOBusy() ) return;
+   if ( this.sourceIOBusy() || this.rgbError ) return;
    this.syncIds();
    this.timer.stop();
    this.checkingPreviewRange = true;
@@ -3871,6 +4156,7 @@ manualPreviewMessage()
 
 schedulePreview( allowUnprepared )
 {
+   if(this.rgbError){this.statusLabel.text=this.rgbError;return;}
    if ( this.updating )
       return;
    this.previewDirty = true;
@@ -3912,7 +4198,7 @@ setClipLabel( low, high, n, prefix, transform )
 
 refreshPreview()
 {
-   if ( CACHE == null ) return;
+   if ( CACHE == null || this.rgbError ) return;
    if ( this.previewRefreshing || this.rendering || this.checkingPreviewRange )
    {
       this.previewPending = true;
@@ -4035,7 +4321,9 @@ var TEST_SUFFIX = "/continuum-test";
 var CONTINUUM_STARS_MIN = 10;
 var GAUSSIAN_FWHM = 2*Math.sqrt(2*Math.log(2));
 var SOURCE_NAMES = [ "SII", "Ha", "OIII" ];
-var CONTINUUM_REFS = [[0],[1],[2],[1,2]];
+// Preserve reference identifiers from earlier instances. ID 4 was R+G.
+var CONTINUUM_REFS = [[0],[1],[2],[1,2],null,[1,2]];
+var OIII_REFS = [1,2,3,5];
 var CONTINUUM_MEDIAN = 1, CONTINUUM_FOOT = 2, CONTINUUM_PROTECT = 3;
 var HIST_SOURCE_COLORS = [0xffff6b6b,0xff65e08a,0xff67b3ff], HIST_FINAL_COLOR = 0xffeeeeee;
 var HIST_BINS = 16384, BLOCK_ROWS = 128;
@@ -4051,11 +4339,11 @@ var SCREEN_PRESETS = [ [1,1,1], [0.5,1,0.5], [0.333,1,0.333], [0,1,1], [1,0,0], 
 var DEFAULTS = {
    language: "fr", ids: ["","",""], weights: [1,1,1], normalizeWeights: true,
    operation: 0, rgbIds: ["","",""], continuumView: 1,
-   continuumFixedSTF: false, continuumOpenShadows: false, continuumMeasuredRange: false, continuumStarless: true,
+   continuumFixedSTF: false, continuumOpenShadows: false, continuumMeasuredRange: false, continuumStarless: false, ct:ctDefaults(),
    continuum: [
-      {reference:0,percent:0,selected:true,background:0,preserve:50,matchStars:false},
-      {reference:0,percent:0,selected:true,background:0,preserve:50,matchStars:false},
-      {reference:3,percent:0,selected:true,background:0,preserve:50,matchStars:false}
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null},
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null},
+      {reference:3,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null}
    ],
    combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], powerWeights: [1,1,1],
    powerExponent: 2, detailWeights: [1,1,1], broadWeights: [1,1,1],
@@ -4110,20 +4398,33 @@ function loadSettings()
       P.continuumFixedSTF=o.continuumFixedSTF===true;
       P.continuumOpenShadows=!P.continuumFixedSTF && o.continuumOpenShadows===true;
       P.continuumMeasuredRange=o.continuumMeasuredRange===true;
-      P.continuumStarless=o.continuumStarless!==false;
+      P.continuumStarless=o.continuumStarless===true;ctLoad(o);
       for ( var c = 0; c < 3; ++c )
       {
          if ( Array.isArray(o.rgbIds) && typeof o.rgbIds[c]=="string" ) P.rgbIds[c]=o.rgbIds[c];
          var saved = Array.isArray(o.continuum) ? o.continuum[c] : null;
          if ( !saved ) continue;
-         if ( Number.isInteger(saved.reference) && CONTINUUM_REFS[saved.reference] )
+         if ( Number.isInteger(saved.reference) && (CONTINUUM_REFS[saved.reference] || [4,6,7,8].includes(saved.reference)) )
             P.continuum[c].reference=saved.reference;
          P.continuum[c].percent=continuumTick(saved.percent)/10;
          P.continuum[c].selected=saved.selected!==false;
-         if ( [CONTINUUM_MEDIAN,CONTINUUM_FOOT,CONTINUUM_PROTECT].indexOf(saved.background)>=0 )
+         if ( [0,CONTINUUM_MEDIAN,CONTINUUM_FOOT,CONTINUUM_PROTECT,4,5].indexOf(saved.background)>=0 )
             P.continuum[c].background=saved.background;
          P.continuum[c].preserve=Math.round(clamp(safeNumber(saved.preserve,50),0,100));
          P.continuum[c].matchStars=saved.matchStars===true;
+         P.continuum[c].c=clamp(safeNumber(saved.c,0),0,1);
+         var lineState=P.continuum[c];
+         if(ctRedOnly(c)){lineState.needRed=saved.needRed===true;ctRedReset(lineState);}
+         else{
+            lineState.needGB=saved.needGB===true;
+            var w=saved.w;
+            // Keep a legacy RGB recipe only if the saved red weight is exactly zero.
+            if([7,8].includes(lineState.reference)&&Array.isArray(w)&&w[0]===0&&
+               Number.isFinite(w[1])&&Number.isFinite(w[2])&&w[1]>=0&&w[2]>=0&&w[1]+w[2]>0)
+               lineState.reference=5;
+            ctOxygenReset(lineState);
+            lineState.w=ctWeights(lineState.reference,w);
+         }
       }
       if ( o.language == "fr" || o.language == "en" ) P.language = o.language;
       if ( Array.isArray(o.ids) && o.ids.length == 3 )
@@ -4684,6 +4985,20 @@ function isNonlinearPowerMean()
    return P.combination == POWER_MEAN && P.powerExponent > 1;
 }
 
+// Only project onto available views at calculation time. Keep the saved per-mode
+// weights, including those for an unassigned slot, across edits and tab changes.
+function monoAvailability()
+{
+   return P.ids.map(id=>findView(id)!=null);
+}
+
+function monoWeights(values,present)
+{
+   if(!present.some(Boolean))
+      throw new Error(tr("Sélectionner au moins une couche SII, Ha ou OIII.","Select at least one SII, Ha or OIII layer."));
+   return values.map((value,i)=>present[i]?value:0);
+}
+
 function checkedWeightSum( values, limit, band )
 {
    var sum = 0;
@@ -4695,30 +5010,28 @@ function checkedWeightSum( values, limit, band )
    }
    if ( !(sum > 0) )
    {
-      var message = tr("Au moins un poids doit être supérieur à zéro.","At least one weight must be greater than zero.");
+      var message = tr("Augmenter le poids d’une couche chargée ou appliquer un préréglage.","Increase a loaded layer’s weight or apply a preset.");
       throw new Error(band ? band + " — " + message : message);
    }
    return sum;
 }
 
-function fusionWeights()
+function fusionWeights(present=monoAvailability())
 {
-   var labels = fusionBandLabels();
-   var fineSum = checkedWeightSum(P.detailWeights,3,labels[0]);
-   var broadSum = checkedWeightSum(P.broadWeights,3,labels[1]);
-   var fine = P.detailWeights.map(function(w){return w/fineSum;});
-   var broad = P.broadWeights.map(function(w){return w/broadSum;});
-   return {fine:fine, broad:broad};
+   var labels=fusionBandLabels();
+   var fine=monoWeights(P.detailWeights,present), broad=monoWeights(P.broadWeights,present);
+   var fineSum=checkedWeightSum(fine,3,labels[0]), broadSum=checkedWeightSum(broad,3,labels[1]);
+   return {fine:fine.map(w=>w/fineSum), broad:broad.map(w=>w/broadSum)};
 }
 
-function weightsForCalculation()
+function weightsForCalculation(present=monoAvailability())
 {
    if ( P.combination == MULTISCALE )
    {
-      var bands = fusionWeights();
+      var bands = fusionWeights(present);
       return bands.fine.map(function(w,s){return Math.max(w,bands.broad[s]);});
    }
-   var values = activeWeights(), sum = checkedWeightSum(values,P.combination == 2 ? 1 : 3), w = [];
+   var values = monoWeights(activeWeights(),present), sum = checkedWeightSum(values,P.combination == 2 ? 1 : 3), w = [];
    var normalize = P.combination == POWER_MEAN || (P.combination == 0 && P.normalizeWeights);
    for ( var s = 0; s < 3; ++s ) w[s] = values[s]/(normalize ? sum : 1);
    return w;
@@ -5070,14 +5383,14 @@ function transferMonoSTF(view, stf)
 function luminanceDataKey()
 {
    var mix = P.combination == MULTISCALE ? [P.detailWeights,P.broadWeights,P.fusionScaleIndex] : activeWeights();
-   return JSON.stringify([P.combination,mix,P.normalizeWeights,P.powerExponent,
+   return JSON.stringify([P.combination,monoAvailability(),mix,P.normalizeWeights,P.powerExponent,
       P.alignHistogramFoot,P.histFloorTarget,P.separateFootTargets,P.footTargets]);
 }
 
 function luminanceRangeKey(weights,correction)
 {
    var mix = P.combination == MULTISCALE ? [P.detailWeights,P.broadWeights,P.fusionScaleIndex] : weights;
-   return JSON.stringify([P.combination,mix,correction.shifts,correction.scale,P.powerExponent]);
+   return JSON.stringify([P.combination,weights,mix,correction.shifts,correction.scale,P.powerExponent]);
 }
 
 function rememberLuminanceRange(cache,weights,correction,range)
@@ -5324,6 +5637,7 @@ function continuumStarMeasurement( plane, x, y, radius, measureWidth )
    if ( flux <= Math.max(1e-8,8*noise*Math.sqrt(count)) ) return null;
    var cx=(mx-dx*background)/flux,cy=(my-dy*background)/flux;
    if ( Math.hypot(cx,cy) > Math.max(2,radius/3) ) return null;
+   if ( peak>P.ct.peak ) return null;
    if ( !measureWidth ) return {flux:flux};
 
    // Fit the near-core log profile around the measured centroid. The annulus
@@ -5351,6 +5665,10 @@ function continuumStarMeasurement( plane, x, y, radius, measureWidth )
 // memory usage independent of the full dimensions of a large integration.
 function estimateContinuum( views, indices, matchSizes )
 {
+   if(indices[0]===2&&(indices.length<2||indices.length>3||indices.slice(1).some(i=>i!=4&&i!=5)))
+      throw Error(tr("OIII exige V ou B.","OIII requires G or B."));
+   if(ctRedOnly(indices[0])&&(indices.length!=2||indices[1]!=3))throw Error(tr("Hα et SII exigent R.","Hα and SII require R."));
+   if(views.some(v=>!ctMono(v)))throw Error(tr("Choisir les vues monochromes.","Choose monochrome views."));
    var planes = views.map(function(view,i)
    {
       if ( view == null || view.isNull )
@@ -5398,7 +5716,7 @@ function estimateContinuum( views, indices, matchSizes )
            stars:kept.length,spread:100*spread};
 }
 
-function measureContinuumStars(planes,measureWidth,minimumRadius)
+function measureContinuumStars(planes,measureWidth,minimumRadius,info)
 {
    var reference=planes[1],width=reference.image.width,height=reference.image.height;
    if ( Math.min(width,height) < 64 )
@@ -5406,7 +5724,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
                          "Image is too small to measure stars and their local background."));
    var detector = new StarDetector;
    detector.allowClusteredSources = false;
-   detector.upperLimit = 0.98;
+   detector.upperLimit = P.ct.peak;
    detector.minSNR = 8;
    var measurements=[], columns=Math.min(3,Math.ceil(width/896)), rows=Math.min(3,Math.ceil(height/896));
    var tileWidth = Math.min(896,Math.floor(width/columns)), tileHeight = Math.min(896,Math.floor(height/rows));
@@ -5423,8 +5741,10 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
             stars = detector.stars(tile);
          }
          finally { tile.free(); }
-         var accepted = 0;
-         for ( var s = 0; s < Math.min(stars.length,240) && accepted < 45; ++s )
+         var accepted=0;
+         if(info)info.detected=(info.detected||0)+stars.length;
+         var cap=Math.ceil(P.ct.limit/(columns*rows));
+         for ( var s=0; s<stars.length && accepted<cap && measurements.length<P.ct.limit; ++s )
          {
             var star = stars[s];
             var radius=Math.max(measureWidth?9:6,minimumRadius||0,
@@ -5441,6 +5761,11 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
             }) ) continue;
             var measured=planes.map(function(plane){return continuumStarMeasurement(plane,left+x,top+y,radius,measureWidth);});
             if ( measured.some(function(sample){return sample==null || !isFinite(sample.flux);}) ) continue;
+            if(info){
+               measured.x=left+x;measured.y=top+y;
+               var widths=planes.map(plane=>continuumStarMeasurement(plane,left+x,top+y,radius,true));
+               measured.forEach((v,j)=>v.fwhm=widths[j]?widths[j].fwhm:0);
+            }
             measurements.push(measured);
             ++accepted;
          }
@@ -5448,200 +5773,764 @@ function measureContinuumStars(planes,measureWidth,minimumRadius)
    return measurements;
 }
 
-function continuumEstimateDialog( line, reference, measurementIds )
-{
-   var starless=P.continuumStarless;
-   var assigned=P.ids.concat(P.rgbIds);
-   var dialog = new Dialog;
-   dialog.windowTitle = tr("Estimer le continuum · ","Estimate continuum · ") + SOURCE_NAMES[line];
-   var instructions = new Label(dialog);
-   instructions.wordWrapping = true;
-   instructions.setScaledMinWidth(460);
-   instructions.text=starless ?
-      tr("Sélectionne les masters linéaires avec étoiles correspondant aux images starless. Ils doivent être alignés et à la même échelle de signal que les couches à corriger.",
-         "Select the linear masters with stars corresponding to the starless images. They must be registered and on the same intensity scale as the layers to be corrected.") :
-      tr("Mesure sur les sources avec étoiles attribuées au traitement.",
-         "Measuring the images with stars already assigned to the operation.");
-   var sources = [line].concat(CONTINUUM_REFS[reference].map(function(channel){return channel+3;})), lists = [];
-   var sharedRGB=null;
-   var status = new Label(dialog);
-   status.wordWrapping = true;
-   status.setScaledMinHeight(42);
-   var calculate = new PushButton(dialog), apply = new PushButton(dialog), cancel = new PushButton(dialog);
-   calculate.text = tr("Calculer","Calculate");
-   apply.text = tr("Appliquer","Apply");
-   apply.enabled = false;
-   cancel.text = tr("Annuler","Cancel");
-   var measurement = null, busy = false;
-   dialog.sizer = new VerticalSizer;
-   dialog.sizer.margin = 10;
-   dialog.sizer.spacing = 7;
-   dialog.sizer.add(instructions);
-   for ( let index of sources )
-   {
-      var row = new HorizontalSizer, label = new Label(dialog);
-      row.spacing = 5;
-      label.text=index<3?SOURCE_NAMES[index]+" / "+tr("SHO couleur","color SHO"):
-                         rgbLabel(index-3)+" / "+tr("RVB couleur","color RGB");
-      label.setScaledFixedWidth(126);
-      var list = new ViewList(dialog);
-      list.getMainViews();
-      var previous=findView(starless?measurementIds[index]:assigned[index]);
-      if ( starless && previous==null )
-      {
-         var start=index<3?0:3;
-         for ( var c=start; c<start+3; ++c )
-         {
-            var candidate=findView(measurementIds[c]);
-            if ( candidate!=null && candidate.image.isColor ) { previous=candidate;break; }
-         }
-      }
-      list.currentView=previous;
-      list.enabled=starless;
-      list.onViewSelected = function()
-      {
-         measurement = null;
-         apply.enabled = false;
-         status.text = "";
-         if ( index>=3 && sharedRGB!=null )
-         {
-            var g=lists[1].currentView,b=lists[2].currentView;
-            sharedRGB.currentView=g!=null && !g.isNull && g.image.isColor &&
-               b!=null && !b.isNull && g.id==b.id ? g : null;
-         }
-      };
-      lists.push(list);
-      row.add(label);
-      row.add(list,100);
-      dialog.sizer.add(row);
-   }
-   if ( starless && sources.length==3 )
-   {
-      sharedRGB=new ViewList(dialog);sharedRGB.getMainViews();
-      var current=lists[1].currentView,blue=lists[2].currentView;
-      if ( current!=null && !current.isNull && current.image.isColor &&
-           blue!=null && !blue.isNull && blue.id==current.id ) sharedRGB.currentView=current;
-      sharedRGB.onViewSelected=function(view)
-      {
-         if ( busy || view==null || view.isNull ) return;
-         if ( !supportedSourceImage(view.image) || !view.image.isColor )
-         {
-            status.text=tr("Choisir une image RVB pour attribuer V et B.","Choose an RGB image to assign G and B.");
-            measurement=null;apply.enabled=false;
-            return;
-         }
-         lists[1].currentView=view;lists[2].currentView=view;
-         measurement=null;apply.enabled=false;status.text="";
-      };
-      var sharedRow=new HorizontalSizer;sharedRow.spacing=5;
-      var sharedLabel=makeLabel(dialog,tr("RVB → V et B","RGB → G and B"));
-      sharedLabel.setScaledFixedWidth(126);
-      sharedRow.add(sharedLabel);sharedRow.add(sharedRGB,100);
-      dialog.sizer.add(sharedRow);
-   }
-   dialog.sizer.add(status);
-   var buttons = new HorizontalSizer;
-   buttons.spacing = 5;
-   buttons.addStretch();
-   buttons.add(calculate);
-   buttons.add(apply);
-   buttons.add(cancel);
-   dialog.sizer.add(buttons);
-   var autoMeasure=null;
-   calculate.onClick = function()
-   {
-      if ( busy ) return;
-      if ( autoMeasure!=null ) autoMeasure.stop();
-      busy = true;
-      dialog.enabled = false;
-      measurement = null;
-      apply.enabled = false;
-      status.text = tr("Mesure des étoiles…","Measuring stars…");
-      try
-      {
-         CoreApplication.processEvents();
-         var views=sources.map(function(index,i)
-         {
-            return starless?lists[i].currentView:findView(assigned[index]);
-         });
-         if ( starless && views.some(function(view){return view!=null && !view.isNull && assigned.indexOf(view.id)>=0;}) )
-            throw new Error(tr("Sélectionne les versions avec étoiles, distinctes des couches starless attribuées au traitement.",
-                               "Select the versions with stars, distinct from the starless layers assigned to the operation."));
-         for ( var i=0; i<views.length; ++i )
-         {
-            if ( views[i]!=null && !views[i].isNull ) continue;
-            throw new Error(sourceSlotLabel(sources[i])+ (starless ?
-               tr(" — sélectionner le master avec étoiles."," — select the master with stars.") :
-               tr(" — attribuer la source dans la fenêtre principale."," — assign the source in the main window.")));
-         }
-         measurement=estimateContinuum(views,sources,!starless && P.continuum[line].matchStars);
-         status.text = format(tr("%.1f %% · %d étoiles retenues · dispersion %.2f point(s)",
-                                 "%.1f%% · %d stars retained · spread %.2f percentage points"),
-                              measurement.percent,measurement.stars,measurement.spread);
-         apply.enabled = true;
-      }
-      catch ( e ) { status.text = errText(e); }
-      finally
-      {
-         busy = false;
-         dialog.enabled = true;
-      }
-   };
-   apply.onClick = function() { if ( !busy && measurement ) dialog.ok(); };
-   cancel.onClick = function() { if ( !busy ) dialog.cancel(); };
-   dialog.onClose = function() { return !busy; };
-   calculate.visible=starless;
-   dialog.adjustToContents();
-   if ( !starless )
-   {
-      autoMeasure=new Timer;
-      autoMeasure.periodic=false;
-      autoMeasure.interval=0.1;
-      autoMeasure.onTimeout=calculate.onClick;
-      autoMeasure.start();
-   }
-   var accepted;
-   try { accepted=dialog.execute(); }
-   finally
-   {
-      if ( autoMeasure!=null ) { autoMeasure.stop();autoMeasure.onTimeout=null; }
-   }
-   if ( !accepted || measurement==null ) return null;
-   if ( starless )
-      for ( var i=0; i<sources.length; ++i ) measurementIds[sources[i]]=lists[i].currentView.id;
-   return measurement;
+// Continuum processing. Slots 0..5 describe physical bands, not window order.
+// The colour views are import sources only. All other continuum paths operate on mono views.
+function ctMono(v){return v&&!v.isNull&&supportedSourceImage(v.image)&&v.image.numberOfNominalChannels==1;}
+function ctRedOnly(line){return line==0||line==1;}
+function ctRedReset(s){
+ if(s.reference!==0){
+    // A dosage measured against a composite is not transferable to a red master.
+    s.percent=0;s.needRed=true;
+ }
+ s.reference=0;s.w=[1,0,0];
+}
+function ctMonoId(view,i,created){
+ if(!view||view.isNull)return "";
+ var image=view.image;
+ if(!supportedSourceImage(image))throw Error(tr("Source réelle mono ou couleur requise.","A real mono or colour source is required."));
+ if(ctMono(view))return view.id;
+ var band=["SII","Ha","OIII","R","G","B"][i],channel=i%3;
+ var entry=P.ct.extracted[i];
+ if(entry&&entry.parent===view.id&&entry.history===view.historyIndex){
+    var old=findView(entry.child);
+    if(ctMono(old)&&old.historyIndex===entry.revision&&old.image.width==image.width&&old.image.height==image.height)return old.id;
+ }
+ var id=validId(view.id+"_"+band);
+ var win=new ImageWindow(image.width,image.height,1,image.isReal&&image.bitsPerSample==64?64:32,true,false,id);
+ if(!win||win.isNull)throw Error(tr("Extraction impossible : ","Cannot extract ")+band);
+ created.push(win);
+ var dst=win.mainView;
+ dst.beginProcess(UndoFlag.NoSwapFile);
+ try{
+    dst.image.assign(image,new Rect(0,0,image.width,image.height),channel,channel);
+    win.keywords=view.window.keywords.filter(k=>k.name!="FILTER").concat([new FITSKeyword("FILTER","'"+band+"'","SHORGB-AIP")]);
+ }finally{dst.endProcess();}
+ if(!ctMono(dst)||dst.image.width!=image.width||dst.image.height!=image.height)throw Error("Extraction "+band);
+ if(view.window.hasAstrometricSolution)win.copyAstrometricSolution(view.window);
+ P.ct.extracted[i]={parent:view.id,history:view.historyIndex,child:dst.id,revision:dst.historyIndex};
+ return dst.id;
+}
+function ctColorParent(start){
+ var a=P.ct.extracted[start];
+ if(!a)return null;
+ var v=findView(a.parent);
+ if(!v||!v.image.isColor)return null;
+ for(let j=start;j<start+3;j++){
+    var e=P.ct.extracted[j];
+    if(!e||e.parent!=a.parent||e.child!=ctPrimary(j))return null;
+ }
+ return v;
+}
+function ctImportMono(ids){
+ var old=P.ct.extracted.slice(),created=[],next=ids.slice();
+ try{
+    for(let i=0;i<6;i++){
+       var view=findView(ids[i]);
+       if(view&&view.image.isColor)next[i]=ctMonoId(view,i,created);
+    }
+    for(var win of created){win.show();win.zoomToFit();}
+ }catch(e){
+    P.ct.extracted=old;
+    for(let w of created)if(!w.isNull)w.forceClose();
+    throw e;
+ }
+ P.ids=next.slice(0,3);P.rgbIds=next.slice(3);
+ for(let i=0;i<6;i++){
+    var pair=P.ct.links[i];
+    if(pair&&(!next[i]||pair[P.continuumStarless?"sl":"orig"]!=next[i]||
+       pair.orig==pair.sl||!ctMono(findView(pair.orig))||!ctMono(findView(pair.sl))))P.ct.links[i]=null;
+ }
+}
+function ctEnsureMono(){
+ if(P.operation!=1)return;
+ var ids=P.ids.concat(P.rgbIds);
+ if(ids.some(id=>{var v=findView(id);return v&&v.image.isColor;}))ctImportMono(ids);
+}
+function ctAssignMono(i,view,triple){
+ var ids=P.ids.concat(P.rgbIds);
+ for(let j=i;j<i+(triple?3:1);j++)ids[j]=view&&!view.isNull?view.id:"";
+ ctImportMono(ids);
 }
 
-function continuumPair(line)
+
+function ctDefaults(){
+ return {mode:0,links:[],method:3,limit:500,peak:.9,fluxCorrection:false,extracted:[],dual:false,pair:0,rightTarget:.25,shared:true};
+}
+function ctLoad(o){
+ var a=o.ct||{},t=P.ct=ctDefaults();
+ if(Array.isArray(a.extracted))t.extracted=a.extracted.slice(0,6).map(e=>e&&typeof e.parent=="string"&&typeof e.child=="string"?e:null);
+ for(var k of ["dual","shared","fluxCorrection"])if(typeof a[k]=="boolean")t[k]=a[k];
+ for(var [k,lo,hi] of [["mode",0,2],["method",0,3],["limit",20,2000],["pair",0,6]])
+    t[k]=Math.round(clamp(safeNumber(a[k],t[k]),lo,hi));
+ t.peak=clamp(safeNumber(a.peak,.9),.1,1);t.rightTarget=stfTargetValue(safeNumber(a.rightTarget,.25));
+ if(Array.isArray(a.links))t.links=a.links.slice(0,6).map(e=>e&&typeof e.orig=="string"&&typeof e.sl=="string"?e:null);
+}
+function ctRefNames(){return [tr("Vert","Green"),tr("Bleu","Blue"),tr("Moyenne V+B","Mean G+B"),tr("V+B optimisé","G+B optimised")];}
+function ctOxygenReset(s){
+ if(!OIII_REFS.includes(s.reference)){
+    s.reference=3;s.w=[0,.5,.5];s.percent=0;s.needGB=true;s.c=0;
+ }
+}
+function ctLineWeights(line,s){
+ if(ctRedOnly(line))return [1,0,0];
+ if(!OIII_REFS.includes(s.reference))throw Error(tr("Réestimer OIII avec V ou B.","Re-estimate OIII with G or B."));
+ return ctWeights(s.reference,s.w);
+}
+function ctMethods(){return [tr("Ouverture","Aperture"),"DynamicPSF",tr("Composite optimisé","Optimised composite"),tr("Automatique","Automatic")];}
+function ctWeights(ref,weights){
+ var ids=CONTINUUM_REFS[ref],a=[0,0,0];
+ for(var i of ids)a[i]=ref>=5&&weights?clamp(safeNumber(weights[i],0),0,100):1;
+ var sum=a[0]+a[1]+a[2];
+ if(!sum)return ctWeights(ref,null);
+ return a.map(v=>v/sum);
+}
+function ctPrimary(i){return i<3?P.ids[i]:P.rgbIds[i-3];}
+function ctId(i,sl){
+ var id=ctPrimary(i),link=P.ct.links[i];
+ if(!id)return "";
+ if(P.continuumStarless==sl)return id;
+ return link&&link[P.continuumStarless?"sl":"orig"]==id?link[sl?"sl":"orig"]:"";
+}
+function ctPlane(i,sl){
+ var view=findView(ctId(i,sl));
+ if(view&&!ctMono(view))throw Error(sourceSlotLabel(i)+tr(" · couche monochrome requise."," · monochrome input required."));
+ if(!view)throw Error(sourceSlotLabel(i)+" · "+(sl?tr("starless manquante","missing starless"):tr("original avec étoiles manquant","missing original with stars"))+(sl?tr(" — Générer ou utiliser des starless existantes."," — Generate or use existing starless images."):P.continuumStarless?tr(" — Associer les originaux."," — Pair originals."):tr(" — Charger les originaux."," — Load originals.")));
+ var other=findView(ctId(i,!sl));
+ if(other&&(view.id==other.id||view.image.width!=other.image.width||view.image.height!=other.image.height))
+    throw Error(sourceSlotLabel(i)+tr(" · vérifier les dimensions et les associations."," · check geometry and pairings."));
+ return {view:view,id:view.id,image:view.image,channel:0};
+}
+function ctCheck(planes){
+ for(let i=1;i<planes.length;i++){
+    var a=planes[i];
+    if(a.image.width!=planes[0].image.width||a.image.height!=planes[0].image.height)
+       throw Error(tr("Aligner et recadrer les sources aux mêmes dimensions.","Register and crop inputs to identical dimensions."));
+    if(planes.slice(0,i).some((b,j)=>a.id==b.id&&(j==0||a.channel==b.channel)))
+       throw Error(tr("Références identiques ou dupliquées.","Identical or duplicate references."));
+ }
+}
+function ctMode(){return P.continuumStarless?1:P.ct.mode;}
+// Keep saved c values when the user turns off the optional gain.
+function ctFluxCoefficient(s){return P.ct.fluxCorrection===true ? (s.c||0) : 0;}
+function continuumPair(line,override,mode=ctMode()){
+ var s=override||P.continuum[line],percent=s.selected?s.percent:0;
+ var w=ctLineWeights(line,s),ids=[0,1,2].filter(i=>percent>0&&w[i]>0);
+ var planes=[ctPlane(line,mode==1)].concat(ids.map(i=>ctPlane(3+i,mode!=0)));
+ ctCheck(planes);
+ var c=percent>0?ctFluxCoefficient(s):0;
+ if(1-percent*c/100<.10-1e-10)throw Error(tr("Gain excessif. Réduire k ou c (k × c ≤ 0,90).","Excessive gain. Reduce k or c (k × c ≤ 0.90)."));
+ return {line:line,width:planes[0].image.width,height:planes[0].image.height,percent:percent,enabled:s.selected,
+   matchStars:percent>0&&mode==0&&s.matchStars,background:percent>0?s.background:0,preserve:s.preserve,
+   planes:planes,ids:ids,w:ids.map(i=>w[i]),c:c,mode:mode};
+}
+function ctComposite(planes,pair){
+ if(planes.length==2)return planes[1];
+ var a=new Float64Array(planes[0].length);
+ for(var j=1;j<planes.length;j++)for(var i=0;i<a.length;i++)a[i]+=planes[j][i]*pair.w[j-1];
+ return a;
+}
+function ctPrepareMath(pair,sample){
+ var center=pair.background>=4,q=pair.background==5 ? .10 : .5;
+ pair.bg=center?sampledPercentiles(ctComposite(sample,pair),[q])[0]:0;
+ pair.pivot=pair.c?sampledPercentiles(sample[0],[q])[0]:0;
+ pair.gain=1/(1-pair.percent*pair.c/100);
+}
+function subtractContinuum(planes,pair){
+ var original=planes[0],reference=ctComposite(planes,pair),k=pair.percent/100,values=new Float64Array(original.length);
+ for(var i=0;i<values.length;i++){
+    var v=pair.pivot+pair.gain*(original[i]-pair.pivot-k*(reference[i]-pair.bg));
+    if(!isFinite(v))throw Error(tr("Pixel non valide.","Invalid sample."));
+    values[i]=v;
+ }
+ return values;
+}
+function ctSignature(line){
+ var s=P.continuum[line];
+ return JSON.stringify([(ctRedOnly(line)?[line,3]:[line,4,5]).map(i=>{var a=findView(ctId(i,false));return a?[a.id,a.historyIndex]:null;}),s.reference,ctLineWeights(line,s).map(v=>Math.round(v*1e8)),s.matchStars,P.ct.limit,P.ct.peak,P.ct.method]);
+}
+function ctSpread(x){
+ var m=continuumMedian(x.slice());
+ return 1.4826*continuumMedian(x.map(v=>Math.abs(v-m)));
+}
+function ctPSF(planes,stars){
+ var flux=stars.map(()=>[]),width=stars.map(()=>[]);
+ for(let a of planes){
+    var ps=new DynamicPSF;
+    ps.views=[[a.view.id]];ps.astrometry=false;ps.autoPSF=false;ps.gaussianPSF=true;ps.autoAperture=true;ps.searchRadius=3;
+    for(let k of ["moffatPSF","moffat10PSF","moffat8PSF","moffat6PSF","moffat4PSF","moffat25PSF","moffat15PSF","lorentzianPSF","variableShapePSF"])ps[k]=false;
+    ps.stars=stars.map(row=>[0,a.channel,DynamicPSF.Star_DetectedOk,row.x-3,row.y-3,row.x+3,row.y+3,row.x,row.y]);
+    if(!ps.executeGlobal())throw Error("DynamicPSF · "+a.id);
+    var j=planes.indexOf(a);
+    for(let fit of ps.psf){
+       var i=fit[0],r=stars[i];
+       if(!r||fit[3]!=DynamicPSF.PSF_FittedOk||!(fit[16]>0&&isFinite(fit[16]))||Math.hypot(fit[6]-r.x,fit[7]-r.y)>2)continue;
+       flux[i][j]=fit[16];width[i][j]=GAUSSIAN_FWHM*Math.sqrt(fit[8]*fit[9]);
+    }
+    CoreApplication.processEvents();
+ }
+ return stars.map((r,i)=>planes.every((_,j)=>flux[i][j]>0)?{x:r.x,y:r.y,f:flux[i],width:width[i],id:i}:null).filter(Boolean);
+}
+function ctDot(w,f){var y=0;for(let i=0;i<w.length;i++)y+=w[i]*f[i+1];return y;}
+// Robust regression in relative flux units with non-negative coefficients.
+// Solve the small weighted normal equations on every admissible subset.
+function ctFit(rows,method,base){
+ if(rows.length<8)throw Error(tr("Trop peu d’étoiles.","Too few stars."));
+ var coeff=base.slice(),ratios=rows.map(r=>r.f[0]/ctDot(base,r.f)),k=continuumMedian(ratios.slice());
+ if(method==0){
+   var tolerance=Math.max(.02*k,3.5*ctSpread(ratios));
+   k=continuumMedian(ratios.filter(x=>Math.abs(x-k)<=tolerance));
+ }else{
+   var weights=rows.map(()=>1),b=base.map(x=>x*k);
+   for(let iter=0;iter<12;iter++){
+      if(method==1){
+         var top=0,bot=0;
+         rows.forEach((r,i)=>{var x=ctDot(base,r.f);top+=weights[i]*x*r.f[0];bot+=weights[i]*x*x;});
+         if(!(bot>0))throw Error("DynamicPSF");
+         b=base.map(x=>x*top/bot);
+      }else{
+         // Active-set enumeration avoids an ill-conditioned unconstrained RGB fit.
+         var best=Infinity,solution=null;
+         for(let mask=1;mask<(1<<base.length);mask++){
+            let ix=base.map((_,j)=>j).filter(j=>mask&(1<<j)),n=ix.length;
+            let mat=ix.map(()=>new Float64Array(n+1));
+            rows.forEach((r,i)=>{
+               let z=ix.map(j=>r.f[j+1]/r.f[0]);
+               for(let u=0;u<n;u++){
+                  for(let v=0;v<n;v++)mat[u][v]+=weights[i]*z[u]*z[v];
+                  mat[u][n]+=weights[i]*z[u];
+               }
+            });
+            let valid=true;
+            for(let u=0;u<n;u++){
+               let pivot=mat[u][u];
+               if(!(pivot>1e-8)){valid=false;break;}
+               for(let v=u;v<=n;v++)mat[u][v]/=pivot;
+               for(let j=0;j<n;j++)if(j!=u){
+                  let factor=mat[j][u];for(let v=u;v<=n;v++)mat[j][v]-=factor*mat[u][v];
+               }
+            }
+            if(!valid)continue;
+            let trial=base.map(()=>0);
+            ix.forEach((j,u)=>trial[j]=mat[u][n]);
+            if(trial.some(v=>v<0))continue;
+            let score=rows.reduce((s,r,i)=>s+weights[i]*(ctDot(trial,r.f)/r.f[0]-1)**2,0);
+            if(score<best-1e-12){best=score;solution=trial;}
+         }
+         if(!solution)throw Error(tr("Ajustement instable.","Unstable fit."));
+         b=solution;
+      }
+      var e=rows.map(r=>ctDot(b,r.f)/r.f[0]-1),scale=Math.max(.002,ctSpread(e));
+      weights=e.map(x=>Math.abs(x)>=4.685*scale?0:(1-(x/(4.685*scale))**2)**2);
+      if(weights.filter(x=>x>0).length<8)break;
+   }
+   k=b.reduce((s,x)=>s+x,0);coeff=b.map(x=>x/k);
+ }
+ if(!(k>=.0005&&k<=1))throw Error(tr("k hors plage, vérifier les échelles.","k out of range, check scales."));
+ return {k:k,w:coeff};
+}
+function ctMeasure(line){
+ try{return ctMeasureSet(line,false);}
+ catch(e){
+    // Failure of the extra comparison channel must not prevent a valid single-band fit.
+    if(ctRedOnly(line)||P.ct.method!=3||P.continuum[line].reference>=3||console.abortRequested)throw e;
+    var result=ctMeasureSet(line,true);
+    result.warnings.push(errText(e));return result;
+ }
+}
+function ctMeasureSet(line,onlyFixed){
+ var red=ctRedOnly(line),s=P.continuum[line],mode=P.ct.method;
+ if(red&&mode==2)mode=3; // Compare aperture and PSF on R only, even in a composite batch.
+ var base=ctLineWeights(line,s),ids=red?[0]:CONTINUUM_REFS[s.reference].slice();
+ if(!red&&!onlyFixed&&mode>=2&&s.reference<3){
+    var extra=s.reference==1?2:1;
+    if(findView(ctId(extra+3,false)))ids.push(extra);
+ }
+ if(s.reference>=5&&mode<2)ids=ids.filter(i=>base[i]>0);
+ var planes=[ctPlane(line,false)].concat(ids.map(i=>ctPlane(i+3,false)));
+ ctCheck(planes);
+ var fixed=ids.map(i=>base[i]),minimum=0;
+ try{minimum=Math.ceil(1.7*continuumStarWidths(planes).target);}catch(e){}
+ var info={},stars=measureContinuumStars(planes,false,minimum,info);
+ if(stars.length<10)throw Error(tr("Moins de 10 étoiles utilisables.","Fewer than 10 usable stars."));
+ var aperture=stars.map((r,i)=>({x:r.x,y:r.y,f:r.map(s=>s.flux),width:r.map(s=>s.fwhm),id:i}));
+ var psf=[],warnings=[];
+ if(mode==1||mode==3)try{psf=ctPSF(planes,stars);}catch(e){warnings.push(errText(e));}
+ var options=[],K=ctMethods(),w=planes[0].image.width,h=planes[0].image.height;
+ // Same independent validation stars and aperture-flux targets for all candidates.
+ var held=aperture.filter((r,i)=>i%5==2);
+ for(let m of [0,1,2]){
+    if(m==2&&ids.length<2)continue;
+    var set=m==1?psf:aperture;
+    if(set.length<10)continue;
+    try{
+       var train=set.filter(r=>r.id%5!=2),test=train.length>=8?ctFit(train,m,fixed):null;
+       if(!test)continue;
+       var errors=held.map(r=>Math.abs(test.k*ctDot(test.w,r.f)/r.f[0]-1));
+       var validation=continuumMedian(errors),score=validation+.25*ctSpread(errors)+.005*(1-set.length/aperture.length)+(m==2 ? .001 : 0);
+       var fit=ctFit(set,m,fixed),ratios=set.map(r=>r.f[0]/ctDot(fit.w,r.f)),spread=ctSpread(ratios);
+       var points=set.map((r,i)=>({x:r.x/w,y:r.y/h,a:ctDot(fit.w,r.f),b:r.f[0],k:ratios[i],ok:Math.abs(ratios[i]-fit.k)<=Math.max(.02*fit.k,3.5*spread)}));
+       var kept=points.filter(p=>p.ok).length;
+       if(kept<10||spread>.25*fit.k)throw Error(tr("Mesures trop dispersées.","Excessive scatter."));
+       var weights=[0,0,0];ids.forEach((id,j)=>weights[id]=fit.w[j]);
+       var ref=red?0:m==2?5:s.reference;
+       options.push({m:m,ref:ref,w:weights,k:fit.k,score:score,validation:validation,points:points,kept:kept,spread:spread,
+           widths:planes.map((_,j)=>{var f=set.map(r=>r.width[j]).filter(v=>v>0);return f.length?continuumMedian(f):0;})});
+    }catch(e){warnings.push(K[m]+" · "+errText(e));}
+ }
+ if(mode==2&&ids.length==1)throw Error(tr("Sélectionner deux ou trois canaux du continuum pour l’optimisation.","Select two or three continuum channels for optimisation."));
+ var valid=options.filter(a=>mode==3||a.m==mode);
+ if(!valid.length)throw Error(tr("Estimation impossible. Vérifier les références et les étoiles. ","Estimation failed. Check references and stars. ")+warnings.join(" "));
+ var chosen=valid.sort((a,b)=>a.score-b.score)[0];
+ var divergent=options.some(o=>continuumMedian(aperture.map(row=>{
+   var a=0,b=0;ids.forEach((id,j)=>{a+=row.f[j+1]*o.w[id];b+=row.f[j+1]*chosen.w[id];});
+   return Math.abs(a*o.k/(b*chosen.k)-1);
+ }))>.15);
+ var reliable=chosen.kept>=40&&chosen.score<.08&&chosen.spread<.15*chosen.k&&!divergent;
+ return {best:chosen,options:options,ids:ids,detected:info.detected,usable:stars.length,held:held.length,
+         warnings:warnings,reliable:reliable,divergent:divergent};
+}
+
+
+function ctRow(){var r=new HorizontalSizer;r.spacing=5;return r;}
+function ctStack(o){o.sizer=new VerticalSizer;o.sizer.margin=8;o.sizer.spacing=6;}
+function ctCheckBox(p,text,v,cb){var c=new CheckBox(p);c.text=text;c.checked=v;if(cb)c.onCheck=cb;return c;}
+function ctSetLink(i,other){
+ var first=ctPrimary(i);
+ if(!first||!other){P.ct.links[i]=null;return;}
+ var v=findView(first),o=findView(other),prefix=sourceSlotLabel(i)+" · ";
+ if(!ctMono(v)||!ctMono(o))throw Error(prefix+tr("Choisir deux couches monochromes.","Choose two monochrome layers."));
+ if(P.ids.concat(P.rgbIds).includes(other))throw Error(prefix+tr("La vue associée doit être distincte des sources.","Choose a companion distinct from the inputs."));
+ if(v.image.width!=o.image.width||v.image.height!=o.image.height)
+    throw Error(prefix+tr("Dimensions différentes. Vérifier le cadrage.","Different dimensions. Check registration and crop."));
+ P.ct.links[i]=P.continuumStarless?{orig:other,sl:first}:{orig:first,sl:other};
+}
+function ctGenerate(d,slots,request){
+ if(P.continuumStarless)throw Error(tr("Choisir les originaux avec étoiles.","Select originals with stars."));
+ var cfg=request.settings,engine=cfg.engine;
+ if(engine=="StarXTerminator"&&cfg[engine].remove_stars===false)
+    throw Error(tr("Activer la suppression des étoiles.","Enable star removal."));
+ if(engine=="StarNet2"&&cfg[engine].linear===false)
+    throw Error(tr("Sélectionner le mode linéaire de StarNet2.","Select StarNet2 linear mode."));
+ var jobs=slots.map(i=>{
+    var v=findView(ctPrimary(i));
+    if(!ctMono(v))throw Error(sourceSlotLabel(i)+tr(" · source monochrome requise."," · monochrome input required."));
+    return {i:i,v:v};
+ });
+ var outputs=[];oscP.starRemoval=oscStarSettings(cfg);
+ try{
+    for(var job of jobs){
+       d.statusLabel.text=engine+" · "+job.v.id+" · "+(outputs.length+1)+" / "+jobs.length;
+       CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Interrompu","Aborted"));
+       var copy=oscRemoveStars(job.v,engine,cfg[engine]);
+       outputs.push(copy);
+       if(cfg.assign)ctSetLink(job.i,copy.id);
+    }
+    if(outputs.length&&cfg.assign&&P.ct.mode==0)P.ct.mode=1;
+    return outputs;
+ }finally{d.refreshSourceLists();d.invalidatePreview();d.updateContinuumActions();}
+}
+function ctStarDialog(d,generate){
+ var box=new Dialog;ctStack(box);
+ var sl=P.continuumStarless,rows=box.rows=[];
+ box.windowTitle=generate?tr("Générer les starless monochromes","Generate monochrome starless images"):
+    sl?tr("Associer les originaux avec étoiles","Pair starred originals"):tr("Utiliser des starless existantes","Use existing starless images");
+ var ids=P.ids.concat(P.rgbIds);
+ var options=generate?[]:ImageWindow.windows.map(w=>w.mainView).filter(v=>ctMono(v)&&!ids.includes(v.id)).map(v=>v.id).sort();
+ box.sizer.add(makeLabel(box,generate?
+    tr("Cocher les couches monochromes à traiter. Les originaux restent intacts.","Check the monochrome layers to process. Originals remain intact."):
+    sl?tr("Choisir les originaux monochromes pour la mesure de k.","Select the monochrome originals for measuring k."):
+       tr("Associer les vues monochromes déjà ouvertes. Aucun traitement ne sera lancé.","Pair open monochrome views. No processing will run.")));
+ var header=ctRow();
+ function cell(row,text,width){var l=makeLabel(box,text);l.setScaledFixedWidth(width);row.add(l);return l;}
+ cell(header,generate?tr("Générer","Generate"):tr("Couche","Layer"),74);
+ cell(header,sl?"Starless":tr("Original","Original"),218);
+ cell(header,generate?tr("Starless associée","Paired starless image"):sl?tr("Avec étoiles","With stars"):"Starless",260);box.sizer.add(header);
+ for(let i=0;i<6;i++){
+    let src=findView(ids[i]),old=findView(ctId(i,!sl)),r=ctRow(),c=null,list=null;
+    if(generate){
+       c=ctCheckBox(box,sourceSlotLabel(i),!!src&&!old);
+       c.enabled=!!ctMono(src);c.setScaledFixedWidth(74);r.add(c);
+    }else cell(r,sourceSlotLabel(i),74);
+    let id=src?src.id:"—",label=cell(r,id.length>29?id.slice(0,26)+"…":id,218);label.toolTip=id;
+    if(generate){
+       let name=old?old.id:"—";cell(r,name.length>35?name.slice(0,32)+"…":name,260).toolTip=name;
+    }else{
+       list=makeCombo(box,[tr("— Non associée —","— Not paired —")].concat(options),old?options.indexOf(old.id)+1:0,()=>{});
+       list.setScaledFixedWidth(260);list.enabled=!!src;r.add(list);
+    }
+    box.sizer.add(r);rows.push({c:c,list:list});
+ }
+ if(generate){
+    var group=ctRow();
+    function pick(neededOnly){
+       var needed=new Set;
+       for(let line of d.checkedContinuumLines()){
+          if(P.ct.mode!=2)needed.add(line);
+          var s=P.continuum[line],w=ctLineWeights(line,s);
+          w.forEach((v,i)=>{if(v>0)needed.add(3+i);});
+       }
+       rows.forEach(({c},i)=>c.checked=c.enabled&&(!neededOnly||needed.has(i)&&!findView(ctId(i,true))));
+    }
+    group.add(makeButton(box,tr("Tout cocher","Select all"),()=>pick(false)));
+    group.add(makeButton(box,tr("Sources nécessaires manquantes","Missing required inputs"),()=>pick(true)));
+    group.addStretch();box.sizer.add(group);
+ }
+ var actions=ctRow();actions.addStretch();
+ box.applySelection=()=>{
+    if(generate){
+       var slots=rows.map(({c},i)=>c.enabled&&c.checked?i:-1).filter(i=>i>=0);
+       if(!slots.length)throw Error(tr("Cocher au moins une source.","Check at least one source."));
+       if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator ou StarNet2.","Install StarXTerminator or StarNet2."));
+       var cfg=new OscStarDialog(slots);
+       if(!cfg.execute())return false;
+       box.task={slots:slots,request:cfg.request};
+    }else{
+       var backup=P.ct.links.slice(),used=new Set();
+       try{
+          rows.forEach(({list},i)=>{
+             var other=options[list.currentItem-1]||"";
+             if(other&&used.has(other))throw Error(tr("Couche déjà associée : ","Already paired layer: ")+other);
+             if(other)used.add(other);
+             ctSetLink(i,other);
+          });
+       }catch(e){P.ct.links=backup;throw e;}
+    }
+    return true;
+ };
+ actions.add(makeButton(box,generate?tr("Paramètres et génération…","Settings and generation…"):tr("Associer","Pair images"),()=>{
+    try{if(box.applySelection())box.ok();}catch(e){showError(box,errText(e));}
+ }));
+ actions.add(makeButton(box,tr("Annuler","Cancel"),()=>box.cancel()));box.sizer.add(actions);box.adjustToContents();return box;
+}
+function ctManager(d,generate){
+ if(d.busy||P.operation!=1)return;
+ d.timer.stop();
+ try{
+    if(generate&&P.continuumStarless)return;
+    var box=ctStarDialog(d,generate);
+    if(!box.execute())return;
+    if(generate)d.runBusy(()=>ctGenerate(d,box.task.slots,box.task.request));
+    else{
+       if(!P.continuumStarless&&P.ct.mode==0&&P.ct.links.some(e=>!!e))P.ct.mode=1;
+       d.invalidatePreview();d.updateContinuumActions();
+    }
+ }catch(e){showError(d,errText(e));}
+ finally{if(d.previewDirty)d.schedulePreview();}
+}
+
+
+function ctPlot(g,w,h,tab,fit){
+ var pts=fit.points,X=56,Y=36,W=w-82,H=h-75;
+ var x=u=>Math.round(X+clamp(u,0,1)*W),y=v=>Math.round(Y+(1-clamp(v,0,1))*H);
+ var pen=c=>g.pen=new Pen(c),label=(a,b,t)=>g.drawText(Math.round(a),Math.round(b),t);
+ g.fillRect(0,0,w,h,new Brush(0xff101923));pen(0xff324357);
+ for(var i=0;i<=5;i++){g.drawLine(x(i/5),Y,x(i/5),Y+H);g.drawLine(X,y(i/5),X+W,y(i/5));}
+ var k=fit.k,L=Math.max(.001,fit.spread*4),lo=Math.max(0,k-L),hi=k+L;
+ var maxA=Math.max(...pts.map(p=>p.a)),maxB=Math.max(maxA*k,...pts.map(p=>p.b));
+ pen(0xffeeeeee);
+ label(X,22,[tr("Flux NB ↑    ·    Flux du continuum →    ·    rouge = rejet","NB flux ↑    ·    Continuum flux →    ·    red = rejected"),
+ tr("Nombre d’étoiles ↑    ·    k (%) →    ·    extrêmes regroupés aux bords","Star count ↑    ·    k (%) →    ·    tails pooled at edges"),
+ tr("Carte de k    ·    bleu < estimation < orange    ·    gris = rejet","Map of k    ·    blue < estimate < orange    ·    grey = rejected")][tab]);
+ if(tab==1){
+   var hist=new Uint32Array(40);
+   for(let p of pts)hist[clamp(Math.floor(40*(p.k-lo)/(hi-lo)),0,39)]++;
+   var max=Math.max(...hist);
+   for(var j=0;j<40;j++)g.fillRect(x(j/40),y(hist[j]/max),x((j+1)/40)-1,y(0),new Brush(0xff55c0e8));
+   label(10,Y+12,String(max));label(X,h-14,(100*lo).toFixed(2)+" %");label(X+W-58,h-14,(100*hi).toFixed(2)+" %");
+   pen(0xffffb459);var mark=x((k-lo)/(hi-lo));g.drawLine(mark,Y,mark,Y+H);label(mark-26,h-14,(k*100).toFixed(2)+" %");
+ }else{
+   if(tab==0){
+      label(X,h-12,"0");label(X+W-60,h-12,maxA.toPrecision(4));label(2,Y+10,maxB.toPrecision(3));
+      pen(0xffffbf63);g.drawLine(X,y(0),x(1),y(maxA*k/maxB));
+   }else label(X,h-12,"k = "+(k*100).toFixed(2)+" %");
+   for(let p of pts){
+      var a=x(tab?p.x:p.a/maxA),b=y(tab?1-p.y:p.b/maxB);
+      var color=tab?(p.ok?(p.k>k?0xffffaa53:0xff5eb9ff):0xff757575):(p.ok?0xff67e0d9:0xffff6464);
+      g.fillRect(a-2,b-2,a+3,b+3,new Brush(color));
+   }
+ }
+}
+function ctReport(d){
+ var box=new Dialog;ctStack(box);box.windowTitle=tr("Bilan photométrique","Photometric results");
+ var lines=[1,2,0].filter(i=>d.ctReports[i]);
+ if(!lines.length)throw Error(tr("Estimer au moins une raie.","Estimate at least one line."));
+ var head=ctRow(),info=makeLabel(box,""),graph=new Control(box),index=Math.max(0,lines.indexOf(P.continuumView));
+ var line=makeCombo(box,lines.map(i=>SOURCE_NAMES[i]),index,()=>update(true));
+ var method=makeCombo(box,[],0,()=>update(false)),tab=makeCombo(box,[tr("Régression","Regression"),tr("Distribution de k","Distribution of k"),tr("Carte de k","Map of k")],0,()=>graph.update());
+ head.add(line);head.add(method,100);head.add(tab);box.sizer.add(head);
+ info.setScaledMinSize(660,114);info.wordWrapping=true;box.sizer.add(info);graph.setScaledMinSize(660,300);box.sizer.add(graph,100);
+ var active=null,updating=false;
+ function update(reset){
+    if(updating)return;updating=true;
+    var l=lines[line.currentItem],rep=d.ctReports[l],s=P.continuum[l];
+    if(reset){
+       method.clear();for(var a of rep.options)method.addItem(ctMethods()[a.m]+(a==rep.best?"  ✓":""));
+       method.currentItem=rep.options.indexOf(rep.best);
+    }
+    var a=active=rep.options[method.currentItem],q=a.points.map(p=>p.k).sort((a,b)=>a-b);
+    var pc=x=>(x*100).toFixed(2)+" %";
+    info.text=tr("Détectées / utilisables / retenues / hors ajustement","Detected / usable / retained / fit outliers")+"    "+[rep.detected,rep.usable,a.kept,a.points.length-a.kept].join(" / ")+
+     "    ·    "+tr("Contrôle","Validation")+" "+rep.held+"    ·    "+tr("Erreur","Error")+" "+pc(a.validation)+
+     "\nk = "+pc(a.k)+tr("    ·    Appliqué ","    ·    Applied ")+s.percent.toFixed(1)+" %    ·    σ = "+pc(a.spread)+"    ·    Q1 – Q3    "+pc(q[Math.floor(q.length*.25)])+" – "+pc(q[Math.floor(q.length*.75)])+
+     "\n"+(ctRedOnly(l)?[0]:[1,2]).map(i=>rgbLabel(i)+" "+pc(a.w[i])).join("    ")+"    ·    FWHM    "+a.widths.map((v,i)=>(i?rgbLabel(rep.ids[i-1]):SOURCE_NAMES[l])+" "+(v?v.toFixed(2):"—")).join(" / ")+" px"+
+     "\n"+(rep.key!=ctSignature(l)?tr("Sources ou réglages modifiés, réestimer.","Changed inputs or settings, estimate again."):rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler","Check measurement"))+
+     (rep.divergent?tr(" · Méthodes divergentes"," · Methods disagree"):"")+"    ·    "+rep.options.map(o=>ctMethods()[o.m]+" "+pc(o.k)).join("   ");
+    info.toolTip=rep.warnings.join("\n");updating=false;graph.update();
+ }
+ graph.onPaint=function(){if(!active)return;var g=new Graphics(graph);try{ctPlot(g,graph.width,graph.height,tab.currentItem,active);}finally{g.end();}};
+ var end=ctRow();end.addStretch();end.add(makeButton(box,tr("Fermer","Close"),()=>box.ok()));box.sizer.add(end);
+ update(true);box.adjustToContents();box.graph=graph;box.tabs=tab;box.methods=method;return box;
+}
+function ctAdvanced(d){
+ var box=new Dialog;ctStack(box);box.windowTitle=tr("Mesures et correction du flux","Measurement and flux correction");
+ function entry(text,min,max,prec,v){
+    var c=new NumericControl(box);c.label.text=text;c.setReal(prec>0);c.setRange(min,max);
+    if(prec)c.setPrecision(prec);c.slider.setRange(Math.round(min*10**prec),Math.round(max*10**prec));c.setValue(v);box.sizer.add(c);return c;
+ }
+ var n=entry(tr("Étoiles max.","Max. stars"),20,2000,0,P.ct.limit),peak=entry(tr("Pic maximal","Peak limit"),.1,1,2,P.ct.peak);
+ var correction=ctCheckBox(box,tr("Activer la correction de flux","Enable flux correction"),P.ct.fluxCorrection,showCorrection);
+ correction.toolTip=tr("Décochée, la soustraction du continuum reste active avec c = 0 pour les trois raies.",
+    "When unchecked, continuum subtraction remains active with c = 0 for all three lines.");
+ box.sizer.add(correction);
+ var help=makeLabel(box,tr("Sans mesure indépendante, laisser c à 0,000.","Without an independent measurement, leave c at 0.000."));
+ box.sizer.add(help);
+ var cc=P.continuum.map((s,i)=>entry("c · "+SOURCE_NAMES[i],0,1,3,s.c||0));
+ n.toolTip=tr("Plafond par raie pour mesurer k. Valeur initiale 500.","Maximum per line for estimating k. Default 500.");
+ peak.toolTip=tr("Écarte les étoiles dont le pic dépasse ce seuil. Valeur initiale 0,90.","Excludes stars above this peak threshold. Default 0.90.");
+ for(let c of cc)c.toolTip=tr("Rapport du signal de la raie dans la référence large bande à celui dans la couche étroite, sur les mêmes échelles que les images traitées.",
+    "Line signal in the broadband reference divided by its narrowband signal, on the actual image scales.");
+ var gain=makeLabel(box,tr("Gain de 1 / (1 − k × c) · k en fraction · k × c ≤ 0,90","Gain of 1 / (1 − k × c) · k as a fraction · k × c ≤ 0.90"));
+ box.sizer.add(gain);
+ function showCorrection(on){
+    for(let control of [help,...cc,gain])control.visible=on;
+    box.setVariableHeight();
+    box.adjustToContents();
+    if(!on&&compactHeight)box.setFixedHeight(compactHeight);
+    else box.setFixedHeight();
+ }
+ var row=ctRow();row.addStretch();row.add(makeButton(box,tr("Appliquer","Apply"),()=>{
+    n.evaluate();peak.evaluate();
+    if(correction.checked)for(let c of cc)c.evaluate();
+    if(correction.checked&&cc.some((v,i)=>v.value*P.continuum[i].percent>90)){showError(box,tr("Réduire c ou k.","Reduce c or k."));return;}
+    P.ct.limit=n.value;P.ct.peak=peak.value;
+    P.ct.fluxCorrection=correction.checked;
+    if(correction.checked)cc.forEach((v,i)=>P.continuum[i].c=v.value);
+    box.ok();
+ }));row.add(makeButton(box,tr("Annuler","Cancel"),()=>box.cancel()));box.sizer.add(row);box.setScaledMinWidth(480);showCorrection(false);var compactHeight=box.height;if(correction.checked)showCorrection(true);
+ if(box.execute()){d.updateContinuumActions();d.schedulePreview();}
+}
+
+function ctViews(){return [tr("Corrigé","Corrected"),tr("Original","Original"),"Starless",tr("Continuum composite","Composite continuum"),tr("Continuum retiré","Removed signal"),tr("Zones à risque","At-risk pixels")];}
+function ctComparisons(){return [tr("Source / Corrigé","Source / Corrected"),tr("Starless / Corrigé","Starless / Corrected"),tr("Continuum / Retiré","Composite / Removed"),tr("Original / Starless","Original / Starless"),tr("Ouverture / PSF","Aperture / PSF"),tr("Ouverture / Composite","Aperture / Composite"),tr("Corrigé / Risques","Corrected / Risk")];}
+// The same tab handles four workflows. Keep its header tied to the actual
+// input type and processing mode, including changes made by the pairing dialog.
+function ctBuildGuide(d)
 {
-   var narrow=findView(P.ids[line]), name=SOURCE_NAMES[line], setting=P.continuum[line];
-   if ( narrow==null )
-      throw new Error(tr("Attribuer la couche ","Assign the layer ")+name+".");
-   if ( !supportedSourceImage(narrow.image) )
-      throw new Error(name+tr(" nécessite une couche mono ou une image SHO couleur réelle.",
-                             " requires a real mono layer or color SHO image."));
-   var width=narrow.image.width,height=narrow.image.height;
-   var percent=setting.selected?setting.percent:0;
-   var channels=percent>0?CONTINUUM_REFS[setting.reference]:[];
-   var references=channels.map(function(channel)
+   var guide=d.ctGuide=new Control(d);
+   guide.sizer=new HorizontalSizer;
+   guide.sizer.spacing=12;
+   guide.steps=[];
+   for(var i=0;i<4;++i)
    {
-      var view=findView(P.rgbIds[channel]), label=rgbLabel(channel);
-      if ( view==null )
-         throw new Error(name+tr(" — attribuer la référence "," — assign reference ")+label+".");
-      var image=view.image;
-      if ( !supportedSourceImage(image) )
-         throw new Error(label+tr(" nécessite une image mono ou RVB réelle."," requires a real mono or RGB image."));
-      if ( view.id==narrow.id )
-         throw new Error(name+tr(" — choisir une référence distincte."," — choose a distinct reference."));
-      if ( image.width!=width || image.height!=height )
-         throw new Error(name+tr(" — aligner et recadrer la référence "," — register and crop reference ")+label+
-                         tr(" aux mêmes dimensions."," to the same dimensions."));
-      return {view:view,channel:sourcePlaneChannel(view,channel)};
-   });
-   return {line:line,width:width,height:height,percent:percent,enabled:setting.selected,
-           matchStars:percent>0 && !P.continuumStarless && setting.matchStars,
-           background:percent>0?setting.background:0,preserve:setting.preserve,
-           planes:[{view:narrow,channel:sourcePlaneChannel(narrow,line)}].concat(references)};
+      var label=makeLabel(guide,"");
+      label.useRichText=true;
+      label.wordWrapping=true;
+      label.textAlignment=TextAlignment.Left|TextAlignment.Top;
+      guide.steps.push(label);
+      guide.sizer.add(label,100);
+   }
+   guide.toolTip=tr(
+      "Les images couleur SHO et RVB sont séparées en couches monochromes. La mesure de k utilise les étoiles des originaux. La STF modifie uniquement l’affichage.",
+      "SHO and RGB images are split into monochrome layers. The stars in the originals are used to estimate k. STF only affects the display.");
+}
+function ctRefreshGuide(d)
+{
+   var sl=P.continuumStarless, mode=ctMode(), key=[P.language,sl,mode].join("/");
+   if(d.ctGuide.key==key)return;
+   d.ctGuide.key=key;
+   function step(i,title,body){
+      d.ctGuide.steps[i-1].text="<b>"+i+" · "+title+"</b><br/>"+body;
+   }
+   step(1,tr("Sources · images de départ","Inputs · starting images"),
+      sl?tr("Charger les starless linéaires alignées, en couleur ou en mono. Les originaux serviront à mesurer k.",
+            "Load aligned linear starless images, colour or mono. The originals will be used to measure k."):
+         tr("Charger les originaux linéaires alignés, en couleur ou en mono. Les étoiles servent à mesurer k.",
+            "Load the aligned linear originals, colour or mono. The stars are used to measure k."));
+   step(2,tr("Cocher les raies","Select lines"),
+      tr("Dans « Dosage par raie », cocher les raies à traiter. Hα et SII utilisent R. Pour OIII, choisir V, B ou V+B.",
+         "Check the lines under Amount by line. Ha and SII use R. For OIII, choose G, B or G+B."));
+   if(sl)
+      step(3,tr("Traitement sur les starless","Process starless images"),
+         tr("« Associer les originaux », puis « Tout estimer ». Sans originaux, régler le dosage à la main.",
+            "Pair originals, then click Estimate all. Without originals, set the amounts manually."));
+   else if(mode==0)
+      step(3,tr("Traitement avec étoiles","Process with stars"),
+         tr("Cliquer sur « Tout estimer » pour calculer k (%) par raie. La soustraction se fera sur les originaux.",
+            "Click Estimate all to calculate k (%) per line. Subtraction will use the originals."));
+   else if(mode==1)
+      step(3,tr("Traitement sur les starless","Process starless images"),
+         tr("« Tout estimer » sur les originaux. Générer ou associer les starless des raies et du continuum.",
+            "Estimate all on the originals. Generate or pair starless images for the lines and continuum."));
+   else
+      step(3,tr("Garder les étoiles des raies","Keep narrowband stars"),
+         tr("« Tout estimer » sur les originaux. Générer ou associer uniquement les starless du continuum.",
+            "Estimate all on the originals. Generate or pair only the starless continuum images."));
+   step(4,tr("Vérifier et créer","Check and create"),
+      tr("« Préparer / rafraîchir », puis comparer avec « Double ». Ajuster les % et créer les couches cochées.",
+         "Prepare / refresh, then compare with Dual. Adjust the percentages and create the checked layers."));
+}
+
+
+function ctBuild(d,right){
+ ctBuildGuide(d);
+ var h=d.continuumInputRow,r=h.sizer;
+ d.ctMode=makeCombo(h,[tr("Avec étoiles","With stars"),tr("Sur les starless","On starless images"),tr("Garder les étoiles NB","Keep NB stars")],ctMode(),i=>{
+    if(d.updating||d.busy)return;P.ct.mode=i;d.updateContinuumActions();d.schedulePreview();
+ });
+ d.ctMode.toolTip=tr(
+    "Ce menu choisit les images utilisées pour la soustraction. Avec étoiles utilise les originaux. Sur les starless utilise les deux images sans étoiles. Garder les étoiles NB soustrait le continuum sans étoiles de la raie originale. L’estimation de k utilise toujours les originaux.",
+    "This menu selects the images used for subtraction. With stars uses both originals. On starless images uses both starless images. Keep NB stars subtracts the starless continuum from the original line. Estimating k always uses the originals.");
+ r.add(makeLabel(h,tr("Traitement","Processing")));r.add(d.ctMode);
+ d.ctGenButton=makeButton(h,tr("Générer les starless…","Generate starless…"),()=>ctManager(d,true));
+ d.ctUseButton=makeButton(h,tr("Utiliser des starless existantes…","Use existing starless…"),()=>ctManager(d,false));r.add(d.ctGenButton);r.add(d.ctUseButton);
+ r.addStretch();r.add(makeButton(h,tr("Réglages avancés…","Advanced settings…"),()=>ctAdvanced(d)));
+ var group=d.ctEstGroup=new GroupBox(d);ctStack(group);group.title=tr("Estimation photométrique","Photometric estimation");
+ var row=ctRow();d.ctMethod=makeCombo(group,ctMethods().map((n,i)=>i==2?tr("Composite OIII · auto R","OIII composite · auto R"):n),P.ct.method,i=>{if(!d.updating){P.ct.method=i;d.updateContinuumActions();}});
+ row.add(d.ctMethod,100);row.add(makeButton(group,tr("Tout estimer","Estimate all"),()=>d.ctEstimate(d.checkedContinuumLines())));
+ row.add(makeButton(group,tr("Bilan…","Results…"),()=>{try{ctReport(d).execute();}catch(e){showError(d,errText(e));}}));group.sizer.add(row);
+ d.ctNote=makeLabel(group,"");d.ctNote.wordWrapping=true;d.ctNote.setScaledFixedHeight(34);group.sizer.add(d.ctNote);
+ var p=d.continuumPreviewTools;d.ctDual=ctCheckBox(p,tr("Double","Dual"),P.ct.dual,v=>{if(!d.updating){P.ct.dual=v;d.updateContinuumActions();d.schedulePreview();}});
+ p.sizer.add(d.ctDual);
+ d.ctPair=makeCombo(p,ctComparisons(),P.ct.pair,i=>{if(!d.updating){P.ct.pair=ctRedOnly(P.continuumView)&&i==5?6:i;d.schedulePreview();}});p.sizer.add(d.ctPair);
+ d.ctPair.toolTip=tr("La comparaison seule ne modifie pas les réglages de sortie. L’histogramme représente la source et le résultat sélectionnés.","Comparison does not change the output recipe. The histogram shows the selected input and output.");
+ d.ctShared=ctCheckBox(p,tr("STF commune","Shared STF"),P.ct.shared,v=>{if(!d.updating){P.ct.shared=v;d.updateContinuumActions();d.schedulePreview();}});p.sizer.add(d.ctShared);
+ var strip=ctRow(),a=d.previewBox,b=d.ctSecond=new PreviewBox(d);
+ a.setScaledMinSize(235,185);b.setScaledMinSize(235,185);strip.add(a,100);strip.add(b,100);right.add(strip,100);
+ for(let [box,other] of [[a,b],[b,a]]){
+    function sync(){
+       if(d.ctSyncing||P.operation!=1||!P.ct.dual||!other.bitmap||!box.bitmap)return;
+       d.ctSyncing=true;
+       try{
+         other.fit=box.fit;other.zoom=box.zoom;other.updateRange();
+         other.horizontalScrollPosition=box.horizontalScrollPosition;other.verticalScrollPosition=box.verticalScrollPosition;
+         other.viewport.update();
+       }finally{d.ctSyncing=false;}
+    }
+    for(let ev of ["onMouseWheel","onMouseMove"]){
+       let fn=box.viewport[ev];box.viewport[ev]=function(...args){fn.apply(this,args);if(ev=="onMouseWheel"||box.dragging)sync();};
+    }
+    for(let ev of ["onHorizontalScrollPosUpdated","onVerticalScrollPosUpdated"]){
+       box[ev]=function(){this.viewport.update();sync();};
+    }
+ }
+ d.fitButton.onClick=()=>{a.zoomFit();if(b.visible)b.zoomFit();};
+ d.oneButton.onClick=()=>{a.zoomOne();if(b.visible)b.zoomOne();};
+ var target=d.ctRight=new NumericControl(d);
+ target.label.text=tr("Médiane STF droite","Right STF median");target.setReal(true);target.setRange(.05,.5);target.setPrecision(2);target.enableFixedPrecision(true);
+ target.slider.setRange(5,50);target.slider.stepSize=1;target.sliderValueToControl=t=>t/100;target.controlValueToSlider=v=>Math.round(100*v);
+ target.onValueUpdated=v=>{if(!d.updating){P.ct.rightTarget=stfTargetValue(v);d.schedulePreview();}};right.add(target);
+ right.add(d.continuumGroup);
+ var comp=d.ctComp=new Control(d.continuumGroup);comp.sizer=ctRow();d.ctWeights=[];
+ for(let i of [1,2]){
+    let c=new NumericControl(comp);c.label.text=rgbLabel(i)+" %";c.setReal(true);c.setRange(0,100);c.setPrecision(1);c.enableFixedPrecision(true);
+    c.slider.setRange(0,1000);c.slider.stepSize=1;c.sliderValueToControl=v=>v/10;c.controlValueToSlider=continuumTick;
+    c.onValueUpdated=v=>{
+       if(d.updating||d.busy||P.continuumView!=2)return;
+       var s=P.continuum[2];
+       if(s.reference!=3&&s.reference!=5)return;
+       var ids=CONTINUUM_REFS[s.reference].filter(j=>j!=i);
+       if(!ids.length)return;
+       var w=ctWeights(s.reference,s.w),rest=1-w[i];w[i]=Math.round(10*v)/1000;
+       for(let j of ids)w[j]=(1-w[i])*(rest>1e-8?w[j]/rest:1/ids.length);
+       s.w=w;s.reference=5;
+       d.updateContinuumActions();d.schedulePreview();
+    };comp.sizer.add(c,100);d.ctWeights[i]=c;
+ }
+ comp.sizer.add(makeButton(comp,tr("Optimiser","Optimise"),()=>d.ctEstimate([P.continuumView],2)));
+ var equal=makeButton(comp,tr("Poids égaux","Equal weights"),()=>{var s=P.continuum[P.continuumView];s.w=null;d.updateContinuumActions();d.schedulePreview();});comp.sizer.add(equal);
+ d.continuumGroup.sizer.add(comp);
+}
+function ctSync(d){
+ var t=P.ct,l=P.continuumView,s=P.continuum[l],enabled=!!findView(P.ids[l])&&s.selected,active=P.operation==1;
+ d.ctEstGroup.visible=active;d.ctSecond.visible=active&&t.dual;
+ d.ctRight.visible=active&&t.dual&&!t.shared;
+ if(!active)return;
+ ctRefreshGuide(d);
+ d.ctGenButton.visible=!P.continuumStarless;
+ d.ctGenButton.enabled=d.ctUseButton.enabled=P.ids.concat(P.rgbIds).some(id=>ctMono(findView(id)));
+ d.ctUseButton.text=P.continuumStarless?tr("Associer les originaux…","Pair originals…"):tr("Utiliser des starless existantes…","Use existing starless…");
+ d.ctMode.currentItem=ctMode();d.ctMode.enabled=!P.continuumStarless;
+ d.ctMethod.currentItem=t.method;d.ctDual.checked=t.dual;d.ctPair.visible=d.ctShared.visible=t.dual;
+ if(ctRedOnly(l)&&t.pair==5)t.pair=4;
+ if(d.ctPair.redLocked!==ctRedOnly(l)){
+    d.ctPair.redLocked=ctRedOnly(l);d.ctPair.clear();
+    ctComparisons().forEach((label,i)=>{if(!ctRedOnly(l)||i!=5)d.ctPair.addItem(label);});
+ }
+ d.ctPair.currentItem=ctRedOnly(l)&&t.pair==6?5:t.pair;d.ctShared.checked=t.shared;d.ctRight.setValue(t.rightTarget);
+ d.continuumDisplay.visible=!t.dual;
+ d.ctComp.visible=!ctRedOnly(l)&&s.reference>=3;d.ctComp.enabled=enabled;
+ var w=ctLineWeights(l,s);
+ d.ctWeights.forEach((c,i)=>{c.enabled=enabled&&CONTINUUM_REFS[s.reference].includes(i);c.setValue(w[i]*100);});
+ var rep=d.ctReports[l];
+ d.ctNote.toolTip=rep?rep.warnings.join("\n"):"";
+ d.ctNote.text=s.needRed?SOURCE_NAMES[l]+tr(" · ancien composite écarté. Réestimer k sur R."," · previous composite discarded. Estimate k on R again."):rep?SOURCE_NAMES[l]+" · "+ctMethods()[rep.best.m]+" · "+(rep.best.k*100).toFixed(2)+" % · "+rep.best.kept+tr(" étoiles"," stars")+"\n"+
+    (rep.key!=ctSignature(l)?tr("Référence modifiée · réestimer k","Changed reference · re-estimate k"):rep.divergent?tr("Méthodes divergentes · voir le bilan","Methods disagree · check results"):s.percent!=continuumTick(100*rep.best.k)/10?tr("Dosage manuel","Manual amount"):rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler · voir le bilan","Check results")):
+    tr("Mesurer k sur les originaux avec étoiles. Les poids V+B et k restent modifiables.","Measure k on the originals with stars. G+B weights and k remain editable.");
+}
+function ctDisplay(d,pair,preview){
+ var t=P.ct,l=pair.line,labels=ctViews(),dual=t.dual&&pair.enabled;
+ var indexes=dual?[[6,0],[2,0],[3,4],[1,2],[7,8],[7,9],[0,5]][t.pair]:[pair.enabled?d.continuumDisplay.currentItem:6];
+ labels.push(tr("Source","Source"),...ctMethods());
+ function plane(i){
+    if(i==6)return preview.source.data;
+    if(i==0)return preview.corrected;
+    if(i==1||i==2){
+       var a=ctPlane(l,i==2),key=JSON.stringify([a.id,a.channel,a.view.historyIndex,preview.step,0]);
+       if(!d.continuumCache[key]){
+          var e={};e.data=blockAverageView(a.view,a.channel,preview.step,preview.ww,preview.wh,e,null);d.continuumCache[key]=e;
+       }
+       return d.continuumCache[key].data;
+    }
+    if(i==3){
+       if(!pair.percent)throw Error(tr("Régler k pour voir le continuum.","Set k to see the continuum."));
+       return ctComposite(preview.reduced,pair);
+    }
+    if(i==4)return Float64Array.from(preview.corrected,(v,j)=>preview.reduced[0][j]-v);
+    if(i==5){
+       var limits=sampledPercentiles(preview.corrected,[.001,.01]);
+       return Float32Array.from(preview.corrected,(v,j)=>v<0?1:preview.limited&&preview.limited[j] ? .8 : v<=limits[0] ? .55 : v<=limits[1] ? .28 : 0);
+    }
+    var rep=d.ctReports[l],option=rep&&rep.options.find(a=>a.m==i-7);
+    if(!option||rep.key!=ctSignature(l))throw Error(tr("Réestimer cette raie en mode Automatique pour comparer ces méthodes.","Estimate this line in Automatic mode to compare these methods."));
+    var alt=continuumPair(l,Object.assign({},P.continuum[l],{percent:continuumTick(100*option.k)/10,reference:option.ref,w:option.w}));
+    try{return continuumPreview(d,alt).corrected;}finally{d.lastContinuum=preview;}
+ }
+ var data;
+ if(dual&&t.pair==1&&pair.mode!=1){
+    var slPair=continuumPair(l,null,1);
+    try{var slPreview=continuumPreview(d,slPair);data=[slPreview.source.data,slPreview.corrected];}
+    finally{d.lastContinuum=preview;}
+ }else data=indexes.map(plane);
+ function stretch(values,target){
+    var lo=Infinity,hi=-Infinity;
+    for(let v of values){if(v<lo)lo=v;if(v>hi)hi=v;}
+    var o=continuumDisplayData(values,lo,hi),old=P.stfTargetMedian;
+    try{P.stfTargetMedian=target;o.stf=monoDisplaySTF(o.values,o,P.continuumOpenShadows);}
+    finally{P.stfTargetMedian=old;}
+    return o;
+ }
+ var first=stretch(P.continuumFixedSTF?preview.source.data:data[0],P.stfTargetMedian);
+ for(let i=0;i<data.length;i++){
+    let disp=indexes[i]==5?{}:i==0||t.shared?first:stretch(P.continuumFixedSTF?preview.source.data:data[i],t.rightTarget);
+    (i?d.ctSecond:d.previewBox).setBitmap(renderMonoBitmap(preview.ww,preview.wh,data[i],disp.stf,disp.transform));
+ }
+ if(!dual)d.ctSecond.setBitmap(null);
+ else if(!d.previewBox.fit){
+    d.ctSecond.fit=false;d.ctSecond.zoom=d.previewBox.zoom;d.ctSecond.updateRange();
+    d.ctSecond.horizontalScrollPosition=d.previewBox.horizontalScrollPosition;d.ctSecond.verticalScrollPosition=d.previewBox.verticalScrollPosition;
+ }
+ d.statusLabel.text=SOURCE_NAMES[l]+" · "+indexes.map(i=>labels[i]).join("    |    ")+" · k = "+pair.percent.toFixed(1)+" % · "+preview.ww+" × "+preview.wh+
+    (indexes.includes(5)?tr(" · blanc = négatifs, gris = pixels limités ou bas 1 %"," · white = negative, grey = limited or lowest 1%"):"");
 }
 
 function continuumStarWidths(planes)
@@ -5660,7 +6549,7 @@ function continuumStarWidths(planes)
 function measureContinuumPSF(pair,dialog)
 {
    if ( !pair.matchStars ) return null;
-   var key=JSON.stringify(pair.planes.map(function(plane){return [plane.view.id,plane.channel];}));
+   var key=JSON.stringify(pair.planes.map(function(plane){return [plane.view.id,plane.channel,plane.view.historyIndex];}));
    if ( dialog && dialog.continuumPSFCache[key] ) return dialog.continuumPSFCache[key];
    if ( dialog ) dialog.statusLabel.text=tr("Mesure de la taille des étoiles…","Measuring star sizes…");
    var planes=pair.planes.map(function(plane){return {image:plane.view.image,channel:plane.channel};});
@@ -5684,7 +6573,7 @@ function measureContinuumPSF(pair,dialog)
 
 function continuumPSFLabel(pair,match)
 {
-   var names=[SOURCE_NAMES[pair.line]].concat(CONTINUUM_REFS[P.continuum[pair.line].reference].map(rgbLabel));
+   var names=[SOURCE_NAMES[pair.line]].concat(pair.ids.map(rgbLabel));
    var measured=match.widths.map(function(value,i){return names[i]+" "+value.toFixed(2);}).join(" · ");
    if ( !match.kernels.some(function(kernel){return kernel!=null;}) )
       return format(tr("FWHM %.2f px · tailles proches sur %d étoiles","FWHM %.2f px · sizes close on %d stars"),match.target,match.stars);
@@ -5714,20 +6603,6 @@ function readContinuumSamples(image,channel,rect,values,kernel)
    finally { temporary.free(); }
 }
 
-function subtractContinuum(planes, percent)
-{
-   var original=planes[0], reference=planes[1], second=planes[2];
-   var amount=percent/100, values=new Float64Array(original.length);
-   for ( var i=0; i<values.length; ++i )
-   {
-      var broadband=second?(reference[i]+second[i])/2:reference?reference[i]:0;
-      values[i]=original[i]-amount*broadband;
-      if ( !isFinite(values[i]) )
-         throw new Error(tr("Les sources contiennent un pixel non valide.","The sources contain a non-finite pixel."));
-   }
-   return values;
-}
-
 // Sample the same grid of original pixels at every preview resolution.
 function continuumSamplePlane(plane,kernel)
 {
@@ -5753,14 +6628,15 @@ function continuumBackground(pair,sampled,originalMin,correctedMin)
    if ( pair.background==CONTINUUM_PROTECT )
    {
       background.anchor=sampledPercentiles(sampled[0],[0.10])[0];
-      var reference=sampled[2]?sampled[1].map(function(value,i){return (value+sampled[2][i])/2;}):sampled[1];
+      var reference=ctComposite(sampled,pair);
       // Permit a shared background offset. Limit only the extra removal
       // above the broadband background so a uniform pedestal stays uniform.
       background.baseline=sampledPercentiles(reference,[0.10])[0]*pair.percent/100;
       background.preserve=pair.preserve/100;
       return background;
    }
-   var corrected=subtractContinuum(sampled,pair.percent);
+   if(pair.background>=4){background.bg=pair.bg;return background;}
+   var corrected=subtractContinuum(sampled,pair);
    if ( pair.background==CONTINUUM_MEDIAN && correctedMin<0 )
    {
       var nonnegative=corrected.filter(function(value){return value>=0;});
@@ -5814,6 +6690,7 @@ function continuumExportTransform(minimum,maximum,background)
 
 function continuumBackgroundLabel(background)
 {
+   if(background.mode>=4)return (background.mode==4?tr("Médiane ","Median "):tr("Fond P10 ","P10 sky "))+background.bg.toFixed(6);
    if ( background.mode==CONTINUUM_FOOT )
       return format(tr("Pied aligné · décalage +%.6f","Aligned foot · shift +%.6f"),background.addition);
    if ( background.mode==CONTINUUM_MEDIAN )
@@ -5859,12 +6736,12 @@ function continuumPreview(dialog,pair)
    var step=Math.max(1,Math.ceil(Math.max(pair.width,pair.height)/PREVIEW_SIZES[P.previewSizeIndex]));
    var ww=Math.ceil(pair.width/step),wh=Math.ceil(pair.height/step);
    var match=measureContinuumPSF(pair,dialog);
-   var key=JSON.stringify([pair.planes.map(function(plane){return [plane.view.id,plane.channel];}),step,
-                           pair.percent,pair.enabled,pair.background,pair.preserve,match?match.widths:null]);
+   var key=JSON.stringify([pair.planes.map(function(plane){return [plane.view.id,plane.channel,plane.view.historyIndex];}),step,
+                           pair.percent,pair.enabled,pair.background,pair.preserve,pair.w,pair.c,pair.mode,match?match.widths:null]);
    if ( dialog.lastContinuum && dialog.lastContinuum.key==key ) return dialog.lastContinuum;
    function preparedPlane(plane,kernel)
    {
-      var k=JSON.stringify([plane.view.id,plane.channel,step,kernel?kernel.sigma:0]);
+      var k=JSON.stringify([plane.view.id,plane.channel,plane.view.historyIndex,step,kernel?kernel.sigma:0]);
       var entry=dialog.continuumCache[k];
       if ( !entry )
       {
@@ -5880,7 +6757,15 @@ function continuumPreview(dialog,pair)
    {
       return preparedPlane(plane,match?match.kernels[index]:null);
    });
-   var corrected=pair.percent>0?subtractContinuum(reduced.map(function(entry){return entry.data;}),pair.percent):original;
+   var sampled=pair.background||pair.c?pair.planes.map(function(plane,index){
+      var entry=reduced[index];
+      if(!entry.sample)entry.sample=continuumSamplePlane(plane,match?match.kernels[index]:null);
+      return entry.sample;
+   }):null;
+   ctPrepareMath(pair,sampled);
+   var buffers=reduced.map(entry=>entry.data);
+   var corrected=pair.percent>0?subtractContinuum(buffers,pair):original;
+   var risk=null;
    var originalMin=Infinity,originalMax=-Infinity,correctedMin=Infinity,correctedMax=-Infinity,negative=0;
    for ( var i=0; i<corrected.length; ++i )
    {
@@ -5888,22 +6773,16 @@ function continuumPreview(dialog,pair)
       correctedMin=Math.min(correctedMin,corrected[i]);correctedMax=Math.max(correctedMax,corrected[i]);
       if ( corrected[i]<0 ) ++negative;
    }
-   var sampled=pair.background?pair.planes.map(function(plane,index)
-   {
-      var entry=reduced[index];
-      if ( !entry.sample ) entry.sample=continuumSamplePlane(plane,match?match.kernels[index]:null);
-      return entry.sample;
-   }):null;
    var background=continuumBackground(pair,sampled,reduced[0].minimum,correctedMin);
    var rawNegative=negative;
    if ( background.addition>0 || background.replacement!==null || pair.background==CONTINUUM_PROTECT )
    {
       correctedMin=Infinity;correctedMax=-Infinity;negative=0;
-      var limited=0;
+      var limited=0;risk=new Uint8Array(corrected.length);
       for ( var i=0; i<corrected.length; ++i )
       {
          var value=adjustedContinuumValue(corrected[i],background,reduced[0].data[i]);
-         if ( value!==corrected[i] ) ++limited;
+         if ( value!==corrected[i] ){++limited;if(pair.background!=CONTINUUM_FOOT)risk[i]=1;}
          corrected[i]=value;
          correctedMin=Math.min(correctedMin,value);correctedMax=Math.max(correctedMax,value);
          if ( value<0 ) ++negative;
@@ -5911,7 +6790,7 @@ function continuumPreview(dialog,pair)
       background.limitedPercent=100*limited/corrected.length;
    }
    if ( !source.display ) source.display=continuumDisplayData(original,originalMin,originalMax);
-   dialog.lastContinuum={key:key,line:pair.line,ww:ww,wh:wh,step:step,source:source,corrected:corrected,enabled:pair.enabled,
+   dialog.lastContinuum={reduced:buffers,limited:risk,key:key,line:pair.line,ww:ww,wh:wh,step:step,source:source,corrected:corrected,enabled:pair.enabled,
                          minimum:Math.min(0,originalMin,correctedMin),maximum:Math.max(0,originalMax,correctedMax),
                          correctedMin:correctedMin,correctedMax:correctedMax,negative:negative,
                          rawNegative:rawNegative,background:background,match:match};
@@ -5926,7 +6805,7 @@ function continuumBlock(pair,rect,count,match)
       readContinuumSamples(plane.view.image,plane.channel,rect,values,match?match.kernels[index]:null);
       return values;
    });
-   return {original:planes[0],corrected:subtractContinuum(planes,pair.percent)};
+   return {original:planes[0],corrected:subtractContinuum(planes,pair)};
 }
 
 function renderContinuumLayers(dialog,lines)
@@ -5935,7 +6814,9 @@ function renderContinuumLayers(dialog,lines)
       throw new Error(tr("Cocher une couche attribuée à créer.","Check an assigned layer to create."));
    if ( lines.some(function(line){return !P.continuum[line].selected;}) )
       throw new Error(tr("Activer la soustraction sur les couches à créer.","Enable subtraction for the layers to create."));
-   var pairs=lines.map(continuumPair), results=[], windows=[];
+   if(lines.includes(2)&&P.continuum[2].needGB)throw Error(tr("Réestimer k pour OIII sur V+B ou régler le dosage.","Re-estimate OIII k with G+B or set the amount."));
+   for(let i of lines)if(ctRedOnly(i)&&P.continuum[i].needRed)throw Error(SOURCE_NAMES[i]+tr(" · réestimer k avec R ou régler le dosage manuellement."," · estimate k with R or adjust it manually."));
+   var pairs=lines.map(line=>continuumPair(line)), results=[], windows=[];
    try
    {
       for ( var pair of pairs )
@@ -5946,7 +6827,9 @@ function renderContinuumLayers(dialog,lines)
          var minimum=Infinity,maximum=-Infinity,originalMinimum=Infinity,nonnegativeMinimum=Infinity;
          var negative=0,limited=0,samples=[];
          var protect=pair.background==CONTINUUM_PROTECT;
-         var background=protect?continuumBackground(pair,pair.planes.map(samplePlane)):null;
+         var grid=(pair.background||pair.c)?pair.planes.map(samplePlane):null;
+         ctPrepareMath(pair,grid);
+         var background=protect?continuumBackground(pair,grid):null;
          var sampleStep=Math.max(1,Math.ceil(width*height/65536));
          for ( var y=0; y<height; y+=BLOCK_ROWS )
          {
@@ -5979,7 +6862,7 @@ function renderContinuumLayers(dialog,lines)
          if ( protect ) background.limitedPercent=100*limited/(width*height);
          else
          {
-            var sampled=pair.background?pair.planes.map(samplePlane):null;
+            var sampled=grid;
             background=continuumBackground(pair,sampled,originalMinimum,minimum);
          }
          if ( background.replacement!==null )
@@ -5989,7 +6872,7 @@ function renderContinuumLayers(dialog,lines)
          }
          minimum+=background.addition;maximum+=background.addition;
          var transform=continuumExportTransform(minimum,maximum,background);
-         var id=validId(name+"_Continuum"), window=new ImageWindow(width,height,1,32,true,false,id);
+         var id=validId(name+"_CS"+(pair.mode==1?"_starless":pair.mode==2?"_NBstars":"")), window=new ImageWindow(width,height,1,32,true,false,id);
          if ( window==null || window.isNull )
             throw new Error(tr("Création de l’image impossible.","Cannot create the image.")+" "+id);
          windows.push(window);
@@ -6023,10 +6906,14 @@ function renderContinuumLayers(dialog,lines)
             var adjusted=protect?value:adjustedContinuumValue(value,background);
             return (adjusted+transform.addition)*transform.scale;
          });
+         var origin=pair.planes[0].view.window;
+         window.keywords=origin.keywords;
+         if(origin.hasAstrometricSolution)window.copyAstrometricSolution(origin);
          transferMonoSTF(view,monoDisplaySTF(display,{},P.continuumOpenShadows));
          var detail=id+format(tr(" — dosage %.1f %% | brut sous 0 : %.2f %% | normalisation : ajout %.8f, facteur %.8f",
                                   " — amount %.1f%% | raw below zero: %.2f%% | normalization: addition %.8f, scale %.8f"),
                               pair.percent,100*negative/(width*height),transform.addition,transform.scale);
+         detail+=" | "+pair.ids.map((v,i)=>rgbLabel(v)+" "+(pair.w[i]*100).toFixed(2)+" %").join(" + ")+" | c = "+pair.c.toFixed(3);
          var backgroundLabel=continuumBackgroundLabel(background);
          if ( backgroundLabel ) detail+=" | "+backgroundLabel;
          if ( match ) detail+=" | "+continuumPSFLabel(pair,match);
@@ -6322,7 +7209,7 @@ function sourceWindowsForPath( path )
 }
 
 
-// OSC dual-band extraction, SHORGB-AIP 1.5.2 (2026-12-13).
+// OSC dual-band extraction, SHORGB-AIP 1.7 (2026-12-15).
 // Method A adapts the sensor profiles and green/blue OIII weighting from
 // DBXtract 1.7 by Raúl Hussein (GPLv3). Each row stores the sensor name
 // followed by approximate RGB responses in percent for H-alpha, SII and OIII.
@@ -6356,7 +7243,7 @@ function readOscPreviewSTF(saved){
       if(typeof value!="number"||!isFinite(value))return 0.25;
       return clamp(Math.round(value*100),5,50)/100;
    }
-   return [0,1,2].map(mode=>{
+   return [0,1,2,3].map(mode=>{
       var prefs=saved&&saved[mode]||{};
       return {shared:prefs.shared===true,commonTarget:target(prefs.commonTarget),
          targets:[0,1].map(side=>target(prefs.targets&&prefs.targets[side]))};
@@ -6370,16 +7257,15 @@ function oscLoad(){
    }catch(e){}
    function index(x,n){return Number.isInteger(x)&&x>=0&&x<n?x:0;}
    oscP={ids:[0,1].map(i=>typeof (raw.ids||[])[i]=="string"?raw.ids[i]:""),
-      sensor:index(raw.sensor,oscSensors.length),fusion:index(raw.fusion,5),line:index(raw.line,4),
+      // Integer tenths of one percentage point assigned to the SII + OIII filter.
+      balanceMetric:raw.balanceMetric===1?1:0,
+      filterBalance:clamp(Math.round(safeNumber(raw.filterBalance,500)),0,1000),
+      sensor:index(raw.sensor,oscSensors.length),line:index(raw.line,4),
       starlessIds:[0,1].map(i=>typeof (raw.starlessIds||[])[i]=="string"?raw.starlessIds[i]:""),
       starRemoval:oscStarSettings(raw.starRemoval),
       exportStarless:raw.exportStarless===true,
-      previewSTF:readOscPreviewSTF(raw.previewSTF),
-      inspectStarless:raw.inspectStarless===true,comparison:index(raw.comparison,3),
-      // Earlier instances stored the OIII percentage under "green".
-      mixPercent:[0,1].map(i=>index((raw.mixPercent||raw.green||[])[i],101)),
-      mixChannel:[0,1].map(i=>index((raw.mixChannel||[])[i],2)),
-      useMix:[0,1].map(i=>(raw.useMix||[])[i]!==false),
+      previewSTF:readOscPreviewSTF(raw.previewSTF),oxygen:oxygenSettings(raw.oxygen),
+      inspectStarless:raw.inspectStarless===true,comparison:index(raw.comparison,2),
       choice:[0,1,2,3].map(i=>index((raw.choice||[])[i],2)),
       widths:[7,6.5,7,6.5].map((w,i)=>clamp(safeNumber((raw.widths||[])[i],w),1,50))};
 }
@@ -6628,28 +7514,27 @@ function oscCheckGeometry(a,b,message){
       }
    }
 }
-function oscChannelMix(extracted,channel,percent){
-   if(percent==0)return extracted;
-   var fraction=percent/100;
-   for(var k=0;k<extracted.length;k++)
-      extracted[k]=percent==100?channel[k]:extracted[k]+fraction*(channel[k]-extracted[k]);
-   return extracted;
-}
-function oscDosed(source){
-   var slot=source.item.slot,channel=oscP.mixChannel[slot];
-   var percent=source.line==1?oscP.mixPercent[slot]:0;
-   if(!percent)return source;
-   if(source.mixture&&source.mixture.percent==percent&&source.mixture.channel==channel)return source.mixture;
-   var data=oscChannelMix(source.data.slice(),source.item.channels[channel].data,percent);
-   return source.mixture={item:source.item,line:source.line,model:source.model,
-      percent:percent,channel:channel,data:data,stats:oscSummary(data)};
-}
 // A registered starless copy may have lost its WCS during star removal.
 function oscAstrometricView(item){
    if(item.view.window.hasAstrometricSolution||!item.calibrationView)return item.view;
    return item.calibrationView;
 }
-function oscCombine(a,b,mode){
+// Endpoints bypass matching, geometry comparisons and calibration of the
+// excluded filter. A single loaded filter always has 100% weight.
+function oscOxygenSlot(items){
+   if(!items[0])return 1;
+   if(!items[1])return 0;
+   return oscP.filterBalance==0?0:oscP.filterBalance==1000?1:-1;
+}
+function oscOxygenActive(items){
+   var slot=oscOxygenSlot(items);
+   return slot<0?items:items.map((it,i)=>i==slot?it:null);
+}
+function oscRatioLabel(){
+   var os=oscP.filterBalance;
+   return "Ha + OIII "+((1000-os)/10).toFixed(1)+" %  ·  SII + OIII "+(os/10).toFixed(1)+" %";
+}
+function oscFilterMapping(a,b,mode){
    oscCheckGeometry(oscAstrometricView(a.item),oscAstrometricView(b.item),tr("Aligner les images pour combiner les OIII ou choisir deux sorties séparées.","Register the images to combine OIII or choose separate outputs."));
    var ratio=1,shift=0;
    if(mode==0){
@@ -6657,26 +7542,479 @@ function oscCombine(a,b,mode){
       if(!(x>1e-9&&y>1e-9&&x/y<20&&y/x<20))throw Error(tr("Échelles OIII incompatibles. Choisir la moyenne simple ou les deux OIII.","Incompatible OIII scales. Choose simple average or separate outputs."));
       ratio=x/y;shift=a.stats.mid-ratio*b.stats.mid;
    }
-   return [1/2,ratio/2,shift/2];
+   return {ratio:ratio,shift:shift};
 }
-function oscPlans(items,choices){
-   var plans=[];
-   function pick(j){
-      var d=items[j>>1].results[j%2][choices[j]];
-      if(!d)throw Error(oscLineName(j)+tr(" · Gaia indisponible. Choisir A ou corriger la calibration."," · Gaia unavailable. Select A or fix the calibration."));
-      return oscP.useMix[d.item.slot]?oscDosed(d):d;
+function oscCombine(a,b,mode){
+   var map=oscFilterMapping(a,b,mode),ratio=map.ratio,shift=map.shift;
+   // The entire adjusted signal (including its pedestal) gets the OS weight.
+   var os=oscP.filterBalance/1000;
+   return [(1000-oscP.filterBalance)/1000,ratio*os,shift*os];
+}
+// Final oxygen mixer. First combine the filters per component. Never feed an
+// already dosed layer back into this mix. Raw arrays remain immutable.
+function oxygenSettings(raw){
+   var p=raw||{};
+   function weights(key,max){
+      return [100,100,0].map((v,i)=>Math.round(10*clamp(safeNumber((p[key]||[])[i],v),0,max))/10);
    }
+   return {enabled:p.enabled===true,mode:[1,2].includes(p.mode)?p.mode:0,channel:[1,2].includes(p.channel)?p.channel:0,
+      match:p.match===true,reference:[1,2].includes(p.reference)?p.reference:0,
+      weights:weights("weights",300),opacity:weights("opacity",100)};
+}
+function oxygenChannels(){return [tr("Vert","Green"),tr("Bleu","Blue"),tr("Moyenne (V+B)/2","Mean (G+B)/2")];}
+function oxygenNames(){return ["OIII QE","OIII Gaia",oscP.oxygen.channel==2?tr("(V+B)/2","(G+B)/2"):oxygenChannels()[oscP.oxygen.channel]];}
+function oxygenAverage(g,b){
+   var a=new Float64Array(g.length);
+   for(var k=0;k<a.length;k++)a[k]=(g[k]+b[k])*.5;
+   return a;
+}
+function oxygenChannelPlane(item,channel){
+   if(channel<2)return item.channels[channel];
+   if(!item.greenBlue){
+      var a=oxygenAverage(item.channels[0].data,item.channels[1].data);
+      item.greenBlue={data:a,stats:oscSummary(a)};
+   }
+   return item.greenBlue;
+}
+function oxygenModes(){return [tr("Moyenne","Mean"),tr("Éclaircir","Lighten"),tr("Écran (Screen)","Screen")];}
+function oxygenRaw(){var p=oscP.oxygen;return p.mode==2?p.opacity:p.weights;}
+function oxygenHasGaia(items){
+   return items.some(Boolean)&&oscOxygenActive(items).every(a=>!a||!!a.results[1][1]);
+}
+function oxygenWeights(items,requireBoth=false){
+   var weights=oxygenRaw().slice();
+   var gaia=requireBoth?items.every(a=>a&&a.results[1][1]):oxygenHasGaia(items);
+   if(!gaia)weights[1]=0;
+   var sum=oscTotal(weights);
+   if(!(sum>0))throw Error(tr("Augmenter au moins un coefficient disponible.","Increase at least one available coefficient."));
+   return weights.map(w=>w/(oscP.oxygen.mode==0?sum:100));
+}
+function oxygenSummary(items){
+   var names=oxygenNames(),w=oxygenWeights(items);
+   return oxygenModes()[oscP.oxygen.mode]+" · "+w.map((v,i)=>v>0?names[i].replace("OIII ","")+" "+(100*v).toFixed(1)+" %":"").filter(Boolean).join(" + ");
+}
+function oxygenInputs(items){
+   var inputs=oscOxygenActive(items).filter(Boolean);
+   if(!inputs.length)throw Error(tr("Préparer les images OSC.","Prepare the OSC inputs."));
+   if(inputs.length==2)oscCheckGeometry(oscAstrometricView(inputs[0]),oscAstrometricView(inputs[1]),
+      tr("Le mixage OIII exige deux filtres alignés de mêmes dimensions.","The OIII mix requires registered filters of equal size."));
+   return inputs;
+}
+function oxygenComponent(inputs,i,channel,match){
+   var entries=inputs.map(item=>{
+      if(i<2)return item.results[1][i];
+      var plane=oxygenChannelPlane(item,channel);
+      return {data:plane.data,stats:plane.stats,item:item};
+   });
+   if(entries.some(x=>!x))throw Error(tr("Gaia indisponible sur un filtre.","Gaia unavailable for one filter."));
+   if(entries.length==1)return {data:entries[0].data,stats:entries[0].stats,coeff:null};
+   var coeff=oscCombine(entries[0],entries[1],match?0:1);
+   var data=oscMerge(new Float64Array(entries[0].data),entries[1].data,coeff);
+   return {data:data,stats:oscSummary(data),coeff:coeff};
+}
+function oxygenPlan(items,cache){
+   var inputs=oxygenInputs(items),p=oscP.oxygen,weights=oxygenWeights(items);
+   function component(i){
+      var key=i+"/"+(i==2?p.channel:0)+"/"+p.match;
+      if(!cache[key])cache[key]=oxygenComponent(inputs,i,p.channel,p.match);
+      return cache[key];
+   }
+   var parts=weights.map((w,i)=>w>0?component(i):null);
+   var id=inputs.length==2?"OIII_combine":oscNames[2*inputs[0].slot+1];
+   var mix={inputs:inputs,channel:p.channel,mode:p.mode,weights:weights,parts:parts,
+            label:oxygenSummary(items)+(inputs.length==2?" · "+oscRatioLabel():""),reference:component};
+   var reduced=parts.map(part=>part&&part.data);
+   var range=p.mode==2?oxygenRange(reduced,[0,1]):[0,1];
+   mix.screen=normalizationForExport(range[0],range[1]);
+   var data=oxygenBlend(mix,reduced);
+   return {id:id+"_Mix_"+["Mean","Lighten","Screen"][p.mode],source:{item:inputs[0],data:data},oxygen:mix};
+}
+function oxygenRange(planes,range){
+   for(var a of planes)if(a)for(var j=0;j<a.length;++j){
+      range[0]=Math.min(range[0],a[j]);range[1]=Math.max(range[1],a[j]);
+   }
+   return range;
+}
+function oxygenBlend(mix,planes){
+   var out=new Float64Array(planes.find(Boolean).length);
+   if(mix.mode==1)out.fill(-Infinity);
+   if(mix.mode==2)out.fill(1);
+   for(var k=0;k<3;++k)if(mix.weights[k]>0)
+      combineInto(out,planes[k],mix.weights[k],mix.mode,mix.screen.addition,mix.screen.scale);
+   if(mix.mode==2)for(var j=0;j<out.length;j++)out[j]=1-out[j];
+   return out;
+}
+// Read each needed plane once per block, even with both methods enabled.
+function oxygenPlanes(mix,rect,n){
+   var parts=[null,null,null];
+   for(var item of mix.inputs){
+      var rgb=[];
+      for(var c=0;c<3;c++)if(mix.parts[0]||mix.parts[1]||(mix.channel==2?c>0:c==mix.channel+1)){
+         rgb[c]=new Float64Array(n);item.view.image.getSamples(rgb[c],rect,c);
+      }
+      for(var i=0;i<3;i++)if(mix.parts[i]){
+         var a=i<2?oscPixels(rgb,item.sky,item.models[i],1):mix.channel==2?oxygenAverage(rgb[1],rgb[2]):rgb[1+mix.channel];
+         parts[i]=parts[i]?oscMerge(parts[i],a,mix.parts[i].coeff):a;
+      }
+   }
+   return parts;
+}
+// Sample the output inputs at native resolution. Do not feed the current
+// balance into this measurement, even when one slider endpoint is selected.
+function oscBalanceRecipe(items){
+   var p=oscP.oxygen;
+   var weights=oxygenWeights(items,true);
+   var maps=weights.map((w,i)=>{
+      if(!w)return null;
+      var pair=items.map(it=>i<2?it.results[1][i]:{item:it,stats:oxygenChannelPlane(it,p.channel).stats});
+      return oscFilterMapping(pair[0],pair[1],p.match?0:1);
+   });
+   var mix={mode:p.mode,weights:weights,channel:p.channel,parts:maps,screen:{addition:0,scale:1}};
+   return {screen:p.mode==2,read:(slot,r,n)=>{
+      mix.inputs=[items[slot]];
+      var planes=oxygenPlanes(mix,r,n);
+      if(slot)for(var i=0;i<3;i++)if(planes[i])oscApplyMapping(planes[i],maps[i]);
+      return planes;
+   },combine:(planes,scale)=>{
+      mix.screen=scale;
+      return oxygenBlend(mix,planes);
+   }};
+}
+function oscApplyMapping(a,map){
+   if(map.ratio!=1||map.shift!=0)
+      for(var i=0;i<a.length;i++)a[i]=a[i]*map.ratio+map.shift;
+}
+// Second differences cancel constants and linear gradients. For independent
+// noise, MAD of the [1,-2,1] response is 0.67448975 * sqrt(6) * sigma.
+function oscPatchSigma(a,side){
+   var d=[];
+   for(var y=1;y<side-1;y++)for(var x=1;x<side-1;x++){
+      var i=y*side+x;
+      if(!isFinite(a[i]))return NaN;
+      d.push(a[i-1]+a[i+1]-2*a[i],a[i-side]+a[i+side]-2*a[i]);
+   }
+   var center=continuumMedian(d);
+   for(var i=0;i<d.length;i++)d[i]=Math.abs(d[i]-center);
+   return continuumMedian(d)/(0.6744897501960817*Math.sqrt(6));
+}
+// Sample the same areas in both filters. Split small cells into checkerboard
+// halves, so selecting bright structures does not directly measure the noise
+// peaks used to select them. No preview stretch or current balance is involved.
+function oscSignalCells(cells,planes,side,ix,iy,nx,ny,width,height){
+   var count=side>=24?4:2,span=Math.floor(side/count);
+   for(var cy=0;cy<count;cy++)for(var cx=0;cx<count;cx++){
+      var sets=[[],[],[],[]],peak=[-Infinity,-Infinity];
+      for(var y=0;y<span;y++)for(var x=0;x<span;x++){
+         var k=(cy*span+y)*side+cx*span+x;
+         for(var f=0;f<2;f++){
+            var v=planes[f][k];
+            peak[f]=Math.max(peak[f],v);
+            sets[2*f+((y+x)%2)].push(v);
+         }
+      }
+      var m=sets.map(values=>continuumMedian(values));
+      if(!m.every(isFinite)||!peak.every(isFinite))continue;
+      cells.push({x:(ix+.5+(cx+.5-count/2)*span*nx/width)/nx-.5,
+                  y:(iy+.5+(cy+.5-count/2)*span*ny/height)/ny-.5,
+                  tile:iy*nx+ix,levels:m,peak:peak,n:Math.floor(span*span/2)});
+   }
+}
+// Resistant planar background, using clipped residuals. Coefficients are
+// fitted separately to the two images, not imposed across different filters.
+function oscFlattenSignal(cells,col,sigma){
+   var slopeX=0,slopeY=0,base=0;
+   for(var pass=0;pass<5;pass++){
+      var residuals=cells.map(c=>c.levels[col]-slopeX*c.x-slopeY*c.y);
+      base=continuumMedian(residuals);
+      if(pass==4)break;
+      var mad=continuumMedian(residuals.map(v=>Math.abs(v-base)));
+      var clip=2.8*Math.max(1.4826*mad,sigma);
+      var n=0,sx=0,sy=0,sz=0,xx=0,yy=0,xy=0,xz=0,yz=0;
+      for(var c of cells){
+         var x=c.x,y=c.y,z=c.levels[col]-base;
+         if(Math.abs(z-slopeX*x-slopeY*y)>clip)continue;
+         n++;sx+=x;sy+=y;sz+=z;xx+=x*x;xy+=x*y;yy+=y*y;xz+=x*z;yz+=y*z;
+      }
+      if(n<12)break;
+      xx-=sx*sx/n;yy-=sy*sy/n;xy-=sx*sy/n;xz-=sx*sz/n;yz-=sy*sz/n;
+      var det=xx*yy-xy*xy;
+      if(!(det>1e-10))break;
+      slopeX=(xz*yy-yz*xy)/det;slopeY=(yz*xx-xz*xy)/det;
+   }
+   for(var c of cells)c.levels[col]=(c.levels[col]-base-slopeX*c.x-slopeY*c.y);
+}
+function oscRelativeSignal(cells,noise){
+   var fail=tr("Signal commun trop faible ou insuffisant. Essayer les starless ou le mode Bruit.",
+      "Insufficient shared signal. Try starless images or Noise mode.");
+   if(cells.length<48)throw Error(fail);
+   // Suppress sharp stellar cores and isolated bright defects in either image.
+   var keep=cells.filter(c=>[0,1].every(f=>{
+      var level=.5*(c.levels[2*f]+c.levels[2*f+1]);
+      return c.peak[f]-level<9*noise[f]&&c.peak[f]<.99999;
+   }));
+   if(keep.length<Math.max(48,.30*cells.length))throw Error(fail);
+   var error=1.2533/Math.sqrt(keep[0].n);
+   for(var col=0;col<4;col++)oscFlattenSignal(keep,col,noise[col>>1]*error);
+   var signal=[0,0],counts=[];
+   for(var part=0;part<2;part++){
+      function score(c){return Math.min(c.levels[part]/noise[0],c.levels[2+part]/noise[1]);}
+      var best=keep.filter(c=>score(c)>error).sort((a,b)=>score(b)-score(a))
+         .slice(0,Math.max(12,Math.ceil(keep.length*.10)));
+      if(best.length<10||new Set(best.map(c=>c.tile)).size<4)throw Error(fail);
+      counts.push(best.length);
+      for(var f=0;f<2;f++){
+         var values=best.map(c=>c.levels[2*f+1-part]);
+         var contrast=continuumMedian(values);
+         if(!(contrast>noise[f]*error*Math.max(.65,3.8/Math.sqrt(values.length)))||
+            values.filter(v=>v>0).length<.70*values.length)throw Error(fail);
+         signal[f]+=contrast/2;
+      }
+   }
+   var snr=signal.map((s,i)=>s/noise[i]);
+   if(!snr.every(v=>v>0&&isFinite(v)))throw Error(fail);
+   return {signal:signal,snr:snr,cells:Math.min(...counts)};
+}
+
+function oscEstimateNoiseBalance(items){
+   var message=tr("Bruit non mesurable sur suffisamment de zones communes.","Not enough common patches with measurable noise.");
+   var width=items[0].W,height=items[0].H;
+   oscCheckGeometry(oscAstrometricView(items[0]),oscAstrometricView(items[1]),
+      tr("Vérifier l’alignement et les dimensions des deux filtres.","Check filter registration and dimensions."));
+   var side=Math.min(32,Math.floor(Math.min(width,height)/4));
+   if(side<12)throw Error(message);
+   var nx=Math.min(9,Math.floor(width/side)),ny=Math.min(9,Math.floor(height/side));
+   var recipe=oscBalanceRecipe(items),samples=[],range=[0,1];
+   for(var y=0;y<ny;y++){
+      for(var x=0;x<nx;x++){
+         var x0=Math.floor((x+.5)*width/nx-side/2),y0=Math.floor((y+.5)*height/ny-side/2);
+         var rect=new Rect(x0,y0,x0+side,y0+side);
+         var pair=[recipe.read(0,rect,side*side),recipe.read(1,rect,side*side)];
+         if(recipe.screen)for(var planes of pair)oxygenRange(planes,range);
+         samples.push(pair);
+      }
+      CoreApplication.processEvents();
+      if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
+   }
+   var scale=normalizationForExport(range[0],range[1]),first=[],second=[],cells=[];
+   for(var i=0;i<samples.length;i++){
+      var planes=samples[i].map(entry=>recipe.combine(entry,scale));
+      var a=oscPatchSigma(planes[0],side),b=oscPatchSigma(planes[1],side);
+      if(a>0&&b>0&&isFinite(a)&&isFinite(b)){
+         first.push(a);second.push(b);
+         if(oscP.balanceMetric==1)oscSignalCells(cells,planes,side,i%nx,Math.floor(i/nx),nx,ny,width,height);
+      }
+   }
+   if(first.length<Math.max(8,Math.ceil(samples.length/3)))throw Error(message);
+   var s0=continuumMedian(first),s1=continuumMedian(second);
+   if(oscP.balanceMetric==1){
+      var measurement=oscRelativeSignal(cells,[s0,s1]);
+      // Relative SNR squared is invariant under separate multiplicative gains.
+      // It is a quality heuristic, not a photometric flux calibration.
+      var relative=measurement.snr[0]/measurement.snr[1];
+      measurement.tick=clamp(Math.round(1000/(1+relative*relative)),1,999);
+      measurement.noise=[s0,s1];measurement.patches=first.length;
+      return measurement;
+   }
+   // Inverse variance for two independent estimates on a common scale.
+   // Keep both filters active after estimation. Endpoints remain user-selectable.
+   var ratio=s1/s0,tick=clamp(Math.round(1000/(1+ratio*ratio)),1,999);
+   return {noise:[s0,s1],tick:tick,patches:first.length};
+}
+
+// Sample all candidates on the same pixels, AFTER filter fusion. Noise must
+// be measured jointly: QE, Gaia and G/B share the underlying RGB samples.
+function oxygenEstimateSamples(items){
+   var p=oscP.oxygen,inputs=oxygenInputs(items),gaia=oxygenHasGaia(items);
+   var mix={mode:p.mode,channel:p.channel,inputs:inputs,parts:[],weights:[0,0,0]};
+   for(var k=0;k<3;k++){
+      if(k==1&&!gaia){mix.parts.push(null);continue;}
+      var coeff=null;
+      if(inputs.length==2){
+         var entries=inputs.map(it=>k==2?{item:it,stats:oxygenChannelPlane(it,p.channel).stats}:it.results[1][k]);
+         coeff=oscCombine(entries[0],entries[1],p.match?0:1);
+      }
+      mix.parts.push({coeff:coeff});
+   }
+   var W=inputs[0].W,H=inputs[0].H,side=Math.min(32,Math.floor(Math.min(W,H)/4));
+   if(side<12)throw Error(tr("Image trop petite pour estimer le mixage.","Image too small to estimate the mix."));
+   var nx=Math.min(9,Math.floor(W/side)),ny=Math.min(9,Math.floor(H/side));
+   var samples=[],sigmas=[[],[],[]],range=[0,1];
+   for(var y=0;y<ny;y++){
+      for(var x=0;x<nx;x++){
+         var x0=Math.floor((x+.5)*W/nx-side/2),y0=Math.floor((y+.5)*H/ny-side/2);
+         var planes=oxygenPlanes(mix,new Rect(x0,y0,x0+side,y0+side),side*side);
+         if(!gaia)planes[1]=planes[0]; // dummy plane, weight forced to zero
+         if(planes.some(a=>!a.every(isFinite)))continue;
+         var n=planes.map(a=>oscPatchSigma(a,side));
+         if(!(n[0]>0))continue;
+         for(var k=0;k<3;k++)sigmas[k].push(n[k]);
+         if(p.mode==2)oxygenRange(planes,range);
+         samples.push({planes:planes,x:x0,y:y0});
+      }
+      CoreApplication.processEvents();
+      if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
+   }
+   var fail=tr("Pas assez de signal OIII mesurable. Essayer les starless ou régler les coefficients manuellement.",
+               "Insufficient measurable OIII signal. Try starless images or adjust the coefficients manually.");
+   if(samples.length<8)throw Error(fail);
+   var noise=sigmas.map(v=>continuumMedian(v));
+   if(gaia&&!(noise[1]>0))throw Error(fail);
+   var cells=[],triples=[],span=Math.floor(side/(side>=24?4:2));
+   for(var tile=0;tile<samples.length;tile++){
+      var sample=samples[tile],planes=sample.planes;
+      // Co-located triples for a robust noise estimate after each trial blend.
+      for(var y=1;y<side-1;y+=4)for(var x=1;x<side-1;x+=4){
+         var center=y*side+x,step=((x+y+tile)%8<4)?1:side;
+         for(var delta of [-step,0,step])for(var k=0;k<3;k++)triples.push(planes[k][center+delta]);
+      }
+      for(var cy=0;cy+span<=side;cy+=span)for(var cx=0;cx+span<=side;cx+=span){
+         var levels=[],peak=0;
+         for(var k=0;k<3;k++){
+            var groups=[[],[]],high=-Infinity;
+            for(var j=0;j<span;j++)for(var i=0;i<span;i++){
+               var v=planes[k][(cy+j)*side+cx+i];
+               groups[(i+j)%2].push(v);high=Math.max(high,v);
+            }
+            var a=continuumMedian(groups[0]),b=continuumMedian(groups[1]);
+            if(k<2)peak=Math.max(peak,(high-.5*(a+b))/noise[k]);
+            levels.push(a,b);
+         }
+         if(peak<10)cells.push({tile:tile,x:(sample.x+cx+span/2)/W-.5,y:(sample.y+cy+span/2)/H-.5,levels:levels,raw:levels.slice()});
+      }
+   }
+   if(cells.length<48)throw Error(fail);
+   // Select extended OIII structure without asking the raw colour channel
+   // which areas should count as signal. Validate on the other half of pixels.
+   var error=1.2533/Math.sqrt(Math.floor(span*span/2));
+   for(var col=0;col<6;col++)oscFlattenSignal(cells,col,noise[col>>1]*error);
+   var data=[],strength=0;
+   for(var c of cells){
+      var reference=0;
+      for(var half=0;half<2;half++)
+         reference+=.25*(c.levels[half]/noise[0]+c.levels[2+half]/noise[1]);
+      c.ref=reference;
+   }
+   for(var half=0;half<2;half++){
+      var selected=cells.filter(c=>Math.min(c.levels[half]/noise[0],c.levels[2+half]/noise[1])>error);
+      // The order of the held-out values must not select the test pixels.
+      selected.sort((a,b)=>(b.levels[half]/noise[0]+b.levels[2+half]/noise[1])-
+         (a.levels[half]/noise[0]+a.levels[2+half]/noise[1]));
+      selected=selected.slice(0,Math.max(12,Math.ceil(cells.length*.12)));
+      if(selected.length<10||new Set(selected.map(c=>c.tile)).size<4)throw Error(fail);
+      var contrast=continuumMedian(selected.map(c=>.5*(c.levels[1-half]/noise[0]+c.levels[3-half]/noise[1])));
+      if(!(contrast>error*Math.max(.65,3.8/Math.sqrt(selected.length))))throw Error(fail);
+      strength+=contrast*.5;
+   }
+   // Each cell is compared to its estimated local baseline. This also
+   // penalizes structures appearing only in the raw colour channel.
+   for(var c of cells){
+      var signal=[],base=[];
+      for(var k=0;k<3;k++){
+         var v=.5*(c.raw[2*k]+c.raw[2*k+1]);
+         signal.push(v);base.push(v-.5*(c.levels[2*k]+c.levels[2*k+1]));
+      }
+      data.push({values:signal,base:base,ref:clamp(c.ref,-strength,2*strength)});
+   }
+   return {gaia:gaia,raw:noise[2]>0,mode:p.mode,triples:triples,cells:data,noise:noise,
+           scale:normalizationForExport(range[0],range[1]),count:samples.length,contrast:strength};
+}
+function oxygenEstimateMix(items){
+   var samples=oxygenEstimateSamples(items),mode=samples.mode,triples=samples.triples;
+   var best=null,visited=new Set,candidates=[];
+   function trial(q,g,b){
+      if(q<0||g<0||b<0||(!samples.gaia&&g)||(!samples.raw&&b)||q+g==0)return;
+      var key=q*1001+g;
+      if(visited.has(key))return;
+      visited.add(key);
+      // Unit sum for a mean or Screen starting point. For Lighten the
+      // dominant gain is 100%, since a common gain does not change contrast.
+      var norm=mode==1?Math.max(q,g,b):1000;
+      var u=q/norm,v=g/norm,w=b/norm;
+      var shift=samples.scale.addition,scale=samples.scale.scale;
+      function blend(a,i){
+         var x=a[i],y=a[i+1],z=a[i+2];
+         if(mode==0)return u*x+v*y+w*z;
+         if(mode==1)return Math.max(u?u*x:-Infinity,v?v*y:-Infinity,w?w*z:-Infinity);
+         return 1-(1-u*(x+shift)*scale)*(1-v*(y+shift)*scale)*(1-w*(z+shift)*scale);
+      }
+      var residuals=[];
+      for(var j=0;j<triples.length;j+=9)
+         residuals.push(blend(triples,j)+blend(triples,j+6)-2*blend(triples,j+3));
+      var mid=continuumMedian(residuals);
+      for(var i=0;i<residuals.length;i++)residuals[i]=Math.abs(residuals[i]-mid);
+      var sigma=continuumMedian(residuals)/(0.6744897501960817*Math.sqrt(6));
+      if(!(sigma>0&&isFinite(sigma)))return;
+      var covariance=0,power=0,variance=0;
+      for(var c of samples.cells){
+         var signal=blend(c.values,0)-blend(c.base,0);
+         // Winsorize rare cores before projection on the extracted OIII map.
+         signal=clamp(signal/sigma,-3*samples.contrast,4*samples.contrast);
+         covariance+=c.ref*signal;power+=c.ref*c.ref;variance+=signal*signal;
+      }
+      if(!(covariance>0&&power>0&&variance>0))return;
+      var coherence=Math.min(1,covariance*covariance/(variance*power));
+      var score=(covariance/power)*coherence;
+      var candidate={raw:[q,g,b],score:score,coherence:coherence,sigma:sigma};
+      candidates.push(candidate);
+      if(!best||score>best.score+1e-8||Math.abs(score-best.score)<1e-8&&
+         (b<best.raw[2]||b==best.raw[2]&&Math.abs(q-g)<Math.abs(best.raw[0]-best.raw[1])))
+         best=candidate;
+   }
+   // Joint search, then refine around the best measured mixture.
+   for(var step of [100,20,5]){
+      var center=best?best.raw.slice():[500,500,0],radius=step==100?1000:step*5;
+      for(var b=Math.max(0,center[2]-radius);b<=Math.min(1000,center[2]+radius);b+=step){
+         if(!samples.gaia)trial(1000-b,0,b);
+         else for(var q=Math.max(0,center[0]-radius);q<=Math.min(1000-b,center[0]+radius);q+=step)
+            trial(q,1000-b-q,b);
+      }
+      CoreApplication.processEvents();
+      if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
+   }
+   if(!best)throw Error(tr("Mixage indéterminé. Vérifier les sources.","No reliable mix. Check the inputs."));
+   // If the apparent improvement is comparable to the sampling uncertainty
+   // of a MAD noise estimate, prefer less raw colour (possible red-line leak).
+   var threshold=best.score*(1-Math.min(.05,1.17/Math.sqrt(triples.length/9)));
+   for(var candidate of candidates)if(candidate.score>=threshold&&
+      (candidate.raw[2]<best.raw[2]||candidate.raw[2]==best.raw[2]&&candidate.score>best.score+1e-8))
+      best=candidate;
+   var norm=mode==1?Math.max(...best.raw):1000;
+   best.values=best.raw.map(z=>Math.round(z*1000/norm)/10);
+   best.count=samples.count;best.gaia=samples.gaia;
+   return best;
+}
+
+function oxygenPrepareScreen(plan,W,H,notify){
+   var mix=plan.oxygen,range=[0,1];
+   // Screen requires [0,1]. Determine one global affine correction on active
+   // inputs at full resolution. No per-tile clipping, no per-source stretch.
+   for(var y=0;y<H;y+=64){
+      var last=Math.min(H,y+64);
+      oxygenRange(oxygenPlanes(mix,new Rect(0,y,W,last),W*(last-y)),range);
+      if(y%512==0)notify(tr("Écran · contrôle des niveaux ","Screen · checking levels ")+Math.round(100*last/H)+" %");
+   }
+   mix.screen=normalizationForExport(range[0],range[1]);
+   plan.source.data=oxygenBlend(mix,mix.parts.map(a=>a&&a.data));
+   if(mix.screen.applied)console.writeln("OIII Screen · ["+range+"] · offset "+mix.screen.addition+" × "+mix.screen.scale);
+}
+function oscPlanBlock(plan,rect,n){
+   if(plan.oxygen)return oxygenBlend(plan.oxygen,oxygenPlanes(plan.oxygen,rect,n));
+   return oscBlock(plan.source,rect,n);
+}
+function oscPlans(items,choices,useFinal){
+   var plans=[];
    function add(j){
-      plans.push({source:pick(j),id:oscNames[j]+(choices[j]?"_Gaia":"_QE")});
+      var src=items[j>>1].results[j%2][choices[j]];
+      if(!src)throw Error(oscLineName(j)+tr(" · Gaia indisponible. Choisir A."," · Gaia unavailable. Select A."));
+      plans.push({source:src,id:oscNames[j]+(choices[j]?"_Gaia":"_QE")});
    }
    if(items[0])add(0);
    if(items[1])add(2);
-   if(!items[0]||!items[1])add(items[0]?1:3);
-   else if(oscP.fusion==4){add(1);add(3);}
-   else if(oscP.fusion>=2)add(oscP.fusion==2?1:3);
+   if(useFinal)plans.push(oxygenPlan(items,{}));
    else{
-      var a=pick(1),b=pick(3),coeff=oscCombine(a,b,oscP.fusion);
-      plans.push({source:a,other:b,coeff:coeff,id:"OIII_combine_"+(choices[1]==choices[3]?(choices[1]?"Gaia":"QE"):"Mix")});
+      // Pure A/B mode always exports one unblended OIII per loaded filter.
+      if(items[0])add(1);
+      if(items[1])add(3);
    }
    return plans;
 }
@@ -6686,8 +8024,7 @@ function oscBlock(source,rect,n){
       var a=new Float64Array(n);
       source.item.view.image.getSamples(a,rect,c);rgb.push(a);
    }
-   var extracted=oscPixels(rgb,source.item.sky,source.model,source.line);
-   return source.percent?oscChannelMix(extracted,rgb[1+source.channel],source.percent):extracted;
+   return oscPixels(rgb,source.item.sky,source.model,source.line);
 }
 function oscMerge(a,b,coeff){
    for(var k=0;k<a.length;k++)a[k]=a[k]*coeff[0]+b[k]*coeff[1]+coeff[2];
@@ -6699,6 +8036,8 @@ function oscRender(plans,notify){
       for(var plan of plans){
          var src=plan.source,item=src.item,W=item.W,H=item.H,lo=Infinity,hi=-Infinity;
          var id=validId("OSC_"+plan.id+(item.calibrationView?"_starless":""));
+         if(plan.oxygen&&plan.oxygen.mode==2)oxygenPrepareScreen(plan,W,H,notify);
+         if(plan.oxygen)console.writeln(id+" · "+plan.oxygen.inputs.map(a=>a.view.id).join(" + ")+" · "+plan.oxygen.label);
          var out=new ImageWindow(W,H,1,32,true,false,id);
          if(!out||out.isNull)throw Error("ImageWindow: "+id);
          created.push(out);
@@ -6707,8 +8046,7 @@ function oscRender(plans,notify){
          try{
             for(var y=0;y<H;y+=64){
                var last=Math.min(H,y+64),rect=new Rect(0,y,W,last),n=W*(last-y);
-               var buf=oscBlock(src,rect,n);
-               if(plan.other)oscMerge(buf,oscBlock(plan.other,rect,n),plan.coeff);
+               var buf=oscPlanBlock(plan,rect,n);
                for(var k=0;k<n;k++){var x=Math.fround(buf[k]);if(!isFinite(x))throw Error(tr("Pixel OSC non valide.","Non-finite OSC sample."));lo=Math.min(x,lo);hi=Math.max(x,hi);}
                if(lo>=0&&hi<=1)v.image.setSamples(buf,rect,0);
                if(y%512==0)notify(id+" · "+Math.round(100*last/H)+" %");
@@ -6717,8 +8055,7 @@ function oscRender(plans,notify){
             if(t.applied)for(var y=0;y<H;y+=64){
                // Re-evaluate the signed signal, independent of temporary image range handling.
                var last=Math.min(H,y+64),rect=new Rect(0,y,W,last),n=W*(last-y);
-               var buf=oscBlock(src,rect,n);
-               if(plan.other)oscMerge(buf,oscBlock(plan.other,rect,n),plan.coeff);
+               var buf=oscPlanBlock(plan,rect,n);
                if(y%512==0)notify(id+tr(" · Mise à l’échelle "," · Rescaling ")+Math.round(100*last/H)+" %");
                for(var k=0;k<buf.length;k++)buf[k]=(Math.fround(buf[k])+t.addition)*t.scale;
                v.image.setSamples(buf,rect,0);
@@ -6727,10 +8064,10 @@ function oscRender(plans,notify){
          }finally{v.endProcess();}
          var geometry=oscAstrometricView(item).window;
          if(geometry.hasAstrometricSolution)out.copyAstrometricSolution(geometry);
-         var reduced=plan.other?oscMerge(src.data.slice(),plan.other.data,plan.coeff):src.data;
+         var reduced=src.data;
          var stats=oscSummary(t.applied?reduced.map(x=>(x+t.addition)*t.scale):reduced);
          transferMonoSTF(v,oscSTF([stats]));
-         console.writeln(id+" · "+item.view.id+(plan.other?" + "+plan.other.item.view.id:"")+" · ["+lo+", "+hi+"] · offset "+t.addition+" × "+t.scale);
+         console.writeln(id+" · "+item.view.id+" · ["+lo+", "+hi+"] · offset "+t.addition+" × "+t.scale);
       }
       for(var w of created){w.show();w.zoomToFit();}
       return created;
@@ -6801,11 +8138,11 @@ function oscConfigureStarProcess(name,settings){
 }
 
 var OscStarDialog=class extends Dialog {
-constructor(){
+constructor(ctSlots=null){
    super();
    var d=this;
    this.windowTitle=tr("Générer les images starless","Generate starless images");
-   this.engines=oscStarEngines();
+   this.engines=oscStarEngines();this.ctSlots=ctSlots;
    this.settings=oscStarSettings(oscP.starRemoval);
    this.slots=[];
    this.panels={};
@@ -6832,6 +8169,9 @@ constructor(){
       var missingName=this.engines[0]=="StarNet2"?"StarXTerminator":"StarNet2";
       this.sizer.add(makeLabel(this,missingName+tr(" · module indisponible"," · module unavailable")));
    }
+   if(ctSlots){
+      this.sizer.add(makeLabel(this,tr("Copies · ","Copies · ")+ctSlots.map(sourceSlotLabel).join(" / ")));
+   }else{
    var inputs=group(tr("Originaux à traiter","Originals to process"));
    for(let slot=0;slot<2;slot++){
       let v=findView(oscP.ids[slot]),old=findView(oscP.starlessIds[slot]);
@@ -6849,6 +8189,7 @@ constructor(){
       d.sync();
    });
    inputs.sizer.add(missing);
+   }
    for(let name of this.engines){
       let box=group(name);
       let fields=this.panels[name]={box:box,controls:{}};
@@ -6904,7 +8245,7 @@ constructor(){
    this.assign=check(options,tr("Attribuer les nouvelles starless","Assign new starless images"),this.settings.assign);
    this.inspect=check(options,tr("Contrôler sur la starless","Inspect starless image"),true);
    this.exportStarless=check(options,tr("Utiliser les starless pour les couches finales","Use starless images for final layers"),oscP.exportStarless);
-   this.assign.onCheck=()=>d.sync();
+   this.assign.onCheck=()=>d.sync();if(ctSlots){this.inspect.visible=this.exportStarless.visible=false;}
    this.message=makeLabel(this,"");this.message.wordWrapping=true;this.message.setScaledMinHeight(32);
    this.sizer.add(this.message);
    var buttons=new HorizontalSizer;buttons.spacing=6;
@@ -6952,6 +8293,10 @@ sync(){
       for(var key of ["restoreClippedPixels","shadows_clipping","target_background"])
          if(fields[key])fields[key].enabled=fields.linear.checked;
    }
+   if(this.ctSlots){
+      this.generate.enabled=true;
+      this.message.text=tr("Les originaux avec étoiles servent à mesurer k. Les copies restent ouvertes.","The originals with stars are used to measure k. Copies stay open.");return;
+   }
    this.inspect.enabled=this.assign.checked;
    var complete=this.slots.every((c,i)=>!c.enabled||c.checked||!!findView(oscP.starlessIds[i]));
    this.exportStarless.enabled=this.assign.checked&&complete;
@@ -6987,22 +8332,23 @@ readRequest(){
 function oscRemoveStars(original,name,settings){
    var process=oscConfigureStarProcess(name,settings);
    var image=original.image;
+   var color=image.isColor,nch=image.numberOfNominalChannels;
    var id=validId(original.id+(name=="StarNet2"?"_SN2":"_SXT"));
-   var work=new ImageWindow(image.width,image.height,3,image.isReal&&image.bitsPerSample==64?64:32,true,true,id);
+   var work=new ImageWindow(image.width,image.height,nch,image.isReal&&image.bitsPerSample==64?64:32,true,color,id);
    if(!work||work.isNull)throw Error(tr("Création impossible : ","Cannot create ")+id);
    try{
       var copy=work.mainView;
       copy.beginProcess(UndoFlag.NoSwapFile);
       try{
-         copy.image.assign(image,new Rect(0,0,image.width,image.height),0,2);
+         copy.image.assign(image,new Rect(0,0,image.width,image.height),0,nch-1);
          work.keywords=original.window.keywords;
-         work.rgbWorkingSpace=original.window.rgbWorkingSpace;
+         if(color)work.rgbWorkingSpace=original.window.rgbWorkingSpace;
       }finally{copy.endProcess();}
       if(original.window.hasAstrometricSolution)work.copyAstrometricSolution(original.window);
       copy.stf=original.stf;
       var existing=new Set(ImageWindow.windows.map(w=>w.mainView.id));
       if(!process.executeOn(copy,false))throw Error(name+tr(" a échoué sur "," failed on ")+original.id);
-      if(!copy.image.isColor||copy.image.width!=image.width||copy.image.height!=image.height)
+      if(copy.image.numberOfNominalChannels!=nch||copy.image.width!=image.width||copy.image.height!=image.height)
          throw Error(tr("Dimensions ou canaux de sortie incompatibles.","Incompatible output dimensions or channels."));
       for(var extra of ImageWindow.windows){
          var label=extra.mainView.id;
@@ -7047,10 +8393,10 @@ constructor(host){
       var credits=tr(
          "<p><b>A · Réponse du capteur</b><br/>Les profils des capteurs et la pondération du vert et du bleu pour extraire l’OIII sont adaptés de DBXtract 1.7, de Raúl Hussein.</p>"+
          "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
-         "<p>SHORGB-AIP 1.5.2 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
+         "<p>SHORGB-AIP 1.7 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
          "<p><b>A · Sensor response</b><br/>The sensor profiles and the green and blue weights used to extract OIII are adapted from DBXtract 1.7 by Raúl Hussein.</p>"+
          "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
-         "<p>SHORGB-AIP 1.5.2 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
+         "<p>SHORGB-AIP 1.7 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
       new MessageBox(credits,creditsTitle,StdIcon.Information,StdButton.Ok).execute();
    }));
    this.languageCombo=makeCombo(this,["Français","English"],P.language=="en"?1:0,i=>{
@@ -7058,6 +8404,8 @@ constructor(host){
       d.commitEdits();P.language=i?"en":"fr";d.relaunch=true;host.ok();
    });
    header.add(this.languageCombo);
+   this.helpButton=suiteHelpButton(this);
+   header.add(this.helpButton);
    var leftControl=new Control(d);leftControl.setScaledFixedWidth(435);
    var left=stack();leftControl.sizer=left;
    function section(text){var g=new GroupBox(leftControl);g.title=text;g.sizer=stack();g.sizer.margin=8;left.add(g);return g;}
@@ -7111,9 +8459,10 @@ constructor(host){
       return group;
    }
    var cfg=layerSection(tr("Quelle version garder pour chaque couche ?","Which version should be kept for each layer?"));
-   cfg.sizer.add(wrap(cfg,tr(
-      "Pour chaque couche, la coche indique quelle méthode servira à créer l’image finale. « Voir la couche » ouvre les aperçus. En mode A/B, cliquez sur « Retenir » sous l’image préférée pour cocher sa méthode ici.",
-      "The selected method on each row determines how that layer will be created. “View layer” opens its previews. In A/B mode, choosing “Use A” or “Use B” below the preview selects the same method here."),0));
+   cfg.sizer.add(this.layerHint=wrap(cfg,tr(
+      "Choisir A ou B par couche. Chaque filtre produit son propre OIII. La comparaison vert/bleu ne modifie pas les sorties.",
+      "Choose A or B per layer. Each filter produces a separate OIII. Green/blue comparison is for inspection only."),0));
+   this.layerHintText=this.layerHint.text;
    this.filterGroups=[];
    this.emptyFilters=makeLabel(cfg,tr("Choisir une image OSC dans les sources.","Choose an OSC input image."));
    cfg.sizer.add(this.emptyFilters);
@@ -7145,22 +8494,20 @@ constructor(host){
          });
          view.toolTip=tr("Afficher cette couche dans les deux aperçus.","Show this layer in the two preview panes.");
          line.sizer.add(view);filter.sizer.add(line);
-         this.methods.push({buttons:choices,compareButton:view});
+         this.methods.push({buttons:choices,compareButton:view,row:line});
       }
    }
+   this.oxygenView=makeButton(cfg,tr("Voir le mixage OIII final","View final OIII mix"),()=>{
+      oscP.line=d.items[0]?1:3;d.display();
+   });
+   cfg.sizer.add(this.oxygenView);
    var out=layerSection(tr("Résumé pour « Créer les couches retenues »","Summary for “Create selected layers”"));
-   this.mergeRow=new Control(out);this.mergeRow.sizer=row();
-   this.mergeRow.sizer.add(makeLabel(this.mergeRow,tr("Sortie OIII","OIII output")));
-   this.merge=makeCombo(this.mergeRow,[tr("Moyenne ajustée sur le filtre Ha + OIII","Average matched to the Ha + OIII filter"),tr("Moyenne simple","Simple average"),
-      oscLineName(1),oscLineName(3),tr("Deux OIII séparés","Two separate OIII layers")],
-      oscP.fusion,i=>{oscP.fusion=i;d.updateActions();});
-   this.mergeRow.sizer.add(this.merge,100);out.sizer.add(this.mergeRow);
    this.outText=wrap(out,"",24);out.sizer.add(this.outText);left.addStretch();
    var right=stack(),bar=row();this.current=makeLabel(d,"");this.current.useRichText=true;this.current.setScaledMinWidth(265);bar.add(this.current,100);
    this.previewStretchMode=makeCombo(d,[tr("STF indépendantes","Independent STFs"),tr("STF commune","Shared STF")],
-      oscP.previewSTF[oscP.comparison].shared?1:0,index=>{
+      oscP.previewSTF[d.showingOxygen()?3:oscP.comparison].shared?1:0,index=>{
          if(d.updating)return;
-         oscP.previewSTF[oscP.comparison].shared=index==1;
+         oscP.previewSTF[d.showingOxygen()?3:oscP.comparison].shared=index==1;
          d.display();
       });
    this.previewStretchMode.toolTip=tr("STF des deux aperçus pour la comparaison sélectionnée.","Display stretch for this comparison.");
@@ -7168,62 +8515,201 @@ constructor(host){
    bar.add(makeButton(d,tr("Ajuster","Fit"),()=>d.boxes.forEach(b=>b.zoomFit())));
    bar.add(makeButton(d,"100 %",()=>d.boxes.forEach(b=>b.zoomOne())));right.add(bar);
    var inspection=row();
-   this.compareMode=makeCombo(d,[tr("Méthodes A et B","Methods A and B"),tr("Canal vert et canal bleu","Green and blue channels"),
-      tr("OIII extrait et OIII dosé","Extracted and blended OIII")],oscP.comparison,i=>{
+   this.compareMode=makeCombo(d,[tr("Méthodes A et B","Methods A and B"),tr("Canal vert et canal bleu","Green and blue channels")],oscP.comparison,i=>{
       oscP.comparison=i;
       if(i!=0)oscP.line|=1;
       d.display();
    });
+   this.oxygenCheck=new CheckBox(d);
+   this.oxygenCheck.text=tr("Mixage OIII final","Final OIII mix");
+   this.oxygenCheck.checked=oscP.oxygen.enabled;
+   this.oxygenCheck.toolTip=tr("Mélanger QE, Gaia et le canal choisi. Hα et SII restent indépendants.",
+      "Mix QE, Gaia and the selected channel. Hα and SII remain independent.");
+   this.oxygenCheck.onCheck=on=>{
+      if(d.updating)return;
+      d.commitEdits();oscP.oxygen.enabled=on;
+      if(!on){oscP.comparison=0;d.compareMode.currentItem=0;}
+      oscP.line|=1;
+      if(!d.items[oscP.line>>1]&&d.items.some(Boolean))oscP.line=d.items[0]?1:3;
+      d.display();
+   };
+   inspection.add(this.oxygenCheck);
+   this.oxygenRef=makeCombo(d,[tr("Référence : QE","Reference: QE"),tr("Référence : Gaia","Reference: Gaia"),
+      tr("Référence : canal","Reference: channel")],oscP.oxygen.reference,i=>{
+         if(d.updating)return;
+         oscP.oxygen.reference=i;d.display();
+      });
+   inspection.add(this.oxygenRef);
    inspection.add(this.compareMode);
    this.starlessCheck=new CheckBox(d);
    this.starlessCheck.text=tr("Contrôler sur la starless","Inspect starless image");
    this.starlessCheck.toolTip=tr("Aperçu seul. Pour exporter, choisir la source des couches finales en bas.","Preview only. Select the output source at the bottom.");
    this.starlessCheck.onCheck=checked=>{oscP.inspectStarless=checked;d.display();};
    inspection.add(this.starlessCheck);inspection.addStretch();right.add(inspection);
-   var mixRow=row();
-   mixRow.add(makeLabel(d,tr("Canal à mélanger","Channel to blend")));
-   this.channelCombo=makeCombo(d,[tr("Vert","Green"),tr("Bleu","Blue")],0,channel=>{
-      if(d.updating||oscP.line%2==0)return;
-      var slot=oscP.line>>1;
-      oscP.mixChannel[slot]=channel;
-      oscP.useMix[slot]=true;
-      d.display();
-   });
-   mixRow.add(this.channelCombo);
-   this.mixControl=new NumericControl(d);
-   this.mixControl.label.text=tr("Dosage dans cet OIII (%)","Blend in this OIII (%)");
-   this.mixControl.setReal(false);this.mixControl.setRange(0,100);
-   this.mixControl.slider.setRange(0,100);this.mixControl.slider.stepSize=1;
-   this.mixControl.toolTip=tr("0 % = extraction seule. 100 % = canal sélectionné du même filtre. Appliqué aux sorties OIII.","0% = extraction alone. 100% = selected channel from the same filter. Applied to OIII outputs.");
    this.redraw=new Timer;this.redraw.periodic=false;this.redraw.interval=.15;
    this.redraw.onTimeout=()=>{if(!d.busy&&d.visible)d.display();};
-   this.mixControl.onValueUpdated=v=>{
-      if(d.updating||oscP.line%2==0)return;
-      var slot=oscP.line>>1,percent=Math.round(v);
-      if(percent==oscP.mixPercent[slot])return;
-      oscP.mixPercent[slot]=percent;
-      oscP.useMix[slot]=true;
-      d.redraw.stop();d.redraw.start();
-   };
-   mixRow.add(this.mixControl,100);right.add(mixRow);
+   var bal=this.balanceRow=new Control(d);bal.sizer=row();
+   var caption=makeLabel(bal,tr("<b>1 · Balance OIII</b>","<b>1 · OIII balance</b>"));
+   caption.useRichText=true;bal.sizer.add(caption);
+   this.balanceEdits=[];
+   for(let slot=0;slot<2;slot++){
+      let ed=new NumericEdit(bal);
+      ed.label.text=oscFilter(slot)+" (%)";
+      ed.setReal(true);ed.setRange(0,100);ed.setPrecision(1);ed.enableFixedPrecision(true);
+      ed.onValueUpdated=v=>d.setBalance(slot?Math.round(v*10):1000-Math.round(v*10));
+      this.balanceEdits.push(ed);
+   }
+   bal.sizer.add(this.balanceEdits[0]);
+   this.balanceSlider=new HorizontalSlider(bal);
+   this.balanceSlider.setRange(0,1000);this.balanceSlider.stepSize=1;this.balanceSlider.pageSize=10;
+   this.balanceSlider.setScaledMinWidth(100);
+   this.balanceSlider.onValueUpdated=tick=>d.setBalance(tick);
+   this.balanceSlider.toolTip=tr("À gauche, Ha + OIII. À droite, SII + OIII. Seul l’OIII est pondéré. Aux extrémités, le filtre choisi est utilisé seul, sans ajustement.",
+      "Left for Ha + OIII, right for SII + OIII. Only OIII is weighted. At either endpoint only the selected filter is used, without matching.");
+   for(let dir of [-1,1]){
+      let btn=new ToolButton(bal);btn.setScaledFixedSize(20,20);btn.text=dir<0?"◀":"▶";
+      btn.toolTip=tr("Ajouter 0,1 point à ","Add 0.1 percentage point to ")+oscFilter(dir>0?1:0);
+      btn.onClick=()=>d.setBalance(oscP.filterBalance+dir);
+      bal.sizer.add(btn);
+      if(dir<0){this.balanceLeft=btn;bal.sizer.add(this.balanceSlider,100);}
+      else this.balanceRight=btn;
+   }
+   bal.sizer.add(this.balanceEdits[1]);
+   this.balanceReset=makeButton(bal,"50 / 50",()=>d.setBalance(500));
+   this.balanceReset.setScaledFixedWidth(70);
+   this.balanceReset.toolTip=tr("Rétablir la même contribution des deux filtres.","Restore equal filter weights.");
+   bal.sizer.add(this.balanceReset);
+   right.add(bal);
+   var estimation=this.estimateRow=new Control(d);estimation.sizer=row();
+   this.oxygenFilters=makeCombo(estimation,[tr("Moyenne simple","Simple mean"),tr("Moyenne ajustée","Matched mean")],oscP.oxygen.match?1:0,i=>{
+      if(d.updating)return;
+      oscP.oxygen.match=i==1;d.display();
+   });
+   this.oxygenFilters.toolTip=tr("Pour chaque contribution, la moyenne ajustée aligne le fond et l’amplitude du second filtre sur Ha + OIII.",
+      "For each input, the matched mean aligns the second filter's background and amplitude to Ha + OIII.");
+   estimation.sizer.add(this.oxygenFilters);
+   this.estimateMode=makeCombo(estimation,[tr("Bruit","Noise"),tr("Rapport signal/bruit","Signal-to-noise ratio")],
+      oscP.balanceMetric,i=>{
+         if(d.updating||d.busy)return;
+         oscP.balanceMetric=i;
+         d.updateActions();
+      });
+   this.estimateMode.toolTip=tr("Bruit : poids en 1/σ². Rapport signal/bruit : poids en (contraste commun / σ)². Cliquer sur Estimer la balance pour appliquer.",
+      "Noise uses 1/σ². SNR uses (shared contrast / σ)². Click Estimate balance to apply.");
+   estimation.sizer.add(this.estimateMode);
+   this.estimateButton=makeButton(estimation,tr("Estimer la balance","Estimate balance"),()=>{
+      if(d.busy)return;
+      d.commitEdits();d.redraw.stop();
+      return d.run(()=>d.estimateBalance());
+   });
+   this.estimateButton.toolTip=tr(
+      "Estimation ponctuelle sur les sources finales avant STF. La balance reste modifiable.",
+      "Estimate once on the selected output sources before STF. The slider remains adjustable.");
+   estimation.sizer.add(this.estimateButton);
+   this.balanceReport=wrap(estimation,"",22);
+   estimation.sizer.add(this.balanceReport,100);right.add(estimation);
+   this.balanceEstimate=null;
+   var panel=this.oxygenPanel=new Control(d);
+   panel.sizer=stack();right.add(panel);
+   var settings=row();panel.sizer.add(settings);
+   this.mixTitle=makeLabel(panel,"");this.mixTitle.useRichText=true;
+   settings.add(this.mixTitle);
+   this.oxygenMode=makeCombo(panel,oxygenModes(),oscP.oxygen.mode,i=>{
+      if(d.updating)return;
+      d.commitEdits();oscP.oxygen.mode=i;d.display();
+   });
+   settings.add(this.oxygenMode);
+   settings.add(makeLabel(panel,tr("Canal","Channel")));
+   this.oxygenChannel=makeCombo(panel,oxygenChannels(),oscP.oxygen.channel,i=>{
+      if(d.updating)return;
+      oscP.oxygen.channel=i;d.display();
+   });
+   settings.add(this.oxygenChannel);
+   settings.addStretch();
+   this.mixEstimateButton=makeButton(panel,tr("Estimer le mixage","Estimate mix"),()=>{
+      if(d.busy||!d.showingOxygen())return;
+      d.commitEdits();d.redraw.stop();
+      return d.run(()=>d.estimateMix());
+   });
+   this.mixEstimateButton.toolTip=tr(
+      "Proposer des coefficients selon le contraste OIII et le bruit du mélange sur les sources finales. Conserve la balance. Ajustement manuel possible.",
+      "Suggest coefficients from OIII contrast and mixed noise on the output sources. Preserves filter balance. Fine-tune manually afterwards.");
+   settings.add(this.mixEstimateButton);
+   this.mixEstimate=null;
+   settings.add(makeButton(panel,tr("Réinitialiser","Reset"),()=>{
+      var v=oxygenRaw();v[0]=100;v[1]=100;v[2]=0;d.mixEstimate=null;d.display();
+   }));
+   var sliders=row();panel.sizer.add(sliders);this.oxygenControls=[];
+   for(let i=0;i<3;i++){
+      let c=new NumericControl(panel);
+      c.setReal(true);c.setPrecision(1);c.enableFixedPrecision(true);
+      c.sliderValueToControl=t=>Math.round(t)/10;
+      c.controlValueToSlider=v=>Math.round(v*10);
+      c.slider.stepSize=1;c.slider.pageSize=10;
+      c.onValueUpdated=v=>{
+         if(d.updating)return;
+         var n=Math.round(10*v)/10;
+         if(oxygenRaw()[i]==n)return;
+         oxygenRaw()[i]=n;
+         d.redraw.stop();d.redraw.start();
+      };
+      for(let dir of [-1,1]){
+         let button=new ToolButton(c);button.text=dir<0?"−":"+";
+         button.setScaledFixedSize(20,20);
+         button.toolTip=tr("Modifier de 0,1 point.","Adjust by 0.1 percentage point.");
+         button.onClick=()=>{
+            c.evaluate();
+            var value=clamp(Math.round(c.value*10)+dir,0,oscP.oxygen.mode==2?1000:3000)/10;
+            c.setValue(value);c.onValueUpdated(value);
+         };
+         c.sizer.add(button);if(dir>0)c.more=button;else c.less=button;
+      }
+      this.oxygenControls.push(c);sliders.add(c,100);
+   }
+   this.oxygenNote=wrap(panel,"",20);
+   panel.sizer.add(this.oxygenNote);
+   this.oxygenCache={};this.oxygenError="";
+
+
    var previews=row();
    this.previewTargets=[];
    for(let i=0;i<2;i++){
       var g=group(i?tr("B   ·   Calibration sur les étoiles","B   ·   Stellar calibration"):tr("A   ·   Profil du capteur","A   ·   Sensor profile"));
       this.panes.push(g);var box=new PreviewBox(g);this.boxes.push(box);box.setScaledMinSize(260,300);
       g.sizer.add(box,100);
-      var target=new NumericControl(g);
+      let target=new NumericControl(g);
       target.label.text=tr("Médiane cible STF","STF target median");
       target.setReal(true);target.setRange(0.05,0.50);target.setPrecision(2);
-      target.slider.setRange(5,50);target.slider.stepSize=1;target.slider.pageSize=5;
-      target.toolTip=tr("Luminosité du fond dans cet aperçu. Le réglage est mémorisé par comparaison.","Background brightness in this preview. Each comparison remembers its setting.");
+      // NumericControl normally rounds a 45-tick span to one decimal.
+      // Store each position as an exact number of hundredths.
+      target.enableFixedPrecision(true);
+      target.slider.setRange(5,50);target.slider.stepSize=1;target.slider.pageSize=1;
+      target.sliderValueToControl=tick=>clamp(Math.round(tick),5,50)/100;
+      target.controlValueToSlider=value=>clamp(Math.round(value*100),5,50);
+      target.toolTip=tr("Médiane STF de 0,05 à 0,50 par pas de 0,01. Affichage seul. Réglage mémorisé par comparaison.",
+         "STF median from 0.05 to 0.50 in 0.01 steps. Display only. Each comparison remembers its setting.");
       target.onValueUpdated=value=>{
          if(d.updating)return;
-         var prefs=oscP.previewSTF[oscP.comparison];
-         if(prefs.shared)prefs.commonTarget=value;
-         else prefs.targets[i]=value;
+         var prefs=oscP.previewSTF[d.showingOxygen()?3:oscP.comparison];
+         var v=stfTargetValue(value);
+         if(prefs.shared)prefs.commonTarget=v;
+         else prefs.targets[i]=v;
          d.redraw.stop();d.redraw.start();
       };
+      for(let direction of [-1,1]){
+         let button=new ToolButton(target);
+         button.text=direction<0?"−":"+";
+         button.setScaledFixedSize(20,20);
+         button.toolTip=tr("Un pas STF de 0,01.","One 0.01 STF step.");
+         button.onClick=()=>{
+            if(d.updating||d.busy||!target.enabled)return;
+            target.evaluate();
+            var value=target.sliderValueToControl(target.controlValueToSlider(target.value)+direction);
+            if(value!=target.value){target.setValue(value);target.onValueUpdated(value);}
+         };
+         target.sizer.add(button);
+         if(direction<0)target.decreaseButton=button;else target.increaseButton=button;
+      }
       this.previewTargets.push(target);g.sizer.add(target);
       var note=wrap(g,"",63);this.notes.push(note);g.sizer.add(note);
       var keep=makeButton(g,"",()=>d.retainPane(i));
@@ -7241,7 +8727,7 @@ constructor(host){
       }
    }
    right.add(previews,100);
-   right.add(wrap(d,tr("La STF règle uniquement la luminosité des aperçus. Gaia mesure les étoiles des originaux. Le canal ajouté peut aussi contenir du signal Hα ou SII.","STF adjusts preview brightness only. Gaia measures stars in the originals. The added channel can also contain Hα or SII signal."),32));
+   this.previewHelp=wrap(d,"",32);right.add(this.previewHelp);
    this.status=wrap(d,"",52);right.add(this.status);
    var columns=row();columns.add(leftControl);columns.add(right,100);
    var footer=row();
@@ -7259,20 +8745,22 @@ constructor(host){
    this.outputSource.toolTip=tr("Ce choix s’applique aux deux boutons de création. Gaia utilise les originaux avec étoiles.",
       "Applies to both creation buttons. Gaia uses the original images with stars.");
    footer.add(this.outputSource);
-   this.both=makeButton(d,tr("Créer les deux séries A et B","Create both sets A and B"),()=>d.run(()=>d.create(true)));
    this.createButton=makeButton(d,tr("Créer les couches retenues","Create selected layers"),()=>d.run(()=>d.create(false)));
    this.createButton.toolTip=tr("Créer les couches indiquées dans le résumé avec la méthode cochée pour chacune.",
       "Create the layers listed in the summary using the selected method for each.");
-   this.both.toolTip=tr("Créer toutes les couches avec A, puis avec B, quels que soient les choix cochés.",
-      "Create every layer with A and then with B, regardless of the methods selected.");
-   footer.add(this.both);footer.add(this.createButton);footer.add(makeButton(d,tr("Fermer","Close"),()=>{if(!d.busy)host.ok();}));
+   this.oxygenOnly=makeButton(d,tr("Créer uniquement l’OIII","Create OIII only"),()=>d.run(()=>d.create(true)));
+   this.oxygenOnly.toolTip=tr("Utilise uniquement les filtres de poids non nul.","Uses only filters with a nonzero weight.");
+   footer.add(this.oxygenOnly);footer.add(this.createButton);footer.add(makeButton(d,tr("Fermer","Close"),()=>{if(!d.busy)host.ok();}));
    this.sizer=stack();this.sizer.margin=8;this.sizer.add(header);this.sizer.add(columns,100);this.sizer.add(footer);
    this.refreshSourceLists();this.invalidate();
 }
 sourceIOBusy(){return this.busy;}
 commitEdits(){
    for(var e of this.widthEdits)e.evaluate();
-   if(this.mixControl.enabled)this.mixControl.evaluate();
+   if(this.balanceRow.visible)for(var e of this.balanceEdits)e.evaluate();
+   if(this.showingOxygen()){
+      for(var c of this.oxygenControls)if(c.enabled)c.evaluate();
+   }
    for(var control of this.previewTargets)if(control.enabled)control.evaluate();
 }
 run(fn){
@@ -7312,6 +8800,7 @@ refreshSourceLists(){
    }finally{this.updating=false;}
 }
 invalidate(){
+   this.oxygenCache={};this.oxygenError="";this.balanceEstimate=null;this.mixEstimate=null;
    this.redraw.stop();this.items=[null,null];this.boxes.forEach(b=>b.setBitmap(null));
    this.notes.forEach(n=>n.text="");this.current.text=tr("<b>Comparaison des raies</b>","<b>Line comparison</b>");
    this.status.text=tr("Choisir les sources et le capteur, puis cliquer sur Préparer et comparer A / B.","Choose inputs and sensor, then click Prepare and compare A / B.");
@@ -7399,46 +8888,237 @@ prepareImages(reuseOriginals=false){
    });
    this.items=items;
    if(!items[oscP.line>>1])oscP.line=items[0]?0:2;
-   if(oscP.comparison)oscP.line|=1;
+   if(oscP.comparison||oscP.oxygen.enabled)oscP.line|=1;
    this.display();
    this.status.text=items.filter(Boolean).map(it=>oscFilter(it.slot)+" · "+it.view.id+" · "+(it.error?it.error:
       it.models[1].release+format(tr(" · %d étoiles · résidu RVB %.2f %%"," · %d stars · RGB residual %.2f%%"),it.models[1].stars,100*it.models[1].rms))).join("\n");
 }
 retainPane(side){
-   var line=oscP.line,slot=line>>1;
-   if(oscP.comparison==0){
-      oscP.choice[line]=side;
-   }else if(oscP.comparison==1){
-      oscP.mixChannel[slot]=side;
-      oscP.useMix[slot]=true;
-   }else{
-      oscP.useMix[slot]=side==1;
-   }
+   if(oscP.comparison!=0||this.showingOxygen()||!this.boxes[side].bitmap)return;
+   oscP.choice[oscP.line]=side;
    this.display();
 }
+balanceRecipeKey(){
+   var p=oscP.oxygen;
+   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,oscP.balanceMetric,p.mode,p.match,p.channel,oxygenRaw()]);
+}
+mixKey(){
+   var p=oscP.oxygen,dual=!!(oscP.ids[0]&&oscP.ids[1]);
+   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,p.mode,p.channel,dual&&p.match,dual&&oscP.filterBalance]);
+}
+outputInputs(onlyOxygen){
+   var missing=this.missingStarless(onlyOxygen);
+   if(missing)throw Error(missing);
+   if(!this.items.some(Boolean))throw Error(tr("Préparer la comparaison.","Prepare comparison first."));
+   return (onlyOxygen?oscOxygenActive(this.items):this.items).map((original,slot)=>{
+      if(!original)return null;
+      oscVerifyPrepared(original,oscP.ids[slot]);
+      if(!oscP.exportStarless)return original;
+      var starless=original.inspection;
+      oscVerifyPrepared(starless,oscP.starlessIds[slot]);
+      return starless;
+   });
+}
+estimateMix(){
+   var key=this.mixKey();
+   try{
+      var result=oxygenEstimateMix(this.outputInputs(true));
+      var v=oxygenRaw();
+      for(var i=0;i<3;i++)v[i]=result.values[i];
+      var msg=(oscP.exportStarless?"Starless":tr("Originaux","Originals"))+" · "+
+         (result.gaia?"":tr("Gaia indisponible · ","Gaia unavailable · "))+
+         tr("Estimation ","Estimate ")+oxygenNames().map((n,i)=>n.replace("OIII ","")+" "+v[i].toFixed(1)+" %").join("  ·  ");
+      this.mixEstimate={key:key,values:v.join(),text:msg};
+      this.display();
+      console.writeln("OIII · "+msg+" · "+result.count+tr(" zones"," patches")+" · "+oxygenModes()[oscP.oxygen.mode]);
+      return result;
+   }catch(e){
+      this.mixEstimate={key:key,failed:true,values:oxygenRaw().join(),text:tr("Coefficients conservés · ","Coefficients unchanged · ")+errText(e)};
+      console.warningln(this.mixEstimate.text);this.display();return null;
+   }
+}
+estimateBalance(){
+   var key=this.balanceRecipeKey();
+   try{
+      if(!this.items[0]||!this.items[1])throw Error(tr("Préparer les deux filtres.","Prepare both filters."));
+      var missing=this.missingStarless();if(missing)throw Error(missing);
+      var items=this.items.map((it,i)=>{
+         oscVerifyPrepared(it,oscP.ids[i]);
+         if(!oscP.exportStarless)return it;
+         oscVerifyPrepared(it.inspection,oscP.starlessIds[i]);
+         return it.inspection;
+      });
+      var result=oscEstimateNoiseBalance(items);
+      var label=oscP.exportStarless?"Starless":tr("Originaux","Originals");
+      var field=result.snr?tr("S/B","SNR"):"σ",values=result.snr||result.noise;
+      var info=label+" · "+field+" Ha + OIII "+values[0].toPrecision(4)+" · "+field+" SII + OIII "+values[1].toPrecision(4)
+         +tr(" · estimation "," · estimate ")+((1000-result.tick)/10).toFixed(1)+" % / "+(result.tick/10).toFixed(1)+" %";
+      var detail=result.snr?tr("Contraste estimé","Estimated contrast")+" "+result.signal.map(x=>x.toPrecision(5)).join(" / ")+
+         " · σ "+result.noise.map(x=>x.toPrecision(5)).join(" / ")+" · "+result.cells+tr(" cellules communes au minimum"," shared cells or more"):"";
+      this.balanceEstimate={key:key,tick:result.tick,text:info,detail:detail};
+      this.setBalance(result.tick);
+      this.display();
+      if(detail)console.writeln("OIII · "+detail);
+      console.writeln("OIII · "+info+" · "+result.patches+tr(" zones communes"," common patches"));
+      return result;
+   }catch(e){
+      var message=tr("Balance conservée · ","Balance unchanged · ")+errText(e);
+      this.balanceEstimate={key:key,text:message};
+      console.warningln(message);
+      this.display();
+      return null;
+   }
+}
+syncBalance(){
+   var prev=this.updating;this.updating=true;
+   try{
+      var os=oscP.filterBalance;
+      this.balanceSlider.value=os;
+      this.balanceEdits[0].setValue((1000-os)/10);
+      this.balanceEdits[1].setValue(os/10);
+   }finally{this.updating=prev;}
+}
+setBalance(tick){
+   if(this.updating)return;
+   tick=clamp(Math.round(tick),0,1000);
+   if(tick==oscP.filterBalance)return;
+   oscP.filterBalance=tick;
+   this.syncBalance();
+   this.oxygenCache={};this.oxygenError="";
+   if(this.showingOxygen()&&this.items.some(Boolean)){
+      this.redraw.stop();this.redraw.start();
+   }else this.updateActions();
+}
+showingOxygen(){return oscP.oxygen.enabled&&oscP.line%2==1;}
+oxygenInspect(){
+   return oscP.inspectStarless&&oscOxygenActive(this.items).every(it=>!it||!!it.inspection);
+}
+oxygenUI(ready,dual){
+   var p=oscP.oxygen,on=p.enabled,show=this.showingOxygen(),gaia=oxygenHasGaia(this.items);
+   this.previewHelp.text=tr("La STF modifie uniquement les aperçus. Gaia utilise les étoiles des originaux.",
+      "STF affects previews only. Gaia uses the stars in the originals.")+
+      (show?tr(" Le canal couleur peut aussi contenir du signal Hα ou SII."," The colour channel may also contain Hα or SII signal."):
+       tr(" La comparaison vert/bleu ne modifie aucune couche."," Green/blue comparison does not change any output."));
+   this.oxygenPanel.visible=this.oxygenRef.visible=show;
+   this.oxygenPanel.enabled=this.oxygenRef.enabled=ready;
+   this.oxygenFilters.visible=dual;
+   this.oxygenFilters.enabled=!dual||oscOxygenSlot(oscP.ids)<0;
+   this.balanceRow.visible=this.estimateRow.visible=dual&&show;
+   this.balanceRow.enabled=ready;
+   var hasBoth=!!(this.items[0]&&this.items[1]);
+   var missingPair=oscP.exportStarless&&hasBoth&&this.items.some(it=>!it.inspection);
+   var hint=!hasBoth?tr("Préparer les deux filtres.","Prepare both filters."):
+      missingPair?tr("Ajouter les deux starless ou choisir les originaux.","Add both starless images or select originals."):"";
+   this.mixTitle.text="<b>"+(dual?"2 · ":"")+tr("Mixage OIII","OIII mix")+"</b>";
+   this.mixEstimateButton.enabled=show&&ready&&!this.missingStarless(true);
+   if(this.mixEstimate&&(this.mixEstimate.key!=this.mixKey()||this.mixEstimate.failed&&this.mixEstimate.values!=oxygenRaw().join()))this.mixEstimate=null;
+   this.estimateMode.currentItem=oscP.balanceMetric;
+   this.estimateMode.enabled=this.estimateButton.enabled=dual&&show&&hint=="";
+   if(this.balanceEstimate&&this.balanceEstimate.key!=this.balanceRecipeKey())this.balanceEstimate=null;
+   var report=this.balanceEstimate;
+   this.balanceReport.visible=!!(hint||report);
+   this.balanceReport.toolTip=hint||(report&&report.detail?report.detail:"");
+   this.balanceReport.text=hint||(report?report.text+
+      (report.tick!==undefined&&report.tick!=oscP.filterBalance?tr(" · réglage manuel"," · manual override"):""):"");
+   this.syncBalance();
+   this.compareMode.visible=!on;
+   this.oxygenView.visible=on;
+   this.oxygenView.enabled=ready;
+   for(var j of [1,3])this.methods[j].row.visible=!on;
+   this.starlessCheck.toolTip=show?tr("Aperçu seul. Il faut une starless par filtre. Choisissez la source finale en bas.",
+      "Preview only. Each filter needs a starless image. Select the output source below."):
+      tr("Aperçu seul. Pour exporter, choisir la source des couches finales en bas.","Preview only. Select the output source at the bottom.");
+   this.oxygenOnly.visible=on;
+   this.oxygenCheck.checked=on;
+   this.oxygenRef.currentItem=p.reference;
+   this.oxygenRef.toolTip=tr("La référence de gauche sert uniquement à la comparaison.","The left reference is only used for comparison.");
+   this.oxygenMode.currentItem=p.mode;this.oxygenChannel.currentItem=p.channel;
+   this.oxygenFilters.currentItem=p.match?1:0;
+   var max=p.mode==2?100:300,names=oxygenNames(),v=oxygenRaw();
+   for(var i=0;i<3;i++){
+      var c=this.oxygenControls[i];
+      c.label.text=names[i].replace("OIII ","")+" (%)";
+      c.enabled=ready&&(i!=1||gaia);
+      c.setRange(0,max);c.slider.setRange(0,10*max);
+      c.setValue(i==1&&ready&&!gaia?0:v[i]);
+      c.toolTip=i==1&&!gaia?tr("Calibration Gaia requise sur chaque filtre qui contribue à l’OIII.","Each contributing filter needs Gaia calibration."):
+         [tr("Poids relatif, divisé par la somme des poids.","Relative weight divided by the sum of weights."),
+          tr("Gain appliqué avant le maximum pixel par pixel.","Gain applied before the pixel-wise maximum."),
+          tr("Opacité de 0 à 100 %. Échelle commune si nécessaire.","Opacity from 0 to 100%. Shared rescaling if needed.")][p.mode];
+   }
+   for(var b of this.keep)b.visible=!show&&oscP.comparison==0;
+   var reportMix=this.mixEstimate;
+   this.oxygenNote.text=!ready?tr("Préparer les filtres pour afficher le mélange.","Prepare the filters to preview the mix."):
+      this.missingStarless(true)||(reportMix&&reportMix.failed?reportMix.text:this.oxygenError)||
+      (reportMix?reportMix.text+(reportMix.values!=oxygenRaw().join()?tr(" · réglage manuel"," · manual override"):""):
+      (gaia?"":tr("Gaia indisponible · poids nul. ","Gaia unavailable · zero weight. "))+
+      [tr("Poids normalisés.","Normalised weights."),tr("Maximum après application des gains.","Maximum after applying gains."),
+       tr("Opacités · mise à l’échelle commune si nécessaire.","Opacities · shared rescaling if needed.")][p.mode]);
+}
+oxygenPreview(){
+   var inspect=this.oxygenInspect(),p=oscP.oxygen;
+   var items=oscOxygenActive(this.items).map(it=>it&&inspect?it.inspection:it);
+   var key=items.filter(Boolean);
+   if(!this.oxygenCache.items||key.length!=this.oxygenCache.items.length||key.some((it,i)=>it!==this.oxygenCache.items[i])||
+      this.oxygenCache.match!==p.match||this.oxygenCache.channel!==p.channel||this.oxygenCache.balance!==oscP.filterBalance)
+      this.oxygenCache={items:key,match:p.match,channel:p.channel,balance:oscP.filterBalance};
+   var plan=oxygenPlan(items,this.oxygenCache),mix=plan.oxygen;
+   var refIndex=p.reference;
+   // An unusable comparison must never change or veto a valid output.
+   var ref=null,refError="";
+   try{ref=mix.reference(refIndex);}
+   catch(e){refError=errText(e);}
+   var data=plan.source.data,lo=Infinity,hi=-Infinity;
+   for(var x of data){lo=Math.min(lo,x);hi=Math.max(hi,x);}
+   var t=normalizationForExport(lo,hi);
+   if(t.applied)data=data.map(v=>(v+t.addition)*t.scale);
+   var final={data:data,stats:oscSummary(data)};
+   var pair=[ref,final],prefs=oscP.previewSTF[3],source=plan.source.item;
+   var shared=prefs.shared?oscSTF([(ref||final).stats],prefs.commonTarget):null;
+   var label=key.length==2?oscRatioLabel():oscFilter(source.slot);
+   this.panes[0].title=tr("Référence · ","Reference · ")+oxygenNames()[refIndex];
+   this.panes[1].title=tr("OIII final · ","Final OIII · ")+oxygenModes()[p.mode];
+   for(var i=0;i<2;i++){
+      var a=pair[i];
+      this.boxes[i].setBitmap(a?renderMonoBitmap(source.w,source.h,a.data,shared||oscSTF([a.stats],prefs.targets[i]),null):null);
+      this.notes[i].text=a?(inspect?"Starless":"Original")+" · "+label+
+         format(tr("\nMédiane %.6f · bruit estimé %.6f","\nMedian %.6f · estimated noise %.6f"),a.stats.mid,a.stats.noise):
+         refError;
+   }
+}
+
 display(){
-   var j=oscP.line,item=this.items[j>>1];if(!item)return;
+   this.redraw.stop();
+   this.oxygenError="";
+   var j=oscP.line,item=this.items[j>>1];
+   if(!item){this.updateActions();return;}
+   if(this.showingOxygen()){
+      try{this.oxygenPreview();}
+      catch(e){
+         this.oxygenError=errText(e);
+         for(var i=0;i<2;++i){
+            this.boxes[i].setBitmap(null);this.notes[i].text=this.oxygenError;
+            this.panes[i].title=i?tr("OIII final","Final OIII"):tr("Référence","Reference");
+         }
+      }
+      this.updateActions();return;
+   }
    var inspecting=oscP.inspectStarless&&item.inspection;
    var source=inspecting?item.inspection:item;
-   var mode=oscP.comparison,results=source.results[j%2],chosen=results[oscP.choice[j]];
+   var mode=oscP.comparison,results=source.results[j%2];
    var pair,titles,footnote=["",""];
    if(mode==1){
       pair=source.channels;
       titles=[tr("Canal vert","Green channel"),tr("Canal bleu","Blue channel")];
-   }else if(mode==2){
-      pair=[chosen,chosen&&oscDosed(chosen)];
-      titles=[tr("OIII extrait","Extracted OIII"),tr("OIII avec ","OIII with ")+oscP.mixPercent[item.slot]+(oscP.mixChannel[item.slot]==1?tr(" % de bleu","% blue"):tr(" % de vert","% green"))];
    }else{
-      pair=oscP.useMix[item.slot]?results.map(oscDosed):results;
+      pair=results;
       titles=[tr("A · Profil du capteur","A · Sensor profile"),tr("B · Calibration Gaia","B · Gaia calibration")];
       footnote[0]="Sony IMX"+oscSensors[oscP.sensor][0]+" · ";
       if(item.models[1])footnote[1]=format(tr("%d étoiles · ","%d stars · "),item.models[1].stars);
    }
    var prefs=oscP.previewSTF[mode],commonSTF=null;
    if(prefs.shared){
-      // In before/after mode the extracted line anchors the common stretch.
-      var reference=mode==2?pair.slice(0,1):pair;
-      var stats=reference.filter(Boolean).map(entry=>entry.stats);
+      var stats=pair.filter(Boolean).map(entry=>entry.stats);
       if(stats.length)commonSTF=oscSTF(stats,prefs.commonTarget);
    }
    for(var i=0;i<2;i++){
@@ -7456,65 +9136,64 @@ display(){
    this.updateActions();
 }
 updateActions(){
-   var dual=!!(oscP.ids[0]&&oscP.ids[1]),ready=this.items.some(Boolean),all=true,valid=true;
-   this.mergeRow.visible=dual;
-   this.merge.enabled=dual;
+   var dual=!!(oscP.ids[0]&&oscP.ids[1]),ready=this.items.some(Boolean),valid=true;
+   var on=oscP.oxygen.enabled,show=this.showingOxygen();
+   this.layerHint.text=on?(dual?tr("Choisir A/B pour Hα et SII. Régler la balance des filtres puis le mixage OIII.",
+      "Choose A/B for Hα and SII. Set the filter balance, then mix OIII."):
+      tr("Choisir A/B pour la raie rouge. Le mixage OIII fonctionne avec un seul filtre.",
+         "Choose A/B for the red line. OIII mixing works with one filter.")):this.layerHintText;
    this.emptyFilters.visible=!oscP.ids.some(Boolean);
    for(var slot=0;slot<2;slot++)this.filterGroups[slot].visible=!!oscP.ids[slot];
    var active=this.items[oscP.line>>1];
    this.compareMode.enabled=ready;
-   this.starlessCheck.enabled=!!(active&&active.inspection);
-   this.starlessCheck.checked=!!(active&&active.inspection&&oscP.inspectStarless);
-   this.channelCombo.enabled=this.mixControl.enabled=!!active&&oscP.line%2==1;
+   var canInspect=show?ready&&oscOxygenActive(this.items).every(it=>!it||!!it.inspection):!!(active&&active.inspection);
+   this.starlessCheck.enabled=canInspect;
+   this.starlessCheck.checked=canInspect&&oscP.inspectStarless;
    var updating=this.updating;this.updating=true;
    try{
-      this.channelCombo.currentItem=oscP.mixChannel[oscP.line>>1];
-      this.mixControl.setValue(oscP.mixPercent[oscP.line>>1]);
-      var prefs=oscP.previewSTF[oscP.comparison];
+      this.oxygenUI(ready,dual);
+      var prefs=oscP.previewSTF[this.showingOxygen()?3:oscP.comparison];
       this.previewStretchMode.currentItem=prefs.shared?1:0;
       this.previewStretchMode.enabled=ready;
       for(var side=0;side<2;side++){
          this.previewTargets[side].setValue(prefs.shared?prefs.commonTarget:prefs.targets[side]);
-         this.previewTargets[side].enabled=!!this.boxes[side].bitmap&&(!prefs.shared||side==0);
+         this.previewTargets[side].enabled=!!this.boxes[side].bitmap&&(!prefs.shared||side==0||!this.boxes[0].bitmap);
       }
    }finally{this.updating=updating;}
    for(var j=0;j<4;j++){
-      var item=this.items[j>>1],needed=!(dual&&((j==1&&oscP.fusion==3)||(j==3&&oscP.fusion==2)));
+      var item=this.items[j>>1],needed=!(on&&j%2);
       var methodRow=this.methods[j];
       methodRow.enabled=!!item&&needed;
       for(var m=0;m<2;m++){
          var radio=methodRow.buttons[m];
-         radio.enabled=methodRow.enabled&&!!item.models[m];
+         radio.visible=!(on&&j%2);radio.enabled=methodRow.enabled&&!!item.models[m];
          if(oscP.choice[j]==m&&!radio.checked)radio.checked=true;
       }
       methodRow.compareButton.enabled=!!item;
-      if(item&&needed&&!item.models[1]){all=false;if(oscP.choice[j])valid=false;}
+      if(item&&needed&&!item.models[1]&&oscP.choice[j])valid=false;
    }
-   if(active){
+   if(show){
+      this.current.text="<b>"+tr("OIII final","Final OIII")+"</b> · "+(dual?"Ha + OIII / SII + OIII":oscFilter(oscP.line>>1));
+   }else if(active){
       var j=oscP.line,chosen=oscP.choice[j];
       this.current.text="<b>"+oscLineName(j)+"</b>  ·  "+active.w+" × "+active.h+
          (this.methods[j].enabled?tr("  ·  Choix ","  ·  Selected ")+(chosen?"B":"A")+(active.models[chosen]?"":" ⚠"):"");
    }
-   var slot=oscP.line>>1,mode=oscP.comparison;
-   var labels,selected;
-   if(mode==0){
-      labels=[tr("Retenir A pour cette couche","Use A for this layer"),tr("Retenir B pour cette couche","Use B for this layer")];
-      selected=oscP.choice[oscP.line];
-   }else if(mode==1){
-      labels=[tr("Utiliser le vert pour le dosage","Blend with green"),tr("Utiliser le bleu pour le dosage","Blend with blue")];
-      selected=oscP.useMix[slot]?oscP.mixChannel[slot]:-1;
-   }else{
-      labels=[tr("Retenir l’OIII extrait","Use extracted OIII"),tr("Retenir l’OIII dosé","Use blended OIII")];
-      selected=oscP.useMix[slot]?1:0;
-   }
+   var labels=[tr("Retenir A pour cette couche","Use A for this layer"),tr("Retenir B pour cette couche","Use B for this layer")];
+   var selected=oscP.choice[oscP.line];
    for(var side=0;side<2;side++){
       this.keep[side].enabled=!!active&&!!this.boxes[side].bitmap&&this.methods[oscP.line].enabled;
       this.keep[side].text=(this.keep[side].enabled&&selected==side?"✓ ":"")+labels[side];
    }
    this.starButton.enabled=this.prepare.enabled=oscP.ids.some(Boolean);
    var missing=this.missingStarless();
-   this.both.enabled=ready&&all&&!missing;
-   this.createButton.enabled=ready&&valid&&!missing;
+   var mixIssue=this.oxygenError;
+   if(on&&ready&&!mixIssue)try{
+      oxygenInputs(this.items);oxygenWeights(this.items);
+   }catch(e){mixIssue=errText(e);}
+   this.oxygenOnly.enabled=on&&ready&&!this.missingStarless(true)&&!mixIssue;
+   this.createButton.enabled=ready&&valid&&!missing&&!mixIssue;
+   if(mixIssue){this.outText.text=mixIssue;return;}
    var desc=this.selectedLayersSummary();
    if(missing){
       this.outText.text=missing;
@@ -7533,36 +9212,25 @@ selectedLayersSummary(){
    if(first)lines.push(layer("Hα",0));
    if(second)lines.push(layer("SII",2));
    var red=lines.join("     ");
+   if(oscP.oxygen.enabled)return red+"\nOIII · "+(this.items.some(Boolean)?oxygenSummary(this.items):tr("Mixage final","Final mix"))+
+      (first&&second?"\n"+oscRatioLabel():"");
    if(!first||!second)return red+"     "+layer("OIII",first?1:3);
    var firstOxygen=layer(oscLineName(1),1),secondOxygen=layer(oscLineName(3),3);
-   if(oscP.fusion==2)return red+"\n"+firstOxygen;
-   if(oscP.fusion==3)return red+"\n"+secondOxygen;
-   if(oscP.fusion==4)return red+"\n"+firstOxygen+"\n"+secondOxygen;
-   return red+"\n"+tr("OIII combiné","Combined OIII")+" = "+
-      layer(oscFilter(0),1)+" + "+layer(oscFilter(1),3);
+   return red+"\n"+firstOxygen+"\n"+secondOxygen;
 }
-missingStarless(){
+missingStarless(onlyOxygen=false){
    if(!oscP.exportStarless)return "";
    var filters=[];
    for(var slot=0;slot<2;slot++){
+      if(onlyOxygen&&oscOxygenSlot(oscP.ids)>=0&&slot!=oscOxygenSlot(oscP.ids))continue;
       if(oscP.ids[slot]&&!oscP.starlessIds[slot])filters.push(oscFilter(slot));
    }
    return filters.length?tr("Ajouter la starless pour ","Add the starless image for ")+filters.join(", "):"";
 }
-create(both){
+create(onlyOxygen=false){
    this.commitEdits();
-   var missing=this.missingStarless();
-   if(missing)throw Error(missing);
-   if(!this.items.some(Boolean))throw Error(tr("Préparer la comparaison.","Prepare comparison first."));
-   var inputs=this.items.map((original,slot)=>{
-      if(!original)return null;
-      oscVerifyPrepared(original,oscP.ids[slot]);
-      if(!oscP.exportStarless)return original;
-      var starless=original.inspection;
-      oscVerifyPrepared(starless,oscP.starlessIds[slot]);
-      return starless;
-   });
-   var plans=both ? oscPlans(inputs,[0,0,0,0]).concat(oscPlans(inputs,[1,1,1,1])) : oscPlans(inputs,oscP.choice);
+   var inputs=this.outputInputs(onlyOxygen);
+   var plans=onlyOxygen?[oxygenPlan(inputs,{})]:oscPlans(inputs,oscP.choice,oscP.oxygen.enabled);
    var result=oscRender(plans,msg=>this.notify(msg));
    this.status.text=tr("Couches créées : ","Created layers: ")+result.map(w=>w.mainView.id).join(", ");
    return result;
@@ -7582,7 +9250,7 @@ constructor(host)
    this.continuumPSFCache={};
    this.continuumPrepared=false;
    this.lastContinuum=null;
-   this.continuumMeasurementIds=sessionMeasurementIds;
+   this.ctReports=[];this.continuumMeasurementIds=sessionMeasurementIds;
    this.histogramMinimum=0;this.histogramMaximum=1;
 
 
@@ -7596,20 +9264,28 @@ constructor(host)
    });
    var header = new HorizontalSizer; header.spacing = 8;
    header.add(suiteTabs(this,P.operation+1,P.language)); header.addSpacing(8); header.add(this.titleLabel); header.addStretch(); header.add(this.languageCombo);
+   this.helpButton=suiteHelpButton(this);
+   header.add(this.helpButton);
    this.subtitle = makeLabel(this,tr(
       "Luminance synthétique par mélange pondéré. Sources alignées, de mêmes dimensions et au même stade de traitement. La STF agit uniquement sur l'affichage et accompagne l'image créée, sans modifier ses pixels.",
       "Synthetic luminance by weighted mixing. Sources must be registered, have matching dimensions and be at the same processing stage. STF affects display only and accompanies the created image without changing pixels."));
    this.subtitle.wordWrapping=true;
-   this.shoSubtitle=this.subtitle.text;
    this.continuumInputRow=new Control(this);
    this.continuumInputRow.sizer=new HorizontalSizer;
    this.continuumInputRow.sizer.spacing=6;
-   this.continuumInputRow.sizer.add(makeLabel(this.continuumInputRow,tr("Couches à traiter","Input layers")));
+   this.continuumInputRow.sizer.add(makeLabel(this.continuumInputRow,tr("Sources","Inputs")));
    this.continuumInputCombo=makeCombo(this.continuumInputRow,[tr("Starless (sans étoiles)","Starless"),tr("Avec étoiles","With stars")],
       P.continuumStarless?0:1,function(index)
       {
          if ( self.updating || self.busy || P.operation!=1 ) return;
-         P.continuumStarless=index==0;
+         var ids=P.ids.concat(P.rgbIds),next=ids.map((id,i)=>ctId(i,index==0));
+         if(ids.every((id,i)=>!id||findView(next[i]))){
+            P.ids=next.slice(0,3);P.rgbIds=next.slice(3);
+         }else if(P.ct.links.some(link=>!!link)){
+            self.continuumInputCombo.currentItem=P.continuumStarless?0:1;
+            showError(self,tr("Paires incomplètes. Utiliser Traitement pour changer de sortie, ou compléter les associations.","Incomplete pairs. Switch output with Processing, or complete the pairings."));return;
+         }
+         P.continuumStarless=index==0;self.refreshSourceLists();self.invalidatePreview();
          self.updateContinuumActions();
          self.schedulePreview();
       });
@@ -7787,7 +9463,7 @@ constructor(host)
       control.setValue(activeWeights()[s]*100);
       control.toolTip = tr("Poids relatif de 0 à 300 %. Zéro exclut cette source du calcul.","Relative weight from 0 to 300%. Zero excludes this source from the calculation.");
       control.onValueUpdated = function(value){
-         if ( self.updating ) return;
+         if ( self.updating || !findView(P.ids[s]) ) return;
          activeWeights()[s] = Math.round(clamp(value,0,P.combination==2?100:300)*10)/1000;
          self.updateFormula(); self.schedulePreview();
       };
@@ -7825,12 +9501,13 @@ constructor(host)
    weightsSizer.add(this.formulaLabel);
    this.combinationHelp = makeLabel(this.weightsGroup,""); this.combinationHelp.wordWrapping=true;
    weightsSizer.add(this.combinationHelp);
-   this.presetCombo = makeCombo(this.weightsGroup,[
-      tr("Égal : 1 / 1 / 1","Equal: 1 / 1 / 1"), "Ha ×2 : 1 / 2 / 1", "Ha ×3 : 1 / 3 / 1", "HO : 0 / 1 / 1",
-      tr("SII seule","SII only"), tr("Ha seule","Ha only"), tr("OIII seule","OIII only"), tr("Personnalisé","Custom")
-   ],0,function(index){self.presetButton.enabled=index<activePresets().length;});
+   this.monoPresets=[];
+   this.presetCombo = makeCombo(this.weightsGroup,[tr("Personnalisé","Custom")],0,function(index){
+      if(!self.updating)self.presetButton.enabled=!!self.monoPresets[index];
+   });
    this.presetButton = makeButton(this.weightsGroup,tr("Appliquer","Apply"),function(){
-      var preset=activePresets()[self.presetCombo.currentItem];if(preset)self.setWeights(preset);
+      var preset=self.monoPresets[self.presetCombo.currentItem];
+      if(preset)self.setWeights(preset);
    });
    var presets = new HorizontalSizer; presets.spacing=5; presets.add(this.presetCombo,100); presets.add(this.presetButton);
    weightsSizer.add(presets);
@@ -7881,9 +9558,9 @@ constructor(host)
       control.toolTip=tr("Cible de cette source AVANT les poids : 0 à 0,5000, pas 0,0001. La protection peut relever ce pied seul si nécessaire. Le Screen peut appliquer un facteur commun aux trois sources.","This source's target BEFORE weights: 0 to 0.5000, step 0.0001. The guard may raise this foot alone if required. Screen may apply a common scale to all sources.");
       this.sourceFloorControls.push(control);advancedSizer.add(control);
    }
-   this.copyFootButton=makeButton(this.advancedGroup,tr("Copier le pied commun vers les trois sources","Copy common foot to all three sources"),function(){
+   this.copyFootButton=makeButton(this.advancedGroup,tr("Copier le pied vers les couches chargées","Copy foot to loaded layers"),function(){
       self.commitEdits();self.updating=true;
-      try{for(var s=0;s<3;++s){P.footTargets[s]=P.histFloorTarget;self.sourceFloorControls[s].setValue(P.histFloorTarget);}}
+      try{for(var s=0;s<3;++s)if(findView(P.ids[s])){P.footTargets[s]=P.histFloorTarget;self.sourceFloorControls[s].setValue(P.histFloorTarget);}}
       finally{self.updating=false;}
       self.schedulePreview();
    });
@@ -8017,9 +9694,9 @@ constructor(host)
    previewTools.add(this.prepareButton);previewTools.add(this.updatePreviewButton);previewTools.add(this.previewUpdateCombo);
    previewTools.add(this.fitButton);previewTools.add(this.oneButton);previewTools.addStretch();
    var right=new VerticalSizer;right.spacing=6;right.add(previewTools);right.add(this.continuumPreviewTools);
-   right.add(this.previewBox,100);right.add(this.advancedGroup);right.add(this.statusLabel);
+   ctBuild(this,right);right.add(this.advancedGroup);right.add(this.statusLabel);
    var left=new VerticalSizer; left.spacing=6;
-   left.add(this.sourcesGroup);left.add(this.rgbGroup);left.add(this.weightsGroup);left.add(this.continuumGroup);
+   left.add(this.sourcesGroup);left.add(this.rgbGroup);left.add(this.weightsGroup);left.add(this.ctEstGroup);
    left.add(this.displayGroup);left.add(this.histGroup,100);
    var columns=new HorizontalSizer; columns.spacing=8; columns.add(left); columns.add(right,100);
 
@@ -8032,7 +9709,9 @@ constructor(host)
    };
    this.resetButton=makeButton(this,tr("Réinitialiser","Reset"),function(){
       var ids=P.ids.slice(), rgb=P.rgbIds.slice(), language=P.language, operation=P.operation;
+      var links=P.ct.links.slice(),extracted=P.ct.extracted.slice(),starless=P.continuumStarless;
       P=cloneDefaults();P.ids=ids;P.rgbIds=rgb;P.language=language;P.operation=operation;
+      P.ct.links=links;P.ct.extracted=extracted;P.continuumStarless=starless;self.ctReports=[];
       self.refreshControls(); self.invalidatePreview();
    });
    this.applyButton=makeButton(this,tr("Créer la luminance","Create luminance"),function(){
@@ -8056,7 +9735,7 @@ constructor(host)
    buttons.add(this.newInstanceButton);buttons.add(this.resetButton);buttons.addStretch();
    buttons.add(this.applyButton);buttons.add(this.continuumBatchButton);buttons.add(this.closeButton);
    this.sizer=new VerticalSizer; this.sizer.margin=8; this.sizer.spacing=6;
-   this.sizer.add(header);this.sizer.add(this.subtitle);this.sizer.add(this.continuumInputRow);this.sizer.add(columns,100);this.sizer.add(buttons);
+   this.sizer.add(header);this.sizer.add(this.subtitle);this.sizer.add(this.ctGuide);this.sizer.add(this.continuumInputRow);this.sizer.add(columns,100);this.sizer.add(buttons);
 
    this.timer=new Timer;this.timer.periodic=false;this.timer.interval=P.previewDelay;
    this.timer.onTimeout=function(){if(P.previewAuto)self.refreshPreview();};
@@ -8136,11 +9815,11 @@ buildContinuumControls()
          self.updateContinuumActions();
          if ( line==P.continuumView ) self.schedulePreview();
       };
-      var reference=makeCombo(this.continuumGroup,[rgbLabel(0),rgbLabel(1),rgbLabel(2),tr("(V+B)/2","(G+B)/2")],
-         settings.reference,function(index)
+      var reference=makeCombo(this.continuumGroup,ctRedOnly(line)?["R"]:ctRefNames(),
+         ctRedOnly(line)?0:OIII_REFS.indexOf(settings.reference),function(index)
          {
-            if ( self.updating || self.busy || !P.continuum[line].selected || !CONTINUUM_REFS[index] ) return;
-            P.continuum[line].reference=index;
+            if ( self.updating || self.busy || ctRedOnly(line) || !P.continuum[line].selected || !Number.isInteger(OIII_REFS[index]) ) return;
+            P.continuum[line].reference=OIII_REFS[index];P.continuum[line].w=null;P.continuumView=line;self.updateContinuumActions();
             if ( line==P.continuumView ) self.schedulePreview();
          });
       let amount=new NumericControl(this.continuumGroup);
@@ -8164,7 +9843,7 @@ buildContinuumControls()
          if ( self.updating || !P.continuum[line].selected ) return;
          var percent=continuumTick(value)/10;
          if ( P.continuum[line].percent==percent ) return;
-         P.continuum[line].percent=percent;
+         P.continuum[line].percent=percent;P.continuum[line].needRed=P.continuum[line].needGB=false;if(line==P.continuumView)self.updateContinuumActions();
          if ( line==P.continuumView ) self.schedulePreview();
       };
       for ( let direction of [-1,1] )
@@ -8194,7 +9873,7 @@ buildContinuumControls()
    }
    this.continuumBackgroundCombo=makeCombo(this.continuumGroup,
       [tr("Libre","Unadjusted"),tr("Négatifs → médiane","Negatives → median"),
-       tr("Aligner au pied de l’original","Match the original histogram foot"),tr("Protection des creux","Protect dark patches")],
+       tr("Aligner au pied de l’original","Match the original histogram foot"),tr("Protection des creux","Protect dark patches"),tr("Centré sur la médiane","Median centred"),tr("Centré sur le fond mesuré (P10)","Measured sky (P10)")],
       P.continuum[P.continuumView].background,function(index)
       {
          if ( self.updating || self.busy || !P.continuum[P.continuumView].selected ) return;
@@ -8217,7 +9896,7 @@ buildContinuumControls()
    this.continuumMatchStars.onCheck=function(value)
    {
       if ( self.updating || self.busy || P.continuumStarless || !this.enabled ) return;
-      P.continuum[P.continuumView].matchStars=value;
+      P.continuum[P.continuumView].matchStars=value;self.updateContinuumActions();
       self.schedulePreview();
    };
    this.continuumGroup.sizer.add(this.continuumMatchStars);
@@ -8267,33 +9946,43 @@ buildContinuumControls()
    this.continuumSTFCombo.toolTip=tr("Ombres ouvertes : STF adaptative avec point noir à zéro dans la plage d’affichage.",
                                     "Without shadow clipping: adaptive STF with the black point set to zero in the display range.");
    this.continuumPreviewTools.sizer.add(this.continuumSTFCombo);
-   this.continuumDisplay=makeCombo(this.continuumPreviewTools,[tr("Corrigé","Corrected"),tr("Original","Original")],0,
+   this.continuumDisplay=makeCombo(this.continuumPreviewTools,ctViews(),0,
       function(){if(!self.updating&&!self.busy)self.schedulePreview();});
    this.continuumDisplay.toolTip=tr("Choisir la couche à afficher.","Choose the layer to display.");
    this.continuumPreviewTools.sizer.add(this.continuumDisplay);
 }
 
-estimateContinuumAmount(line)
-{
-   var row=this.continuumControls[line],setting=P.continuum[line];
-   if ( P.operation!=1 || this.sourceIOBusy() || !row.estimate.enabled ) return;
-   row.amount.evaluate();
-   var pending=this.timer.isRunning,measured=null;
-   this.timer.stop();this.busy=true;
-   try { measured=continuumEstimateDialog(line,setting.reference,this.continuumMeasurementIds); }
-   catch ( e ) { showError(this,sourceHtml(errText(e))); }
-   finally
-   {
-      this.busy=false;
-      if ( pending ) this.schedulePreview();
-   }
-   if ( measured==null ) return;
-   row.amount.setValue(measured.percent);
-   row.amount.onValueUpdated(measured.percent);
-   console.writeln(SOURCE_NAMES[line]+format(tr(" — continuum estimé %.1f %% sur %d étoiles, dispersion %.2f point(s)",
-                                                " — continuum estimate %.1f%% from %d stars, spread %.2f percentage points"),
-                                             measured.percent,measured.stars,measured.spread));
+estimateContinuumAmount(line){this.ctEstimate([line]);}
+ctEstimate(lines,method){
+ if(this.busy)return;
+ if(!lines.length){this.statusLabel.text=tr("Cocher une raie attribuée.","Check an assigned line.");return;}
+ var errors=[],count=0;
+ this.runBusy(()=>{
+    this.commitEdits();
+    for(let line of lines){
+       var old=P.ct.method;
+       try{
+          this.statusLabel.text=SOURCE_NAMES[line]+" · "+tr("Mesure des étoiles…","Measuring stars…");
+          CoreApplication.processEvents();
+          if(method!==undefined)P.ct.method=method;
+          var result=ctMeasure(line),s=P.continuum[line],best=result.best;
+          var percent=continuumTick(100*best.k)/10;
+          if(percent*ctFluxCoefficient(s)>90)throw Error(tr("Réduire c.","Reduce c."));
+          s.percent=percent;s.w=best.w;s.reference=best.ref;s.needRed=s.needGB=false;
+          P.ct.method=old;
+          result.key=ctSignature(line);this.ctReports[line]=result;
+          console.writeln(SOURCE_NAMES[line]+" · "+ctMethods()[best.m]+" · "+percent+" % · "+best.kept+" stars · "+best.w.join(" / "));
+          count++;
+       }catch(e){errors.push(SOURCE_NAMES[line]+" · "+errText(e));}
+       finally{P.ct.method=old;}
+    }
+    if(lines.length==1)P.continuumView=lines[0];
+    this.updateContinuumActions();
+ });
+ if(count)this.schedulePreview();
+ if(errors.length){this.statusLabel.text=errors.join(" / ");showError(this,errors.join("\n"));}
 }
+
 
 checkedContinuumLines()
 {
@@ -8318,23 +10007,31 @@ updateContinuumActions()
          this.continuumTabs[line].checked=line==P.continuumView;
          var row=this.continuumControls[line],settings=P.continuum[line];
          row.select.enabled=available[line];
-         row.reference.enabled=row.amount.enabled=row.estimate.enabled=available[line]&&settings.selected;
+         if(ctRedOnly(line))ctRedReset(settings);else ctOxygenReset(settings);
+         row.reference.enabled=!ctRedOnly(line)&&available[line]&&settings.selected;
+         row.amount.enabled=row.estimate.enabled=available[line]&&settings.selected;
          row.select.checked=available[line]&&settings.selected;
-         row.reference.currentItem=settings.reference;
+         row.reference.currentItem=ctRedOnly(line)?0:OIII_REFS.indexOf(settings.reference);
          row.amount.setValue(settings.percent);
       }
-      this.continuumDisplay.enabled=available[P.continuumView]&&P.continuum[P.continuumView].selected;
-      this.applyButton.enabled=this.continuumDisplay.enabled;
-      this.continuumBackgroundCombo.enabled=this.continuumDisplay.enabled;
+      var canDisplay=available[P.continuumView]&&P.continuum[P.continuumView].selected;
+      this.continuumDisplay.enabled=canDisplay;
+      this.applyButton.enabled=canDisplay&&!P.continuum[P.continuumView].needRed&&!P.continuum[P.continuumView].needGB;
+      this.continuumBackgroundCombo.enabled=canDisplay;
       var setting=P.continuum[P.continuumView];
-      this.continuumMatchStars.visible=!P.continuumStarless;
-      this.continuumMatchStars.enabled=!P.continuumStarless&&this.continuumDisplay.enabled;
+      ctSync(this);this.continuumMatchStars.visible=ctMode()==0;
+      this.continuumMatchStars.enabled=ctMode()==0&&canDisplay;
       this.continuumMatchStars.checked=setting.matchStars;
       this.continuumBackgroundCombo.currentItem=setting.background;
       this.continuumPreserve.visible=setting.background==CONTINUUM_PROTECT;
-      this.continuumPreserve.enabled=setting.background==CONTINUUM_PROTECT&&this.continuumDisplay.enabled;
+      this.continuumPreserve.enabled=setting.background==CONTINUUM_PROTECT&&canDisplay;
       this.continuumPreserve.setValue(setting.preserve);
       this.continuumBatchButton.enabled=this.checkedContinuumLines().length>0;
+      var stale=this.checkedContinuumLines().filter(i=>P.continuum[i].needRed||P.continuum[i].needGB);
+      if(stale.length){
+         this.continuumBatchButton.enabled=false;
+         this.ctNote.text=stale.map(i=>SOURCE_NAMES[i]).join(" / ")+tr(" · ancienne référence incompatible. Réestimer k ou régler le dosage."," · incompatible old reference. Re-estimate k or set amount.");
+      }
    }
    finally { this.updating=previous; }
 }
@@ -8348,7 +10045,7 @@ updateOperation()
    this.weightsGroup.visible=this.shoHistSelector.visible=!continuum;
    this.continuumRangeCombo.visible=continuum;
    this.clipLabel.setScaledMinHeight(continuum?36:0);
-   this.continuumInputRow.visible=continuum;
+   this.continuumInputRow.visible=continuum;if(!continuum)ctSync(this);
    var updating=this.updating;this.updating=true;
    this.continuumRangeCombo.currentItem=P.continuumMeasuredRange?1:0;
    this.continuumSTFCombo.currentItem=P.continuumFixedSTF?1:P.continuumOpenShadows?2:0;
@@ -8356,12 +10053,12 @@ updateOperation()
    this.updating=updating;
    this.histControl.showZero=continuum;
    this.titleLabel.text="<b>"+TITLE+" "+VERSION+"</b> — Philippe Bernhard"+(continuum?"":" — SII · Ha · OIII → L");
-   this.subtitle.text=continuum ?
-      tr("Soustraction indépendante sur des couches linéaires alignées. La STF modifie uniquement l’affichage.",
-         "Independent subtraction on registered linear layers. STF changes only the display.") : this.shoSubtitle;
+   this.subtitle.visible=!continuum;
+   this.ctGuide.visible=continuum;
    this.applyButton.text=continuum?tr("Créer cette couche","Create this layer"):tr("Créer la luminance","Create luminance");
    this.applyButton.toolTip=continuum?tr("Exporter la couche affichée en monochrome 32 bits.","Export the displayed layer as a 32-bit monochrome image."):this.shoApplyHelp;
-   this.applyButton.enabled=true;
+   this.prepareButton.enabled=this.updatePreviewButton.enabled=this.applyButton.enabled=true;
+   if(!continuum)this.updateCombinationControls();
    this.updateFootControls();
    this.updateSTFControls();
    this.updateContinuumActions();
@@ -8411,6 +10108,7 @@ refreshSourceLists()
    this.updating = true;
    try
    {
+      if(this.host.section==2||this.host.active)ctEnsureMono();
       for ( var s = 0; s < 3; ++s )
       {
          var view = findView(P.ids[s]);
@@ -8427,15 +10125,14 @@ refreshSourceLists()
       }
       var sho=findView(P.ids[0]);
       this.shoColorList.getMainViews();
-      this.shoColorList.currentView=sho!=null && sho.image.isColor &&
-         P.ids.every(function(id){return id==sho.id;}) ? sho : null;
+      this.shoColorList.currentView=sho!=null&&sho.image.isColor&&P.ids.every(id=>id==sho.id)?sho:ctColorParent(0);
       var rgb=findView(P.rgbIds[0]);
       this.rgbLists[3].getMainViews();
-      this.rgbLists[3].currentView=rgb!=null && rgb.image.isColor &&
-         P.rgbIds.every(function(id){return id==rgb.id;}) ? rgb : null;
+      this.rgbLists[3].currentView=rgb!=null&&rgb.image.isColor&&P.rgbIds.every(id=>id==rgb.id)?rgb:ctColorParent(3);
    }
    finally { this.updating = previous; }
    this.updateSourceMetadata();
+   if(P.operation==0){this.updateCombinationControls();this.updateFootControls();}
    this.updateContinuumActions();
    if ( changed ) this.invalidateSourcePreview();
 }
@@ -8452,7 +10149,8 @@ assignReferenceView(channel,view)
                                     tr("Choisir une image mono ou RVB réelle.","Select a real mono or RGB image."));
       id=view.id;
    }
-   if ( channel==3 ) P.rgbIds=[id,id,id];else P.rgbIds[channel]=id;
+   if(P.operation==1)ctAssignMono(channel==3?3:channel+3,view,channel==3);
+   else if(channel==3)P.rgbIds=[id,id,id];else P.rgbIds[channel]=id;
 }
 
 assignSHOView(view)
@@ -8465,7 +10163,7 @@ assignSHOView(view)
          throw new Error(tr("Choisir une image SHO couleur à trois canaux.","Select a three-channel color SHO image."));
       id=view.id;
    }
-   P.ids=[id,id,id];
+   if(P.operation==1)ctAssignMono(0,view,true);else P.ids=[id,id,id];
 }
 
 setSHOView(view)
@@ -8493,8 +10191,8 @@ setSourceView( index, view )
    var id = view == null || view.isNull ? "" : view.id;
    var problem = sourceAssignmentProblem(id == "" ? null : view,index,P.ids);
    if ( problem ) throw new Error(problem);
-   var changed = P.ids[index] != id;
-   P.ids[index] = id;
+   var changed=P.ids[index]!=id;
+   if(P.operation==1)ctAssignMono(index,view,false);else P.ids[index]=id;
    this.refreshSourceLists();
    if ( changed ) this.invalidateSourcePreview();
    return changed;
@@ -8504,7 +10202,7 @@ clearSourceAssignments()
 {
    if ( this.sourceIOBusy() ) return;
    P.ids = ["","",""];
-   if ( P.operation==1 ) P.rgbIds=["","",""];
+   if ( P.operation==1 ){P.rgbIds=["","",""];P.ct.links=[];this.ctReports=[];}
    this.refreshSourceLists();
    this.invalidateSourcePreview();
 }
@@ -8527,6 +10225,18 @@ assignSourceCandidate(window,lines)
       /^(SII|Ha|OIII)_Continuum\d*$/.test(window.mainView.id))
    {
       lines.push(label+tr(" : carte ou résultat ignoré."," : map or generated result skipped."));return 0;
+   }
+   if(image.isColor&&P.operation==1&&supportedSourceImage(image)){
+      var hint=window.mainView.id+" "+(window.filePath?File.extractName(window.filePath):"");
+      var isSHO=/(^|[^a-z0-9])sho([^a-z0-9]|$)/i.test(hint),isRGB=/(^|[^a-z0-9])(rgb|rvb)([^a-z0-9]|$)/i.test(hint);
+      if(isSHO!=isRGB&&!/(starless|_sxt|_sn2|_stars)/i.test(hint)){
+         var group=isSHO?P.ids:P.rgbIds;
+         if(group.every(id=>!findView(id))){
+            if(isSHO)this.assignSHOView(window.mainView);else this.assignReferenceView(3,window.mainView);
+            lines.push(label+" → "+(isSHO?P.ids:P.rgbIds).join(" / "));return 3;
+         }
+         return 0;
+      }
    }
    if(image.isColor||image.numberOfNominalChannels!=1)
    {
@@ -8599,7 +10309,7 @@ runSourceImport( paths, targetIndex )
                {
                   var problem=sourceAssignmentProblem(view,targetIndex,P.ids);
                   if ( problem ) throw new Error(problem);
-                  P.ids[targetIndex]=view.id;
+                  if(P.operation==1)ctAssignMono(targetIndex,view,false);else P.ids[targetIndex]=view.id;
                }
                else if ( targetIndex==7 ) this.assignSHOView(view);
                else this.assignReferenceView(targetIndex-3,view);
@@ -8675,6 +10385,7 @@ commitEdits()
    {
       for ( var row of this.continuumControls ) { if ( row.amount.enabled ) row.amount.evaluate(); }
       if ( this.continuumPreserve.enabled ) this.continuumPreserve.evaluate();
+      if(this.ctRight.visible)this.ctRight.evaluate();
    }
    else this.commitSHOEdits();
    this.stfTargetControl.evaluate();P.stfTargetMedian=stfTargetValue(this.stfTargetControl.value);
@@ -8686,6 +10397,7 @@ commitSHOEdits()
 {
    for(var s=0;s<3;++s)
    {
+      if(!findView(P.ids[s]))continue;
       this.weightControls[s].evaluate();
       activeWeights()[s]=Math.round(clamp(this.weightControls[s].value,0,P.combination==2?100:300)*10)/1000;
    }
@@ -8698,6 +10410,7 @@ commitSHOEdits()
    P.histFloorTarget=Math.round(clamp(this.floorTargetControl.value,0,0.5)*10000)/10000;
    for(var s=0;s<3;++s)
    {
+      if(!findView(P.ids[s]))continue;
       this.sourceFloorControls[s].evaluate();P.footTargets[s]=Math.round(clamp(this.sourceFloorControls[s].value,0,0.5)*10000)/10000;
    }
    this.updateFormula();
@@ -8714,6 +10427,7 @@ runBusy( callback )
    finally
    {
       this.enabled=true;this.busy=false;
+      if(P.operation==1)this.updateContinuumActions();
       if ( completed && wasScheduled && this.previewDirty && P.previewAuto ) this.schedulePreview();
    }
 }
@@ -8723,7 +10437,7 @@ invalidatePreview()
    if(this.timer)this.timer.stop(); CACHE=null; this.lastMix=null;this.previewPending=false;
    this.previewDirty=true;
    this.continuumCache={};this.continuumPSFCache={};this.continuumPrepared=false;this.lastContinuum=null;
-   if(this.previewBox)this.previewBox.setBitmap(null);
+   if(this.previewBox)this.previewBox.setBitmap(null);if(this.ctSecond)this.ctSecond.setBitmap(null);
    if(this.histControl)this.histControl.setData([new Uint32Array(HIST_BINS)]);
    if(this.histControl)
    {
@@ -8731,7 +10445,7 @@ invalidatePreview()
       this.setHistogramViewport(P.histZoomIndex,P.histStart);
    }
    if(this.clipLabel)this.clipLabel.text=tr("Aucun aperçu à jour.","No current preview.");
-   if(this.statusLabel)this.statusLabel.text=P.previewAuto ?
+   if(this.statusLabel)this.statusLabel.text=P.operation==0&&this.monoMixError?this.monoMixError:P.previewAuto ?
       tr("Sources ou résolution modifiées : préparer / rafraîchir.","Sources or resolution changed: prepare / refresh.") :
       this.manualPreviewMessage();
 }
@@ -8769,6 +10483,12 @@ schedulePreview()
    this.previewDirty=true;
    if(this.busy){this.previewPending=true;return;}
    this.timer.stop();
+   if(P.operation==0 && this.monoMixError)
+   {
+      this.clearPreviewResult();
+      this.statusLabel.text=this.monoMixError;
+      return;
+   }
    if ( !P.previewAuto )
    {
       this.statusLabel.text=this.manualPreviewMessage();
@@ -8788,19 +10508,8 @@ renderPreview()
    {
       if ( !this.continuumPrepared ) return;
       var pair=continuumPair(P.continuumView), preview=continuumPreview(this,pair);
-      var source=preview.source,original=!pair.enabled || this.continuumDisplay.currentItem==1;
-      var display=source.display;
-      if ( !original && !P.continuumFixedSTF && pair.percent>0 )
-      {
-         if ( !preview.display ) preview.display=continuumDisplayData(preview.corrected,preview.correctedMin,preview.correctedMax);
-         display=preview.display;
-      }
-      var stf=monoDisplaySTF(display.values,display,P.continuumOpenShadows),values=original?source.data:preview.corrected;
-      this.previewBox.setBitmap(renderMonoBitmap(preview.ww,preview.wh,values,stf,display.transform));
+      ctDisplay(this,pair,preview);
       this.updateSelectedHistogram();
-      this.statusLabel.text=SOURCE_NAMES[pair.line]+" — "+(original?tr("Original","Original"):tr("Corrigé","Corrected"))+
-         (pair.enabled?format(" · %.1f %%",pair.percent):tr(" · soustraction désactivée"," · subtraction disabled"))+
-         format(tr(" · aperçu %d × %d"," · preview %d × %d"),preview.ww,preview.wh);
       if ( preview.match ) this.statusLabel.text+="\n"+continuumPSFLabel(pair,preview.match);
       this.previewDirty=false;
       this.previewPending=false;
@@ -8835,7 +10544,7 @@ renderPreview()
 clearPreviewResult()
 {
    this.previewDirty=true;
-   this.previewBox.setBitmap(null);this.lastMix=null;this.lastContinuum=null;
+   this.previewBox.setBitmap(null);this.ctSecond.setBitmap(null);this.lastMix=null;this.lastContinuum=null;
    if ( P.operation==1 ) this.updateSelectedHistogram();
    else this.histControl.setData([new Uint32Array(HIST_BINS)]);
    this.clipLabel.text=tr("Aperçu non valide.","Invalid preview.");
@@ -8863,6 +10572,7 @@ setWeights( values )
    {
       for(var s=0;s<3;++s)
       {
+         if(!findView(P.ids[s]))continue;
          target[s]=clamp(values[s],0,P.combination==2?1:3);
          this.weightControls[s].setValue(target[s]*100);
       }
@@ -8873,29 +10583,42 @@ setWeights( values )
 
 updateFormula()
 {
-   var presets=activePresets(), values=activeWeights(), preset = presets.length;
-   for(var p=0;p<presets.length;++p)
-      if(presets[p].every(function(w,s){return Math.abs(w-values[s])<1e-9;})){preset=p;break;}
-   this.presetCombo.currentItem=preset; this.presetButton.enabled=preset<presets.length;
+   if(P.operation!=0)return;
+   var present=monoAvailability(), values=activeWeights(), presets=this.monoPresets;
+   var index=presets.findIndex(row=>row.every((v,s)=>!present[s] || Math.abs(v-values[s])<1e-9));
+   this.presetCombo.currentItem=index<0?presets.length:index;
+   this.presetButton.enabled=index>=0;
+   var previousError=this.monoMixError;
+   this.monoMixError="";
+   function parts(weights,term,join){
+      return weights.map((w,i)=>w>0?term(w,SOURCE_NAMES[i]):"").filter(Boolean).join(join);
+   }
+   function shares(weights){
+      return parts(weights,(w,name)=>name+format(" %.2f %%",100*w)," · ");
+   }
    try
    {
+      var text;
       if(P.combination==MULTISCALE)
       {
-         var bands=fusionWeights(), labels=fusionBandLabels();
-         var shares="SII %.1f %% · Ha %.1f %% · OIII %.1f %%";
-         this.formulaLabel.text=labels[0]+" : "+format(shares,100*bands.fine[0],100*bands.fine[1],100*bands.fine[2])+"\n"+
-            labels[1]+" : "+format(shares,100*bands.broad[0],100*bands.broad[1],100*bands.broad[2]);
-         return;
+         var bands=fusionWeights(present), labels=fusionBandLabels();
+         text=labels[0]+" · "+shares(bands.fine)+"\n"+labels[1]+" · "+shares(bands.broad);
       }
-      var w=weightsForCalculation();
-      if(P.combination==1)this.formulaLabel.text=format("L = max(%.3f SII ; %.3f Ha ; %.3f OIII)",w[0],w[1],w[2]);
-      else if(P.combination==2)this.formulaLabel.text=format("L = 1 − (1 − %.3f SII)(1 − %.3f Ha)(1 − %.3f OIII)",w[0],w[1],w[2]);
-      else if(P.combination==POWER_MEAN)this.formulaLabel.text=format("L = (%.3f × SII^p + %.3f × Ha^p + %.3f × OIII^p)^(1/p)",w[0],w[1],w[2]);
-      else this.formulaLabel.text=P.normalizeWeights ?
-         format(tr("Contributions : SII %.2f %% · Ha %.2f %% · OIII %.2f %%","Contributions: SII %.2f%% · Ha %.2f%% · OIII %.2f%%"),100*w[0],100*w[1],100*w[2]) :
-         format("L = %.3f SII + %.3f Ha + %.3f OIII",w[0],w[1],w[2]);
+      else
+      {
+         var weights=weightsForCalculation(present);
+         var term=(w,name)=>format("%.3f ",w)+name;
+         if(P.combination==1)text="L = max("+parts(weights,term," ; ")+")";
+         else if(P.combination==2)text="L = 1 − "+parts(weights,(w,n)=>"(1 − "+term(w,n)+")","");
+         else if(P.combination==POWER_MEAN)text="L = ("+parts(weights,(w,n)=>term(w,n)+"^p"," + ")+")^(1/p)";
+         else text=P.normalizeWeights?tr("Contributions · ","Shares · ")+shares(weights):"L = "+parts(weights,term," + ");
+      }
+      this.formulaLabel.text=text;
    }
-   catch(e) { this.formulaLabel.text=errText(e); }
+   catch(e){this.formulaLabel.text=this.monoMixError=errText(e);}
+   this.prepareButton.enabled=this.updatePreviewButton.enabled=this.applyButton.enabled=!this.monoMixError;
+   if(previousError && this.statusLabel.text==previousError && !this.monoMixError)
+      this.statusLabel.text=tr("Préparer ou actualiser l’aperçu.","Prepare or update the preview.");
 }
 
 updateCombinationControls()
@@ -8904,12 +10627,18 @@ updateCombinationControls()
    try
    {
       var screen=P.combination==2, limit=screen?100:300, values=activeWeights();
+      var present=monoAvailability(), count=present.filter(Boolean).length;
+      this.weightsGroup.title=tr("Mixage ","Mix ")+count+" → 1";
+      if(P.operation==0 && P.histView>0 && P.histView<=3 && !present[[1,2,0][P.histView-1]])
+         this.histViewCombo.currentItem=P.histView=0;
       this.combinationCombo.currentItem=P.combination;
       for(var s=0;s<3;++s)
       {
          var control=this.weightControls[s];
-         control.setRange(0,limit);control.slider.setRange(0,limit*10);control.setValue(values[s]*100);
-         control.toolTip=screen ? tr("Opacité de 0 à 100 %. Zéro exclut la source. Les pixels de la source doivent être dans [0,1].","Opacity from 0 to 100%. Zero excludes the source. Source pixels must be in [0,1].") :
+         control.setRange(0,limit);control.slider.setRange(0,limit*10);control.setValue(present[s]?values[s]*100:0);
+         control.enabled=present[s];
+         control.label.text=SOURCE_NAMES[s]+(present[s]?" (%) :":tr(" (abs.)"," (n/a)"));
+         control.toolTip=!present[s]?tr("Couche absente. Son poids sera rétabli dès sa réattribution.","No layer assigned. Its weight will be restored on reassignment."):screen ? tr("Opacité de 0 à 100 %. Zéro exclut la source. Les pixels de la source doivent être dans [0,1].","Opacity from 0 to 100%. Zero excludes the source. Source pixels must be in [0,1].") :
             (P.combination==1 ? tr("Gain de 0 à 300 %, appliqué avant de prendre le maximum. Zéro exclut la source.","Gain from 0 to 300%, applied before taking the maximum. Zero excludes the source.") :
             tr("Poids de 0 à 300 %. Zéro exclut la source.","Weight from 0 to 300%. Zero excludes the source."));
       }
@@ -8929,10 +10658,21 @@ updateCombinationControls()
          tr("Les poids de chaque bande sont normalisés.", "Weights are normalized within each band.")
       ][P.combination];
       this.presetCombo.clear();
+      this.monoPresets=[];
       var labels=screen ? ["100 / 100 / 100", "50 / 100 / 50", "33.3 / 100 / 33.3", "0 / 100 / 100"] :
          [tr("Égal : 1 / 1 / 1","Equal: 1 / 1 / 1"),"Ha ×2 : 1 / 2 / 1","Ha ×3 : 1 / 3 / 1","HO : 0 / 1 / 1"];
-      labels=labels.concat([tr("SII seule","SII only"),tr("Ha seule","Ha only"),tr("OIII seule","OIII only"),tr("Personnalisé","Custom")]);
-      for(var label of labels)this.presetCombo.addItem(label);
+      labels=labels.concat([tr("SII seule","SII only"),tr("Ha seule","Ha only"),tr("OIII seule","OIII only")]);
+      activePresets().forEach((preset,i)=>{
+         if(i==0 && count<2 || (i==1 || i==2) && (count<2 || !present[1]) ||
+            i==3 && count!=3 || i>=4 && !present[i-4])return;
+         var text=labels[i];
+         if(count==2 && i<3)
+            text=preset.map((v,j)=>present[j]?SOURCE_NAMES[j]+" "+(screen?format("%.1f %%",v*100):"×"+v):"").filter(Boolean).join(" + ");
+         this.monoPresets.push(preset);
+         this.presetCombo.addItem(text);
+      });
+      this.presetCombo.addItem(count?tr("Personnalisé","Custom"):tr("Aucune source","No sources"));
+      this.presetCombo.enabled=count>0;
    }
    finally {this.updating=wasUpdating;}
    this.updateFormula();
@@ -9004,8 +10744,9 @@ updateFootControls()
    this.advancedCheck.text=tr("Réglages avancés","Advanced settings")+
       (P.separateFootTargets?tr(" (pieds séparés)"," (separate feet)"):"");
    this.advancedGroup.visible=P.operation==0 && P.showAdvanced;
-   this.copyFootButton.enabled=P.separateFootTargets;
-   for(var s=0;s<3;++s)this.sourceFloorControls[s].enabled=P.separateFootTargets;
+   var present=monoAvailability();
+   this.copyFootButton.enabled=P.separateFootTargets && present.some(Boolean);
+   for(var s=0;s<3;++s)this.sourceFloorControls[s].enabled=P.separateFootTargets && present[s];
 }
 
 updateSTFControls()
@@ -9055,7 +10796,7 @@ function captureMono(dialog) {
    return {width:dialog.width,height:dialog.height,preset:dialog.presetCombo.currentItem,
             sourceReportLines:dialog.sourceReportLines.slice(),sourceReportSummary:dialog.sourceReportSummary,
             continuumCache:dialog.continuumCache,continuumPSFCache:dialog.continuumPSFCache,continuumPrepared:dialog.continuumPrepared,
-            continuumMeasurementIds:dialog.continuumMeasurementIds,
+            ctReports:dialog.ctReports,continuumMeasurementIds:dialog.continuumMeasurementIds,
             lastContinuum:dialog.lastContinuum,continuumDisplay:dialog.continuumDisplay.currentItem,
             lastMix:dialog.lastMix,bitmap:dialog.previewBox.bitmap,previewDirty:dialog.previewDirty,
             fit:dialog.previewBox.fit,zoom:dialog.previewBox.zoom,x:dialog.previewBox.horizontalScrollPosition,y:dialog.previewBox.verticalScrollPosition};
@@ -9065,9 +10806,12 @@ function restoreMono(dialog,state) {
          {
             dialog.sourceReportLines=state.sourceReportLines||[];dialog.sourceReportSummary=state.sourceReportSummary||"";
             dialog.sourceDetailsButton.enabled=dialog.sourceReportLines.length>0;
-            dialog.continuumMeasurementIds=state.continuumMeasurementIds;
+            dialog.ctReports=state.ctReports||[];dialog.continuumMeasurementIds=state.continuumMeasurementIds;
 
-            dialog.presetCombo.currentItem=state.preset;
+            if(state.preset>=0 && state.preset<=dialog.monoPresets.length){
+               dialog.presetCombo.currentItem=state.preset;
+               dialog.presetButton.enabled=!!dialog.monoPresets[state.preset];
+            }
             if ( P.operation==1 )
             {
                dialog.continuumCache=state.continuumCache;
@@ -9088,6 +10832,7 @@ function restoreMono(dialog,state) {
                if(state.fit)dialog.previewBox.zoomFit(); else dialog.previewBox.updateRange();
                dialog.previewBox.horizontalScrollPosition=state.x; dialog.previewBox.verticalScrollPosition=state.y;
             }
+            if(P.operation==1){dialog.updateContinuumActions();if(dialog.continuumPrepared&&!dialog.previewDirty)dialog.renderPreview();}
             if ( dialog.previewDirty && P.previewAuto && dialog.previewPrepared() ) dialog.schedulePreview();
          }
 
@@ -9177,6 +10922,7 @@ selectSection(index) {
       if(side==1 && suiteMono.state().operation!=index-1) {
          suiteMono.state().operation=index-1;
          this.mono.invalidatePreview();
+         if(index==2)this.mono.refreshSourceLists();
          this.mono.updateOperation();
       }
       if(next!==this.active) {
@@ -9191,10 +10937,10 @@ selectSection(index) {
    } finally { this.switching=false; }
 }
 releasePanels() {
-   this.osc.redraw.stop();this.osc.redraw.onTimeout=null;this.osc.sectionTabs.onPageSelected=null;this.osc.items=[];this.osc.boxes.forEach(b=>b.setBitmap(null));
+   this.osc.oxygenCache={};this.osc.redraw.stop();this.osc.redraw.onTimeout=null;this.osc.sectionTabs.onPageSelected=null;this.osc.items=[];this.osc.boxes.forEach(b=>b.setBitmap(null));
    for(var pane of [this.rgb,this.mono]){
       pane.timer.stop();pane.timer.onTimeout=null;
-      pane.previewBox.setBitmap(null);pane.lastMix=null;
+      pane.previewBox.setBitmap(null);if(pane.ctSecond)pane.ctSecond.setBitmap(null);pane.lastMix=null;
       pane.sectionTabs.onPageSelected=null;
    }
    this.mono.continuumCache={};this.mono.continuumPSFCache={};this.mono.lastContinuum=null;

@@ -4,14 +4,14 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.5.2-signed.zip" sha1="3c44f83d060d50323f8cf87ee8d2184a955c8358" type="script" releaseDate="20261213">
-         <title>SHORGB-AIP 1.5.2</title>
+      <package fileName="packages/SHORGB-AIP-1.7-signed.zip" sha1="cdf0880d91527f580ab3676be6c4efa658dc3fc0" type="script" releaseDate="20261215">
+         <title>SHORGB-AIP 1.7</title>
          <description>
             <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction and dual-band OSC extraction. English and French interface.</p>
-            <p>Version 1.5.2 selects Gaia DR4/SP or DR3/SP automatically and can generate starless images using an installed StarXTerminator or StarNet2 process. OSC outputs open in PixInsight for manual assignment. Continuum subtraction recognises individual RGB reference layers.</p>
+            <p>Version 1.7 adapts presets to the available images and adds Auto HOO with adjustable synthetic green, photometric continuum subtraction and OIII mixing for dual-band OSC images. The help button opens the included PIDoc guide in English or French.</p>
             <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-13T17:05:34.753Z" encoding="Base64">pZIkVjhhOSiM/fhevD2b6TIZHDGzcmX13X44GWwP2zb40fMy8MtECyopZkXZ0nzTpLZSxNIRhitweELYeWFCCQ==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-15T21:26:41.273Z" encoding="Base64">34NZjE3FwlnPC5SR2Xeodd9kGQVCoLs8loASpG960m1lbDjZAVU4eQ2LMBzk6WUgzZmG4WC1mmUQUgbDTQmRDQ==</Signature>
