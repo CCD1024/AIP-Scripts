@@ -3,23 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AIP-Scripts — PixInsight scripts by Philippe Bernhard</title>
+  <title>SHORGB-AIP 2.0 · PixInsight scripts by Philippe Bernhard</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;color:#172e40;background:#f4f8fa;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:860px;margin:auto;padding:36px 22px 64px}
+    header{border-radius:16px;background:#10293b;color:white;padding:28px 32px}header span,small{color:#8ce4d8}small{font-weight:650;letter-spacing:1.5px}
+    h1{font-size:clamp(29px,6vw,48px);letter-spacing:-.05em;line-height:1.14;margin:12px 0}h2{margin:1.4em 0 .4em;font-size:23px}
+    p{margin:.55em 0}a{color:#075e7e;text-underline-offset:.18em}.guides{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+    .guides a{flex:1 1 235px;background:#fff;padding:14px 18px;font-weight:650;border:1px solid #c6dbe0;border-radius:10px;text-decoration:none}.guides a:hover{background:#e2f6ef}
+    code{overflow-wrap:anywhere}footer{border-top:1px solid #c6dbe0;padding-top:16px;margin-top:30px;font-size:15px}
+  </style>
 </head>
 <body>
   <main>
-    <h1>AIP-Scripts</h1>
-    <h2>SHORGB-AIP 1.7</h2>
-    <p>Four tabs cover RGB mixing, monochrome luminance, continuum subtraction and extraction from dual-band OSC images. Open <strong>Script &gt; CCD1024 &gt; SHORGB-AIP</strong>. Former SHOLuminance-AIP users will find luminance and continuum tools in the combined script.</p>
-    <p>Version 1.7 adds Auto HOO with adjustable synthetic green, presets that adapt to available images, per-line photometric estimates for continuum subtraction and an OIII mixer for one or two dual-band filters.</p>
-    <h2>User guides</h2>
-    <p><a href="guides/SHORGB-AIP-1.7-EN.html" hreflang="en">English user guide</a> · <a href="guides/SHORGB-AIP-1.7-FR.html" hreflang="fr" lang="fr">Notice en français</a></p>
-    <p>The automatic update installs both PIDoc guides. Select your language in any tab and click <strong>?</strong> to open the guide.</p>
-    <h2>Install in PixInsight</h2>
-    <p>Open <strong>Resources &gt; Updates &gt; Manage Repositories</strong> and add this address if needed.</p>
-    <pre>https://ccd1024.github.io/AIP-Scripts/</pre>
-    <p>Check for updates and restart if prompted. For manual installation, extract the manual ZIP and register its folder with <strong>Script &gt; Feature Scripts &gt; Add</strong>. For integrated help, copy the two guide folders from the archive’s <code>doc/scripts</code> folder into PixInsight’s <code>doc/scripts</code> folder.</p>
-    <p><a href="packages/SHORGB-AIP-1.7-signed.zip">Signed update package</a> · <a href="manual/SHORGB-AIP-1.7-manual-signed.zip">Signed manual ZIP</a> · <a href="updates.xri">Update catalogue</a></p>
-    <p>SHORGB-AIP 1.7 is distributed under GNU GPLv3 and signed by Philippe Bernhard (CCD1024). <a href="https://github.com/CCD1024/AIP-Scripts">Source code, credits and notices on GitHub</a>.</p>
+    <header><small>PIXINSIGHT &nbsp; / &nbsp; CCD1024</small>
+    <h1>SHORGB-AIP <span>2.0</span></h1>
+    <p>Five tools for narrowband, RGB and dual-band OSC images by Philippe Bernhard.</p></header>
+    <h2>Illustrated user guides</h2>
+    <div class="guides"><a href="guides/SHORGB-AIP-2.0-EN.html" hreflang="en">English user guide →</a><a href="guides/SHORGB-AIP-2.0-FR.html" hreflang="fr" lang="fr">Notice en français →</a></div>
+    <p>Both guides are included with the script. Select your language and click <strong>?</strong> in any tab for offline help.</p>
+    <h2>What's new in 2.0</h2>
+    <p>The new <strong>RGB + NB</strong> tab blends emission lines into a linear or stretched colour image. Choose <strong>Natural mix</strong> and click <strong>Estimate all</strong> to set line strengths, sky levels and colour balances in one step.</p>
+    <p>Measure continuum subtraction across the full field, inspect a 1:1 region, compare results with Blink and save a project to resume later. SHORGB, Mono mixing and Dual-band OSC remain available in the same window.</p>
+    <h2>Install or update in PixInsight</h2>
+    <p>Under <strong>Resources &gt; Updates &gt; Manage Repositories</strong>, add the address below if it is missing.</p>
+    <p><code>https://ccd1024.github.io/AIP-Scripts/</code></p>
+    <p>Check for updates and restart if prompted. Open <strong>Script &gt; CCD1024 &gt; SHORGB-AIP</strong>. The catalogue covers PixInsight 1.9.4 through 1.9.6.</p>
+    <h2>Manual installation</h2>
+    <p>Extract the <a href="manual/SHORGB-AIP-2.0-manual-signed.zip">signed manual ZIP</a>. Keep the script, signature, icon and <code>doc</code> folder together. Register the folder under <strong>Script &gt; Feature Scripts &gt; Add</strong>.</p>
+    <p><a href="packages/SHORGB-AIP-2.0-signed.zip">Signed update package</a> · <a href="updates.xri">Update catalogue</a></p>
+    <footer>Signed by Philippe Bernhard (CCD1024) · GNU GPLv3 · <a href="https://github.com/CCD1024/AIP-Scripts">Source and credits</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/CHANGELOG.md">Change history</a></footer>
   </main>
 </body>
 </html>

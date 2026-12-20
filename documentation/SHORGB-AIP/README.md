@@ -1,14 +1,28 @@
-# SHORGB-AIP 1.7 user guide
+# SHORGB-AIP 2.0 user guide
 
-[English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-1.7-EN.html) · [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-1.7-FR.html)
+[English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-EN.html) · [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-FR.html)
 
-Both illustrated guides cover all four tabs. The automatic update installs both guides in PixInsight. Select a language and click **?** to open the corresponding guide. For a manual installation, copy the included `doc/scripts/SHORGB_AIP` and `doc/scripts/SHORGB_AIP_FR` folders into PixInsight’s `doc/scripts` directory.
+Each illustrated guide covers all five tabs in 15 chapters. Search for a control by name or click a screenshot to enlarge it. Inside PixInsight, **?** opens the guide in the selected language.
 
-The quick reference below covers the SHORGB colour mixer.
+## Install
 
-## Install and assign sources
+1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is already listed, keep the same address.
+2. Add `https://ccd1024.github.io/AIP-Scripts/` if needed. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
+3. Choose **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.0** and select English or Français.
 
-Add `https://ccd1024.github.io/AIP-Scripts/` under **Resources > Updates > Manage Repositories**, check for updates and restart if prompted. Open **Script > CCD1024 > SHORGB-AIP**. For manual installation, extract the signed 1.7 manual ZIP into a personal folder and add it under **Script > Feature Scripts > Add**. Keep the script, signature, icon and notices together. Philippe Bernhard signs the script as **CCD1024**.
+The signed catalogue targets PixInsight 1.9.4 through 1.9.6 with V8. Tests used PixInsight 1.9.6 on macOS with simulated images.
+
+For manual installation, extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.0-manual-signed.zip) and add the folder under **Script > Feature Scripts > Add**. Keep the signature, icon, documentation and images with the script.
+
+## Quick start with RGB + NB
+
+1. Load a registered RGB image and choose **Linear** or **Stretched** according to the actual pixel data. A display STF leaves a linear image linear.
+2. Add the available lines. For a linear base, use linear inputs. To use the work from **Continuum subtraction**, click **Use checked lines**.
+3. Select **Natural mix** and click **Estimate all**. For a local estimate, prepare the preview, draw a rectangle and select **1:1 region** first.
+4. Adjust red, OIII and global strength. Use **Freeze STF** on linear data, compare with Blink and check the histogram before and after injection.
+5. Click **Create blended RGB**. The script creates the full image even when a diagnostic map or a region is visible.
+
+## Quick reference for the SHORGB matrix
 
 Use aligned images of the same dimensions and processing stage. Open several files together or assign views already open in PixInsight. Assignment checks filter metadata first, then the filename and view identifier. Existing assignments are preserved. You can select, replace or remove a source individually. The six slots accept SII, Ha, OIII, R, G and B. A color image can supply its RGB channels. After editing a source image, click **Prepare / Refresh**.
 
@@ -58,4 +72,4 @@ Drag the blue triangle onto the PixInsight workspace to create a process icon. S
 
 ## Credits and license
 
-SHORGB-AIP 1.7 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
+SHORGB-AIP 2.0 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)

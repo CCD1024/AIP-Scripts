@@ -1,49 +1,52 @@
 # AIP-Scripts
 
-**SHORGB-AIP 1.7** is Philippe Bernhard’s English/French PixInsight script for working with narrowband, RGB and dual-band OSC images. Open **Script > CCD1024 > SHORGB-AIP** and choose the tab for your data.
+**SHORGB-AIP 2.0** is Philippe Bernhard’s bilingual PixInsight script for narrowband, RGB and dual-band OSC images. Its five tabs take you from extracting emission lines to blending them into a colour image.
 
-## User guides and downloads
+## Guides and downloads
 
-[English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-1.7-EN.html) · [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-1.7-FR.html)
+[English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-EN.html) · [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-FR.html)
 
-- [Signed manual installation ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-1.7-manual-signed.zip)
-- [Signed PixInsight update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-1.7-signed.zip)
-
-## What changed in 1.7
-
-- **SHORGB** adapts presets to the assigned images. With Ha and OIII, use **Auto HOO** and adjust how much each line contributes to synthetic green.
-- **Mono mixing** uses the available layers and disables controls for missing sources.
-- **Continuum subtraction** estimates coefficients on stars and shows the photometric results for each line. Process the originals or use paired starless layers. You can generate the starless layers in the script.
-- **Dual-band OSC** lets you balance the OIII signal from two filters and mix sensor response (QE), Gaia and a green, blue or averaged channel. You can estimate the weights and then adjust them by hand.
-- **Help** opens the included English or French PIDoc guide from any tab. Select the language and click **?**.
+- [Signed ZIP for manual installation](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.0-manual-signed.zip)
+- [Signed PixInsight update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-2.0-signed.zip)
+- [Update catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Release history](CHANGELOG.md)
 
 ## Choose a tab
 
-| Tab | Inputs and output |
+| Tab | Use it to |
 | --- | --- |
-| SHORGB | Mix up to six SII, Ha, OIII and RGB sources into a colour image. Use the 18-coefficient matrix, Auto SHO, Auto HOO or the nonlinear FORAXX palettes. Linear previews have adjustable STF linking. |
-| Mono mixing | Combine narrowband layers into luminance using Mean / Sum, Lighten, Screen, Power mean or Multiscale fusion. |
-| Continuum subtraction | Correct each narrowband line with its own broadband reference and amount. Estimate the amount on stellar masters and inspect the original and corrected images before creating the layers. |
-| Dual-band OSC | Extract Ha, SII and OIII from linear colour data with one or two dual-band filters. Compare sensor-response and Gaia estimates, adjust the final OIII mix and select the resulting views manually in either mixer. |
+| SHORGB | Build a colour image from up to six mono channels. Start with Auto SHO or Auto HOO, edit the matrix, or apply a FORAXX palette to stretched inputs. |
+| Mono mixing | Combine the available SII, Hα and OIII layers into a luminance image, with separate control over large structures and fine details. |
+| Continuum subtraction | Estimate the scale factor on stars and subtract a broadband reference from each line. Work on originals or paired starless copies. |
+| Dual-band OSC | Extract Hα, SII and OIII from one or two dual-band exposures. Compare sensor response and Gaia photometry, then adjust the OIII mix. |
+| RGB + NB | Enhance an existing RGB image with one or more emission lines. Click **Use checked lines** to bring in corrections directly from Continuum subtraction. |
 
-**Upgrading from SHOLuminance-AIP.** Monochrome mixing and continuum subtraction are now built into SHORGB-AIP. The update catalogue offers SHORGB-AIP 1.7 as a single package. Previously installed standalone copies may still appear in the Script menu.
+## What's new in 2.0
 
-## Install
+- **RGB + NB** adds emission lines to a linear or stretched RGB image. Use **Natural mix** for Hα and SII in red and OIII in green and blue, or **Custom mix** for independent control of nine channel weights.
+- **Estimate all** in Natural mix sets the active sky curves and line strengths, balances Hα and SII, and estimates the green/blue split of OIII. Fine-tune the results or undo the estimate in one step.
+- **Continuum subtraction** can measure stars across the full image. Variable *k* compares a constant, a plane and a quadratic surface for each line. Review the four photometry plots before creating the corrected layers.
+- **Preview** a rectangle at native resolution in any tab. Use Blink to compare results. In RGB + NB, freeze the display STF, overlay the input and output histograms and inspect the contribution of each line.
+- **Projects** save the settings and image references for all five tabs. Save your actual images separately.
+- **Illustrated guides** in English and French are included in both downloads. Click **?** beside the language selector to read the guide offline.
 
-1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is new to your installation, add the address below.
-2. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
-3. Open **Script > CCD1024 > SHORGB-AIP**.
+## Install with PixInsight Updates
 
-~~~
-https://ccd1024.github.io/AIP-Scripts/
-~~~
+1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is already listed, keep the same address.
+2. Add `https://ccd1024.github.io/AIP-Scripts/` if needed. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
+3. Choose **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.0** and select English or Français.
 
-The update installs the script and both illustrated PIDoc guides. The catalogue covers PixInsight 1.9.4 through 1.9.6 with V8.
+The signed catalogue targets PixInsight 1.9.4 through 1.9.6 with V8. Tests used PixInsight 1.9.6 on macOS with simulated images.
 
-For manual installation, extract the signed manual ZIP into a personal folder. Keep the script, signature, icon and notices together, then register the folder under **Script > Feature Scripts > Add**. To enable **?**, copy both `SHORGB_AIP` and `SHORGB_AIP_FR` from the included `doc/scripts` directory to PixInsight’s `doc/scripts` directory, including their images.
+## Install manually
+
+Extract the [manual installation ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.0-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg` and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. The script opens the bundled guides directly. If you already use the repository edition, avoid registering a second copy.
+
+The former SHOLuminance-AIP functions are available under **Mono mixing** and **Continuum subtraction**. The catalogue distributes one combined script.
 
 ## Author, credits and license
 
-Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 1.7 as a whole is distributed under GNU GPL version 3 (GPL-3.0-only).
+Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 2.0 is distributed under GNU GPL version 3 (GPL-3.0-only).
 
-The sensor-response method adapts profiles and OIII weighting from **Raúl Hussein’s DBXtract 1.7**. The Gaia method follows the stellar calibration workflow in **Lighthouse Suite’s NBExtractPI 1.3.0**, which credits **Franklin Marek / Seti Astro** for the design of NBExtract. The preview adapts components of **Jacques Pouyaud’s Badassium238 1.2.3** under the MIT license. [GPLv3](COPYING) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Change history](CHANGELOG.md)
+The sensor-response method adapts profiles and OIII weighting from **Raúl Hussein’s DBXtract 1.7**. The Gaia method follows the stellar calibration workflow in **Lighthouse Suite’s NBExtractPI 1.3.0**, which credits **Franklin Marek / Seti Astro** for the design of NBExtract. The preview adapts components of **Jacques Pouyaud’s Badassium238 1.2.3** under the MIT license. The natural Hα workflow draws on Jürgen Terpe’s **CombineHaToRGB**. The FORAXX palettes are credited to The Coldest Nights.
+
+[GPLv3](COPYING) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Change history](CHANGELOG.md)

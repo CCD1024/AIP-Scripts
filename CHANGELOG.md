@@ -1,5 +1,16 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 2.0 — December 20, 2026
+
+- **RGB + NB** adds emission lines to a linear or stretched RGB image. Use **Natural mix** for Hα and SII in red and OIII in green and blue, or **Custom mix** for independent control of nine channel weights.
+- **Estimate all** in Natural mix sets the active sky curves and line strengths, balances Hα and SII, and estimates the green/blue split of OIII. Fine-tune the results or undo the estimate in one step.
+- **Continuum subtraction** can measure stars across the full image. Variable *k* compares a constant, a plane and a quadratic surface for each line. Review the four photometry plots before creating the corrected layers.
+- **Preview** a rectangle at native resolution in any tab. Use Blink to compare results. In RGB + NB, freeze the display STF, overlay the input and output histograms and inspect the contribution of each line.
+- **Projects** save the settings and image references for all five tabs. Save your actual images separately.
+- **Illustrated guides** in English and French are included in both downloads. Click **?** beside the language selector to read the guide offline.
+
+[English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-EN.html) · [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-FR.html)
+
 ## SHORGB-AIP 1.7 — December 15, 2026
 
 - **SHORGB** adapts presets to the assigned images. With Ha and OIII, use **Auto HOO** and adjust how much each line contributes to synthetic green.

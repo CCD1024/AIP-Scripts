@@ -1,4 +1,4 @@
-SHORGB-AIP 1.7 — third-party notices
+SHORGB-AIP 2.0 — third-party notices
 
 DBXtract 1.7 — Raúl Hussein
 
@@ -60,3 +60,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+RGB + NB — natural Hα
+The approach to the Hα background curve, red Screen blend and simulated
+Hβ in blue was inspired by Jürgen Terpe's CombineHaToRGB (Toolbox).
+The SHORGB-AIP implementation is independent. No Toolbox installation is required.

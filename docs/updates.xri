@@ -4,14 +4,15 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-1.7-signed.zip" sha1="cdf0880d91527f580ab3676be6c4efa658dc3fc0" type="script" releaseDate="20261215">
-         <title>SHORGB-AIP 1.7</title>
+      <package fileName="packages/SHORGB-AIP-2.0-signed.zip" sha1="ef6d521d036b68908a26863578c7e9d6f826e13b" type="script" releaseDate="20261220">
+         <title>SHORGB-AIP 2.0</title>
          <description>
-            <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction and dual-band OSC extraction. English and French interface.</p>
-            <p>Version 1.7 adapts presets to the available images and adds Auto HOO with adjustable synthetic green, photometric continuum subtraction and OIII mixing for dual-band OSC images. The help button opens the included PIDoc guide in English or French.</p>
+            <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction, dual-band OSC extraction and narrowband injection into RGB images.</p>
+            <p>Version 2.0 adds the RGB + NB tab with natural and custom blending. Estimate all sets line strengths, sky levels and colour balances in one step.</p>
+            <p>Explore full-field photometry and variable continuum subtraction, inspect a 1:1 region, compare results with Blink and save your project. The update includes illustrated English and French guides.</p>
             <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-15T21:26:41.273Z" encoding="Base64">34NZjE3FwlnPC5SR2Xeodd9kGQVCoLs8loASpG960m1lbDjZAVU4eQ2LMBzk6WUgzZmG4WC1mmUQUgbDTQmRDQ==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-20T10:55:36.892Z" encoding="Base64">PSNl3g0jSuzQpfgVK1RMRJA11g8y0+/QaQeKY5hfbFn1TNcPrTXwOJnCKf5tG3alKzVcxiNQfvwzNdkTdLTYCA==</Signature>

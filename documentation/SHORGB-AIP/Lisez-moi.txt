@@ -1,2 +1,9 @@
-The English user guide and both illustrated PDFs are available at
-https://github.com/CCD1024/AIP-Scripts/blob/main/documentation/SHORGB-AIP/README.md
+SHORGB-AIP 2.0
+
+English user guide
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-EN.html
+
+Notice en français
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-FR.html
+
+For offline help, select your language and click ? in any tab.
