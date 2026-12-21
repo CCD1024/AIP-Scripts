@@ -4,13 +4,16 @@
 #feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction, OSC dual-band extraction, RGB continuum separation, line replacement and RGB + NB injection. English/French.
 
 /*
- * SHORGB-AIP 2.3 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 2.3.1 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
+ * Modified for 2.3.1: local starless residual detection, variable radius, per-line correction and native mask.
+ * Modified for 2.3.1-test2: allow optional monochrome starless copies independently of the active continuum lines.
+ * Modified for 2.3.1-test1: preserve source IDs when matching stellar widths for continuum subtraction.
  * Modified for 2.3: optional Gaia-assisted continuum photometry and validation.
  * Six workspaces with bilingual standalone HTML and PixInsight PIDoc manuals.
  * Modified for 2.2-test20: select the Gaia spectral catalogue for OSC calibration and report the release used.
@@ -79,12 +82,13 @@
 #endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="2.3";
-var suiteRoot="SHORGB-AIP/suite-2.3/";
+var suiteVersion="2.3.1";
+var suiteGuideVersion=suiteVersion;
+var suiteRoot="SHORGB-AIP/suite-2.3.1/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-2.3.1-test3/"+key,"SHORGB-AIP/suite-2.3.1-test2/"+key,"SHORGB-AIP/suite-2.3.1-test1/"+key,"SHORGB-AIP/suite-2.3/"+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
@@ -94,7 +98,7 @@ function suiteRead(key,...previousKeys) {
 var suiteScriptDir = File.extractDrive( #__FILE__ ) + File.extractDirectory( #__FILE__ );
 function suiteGuidePath(english)
 {
-   var html=suiteScriptDir+"/SHORGB-AIP-"+suiteVersion+(english?"-EN.html":"-FR.html");
+   var html=suiteScriptDir+"/SHORGB-AIP-"+suiteGuideVersion+(english?"-EN.html":"-FR.html");
    if(File.exists(html))return html;
 
    // A compiled manual relies on shared PIDoc resources. A portable copy
@@ -105,7 +109,7 @@ function suiteGuidePath(english)
       var file=root+"/scripts/"+id+"/"+id+".html";
       if(!File.exists(file)||!File.exists(root+"/pidoc/scripts/pidoc-utility.js"))continue;
       try{
-         if(File.readTextFile(file).includes("<strong>SHORGB-AIP "+suiteVersion+"</strong>"))
+         if(File.readTextFile(file).includes("<strong>SHORGB-AIP "+suiteGuideVersion+"</strong>"))
             return file;
       }catch(e){}
    }
@@ -421,8 +425,8 @@ function suiteExplain(host,tr){
       "Measure k from stars for checked lines. Review the report before adjusting the amount. Estimate and prepare preview also runs the preparation step.");
    tip(m.ctReportButton,"Comparer la régression, la distribution de k, la carte des étoiles et le modèle spatial. Neuf groupes sur la carte correspondent à la recherche rapide. Cocher Toute l’image et réestimer pour couvrir le champ.",
       "Compare regression, k distribution, the star map and spatial model. Nine clusters on the map reflect quick sampling. Enable Whole image and re-estimate for full-field coverage.");
-   tip(m.ctGenButton,"Créer les versions sans étoiles sur des copies monochromes avec StarXTerminator, StarNet2 ou MLStarExtraction. Pour OIII et le vert, traiter la raie OIII et la référence verte. Garder les originaux pour k.",
-      "Create starless versions on monochrome copies with StarXTerminator, StarNet2 or MLStarExtraction. For OIII and green, process the OIII line and green reference. Keep the originals for k.");
+   tip(m.ctGenButton,"Choisir les copies monochromes à créer avec StarXTerminator, StarNet2 ou MLStarExtraction. « Toutes les manquantes » inclut aussi V et B sans OIII. Les originaux restent disponibles pour mesurer k.",
+      "Choose monochrome copies to create with StarXTerminator, StarNet2 or MLStarExtraction. All missing includes G and B even without OIII. Originals remain available to measure k.");
    tip(m.ctUseButton,"Associer chaque original à sa version sans étoiles de même cadrage, dimensions et échelle photométrique. Vérifier que les deux sélections sont distinctes.",
       "Pair each original with its starless version at the same registration, size and photometric scale. Verify that the two selections are distinct.");
    tip(m.ctDual,"Afficher deux étapes côte à côte. Commencer par Source / Corrigé pour juger la soustraction puis examiner le signal retiré. Le choix des vues est indépendant de la création.",
@@ -1663,7 +1667,7 @@ function suiteProjectApply(project){
 }
 function suiteProjectInterface(host,p){
    lab.restore(host,p.lab);
-   if(Number.isInteger(p.display)&&p.display>=0&&p.display<9)host.mono.continuumDisplay.currentItem=p.display;
+   if(Number.isInteger(p.display)&&p.display>=0&&p.display<10)host.mono.continuumDisplay.currentItem=p.display;
    [host.rgb,host.mono,host.osc,host.nb,host.bb].forEach((d,i)=>{
       let b=Array.isArray(p.blink)&&p.blink[i];
       if(b&&[0,1,2].includes(b.speed)){d.blink.speed.currentItem=b.speed;d.blink.speed.onItemSelected(b.speed);}
@@ -5961,9 +5965,9 @@ var DEFAULTS = {
    operation: 0, rgbIds: ["","",""], continuumView: 1,
    continuumFixedSTF: false, continuumOpenShadows: false, continuumMeasuredRange: false, continuumStarless: false, ct:ctDefaults(),
    continuum: [
-      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null},
-      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null},
-      {reference:3,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null}
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,residualEnabled:false,residualStrength:100,c:0,w:null},
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,residualEnabled:false,residualStrength:100,c:0,w:null},
+      {reference:3,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,residualEnabled:false,residualStrength:100,c:0,w:null}
    ],
    combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], powerWeights: [1,1,1],
    powerExponent: 2, detailWeights: [1,1,1], broadWeights: [1,1,1],
@@ -6037,6 +6041,8 @@ function loadSettings(project)
          P.continuum[c].haloEnabled=saved.haloEnabled===true;
          P.continuum[c].haloStrength=Number.isFinite(saved.haloStrength)?Math.round(clamp(saved.haloStrength,0,100)):50;
          P.continuum[c].haloRadius=ctRadius(saved.haloRadius);
+         P.continuum[c].residualEnabled=saved.residualEnabled===true;
+         P.continuum[c].residualStrength=Number.isFinite(saved.residualStrength)?Math.round(clamp(saved.residualStrength,0,100)):100;
          P.continuum[c].c=clamp(safeNumber(saved.c,0),0,1);
          var lineState=P.continuum[c];
          if(ctRedOnly(c)){lineState.needRed=saved.needRed===true;ctRedReset(lineState);}
@@ -7310,7 +7316,7 @@ function ctSurvey(planes,notify){
       while(open.length&&measures.length<P.ct.limit){
          for(let bucket of open){
             while(bucket.pos<bucket.stars.length){
-               if(++seen%128==0){lab.phase(planes[0].view.id+tr(" · Photométrie"," · Photometry"));lab.events();if(console.abortRequested)throw Error(tr("Mesure interrompue.","Measurement interrupted."));}
+               if(++seen%128==0){lab.phase(planes[0].id+tr(" · Photométrie"," · Photometry"));lab.events();if(console.abortRequested)throw Error(tr("Mesure interrompue.","Measurement interrupted."));}
                let s=bucket.stars[bucket.pos++],r=Math.max(widths?9:6,minimum||0,s.radius),m=r+8;
                if(r>Math.max(21,minimum||0)||s.x<m||s.x>=W-m||s.y<m||s.y>=H-m||nearby(s.x,s.y,2*r+7,s))continue;
                let a=planes.map(p=>continuumStarMeasurement(p,s.x,s.y,r,widths));
@@ -7385,7 +7391,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius,info)
             measurements.push(measured);
             ++accepted;
          }
-         lab.progress(null,row*columns+col+1,rows*columns,planes[0].view.id+(measureWidth?" · FWHM":tr(" · Photométrie"," · Photometry")));
+         lab.progress(null,row*columns+col+1,rows*columns,planes[0].id+(measureWidth?" · FWHM":tr(" · Photométrie"," · Photometry")));
       }
    return measurements;
 }
@@ -7802,7 +7808,7 @@ function ctLoad(o){
  for(var k of ["dual","shared","fluxCorrection","fullField","variable"])if(typeof a[k]=="boolean")t[k]=a[k];
  if(t.variable)t.fullField=true;
  t.kModel=[0,1,2].includes(a.kModel)?a.kModel:(t.variable?1:0);
- for(var [k,lo,hi] of [["mode",0,2],["method",0,3],["limit",20,2000],["pair",0,9]])
+ for(var [k,lo,hi] of [["mode",0,2],["method",0,3],["limit",20,2000],["pair",0,10]])
     t[k]=Math.round(clamp(safeNumber(a[k],t[k]),lo,hi));
  t.peak=clamp(safeNumber(a.peak,.9),.1,1);t.rightTarget=stfTargetValue(safeNumber(a.rightTarget,.25));
  if(Array.isArray(a.links))t.links=a.links.slice(0,6).map(e=>e&&typeof e.orig=="string"&&typeof e.sl=="string"?e:null);
@@ -8148,6 +8154,7 @@ function continuumPair(line,override,mode=ctMode()){
    matchStars:percent>0&&mode==0&&s.matchStars,background:percent>0?s.background:0,preserve:s.preserve,
    halo:percent>0&&s.haloEnabled?Math.round(clamp(safeNumber(s.haloStrength,50),0,100)):0,
    haloRadius:ctRadius(s.haloRadius),
+   residual:mode===1&&percent>0&&s.residualEnabled?Math.round(clamp(safeNumber(s.residualStrength,100),0,100)):0,
    planes:planes,ids:ids,w:ids.map(i=>w[i]),c:c,mode:mode};
 }
 function ctComposite(planes,pair){
@@ -8195,7 +8202,8 @@ function ctHaloSource(pair){
 }
 function ctHaloStamp(pair){
    const g=ctHaloSource(pair);
-   return g?[pair.halo,pair.haloRadius,g.id,g.history]:null;
+   const stamp=g?[pair.halo,pair.haloRadius,g.id,g.history]:null;
+   return pair.residual?[stamp,pair.residual,ctResidualGuideKey(ctResidualGuides(pair))]:stamp;
 }
 function ctHaloNoise(a,w){
    let d=[],stride=Math.max(2,Math.floor(a.length/8192));
@@ -8441,7 +8449,7 @@ function ctHaloMapKey(pair,match,g){
 }
 function ctHaloPrepare(d,pair,match){
    // A previous map must never feed back into the raw signed residuals.
-   pair.haloMap=null;
+   pair.haloMap=null;pair.residualMap=null;
    if(!pair.halo)return;
    const g=ctHaloSource(pair);
    const key=ctHaloMapKey(pair,match,g);
@@ -8458,8 +8466,7 @@ function ctHaloPrepare(d,pair,match){
 }
 // Reuse one native correction for the full image, the reduced preview,
 // signed diagnostics, arbitrary 1:1 rectangles and both linked RGB panels.
-function ctHaloAdd(pair,grid,values){
-   const map=pair.haloMap;
+function ctHaloAdd(pair,grid,values,map=pair.haloMap,strength=pair.halo){
    if(!map||!map.pixels||!grid)return;
    const W=pair.width,H=pair.height,step=grid.step||1,skip=grid.skip||1;
    const x0=grid.x0||0,y0=grid.y0||0,x1=grid.x1||W,y1=grid.y1||H;
@@ -8478,13 +8485,262 @@ function ctHaloAdd(pair,grid,values){
             index=v*grid.width+u;
             weight=Math.min(step,W-u*step)*Math.min(step,H-v*step);
          }else index=(y-y0)*grid.width+x-x0;
-         if(index%skip===0)values[index/skip]+=b.amplitude[i]*(pair.halo/100)/weight;
+         if(index%skip===0)values[index/skip]+=b.amplitude[i]*(strength/100)/weight;
       }
    }
 }
+// Residual stars left by star removal in a broadband continuum. Verify a
+// stellar component on the paired original and a deficit on the *current*
+// narrowband line. Work entirely in linear native coordinates, never STF.
+function ctResidualGuides(pair){
+   if(!pair.residual)return [];
+   const guides=pair.ids.map(i=>ctPlane(3+i,false));
+   ctCheck(pair.planes.concat(guides));
+   return guides;
+}
+function ctResidualGuideKey(guides){
+   return guides.map(g=>[g.id,g.view.historyIndex]);
+}
+function ctResidualFade(x){
+   x=Math.min(1,Math.max(0,x));
+   return x*x*(3-2*x);
+}
+function ctResidualCandidate(ctx,i,x,y,limit){
+   const {w,ref,nb,stellar,rings,sky,nR,nL,nS,localK,pair,axes}=ctx;
+   const peak=ref[i],k=localK?localK(i):pair.percent/100;
+   if(!(k>0))return 0;
+   // Reject noise, line emission and ridges before searching for a
+   // nearby star. A residual may be offset from the stellar centroid.
+   const threshold=Math.max(14*nR,8*nL/k);
+   let hits=0;
+   for(let j of axes)if(peak-ref[i+j*6]>.2*threshold)hits++;
+   if(hits<6)return 0;
+   const r0=Math.min(16,limit),arc=rings[r0];
+   let contrast=peak-continuumMedian(arc.map(p=>ref[i+p.offset]));
+   if(contrast<threshold||nb[i]-continuumMedian(arc.map(p=>nb[i+p.offset]))>.8*k*contrast)return 0;
+   if(arc.filter(p=>peak-ref[i+p.offset]>.35*contrast).length<.72*arc.length)return 0;
+   const near=Math.min(9,limit-3);
+   // Suppress secondary texture peaks on the same core.
+   for(let dy=-near;dy<=near;dy++)for(let dx=-near;dx<=near;dx++){
+      const j=i+dy*w+dx;
+      if(ref[j]>peak||ref[j]===peak&&j<i)return 0;
+   }
+   let best=0,center=i;
+   for(let dy=-near;dy<=near;dy++)for(let dx=-near;dx<=near;dx++){
+      let j=i+dy*w+dx,v=stellar[j]-ref[j];
+      if(v>best){best=v;center=j;}
+   }
+   if(best<Math.max(10*nS,.025*contrast))return 0;
+   // Reject broad offsets (e.g. unmatched starless background) and
+   // require an actual compact peak in the original at this location.
+   const test=rings[Math.min(12,limit-near+3)];
+   const removed=test.map(p=>stellar[center+p.offset]-ref[center+p.offset]);
+   if(best-continuumMedian(removed)<Math.max(8*nS,.022*contrast))return 0;
+   const original=stellar[center],fall=test.map(p=>original-stellar[center+p.offset]);
+   if(continuumMedian(fall)<Math.max(8*nS,.10*contrast)||fall.filter(v=>v>2*nS).length<.62*fall.length)return 0;
+   // Infer a separate footprint for each peak. Follow the azimuthal
+   // median to the local noise floor, capped at 96 native pixels.
+   const outer=ctHaloSky(ref,i,sky[limit]);
+   let height=peak-outer.level;
+   if(height<threshold||height<6*outer.noise)return 0;
+   let half=0,radius=limit,quiet=0;
+   for(let r=1;r<=limit;r+=r<12?1:2){
+      const profile=rings[r].map(p=>ref[i+p.offset]-outer.level-p.x*outer.dx-p.y*outer.dy);
+      const value=continuumMedian(profile);
+      if(!half&&value<.5*height)half=r;
+      // Use the upper quartile of the sorted ring to include the wider
+      // side of blends without following isolated outliers indefinitely.
+      if(profile[Math.floor(.75*profile.length)]<Math.max(2*nR,.43*nL/k,.0006*height))quiet++;else quiet=0;
+      if(quiet>=2){radius=Math.min(limit,Math.max(10,Math.ceil(r*1.24)));break;}
+   }
+   if(!half||half>Math.min(24,.5*radius))return 0;
+   radius=Math.min(radius,Math.max(14,half*18));
+   const b=ctHaloSky(ref,i,sky[radius]),l=ctHaloSky(nb,i,sky[radius]);
+   const noise=Math.max(nL,nR*k,.5*l.noise,.5*k*b.noise);
+   height=peak-b.level;
+   if(k*height<Math.max(9*noise,threshold*k))return 0;
+   const avg=(a,j)=>(a[j]*4+2*(a[j-1]+a[j+1]+a[j-w]+a[j+w])+a[j-w-1]+a[j-w+1]+a[j+w-1]+a[j+w+1])/16;
+   // If the core is bright in the line, keep the line intact even when
+   // another line is deficient at those exact coordinates.
+   let deficit=k*height-(avg(nb,i)-l.level);
+   if(deficit<Math.max(7*noise,.32*k*height))return 0;
+   const core=rings[Math.max(1,Math.round(half*.55))];
+   if(core.filter(p=>{
+      let j=i+p.offset;
+      return k*(ref[j]-b.level)-(nb[j]-l.level)>3*noise;
+   }).length<.65*core.length)return 0;
+   // Estimate the smooth line excess over several samples, so local
+   // photon noise is not treated as a feature to suppress.
+   const span=Math.min(5,Math.max(2,Math.round(half*.7)));
+   function smoothLine(j){
+      let sum=0;
+      for(let v=-span;v<=span;v++)for(let u=-span;u<=span;u++)sum+=nb[j+v*w+u];
+      return sum/((2*span+1)*(2*span+1));
+   }
+   const {lift,paid,owners,top,owner}=ctx;
+   let count=0;
+   // Only the connected depression containing this star is eligible.
+   // Preserve the high-frequency NB texture by using a smoothed line
+   // excess to limit the recovery. Never add broadband flux twice.
+   const side=2*radius+1,done=new Uint8Array(side*side),queue=[radius*side+radius];
+   done[queue[0]]=1;
+   for(let h=0;h<queue.length;h++){
+      const idx=queue[h],dx=idx%side-radius,dy=Math.floor(idx/side)-radius;
+      const r2=dx*dx+dy*dy;
+      if(r2>=radius*radius)continue;
+      const j=i+dy*w+dx,coeff=localK?localK(j):k;
+      const above=ref[j]-b.level-dx*b.dx-dy*b.dy;
+      const loss=coeff*above;
+      if(loss<=.15*noise)continue;
+      const excess=smoothLine(j)-l.level-dx*l.dx-dy*l.dy;
+      const dip=loss-excess;
+      if(dip<=.10*noise)continue;
+      const gain=1/(1-coeff*pair.c);
+      const taper=ctResidualFade((1-Math.sqrt(r2)/radius)*4);
+      const weight=taper*ctResidualFade((loss/noise-.15)/.75)*ctResidualFade((dip/noise-.10)/.60);
+      const support=Math.min(loss,dip+.08*noise);
+      const n=(y+dy-top)*w+x+dx;
+      const extra=gain*support*weight-(paid?paid[n]:0);
+      if(extra>Math.max(.001*noise,2e-7*Math.abs(nb[j]))&&extra>lift[n]){
+         lift[n]=extra;owners[n]=owner;count++;
+      }
+      for(let next of [idx+1,idx-1,idx+side,idx-side])if(!done[next]){
+         done[next]=1;queue.push(next);
+      }
+   }
+   return count?radius:0;
+}
+function ctResidualBuild(pair,guides){
+   const w=pair.width,H=pair.height,R=ctHaloLimit(96,Math.floor((Math.min(w,H)-1)/2));
+   const map={bands:[],ranked:[],stars:0,pixels:0,peak:0,low:0,high:0,guide:guides.map(g=>g.id).join(" + ")};
+   if(R<12)return map;
+   const M=ctHaloMargin(R),m=ctHaloMargin(12),rings=ctHaloRings(w,M),sky=[];
+   for(let r=8;r<=R;r++)sky[r]=ctHaloSkyRings(rings,r);
+   const axes=[-1,1,-w,w,-w-1,-w+1,w-1,w+1],rows=Math.max(128,Math.min(512,Math.floor(3100000/w)));
+   let tail=null,ownerTail=null;
+   for(let start=0;start<H;start+=rows){
+      const end=Math.min(H,start+rows),y0=Math.max(0,start-M),y1=Math.min(H,end+M);
+      const rect=new Rect(0,y0,w,y1),top=Math.max(0,start-R),last=Math.min(H,end+R),finish=end===H?H:end-R;
+      const load=p=>{
+         const a=new Float64Array((y1-y0)*w);
+         p.image.getSamples(a,rect,p.channel);
+         return a;
+      };
+      function composite(planes){
+         let a=load(planes[0]);
+         if(planes.length===1)return a;
+         let b=load(planes[1]);
+         for(let j=0;j<a.length;j++)a[j]=a[j]*pair.w[0]+b[j]*pair.w[1];
+         return a;
+      }
+      const ref=composite(pair.planes.slice(1)),nb=load(pair.planes[0]),stellar=composite(guides);
+      const lift=new Float32Array(w*(last-top)),owners=new Uint32Array(lift.length);
+      if(tail){lift.set(tail);owners.set(ownerTail);}
+      let paid=null;
+      if(pair.haloMap&&pair.haloMap.pixels){
+         paid=new Float64Array(lift.length);
+         ctHaloAdd(pair,new Rect(0,top,w,last),paid);
+      }
+      const ctx={pair,w,axes,nb,ref,stellar,lift,owners,paid,top,rings,sky,nR:ctHaloNoise(ref,w),nL:ctHaloNoise(nb,w),
+         nS:ctHaloNoise(stellar,w),localK:ctLocalK(pair,rect),owner:0};
+      for(let y=Math.max(start,m);y<Math.min(end,H-m);y++){
+         if((y&15)===0)lab.checkpoint();
+         for(let x=m,i=(y-y0)*w+x;x<w-m;x++,i++){
+            const v=ref[i];
+            if(v<=ref[i-1]||v<ref[i+1]||v<=ref[i-w]||v<ref[i+w]||
+               v<ref[i-w-1]||v<ref[i-w+1]||v<ref[i+w-1]||v<ref[i+w+1])continue;
+            const limit=ctHaloLimit(R,Math.min(x,w-1-x,y,H-1-y));
+            ctx.owner=map.ranked.length;
+            const radius=ctResidualCandidate(ctx,i,x,y,limit);
+            if(radius)map.ranked.push({x,y,radius,peak:0,sum:0});
+         }
+      }
+      ctHaloBand(map,lift,top,finish,w,owners);
+      tail=end===H?null:lift.slice((finish-top)*w);
+      ownerTail=end===H?null:owners.slice((finish-top)*w);
+      lab.progress(null,end,H,SOURCE_NAMES[pair.line]+tr(" · Résidus stellaires du continuum"," · Continuum star residuals"));
+      if(console.abortRequested)throw Error(tr("Analyse interrompue.","Analysis interrupted."));
+   }
+   map.ranked=map.ranked.filter(s=>s.peak>0).sort((a,b)=>b.peak-a.peak||b.sum-a.sum);
+   map.stars=map.ranked.length;
+   for(const star of map.ranked){
+      map.low=Math.min(map.low||star.radius,star.radius);map.high=Math.max(map.high,star.radius);
+   }
+   return map;
+}
+function ctResidualPrepare(d,pair){
+   pair.residualMap=null;
+   if(!pair.residual)return;
+   const guides=ctResidualGuides(pair);
+   const key=JSON.stringify([pair.planes.map(p=>[p.id,p.view.historyIndex,p.channel]),pair.width,pair.height,
+      pair.line,pair.w,pair.c,pair.percent,pair.field,ctResidualGuideKey(guides),ctHaloStamp({...pair,residual:0})]);
+   const old=d&&d.ctResidualCache&&d.ctResidualCache[pair.line];
+   if(old&&old.key===key){pair.residualMap=old.map;return;}
+   lab.phase(SOURCE_NAMES[pair.line]+tr(" · Recherche des résidus stellaires"," · Finding stellar residuals"),true);
+   const map=ctResidualBuild(pair,guides);
+   lab.checkpoint();
+   if(d){
+      if(!d.ctResidualCache)d.ctResidualCache=[];
+      d.ctResidualCache[pair.line]={key,map};
+   }
+   pair.residualMap=map;
+}
+function ctResidualInfo(pair){
+   const m=pair.residualMap;
+   if(!m)return null;
+   return {strength:pair.residual,guide:m.guide,stars:m.stars,pixels:m.pixels,automaticRadius:true,
+      minRadius:m.low,maxRadius:m.high,peak:m.peak*pair.residual/100};
+}
+function ctResidualMessage(pair){
+   const m=pair.residualMap;
+   if(!m)return "";
+   const range=m.low===m.high?m.high:m.low+"–"+m.high;
+   return m.pixels?tr(" · Résidus "," · Residuals ")+pair.residual+" % · "+m.pixels+" px · "+tr("rayon auto ","auto radius ")+range+" px":
+      tr(" · Aucun résidu stellaire confirmé"," · No confirmed stellar residuals");
+}
+// A mask marks the native support of this correction before any global
+// background or export adjustment. A reduced cell uses maximum coverage.
+function ctResidualMaskData(pair,grid,values){
+   const m=pair.residualMap;
+   if(m&&m.pixels){
+      ctHaloAdd(pair,grid,values,m,100);
+      for(let j=0;j<values.length;j++)if(values[j]>0)values[j]=1;
+   }
+   return values;
+}
+function ctResidualMask(d){
+   const line=P.continuumView;
+   const q=ctCheckedPair(line,d);
+   if(!q.residual)throw Error(tr("Activer la correction sur les starless et régler l’intensité.","Enable the correction on starless images and set its strength."));
+   const pair=continuumPreview(d,q).math;
+   const name=SOURCE_NAMES[line],W=pair.width,H=pair.height;
+   const win=new ImageWindow(W,H,1,8,false,false,validId(name+"_CS_residual_mask"));
+   if(!win||win.isNull)throw Error(tr("Création du masque impossible.","Cannot create the mask."));
+   try{
+      const view=win.mainView;
+      view.beginProcess(UndoFlag.NoSwapFile);
+      try{
+         for(let y=0;y<H;y+=BLOCK_ROWS){
+            const rect=new Rect(0,y,W,Math.min(y+BLOCK_ROWS,H));
+            view.image.setSamples(ctResidualMaskData(pair,rect,new Float32Array(W*rect.height)),rect,0);
+            lab.progress(d,rect.y1,H,name+tr(" · Masque des résidus"," · Residual mask"));
+            lab.checkpoint();
+         }
+      }finally{view.endProcess();}
+      const src=pair.planes[0].view.window;
+      if(src.hasAstrometricSolution)win.copyAstrometricSolution(src);
+      suiteRecipe(view,"ContinuumResidualMask",{line:name,ids:pair.planes.map(p=>p.id),k:pair.percent/100,field:pair.field,
+         weights:pair.w,c:pair.c,haloStrength:pair.halo,haloRadius:pair.haloRadius,residualCorrection:ctResidualInfo(pair)});
+      win.show();win.zoomToFit();
+      d.statusLabel.text=view.id+ctResidualMessage(pair);
+      return win;
+   }catch(e){win.forceClose();throw e;}
+}
+
+
 function ctHaloMessage(pair){
-   if(!pair.haloMap)return "";
-   return tr(" · Halos "," · Halos ")+pair.halo+" % · "+pair.haloRadius+" px · "+pair.haloMap.stars+tr(" étoile(s)"," star(s)");
+   const halo=pair.haloMap?tr(" · Halos "," · Halos ")+pair.halo+" % · "+pair.haloRadius+" px · "+pair.haloMap.stars+tr(" étoile(s)"," star(s)"):"";
+   return halo+ctResidualMessage(pair);
 }
 
 // Estimate from the same signed native profiles as the manual correction.
@@ -8627,6 +8883,7 @@ function subtractContinuum(planes,pair,grid){
     values[i]=v;
  }
  if(pair.haloMap)ctHaloAdd(pair,grid,values);
+ if(pair.residualMap)ctHaloAdd(pair,grid,values,pair.residualMap,pair.residual);
  return values;
 }
 function ctSignature(line){
@@ -8826,15 +9083,20 @@ function ctGenerate(d,slots,request){
     return outputs;
  }finally{d.refreshSourceLists();d.invalidatePreview();d.updateContinuumActions();}
 }
-function ctStarDialog(d,generate){
+function ctStarDialog(d,generate,required=null){
  var box=new Dialog;ctStack(box);
  var sl=P.continuumStarless,rows=box.rows=[];
+ // A guided preview must have all the required layers. Additional copies are always optional.
+ const locked=new Set(required||[]);
+ const req=generate?ctRequired(d.checkedContinuumLines()):null;
+ const needed=new Set(generate?(ctMode()==0?req.all:req.sl):[]);
  box.windowTitle=generate?tr("Générer les starless monochromes","Generate monochrome starless images"):
     sl?tr("Associer les originaux avec étoiles","Pair starred originals"):tr("Utiliser des starless existantes","Use existing starless images");
  var ids=P.ids.concat(P.rgbIds);
  var options=generate?[]:ImageWindow.windows.map(w=>w.mainView).filter(v=>ctMono(v)&&!ids.includes(v.id)).map(v=>v.id).sort();
  box.sizer.add(makeLabel(box,generate?
-    tr("Cocher les couches monochromes à traiter. Les originaux restent intacts.","Check the monochrome layers to process. Originals remain intact."):
+    (required?tr("Les couches requises sont cochées et verrouillées. Vous pouvez en ajouter.","Required layers are checked and locked. You can add other layers."):
+       tr("Choisir les copies à créer. V et B sont disponibles même sans OIII.","Choose the copies to create. G and B are available even without OIII.")):
     sl?tr("Choisir les originaux monochromes pour la mesure de k.","Select the monochrome originals for measuring k."):
        tr("Associer les vues monochromes déjà ouvertes. Aucun traitement ne sera lancé.","Pair open monochrome views. No processing will run.")));
  var header=ctRow();
@@ -8845,10 +9107,10 @@ function ctStarDialog(d,generate){
  for(let i=0;i<6;i++){
     let src=findView(ids[i]),old=findView(ctId(i,!sl)),r=ctRow(),c=null,list=null;
     if(generate){
-       c=ctCheckBox(box,sourceSlotLabel(i),!!src&&!old);
+       c=ctCheckBox(box,sourceSlotLabel(i),locked.has(i));
        suiteTip(c,tr("Cocher les raies et les références à traiter. Les sources déjà associées restent disponibles si vous ne les régénérez pas.",
                      "Select the lines and references to process. Existing pairs remain available if you do not regenerate them."));
-       c.enabled=!!ctMono(src);c.setScaledFixedWidth(74);r.add(c);
+       c.enabled=!!ctMono(src)&&!locked.has(i);c.setScaledFixedWidth(74);r.add(c);
     }else cell(r,sourceSlotLabel(i),74);
     let id=src?src.id:"—",label=cell(r,id.length>29?id.slice(0,26)+"…":id,218);label.toolTip=id;
     if(generate){
@@ -8861,30 +9123,41 @@ function ctStarDialog(d,generate){
                           "Pair this layer with its monochrome starless image. Keep the same registration and scale as the original."));
        list.setScaledFixedWidth(260);list.enabled=!!src;r.add(list);
     }
-    box.sizer.add(r);rows.push({c:c,list:list});
+    box.sizer.add(r);rows.push({c:c,list:list,paired:!!old});
  }
  if(generate){
     var group=ctRow();
-    function pick(neededOnly){
-       var needed=new Set;
-       for(let line of d.checkedContinuumLines()){
-          if(P.ct.mode!=2)needed.add(line);
-          var s=P.continuum[line],w=ctLineWeights(line,s);
-          w.forEach((v,i)=>{if(v>0)needed.add(3+i);});
-       }
-       rows.forEach(({c},i)=>c.checked=c.enabled&&(!neededOnly||needed.has(i)&&!findView(ctId(i,true))));
+    box.pick=mode=>{
+       rows.forEach(({c,paired},i)=>{
+          c.checked=locked.has(i)||(c.enabled&&(mode=="all"||(!paired&&(mode=="missing"||needed.has(i)))));
+       });
+    };
+    // Default to the current subtraction, then offer the other missing copies on a second pass.
+    box.pick(required||req.missing.some(i=>rows[i].c.enabled)?"needed":"missing");
+    if(!required){
+       group.add(makeButton(box,tr("Nécessaires manquantes","Missing required"),()=>box.pick("needed")));
     }
-    group.add(makeButton(box,tr("Tout cocher","Select all"),()=>pick(false)));
-    group.add(makeButton(box,tr("Sources nécessaires manquantes","Missing required inputs"),()=>pick(true)));
+    const missingButton=makeButton(box,tr("Toutes les manquantes","All missing"),()=>box.pick("missing"));
+    suiteTip(missingButton,tr("Cocher toutes les sources chargées sans starless associée, y compris les couches inutilisées pour la soustraction.",
+       "Check every loaded source without a paired starless copy, including layers unused for subtraction."));
+    group.add(missingButton);
+    if(!required){
+       const allButton=makeButton(box,tr("Tout cocher","Select all"),()=>box.pick("all"));
+       suiteTip(allButton,tr("Générer une nouvelle copie de chaque source, même si une starless est déjà associée.",
+          "Create a new copy of every source, even if a starless image is already paired."));
+       group.add(allButton);
+    }
     group.addStretch();box.sizer.add(group);
+    box.selectedSlots=()=>rows.map(({c},i)=>locked.has(i)||(c.enabled&&c.checked)?i:-1).filter(i=>i>=0);
  }
  var actions=ctRow();actions.addStretch();
  box.applySelection=()=>{
     if(generate){
-       var slots=rows.map(({c},i)=>c.enabled&&c.checked?i:-1).filter(i=>i>=0);
+       var slots=box.selectedSlots();
        if(!slots.length)throw Error(tr("Cocher au moins une source.","Check at least one source."));
        if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator, StarNet2 ou MLStarExtraction.","Install StarXTerminator, StarNet2 or MLStarExtraction."));
        var cfg=new OscStarDialog(slots);
+       if(required){cfg.assign.checked=true;cfg.assign.enabled=false;}
        if(!cfg.execute())return false;
        box.task={slots:slots,request:cfg.request};
     }else{
@@ -9369,8 +9642,8 @@ function ctAdvanced(d){
  if(box.execute()){d.updateContinuumActions();d.schedulePreview();}
 }
 
-function ctViews(){return [tr("Corrigé","Corrected"),tr("Original","Original"),"Starless",tr("Continuum composite","Composite continuum"),tr("Continuum retiré","Removed signal"),tr("Zones à risque","At-risk pixels"),tr("Surcorrection","Oversubtraction"),tr("Protection des creux","Shadow protection"),tr("Correction des halos","Halo correction")];}
-function ctComparisons(){return [tr("Source / Corrigé","Source / Corrected"),tr("Starless / Corrigé","Starless / Corrected"),tr("Continuum / Retiré","Composite / Removed"),tr("Original / Starless","Original / Starless"),tr("Ouverture / PSF","Aperture / PSF"),tr("Ouverture / Composite","Aperture / Composite"),tr("Corrigé / Risques","Corrected / Risk"),tr("Corrigé / Surcorrection","Corrected / Oversubtraction"),tr("Corrigé / Protection","Corrected / Protection"),tr("Halos avant / après","Halos before / after")];}
+function ctViews(){return [tr("Corrigé","Corrected"),tr("Original","Original"),"Starless",tr("Continuum composite","Composite continuum"),tr("Continuum retiré","Removed signal"),tr("Zones à risque","At-risk pixels"),tr("Surcorrection","Oversubtraction"),tr("Protection des creux","Shadow protection"),tr("Correction des halos","Halo correction"),tr("Résidus corrigés","Corrected residuals")];}
+function ctComparisons(){return [tr("Source / Corrigé","Source / Corrected"),tr("Starless / Corrigé","Starless / Corrected"),tr("Continuum / Retiré","Composite / Removed"),tr("Original / Starless","Original / Starless"),tr("Ouverture / PSF","Aperture / PSF"),tr("Ouverture / Composite","Aperture / Composite"),tr("Corrigé / Risques","Corrected / Risk"),tr("Corrigé / Surcorrection","Corrected / Oversubtraction"),tr("Corrigé / Protection","Corrected / Protection"),tr("Halos avant / après","Halos before / after"),tr("Résidus avant / après","Residuals before / after")];}
 // UI workflow only. Photometry, image generation, preview and full-size
 // processing all use their existing 1.7 implementations.
 function ctBuildGuide(d){
@@ -9689,11 +9962,13 @@ function ctRefreshGuide(d){
    suiteTip(d.ctGo,((problem||geom)?(problem||geom)+"\n":"")+tr(
       "Mesurer k sur les raies cochées, préparer si besoin les starless après confirmation puis afficher l’aperçu. Vérifier le résultat avant de créer les couches.",
       "Measure k on checked lines, prepare any missing starless copies after confirmation, then display the preview. Check the result before creating layers."));
+   const paired=P.continuumStarless?req.sl:[0,1,2,3,4,5].filter(i=>!!findView(ctId(i,true)));
    d.ctStars.text=!lines.length?tr("Choisir les raies.","Select lines."):ctMode()==0?
       tr("Soustraction sur les originaux.","Subtract on originals."):req.missing.length?
       tr("Starless manquantes · ","Missing starless · ")+ctLayerList(req.missing):
-      tr("Starless associées · ","Paired starless · ")+ctLayerList(req.sl);
-   d.ctStars.toolTip=req.sl.map(i=>sourceSlotLabel(i)+" · "+sourceHtml(ctId(i,true)||"—")).join("<br/>");
+      tr("Starless associées · ","Paired starless · ")+ctLayerList(paired);
+   d.ctStars.toolTip=[...new Set(req.sl.concat(paired))].map(i=>sourceSlotLabel(i)+" · "+sourceHtml(ctId(i,true)||"—")+
+      (req.sl.includes(i)?"":tr(" (hors soustraction)"," (unused in subtraction)"))).join("<br/>");
    for(let i=0;i<3;i++){
       let row=d.continuumControls[i],v=P.continuum[i],chosen=lines.includes(i),valid=chosen&&!d.ctError[i]&&ctEstimateValid(d,i);
       let was=valid?ctEstimatedPercent(d,i):null;
@@ -9708,6 +9983,7 @@ function ctRefreshGuide(d){
    }
    ctUpdateRestoreAll(d,lines,d.continuumControls);
    d.ctSummary.text=lines.includes(l)?tr("6 · Base  ","6 · Base  ")+ctFormula(l,d)+(s.background==CONTINUUM_PROTECT?tr("  ·  Protection ","  ·  Protection ")+s.preserve+" %":"")+
+      (ctMode()===1&&s.residualEnabled&&s.residualStrength&&s.percent?tr(" · Résidus "," · Residuals ")+s.residualStrength+" %":"")+
       (s.haloEnabled&&s.haloStrength&&s.percent?tr(" · Halos "," · Halos ")+s.haloStrength+" % · "+ctRadius(s.haloRadius)+" px":"")+
       (ctFluxCoefficient(s)?tr("  ·  Flux corrigé","  ·  Flux corrected"):""):tr("6 · Création","6 · Output");
    d.ctSummary.toolTip=tr("Soustraction de base avant les options de fond et de flux. La STF ne change pas les pixels.","Basic subtraction before background and flux options. STF does not change pixel values.");
@@ -9717,15 +9993,25 @@ function ctProgress(d,n,msg){
    if(msg)d.statusLabel.text=msg;
    ctRefreshGuide(d);
 }
-function ctGenerateNeeded(d,slots,guided){
+function ctGenerateNeeded(d,slots){
    if(!slots.length)return true;
    if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator, StarNet2 ou MLStarExtraction, ou utiliser des starless existantes.","Install StarXTerminator, StarNet2 or MLStarExtraction, or use existing starless images."));
-   let opts=new OscStarDialog(slots);
-   if(guided){opts.assign.checked=true;opts.assign.enabled=false;}
    d.ctGenerationError=false;
-   if(!opts.execute())return false;
+   let request;
+   // Keep the short guided path when there are no other unpaired sources.
+   const extra=P.ids.concat(P.rgbIds).some((id,i)=>!slots.includes(i)&&ctMono(findView(id))&&!findView(ctId(i,true)));
+   if(extra){
+      const box=ctStarDialog(d,true,slots);
+      if(!box.execute())return false;
+      slots=box.task.slots;request=box.task.request;
+   }else{
+      const opts=new OscStarDialog(slots);
+      opts.assign.checked=true;opts.assign.enabled=false;
+      if(!opts.execute())return false;
+      request=opts.request;
+   }
    let complete=false;
-   d.runBusy(()=>{ctGenerate(d,slots,opts.request);complete=true;});
+   d.runBusy(()=>{ctGenerate(d,slots,request);complete=true;});
    d.ctGenerationError=!complete;
    return complete;
 }
@@ -9744,7 +10030,7 @@ function ctRunGuided(d){
       let req=ctRequired(lines);
       if(req.missing.length){
          ctProgress(d,4,tr("Starless à générer · ","Starless to generate · ")+ctLayerList(req.missing));
-         if(!ctGenerateNeeded(d,req.missing,true)){
+         if(!ctGenerateNeeded(d,req.missing)){
             if(!d.ctGenerationError)d.statusLabel.text=tr("Génération interrompue. Les estimations sont conservées.","Generation stopped. Estimates kept.");
             return;
          }
@@ -10000,15 +10286,7 @@ function ctBuild(d,right){
  d.ctStars=makeLabel(h,"");d.ctStars.wordWrapping=true;d.ctStars.setScaledFixedHeight(28);r.add(d.ctStars,125);
  r=ctRow();h.sizer.add(r);
  d.ctGenButton=makeButton(h,tr("Générer les starless…","Generate starless…"),()=>{
-    if(d.busy||d.updating)return;
-    d.timer.stop();
-    try{
-       let lines=d.checkedContinuumLines(),req=ctRequired(lines);
-       if(ctMode()!=0&&req.missing.length&&req.all.every(i=>ctMono(findView(ctPrimary(i)))))
-          ctGenerateNeeded(d,req.missing,false);
-       else ctManager(d,true);
-    }catch(e){showError(d,sourceHtml(errText(e)));}
-    finally{if(d.previewDirty&&d.continuumPrepared)d.schedulePreview();}
+    if(!d.updating)ctManager(d,true);
  });
  d.ctUseButton=makeButton(h,tr("Utiliser des starless existantes…","Use existing starless…"),()=>ctManager(d,false));r.add(d.ctGenButton,100);r.add(d.ctUseButton,130);
  d.continuumInputRow.sizer.addStretch();
@@ -10169,6 +10447,7 @@ function ctMapLimits(p){
 }
 function ctDiagnostic(i,p,block,area=null){
    let map=new Float32Array(block.corrected.length);
+   if(i===14)return ctResidualMaskData(p.math,area||ctReducedGrid(p),map);
    if(i===12){
       let m=p.math.haloMap;
       if(m&&m.peak>0){
@@ -10229,7 +10508,7 @@ function ctRegion(d,p,indexes,displays,alts){
          }
          if(i==3)return ctComposite(buffer.reduced,pair);
          if(i==4)return Float64Array.from(buffer.corrected,(v,j)=>buffer.reduced[0][j]-v);
-         if(i===5||i>=10&&i<=12)return ctDiagnostic(i,p,buffer,a);
+         if(i===5||i>=10&&i<=12||i===14)return ctDiagnostic(i,p,buffer,a);
          return ctNative(alts[i],a,n).corrected;
       }
       let images=indexes.map((i,j)=>renderMonoBitmap(a.width,a.height,plane(i),displays[j].stf,displays[j].transform));
@@ -10283,9 +10562,9 @@ function ctDisplay(d,pair,preview){
  const inspect=d.ctHaloInspect;
  var t=P.ct,l=pair.line,labels=ctViews(),dual=inspect||t.dual&&pair.enabled;
  let extra=labels.splice(6),alts={},displays=[],sel=d.continuumDisplay.currentItem;
- var indexes=inspect?[13,0]:dual?[[6,0],[2,0],[3,4],[1,2],[7,8],[7,9],[0,5],[0,10],[0,11],[13,0]][t.pair]:[pair.enabled?(sel>=6?sel+4:sel):6];
- labels.push(tr("Source","Source"),...ctMethods().slice(0,3),...extra,tr("Sans correction des halos","Without halo correction"));
- function isMap(i){return i==5||i==10||i==11||i==12;}
+ var indexes=inspect?[13,0]:dual?[[6,0],[2,0],[3,4],[1,2],[7,8],[7,9],[0,5],[0,10],[0,11],[13,0],[15,0]][t.pair]:[pair.enabled?(sel===9?14:sel>=6?sel+4:sel):6];
+ labels.push(tr("Source","Source"),...ctMethods().slice(0,3),...extra.slice(0,3),tr("Sans correction des halos","Without halo correction"),extra[3],tr("Sans correction des résidus","Without residual correction"));
+ function isMap(i){return i==5||i==10||i==11||i==12||i===14;}
  function plane(i){
     if(i==6)return preview.source.data;
     if(i==0)return preview.corrected;
@@ -10302,8 +10581,8 @@ function ctDisplay(d,pair,preview){
     }
     if(i==4)return Float64Array.from(preview.corrected,(v,j)=>preview.reduced[0][j]-v);
     if(isMap(i))return ctDiagnostic(i,preview,preview);
-    if(i===13){
-       const base=continuumPair(l,{...P.continuum[l],haloEnabled:false});
+    if(i===13||i===15){
+       const base=continuumPair(l,{...P.continuum[l],...(i===13?{haloEnabled:false}:{residualEnabled:false})});
        try{alts[i]=continuumPreview(d,base);return alts[i].corrected;}finally{d.lastContinuum=preview;}
     }
     var rep=d.ctReports[l],option=rep&&rep.options.find(a=>a.m==i-7);
@@ -10365,6 +10644,10 @@ function ctDisplay(d,pair,preview){
  const haloPair=alts.starless?alts.starless.math:preview.math;
  d.statusLabel.text+=ctHaloMessage(haloPair);
  if((indexes.includes(12)||indexes.includes(13))&&!haloPair.halo)d.statusLabel.text+=tr(" · Correction des halos inactive"," · Halo correction off");
+ if(indexes.includes(14)||indexes.includes(15)){
+    if(!haloPair.residual)d.statusLabel.text+=tr(" · Activer la correction sur les starless avec k et intensité positifs."," · Enable starless correction with positive k and strength.");
+    else if(indexes.includes(14))d.statusLabel.text+=tr(" · blanc = pixels corrigés avant traitement du fond"," · white = corrected before background handling");
+ }
  if(indexes.includes(10))d.statusLabel.text+=tr(" · blanc = résidu négatif, gris = creux suspect avant protection"," · white = negative, grey = suspect dip before protection");
  if(indexes.includes(11))d.statusLabel.text+=preview.background.mode==CONTINUUM_PROTECT?
     tr(" · blanc = soustraction limitée"," · white = limited subtraction"):
@@ -10390,8 +10673,8 @@ function measureContinuumPSF(pair,dialog)
    var key=JSON.stringify(pair.planes.map(function(plane){return [plane.view.id,plane.channel,plane.view.historyIndex];}));
    if ( dialog && dialog.continuumPSFCache[key] ) return dialog.continuumPSFCache[key];
    if ( dialog ) dialog.statusLabel.text=tr("Mesure de la taille des étoiles…","Measuring star sizes…");
-   var planes=pair.planes.map(function(plane){return {image:plane.view.image,channel:plane.channel};});
-   var match=continuumStarWidths(planes),target=match.target;
+   // Preserve the plane IDs used by the progress display during FWHM measurements.
+   var match=continuumStarWidths(pair.planes),target=match.target;
    match.kernels=match.widths.map(function(width)
    {
       if ( target-width<0.08 ) return null;
@@ -10588,6 +10871,7 @@ function continuumPreview(dialog,pair,option=null)
    }):null;
    ctPrepareMath(pair,sampled);
    ctHaloPrepare(dialog,pair,match);
+   ctResidualPrepare(dialog,pair);
    var buffers=reduced.map(entry=>entry.data);
    var corrected=pair.percent>0?subtractContinuum(buffers,pair,{width:ww,step:step}):original;
    var risk=null;
@@ -10600,7 +10884,7 @@ function continuumPreview(dialog,pair,option=null)
       if ( corrected[i]<0 ) ++negative;
    }
    let floorMinimum=correctedMin;
-   if((pair.field||pair.haloMap)&&pair.background==CONTINUUM_FOOT){
+   if((pair.field||pair.haloMap||pair.residualMap)&&pair.background==CONTINUUM_FOOT){
       floorMinimum=Infinity;
       for(let y=0;y<pair.height;y+=BLOCK_ROWS){
          let area=new Rect(0,y,pair.width,Math.min(pair.height,y+BLOCK_ROWS));
@@ -10668,6 +10952,7 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
          var grid=(pair.background||pair.c)?pair.planes.map(samplePlane):null;
          ctPrepareMath(pair,grid);
          ctHaloPrepare(dialog,pair,match);
+         ctResidualPrepare(dialog,pair);
          var background=protect?continuumBackground(pair,grid):null;
          var sampleStep=Math.max(1,Math.ceil(width*height/65536));
          for ( var y=0; y<height; y+=BLOCK_ROWS )
@@ -10772,7 +11057,7 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
                 requested:P.ct.gaia.release}:null,
             kSearch:ctEstimateValid(dialog,pair.line)?(dialog.ctReports[pair.line].field?"full":"quick"):null,
             haloCorrection:pair.haloMap?{strength:pair.halo,radius:pair.haloRadius,guide:pair.haloMap.guide,stars:pair.haloMap.stars,pixels:pair.haloMap.pixels}:null,
-            starMatching:pair.matchStars,transform:transform});
+            residualCorrection:ctResidualInfo(pair),starMatching:pair.matchStars,transform:transform});
          var detail=id+format(tr(" — dosage %.1f %% | brut sous 0 : %.2f %% | normalisation : ajout %.8f, facteur %.8f",
                                   " — amount %.1f%% | raw below zero: %.2f%% | normalization: addition %.8f, scale %.8f"),
                               pair.percent,100*negative/(width*height),transform.addition,transform.scale);
@@ -16053,10 +16338,10 @@ constructor(host){
       var credits=tr(
          "<p><b>A · Réponse du capteur</b><br/>Les profils des capteurs et la pondération du vert et du bleu pour extraire l’OIII sont adaptés de DBXtract 1.7, de Raúl Hussein.</p>"+
          "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
-         "<p>SHORGB-AIP 2.3 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
+         "<p>SHORGB-AIP 2.3.1 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
          "<p><b>A · Sensor response</b><br/>The sensor profiles and the green and blue weights used to extract OIII are adapted from DBXtract 1.7 by Raúl Hussein.</p>"+
          "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
-         "<p>SHORGB-AIP 2.3 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
+         "<p>SHORGB-AIP 2.3.1 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
       new MessageBox(credits,creditsTitle,StdIcon.Information,StdButton.Ok).execute();
    }));
    this.languageCombo=makeCombo(this,["Français","English"],P.language=="en"?1:0,i=>{
@@ -17859,8 +18144,8 @@ buildContinuumControls()
    this.continuumGroup.sizer.add(haloRow);
    const haloSettings=new HorizontalSizer;
    haloSettings.spacing=14;
-   function haloControl(key,label,lo,hi,initial,tip){
-      const c=new NumericControl(self.continuumGroup);
+   function haloControl(key,label,lo,hi,initial,tip,row=null){
+      const c=new NumericControl(row||self.continuumGroup);
       c.label.text=label;
       c.setReal(false);c.setRange(lo,hi);c.slider.setRange(lo,hi);
       c.slider.stepSize=1;c.slider.pageSize=5;
@@ -17869,7 +18154,9 @@ buildContinuumControls()
          if(self.updating||self.busy||!c.enabled)return;
          const s=P.continuum[P.continuumView],v=Math.round(clamp(value,lo,hi));
          if(s[key]===v)return;
-         s[key]=v;lab.resetCache();ctRefreshGuide(self);self.schedulePreview();
+         s[key]=v;lab.resetCache();
+         if(key==="residualStrength")self.updateContinuumActions();else ctRefreshGuide(self);
+         self.schedulePreview();
       };
       suiteSliderReset(c,initial,tr);
       for(let delta of [-1,1]){
@@ -17883,7 +18170,7 @@ buildContinuumControls()
          c.sizer.add(b);
          if(delta<0)c.decreaseButton=b;else c.increaseButton=b;
       }
-      haloSettings.add(c,100);
+      (row?row.sizer:haloSettings).add(c,100);
       return c;
    }
    this.haloAmount=haloControl("haloStrength",tr("Intensité (%)","Strength (%)"),0,100,50,
@@ -17893,6 +18180,41 @@ buildContinuumControls()
       tr("Rayon de détection de la raie affichée, de 5 à 200 pixels natifs. À 1:1, mesurer du centre de l’étoile jusqu’un peu au-delà du bord du halo. Seuls les creux détectés sont corrigés. Un grand rayon peut ralentir la détection. La recherche est réduite près des bords.",
          "Detection radius for this line in native pixels, from 5 to 200. At 1:1, measure from the star centre to just beyond the halo. Only detected dips are corrected. Larger radii may slow detection. The search is reduced near image edges."));
    this.continuumGroup.sizer.add(haloSettings);
+   const resRow=this.residualRow=new Control(this.continuumGroup);
+   resRow.sizer=new HorizontalSizer;resRow.sizer.spacing=8;
+   this.residualCheck=ctCheckBox(resRow,"",false,on=>{
+      if(self.busy||self.updating||ctMode()!==1)return;
+      P.continuum[P.continuumView].residualEnabled=on;
+      if(!on&&self.continuumDisplay.currentItem===9)self.continuumDisplay.currentItem=0;
+      lab.resetCache();self.updateContinuumActions();self.schedulePreview();
+   });
+   this.residualCheck.toolTip=tr(
+      "Sur les starless uniquement. Pour la raie affichée, rechercher les pics encore présents dans la référence sans étoiles et vérifier la présence d’une étoile sur l’original associé. Le rayon est mesuré pour chaque pic. Seuls les creux confirmés dans la soustraction sont atténués. Le k estimé reste inchangé. Vérifier les structures compactes à 1:1 avec Double → Résidus avant / après.",
+      "Starless processing only. On this line, check peaks left in the starless reference against the paired stellar original. Each peak has its own radius. Only confirmed subtraction dips are reduced. The measured k is unchanged. Check compact structures at 1:1 with Dual → Residuals before / after.");
+   resRow.sizer.add(this.residualCheck);
+   this.residualAmount=haloControl("residualStrength",tr("Intensité (%)","Strength (%)"),0,100,100,
+      tr("0 % conserve la soustraction. 100 % applique la correction locale maximale estimée, déduction faite de la correction des halos. Le rayon s’adapte à chaque résidu selon son profil et le bruit local. Réduire l’intensité si une zone devient trop claire.",
+         "0% preserves the subtraction. 100% applies the estimated local correction after accounting for any halo recovery. The radius follows each residual profile and local noise. Reduce strength if an area looks too bright."),resRow);
+   const showMap=this.residualShow=makeButton(resRow,tr("Carte","Map"),()=>{
+      if(self.busy||self.updating)return;
+      const back=!self.ctHaloInspect&&!P.ct.dual&&self.continuumDisplay.currentItem===9;
+      self.ctHaloInspect=false;P.ct.dual=false;
+      self.continuumDisplay.currentItem=back?0:9;
+      self.blink.clear();self.updateContinuumActions();self.preparePreview(false);
+   });
+   showMap.toolTip=tr("Afficher les pixels corrigés en blanc, avant traitement du fond. En vue réduite, un pixel blanc signale au moins un pixel corrigé dans le bloc. Tracer une zone 1:1 pour les voir individuellement. Cliquer à nouveau pour revenir au résultat.",
+      "Show corrected pixels in white before background handling. At reduced scale a white block contains at least one corrected pixel. Draw a 1:1 region to inspect individual pixels. Click again to return to the result.");
+   resRow.sizer.add(showMap);
+   this.residualExport=makeButton(resRow,tr("Créer le masque","Create mask"),()=>{
+      if(self.busy||self.updating)return;
+      self.runBusy(()=>{self.commitEdits();ctResidualMask(self);});
+   });
+   this.residualExport.toolTip=tr("Créer une image binaire pleine résolution pour cette raie. Blanc pour les pixels corrigés avant traitement du fond, noir ailleurs. La zone 1:1 ne limite pas la création.",
+      "Create a full-size binary mask for this line. White marks corrected pixels before background handling. All others are black. The 1:1 region does not restrict output.");
+   suiteFitButton(this.residualExport);resRow.sizer.add(this.residualExport);
+   this.continuumGroup.sizer.add(resRow);
+
+
    this.continuumPreserve=new NumericControl(this.continuumGroup);
    this.continuumPreserve.label.text=tr("Signal conservé min. (%)","Minimum retained signal (%)");
    this.continuumPreserve.setReal(false);
@@ -18054,6 +18376,20 @@ updateContinuumActions()
       this.haloAmount.setValue(setting.haloStrength);
       this.haloRadius.enabled=this.haloAmount.enabled;
       this.haloRadius.setValue(ctRadius(setting.haloRadius));
+      const showResidual=ctMode()===1;
+      this.residualRow.visible=showResidual;
+      this.residualCheck.text=tr("Corriger les résidus stellaires · rayon auto · ","Correct stellar residuals · auto radius · ")+SOURCE_NAMES[P.continuumView];
+      this.residualCheck.checked=!!setting.residualEnabled;
+      this.residualCheck.enabled=showResidual&&canDisplay;
+      this.residualAmount.enabled=showResidual&&canDisplay&&!!setting.residualEnabled;
+      this.residualAmount.setValue(setting.residualStrength);
+      const isMap=!this.ctHaloInspect&&!P.ct.dual&&this.continuumDisplay.currentItem===9;
+      this.residualShow.text=isMap?tr("Retour","Back"):tr("Carte","Map");
+      this.residualShow.enabled=isMap||this.residualAmount.enabled&&setting.percent>0&&setting.residualStrength>0;
+      this.residualExport.enabled=this.residualAmount.enabled&&setting.percent>0&&setting.residualStrength>0;
+      if(!showResidual&&this.continuumDisplay.currentItem===9)this.continuumDisplay.currentItem=0;
+
+
       this.continuumBackgroundCombo.currentItem=setting.background;
       this.continuumPreserve.visible=setting.background==CONTINUUM_PROTECT;
       this.continuumPreserve.enabled=setting.background==CONTINUUM_PROTECT&&canDisplay;
@@ -18517,6 +18853,7 @@ commitEdits()
       if ( this.continuumPreserve.enabled ) this.continuumPreserve.evaluate();
       if ( this.haloAmount.enabled ) this.haloAmount.evaluate();
       if ( this.haloRadius.enabled ) this.haloRadius.evaluate();
+      if ( this.residualAmount.enabled ) this.residualAmount.evaluate();
       if(this.ctRight.visible)this.ctRight.evaluate();
    }
    else this.commitSHOEdits();
@@ -18568,7 +18905,7 @@ invalidatePreview()
 {
    if(this.timer)this.timer.stop(); CACHE=null; this.lastMix=null;this.previewPending=false;
    this.previewDirty=true;
-   this.continuumCache={};this.ctHaloCache=[];this.blink.clear();if(this.region)this.region.clear();this.continuumPSFCache={};this.continuumPrepared=false;this.lastContinuum=null;
+   this.continuumCache={};this.ctHaloCache=[];this.ctResidualCache=[];this.blink.clear();if(this.region)this.region.clear();this.continuumPSFCache={};this.continuumPrepared=false;this.lastContinuum=null;
    this.ctDone="";
    if(P.operation==1)ctRefreshGuide(this);else{this.mixGuide.edit();this.updateMixGuide();}
    if(this.previewBox)this.previewBox.setBitmap(null);if(this.ctSecond)this.ctSecond.setBitmap(null);
@@ -18939,9 +19276,9 @@ return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:I
          },
          lab:{average:blockAverageView,cache:()=>CACHE,build:buildPreviewCache,mix:mixReduced,weights:weightsForCalculation,collect:collectSources,native:nativeMonoSamples,
             checked:ctCheckedPair,spatial:ctSpatialFit,spatialReason:ctSpatialReason,report:ctReport,gaiaSettings:ctGaiaSettings,pair:continuumPair,preview:continuumPreview,read:ctNative,field:ctFieldValue,scale:ctScaleSurface,models:ctCandidates,
-            target:ctRestoreTarget,apply:ctApplyK,signature:ctSignature,haloStamp:ctHaloStamp,valid:ctEstimateValid,local:ctLocalK,
+            target:ctRestoreTarget,apply:ctApplyK,signature:ctSignature,haloStamp:ctHaloStamp,residualMask:ctResidualMask,residualInfo:ctResidualInfo,diagnostic:ctDiagnostic,valid:ctEstimateValid,local:ctLocalK,
             nbPlan:nbPlan,block:nbBlock,merge:nbMerge,nbData:nbInputs,prepare:nbPrepare,bitmap:nbBitmap,nbScreen,transferMonoSTF,zooms:HIST_ZOOMS,lines:nbLinesUsed,source:nbLinked,
-            signal22:(x,t)=>t.natural?nbHaSignal(x,t):nbSignal(x-t.sky,t)*nbGate(x-t.sky,t),measure:continuumStarMeasurement,ctPlane,plane:nbPlane,box:owner=>new PreviewBox(owner),unique:validId,widths:continuumStarWidths,oscPlans:oscPlans,oscStarSettings,oscStarEngines,OscStarDialog,oscConfigureStarProcess,oscRemoveStars,ctGenerate,oscBlock:oscBlock,qSensor,qOptions,qAdvanced,qRefresh,qChoice,qMaterialize,qPreviewPair,oscFit,oscPrepare,oscRender,oscSetIntegration,oscPlanes:oxygenPlanes,oxygen:oxygenPlan,planBlock:oscPlanBlock,qe:oscQE,sensors:oscSensors},
+            signal22:(x,t)=>t.natural?nbHaSignal(x,t):nbSignal(x-t.sky,t)*nbGate(x-t.sky,t),measure:continuumStarMeasurement,ctPlane,plane:nbPlane,box:owner=>new PreviewBox(owner),unique:validId,widths:continuumStarWidths,oscPlans:oscPlans,oscStarSettings,oscStarEngines,OscStarDialog,oscConfigureStarProcess,oscRemoveStars,ctGenerate,ctStarDialog,ctRequired,oscBlock:oscBlock,qSensor,qOptions,qAdvanced,qRefresh,qChoice,qMaterialize,qPreviewPair,oscFit,oscPrepare,oscRender,oscSetIntegration,oscPlanes:oxygenPlanes,oxygen:oxygenPlan,planBlock:oscPlanBlock,qe:oscQE,sensors:oscSensors},
          capture:captureMono,restore:restoreMono,render:fullRender,estimate:estimateContinuum,layers:renderContinuumLayers,
          nb:{panel:host=>new NBPanel(host),load:nbLoad,save:nbSave,state:()=>nbP,
             export:()=>Parameters.set(nbKey,JSON.stringify(nbP))},
@@ -19081,7 +19418,7 @@ releasePanels() {
       pane.previewBox.setBitmap(null);if(pane.ctSecond)pane.ctSecond.setBitmap(null);if(pane.ctSignal)pane.ctSignal.setBitmap(null);pane.lastMix=null;
       pane.sectionTabs.onPageSelected=null;
    }
-   this.mono.ctHaloCache=[];this.mono.continuumCache={};this.mono.continuumPSFCache={};this.mono.lastContinuum=null;
+   this.mono.ctHaloCache=[];this.mono.ctResidualCache=[];this.mono.continuumCache={};this.mono.continuumPSFCache={};this.mono.lastContinuum=null;
 }
 };
 function suiteMain() {

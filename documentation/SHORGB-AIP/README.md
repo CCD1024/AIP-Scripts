@@ -1,6 +1,6 @@
-# SHORGB-AIP 2.3 user guide
+# SHORGB-AIP 2.3.1 user guide
 
-[Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html)
+[Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html)
 
 The 26 chapters cover all six tabs. Press **/** to search the HTML guide or click an illustration to enlarge it. Inside PixInsight, **?** opens the offline guide in the selected language.
 
@@ -8,20 +8,26 @@ The 26 chapters cover all six tabs. Press **/** to search the HTML guide or clic
 
 1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is already listed, keep the same address.
 2. Add `https://ccd1024.github.io/AIP-Scripts/` if needed. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
-3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3** and select English or Français.
+3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3.1** and select English or Français.
 
 The signed catalogue covers PixInsight 1.9.4 through 1.9.6 with V8. The signatures were verified in PixInsight 1.9.6 on macOS.
 
-Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
+Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.1-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
 
 ## Continuum subtraction with Gaia/SP
 
 1. Load registered linear originals with stars. Choose R for Hα and SII, and G, B or a combination of G and B for OIII.
 2. For Gaia measurements, make sure at least one layer in each line and reference set is plate solved. Enable Gaia/SP in step 3. **Auto** tries DR4/SP and then DR3/SP. Select a specific release if you want to use only that catalogue.
-3. Run **Estimate all** and [read the validation results](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html#results). **Diagnostics only** retains the classical estimate. **Auto per line** compares the candidates on the same validation stars.
-4. Choose whether to subtract on originals or starless copies. Inspect dark rings at 1:1 and [check the restored signal](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html#halos) before creating the full-resolution layers.
+3. Run **Estimate all** and [read the validation results](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#results). **Diagnostics only** retains the classical estimate. **Auto per line** compares the candidates on the same validation stars.
+4. Choose whether to subtract on originals or starless copies. Inspect dark rings at 1:1 and [check the restored signal](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#halos) before creating the full-resolution layers.
 
-For a linear RGB image, [RGB continuum](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html#broadband) measures how much emission is already in the broadband channels. Its coefficients are separate from the stellar *k* values.
+For a linear RGB image, [RGB continuum](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#broadband) measures how much emission is already in the broadband channels. Its coefficients are separate from the stellar *k* values.
+
+## Check starless subtraction at 1:1
+
+1. Keep the aligned originals for photometry. [Generate starless copies](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#stars) or associate existing monochrome copies. Hα and SII share the red reference. Select **All missing** to include green and blue even without OIII.
+2. Select **On starless images**. If a compact bright spot in the starless reference coincides with a dark hole in the corrected line, enable **Correct stellar residuals** for that line. The script checks the original star and estimates the radius automatically.
+3. [Compare the two views](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#halos) with a shared STF. Inspect the map of corrected pixels and nearby filaments. Lower the strength if the centre looks too bright. **Create mask** exports the full field even when the preview shows only a small region.
 
 ## Quick start with RGB + NB
 
@@ -81,4 +87,4 @@ Drag the blue triangle onto the PixInsight workspace to create a process icon. S
 
 ## Credits and license
 
-SHORGB-AIP 2.3 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
+SHORGB-AIP 2.3.1 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)

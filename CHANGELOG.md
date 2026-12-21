@@ -1,5 +1,15 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 2.3.1 — December 21, 2026
+
+- **Stellar residuals.** A bright spot left in a starless continuum reference can create a dark hole in a subtracted line. Enable [Correct stellar residuals](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#halos) separately for Hα, SII or OIII. The script checks the original for a star and estimates a radius for each residual. Adjust the strength and compare before and after at 1:1.
+- **Correction map.** Inspect the affected pixels or create a full-resolution mask. The correction takes account of signal already restored by dark halo correction and leaves the photometric coefficient *k* unchanged.
+- **Starless channels.** Use [All missing](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#stars) to prepare every loaded channel without a starless copy, including green and blue when OIII is absent. Choose **Missing required** for just the channels needed by the selected lines.
+- **Star size matching.** Fixed the error when matching stellar widths during continuum subtraction.
+- **Help.** The updated French and English HTML and PIDoc guides explain how to distinguish a dark halo from a residual and check each correction.
+
+[Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html) · [Signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.1-manual-signed.zip)
+
 ## SHORGB-AIP 2.3 — December 21, 2026
 
 - **Continuum subtraction** can now estimate *k* with Gaia/SP. Compare star selection, BP−RP colour correction and synthetic photometry against the classical fit for each line. Review the [IC 4706-4707 example](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html#results) to see how to read the report.
