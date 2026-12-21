@@ -1,18 +1,18 @@
-# SHORGB-AIP 2.3.1 user guide
+# SHORGB-AIP 2.3.2 user guide
 
 [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html)
 
-The 26 chapters cover all six tabs. Press **/** to search the HTML guide or click an illustration to enlarge it. Inside PixInsight, **?** opens the offline guide in the selected language.
+SHORGB-AIP 2.3.2 uses the 2.3.1 guides. The 26 chapters cover all six tabs. Press **/** to search the HTML guide or click an illustration to enlarge it. Inside PixInsight, **?** opens the offline guide in the selected language.
 
 ## Install
 
 1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is already listed, keep the same address.
 2. Add `https://ccd1024.github.io/AIP-Scripts/` if needed. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
-3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3.1** and select English or Français.
+3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3.2** and select English or Français.
 
 The signed catalogue covers PixInsight 1.9.4 through 1.9.6 with V8. The signatures were verified in PixInsight 1.9.6 on macOS.
 
-Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.1-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
+Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.2-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
 
 ## Continuum subtraction with Gaia/SP
 
@@ -87,4 +87,4 @@ Drag the blue triangle onto the PixInsight workspace to create a process icon. S
 
 ## Credits and license
 
-SHORGB-AIP 2.3.1 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)
+SHORGB-AIP 2.3.2 is distributed under GNU GPLv3. [License](../../COPYING) · [Third-party notices](../../THIRD-PARTY-NOTICES.txt)

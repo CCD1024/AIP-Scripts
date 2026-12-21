@@ -1,5 +1,11 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 2.3.2 — December 21, 2026
+
+Version 2.3.2 restores Philippe Bernhard’s name in the window title, on all six tabs and in the PixInsight script description. Image processing is unchanged.
+
+The installer and manual ZIP retain the 2.3.1 guides in HTML and PIDoc. [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html) · [Signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.2-manual-signed.zip)
+
 ## SHORGB-AIP 2.3.1 — December 21, 2026
 
 - **Stellar residuals.** A bright spot left in a starless continuum reference can create a dark hole in a subtracted line. Enable [Correct stellar residuals](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#halos) separately for Hα, SII or OIII. The script checks the original for a star and estimates a radius for each residual. Adjust the strength and compare before and after at 1:1.

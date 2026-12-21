@@ -4,15 +4,15 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-2.3.1-signed.zip" sha1="16603c517647f3bb8a4f442225c8dcdf6192f9f0" type="script" releaseDate="20261221154507">
-         <title>SHORGB-AIP 2.3.1</title>
+      <package fileName="packages/SHORGB-AIP-2.3.2-signed.zip" sha1="14e1f81e8a967bd8a40449e7646a3d5762980c3c" type="script" releaseDate="20261221174347">
+         <title>SHORGB-AIP 2.3.2</title>
          <description>
             <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction, dual-band OSC extraction, RGB continuum separation and narrowband injection.</p>
-            <p>Version 2.3.1 adds optional correction of stellar residuals in continuum subtraction. Tune the strength for each line, let the script set the radius and inspect the map of corrected pixels.</p>
-            <p>This version also fixes star size matching and lets you generate additional starless channels. Updated French and English HTML and PIDoc guides are included.</p>
+            <p>Version 2.3.2 restores Philippe Bernhard&apos;s name in the window title, on all six tabs and in the script description.</p>
+            <p>Image processing is unchanged. The French and English HTML and PIDoc guides from version 2.3.1 are included.</p>
             <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-21T15:48:48.112Z" encoding="Base64">XQsczM5GGlTJs+t+L29SBmkYeyNFQzKjvcHIabWaNX80dsjYMYMqP+KXw6iwNICqMHIcp//azko9+P95dsO7BQ==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-21T17:45:46.736Z" encoding="Base64">8Ldhgu2d+fhBsbeCctsdlHaV3OmrYZOT0aGHkwQcf1G0qdjQl4Q6Q3CJWwRLNV6GjI7uEvcw2X9QHpd0QNSiCw==</Signature>

@@ -1,16 +1,17 @@
 #engine v8
 #feature-id SHORGB_AIP : CCD1024 > SHORGB-AIP
 #feature-icon @script_icons_dir/AIP.svg
-#feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction, OSC dual-band extraction, RGB continuum separation, line replacement and RGB + NB injection. English/French.
+#feature-info SHORGB-AIP — Philippe Bernhard — RGB mixing, monochrome mixing, continuum subtraction, OSC dual-band extraction, RGB continuum separation, line replacement and RGB + NB injection. English/French.
 
 /*
- * SHORGB-AIP 2.3.1 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 2.3.2 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
+ * Modified for 2.3.2: restore visible authorship on every tab and in the window title.
  * Modified for 2.3.1: local starless residual detection, variable radius, per-line correction and native mask.
  * Modified for 2.3.1-test2: allow optional monochrome starless copies independently of the active continuum lines.
  * Modified for 2.3.1-test1: preserve source IDs when matching stellar widths for continuum subtraction.
@@ -82,13 +83,14 @@
 #endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="2.3.1";
-var suiteGuideVersion=suiteVersion;
-var suiteRoot="SHORGB-AIP/suite-2.3.1/";
+var suiteVersion="2.3.2";
+var suiteAuthor="Philippe Bernhard";
+var suiteGuideVersion="2.3.1";
+var suiteRoot="SHORGB-AIP/suite-2.3.2/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-2.3.1-test3/"+key,"SHORGB-AIP/suite-2.3.1-test2/"+key,"SHORGB-AIP/suite-2.3.1-test1/"+key,"SHORGB-AIP/suite-2.3/"+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-2.3.2-test1/"+key,"SHORGB-AIP/suite-2.3.1/"+key,"SHORGB-AIP/suite-2.3.1-test3/"+key,"SHORGB-AIP/suite-2.3.1-test2/"+key,"SHORGB-AIP/suite-2.3.1-test1/"+key,"SHORGB-AIP/suite-2.3/"+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
@@ -146,7 +148,7 @@ function suiteFitButton(b){
 function suiteHeading(owner){
    let title=new Label(owner);
    title.useRichText=true;
-   title.text="<b>SHORGB-AIP "+suiteVersion+"</b>";title.toolTip="Philippe Bernhard";
+   title.text="<b>SHORGB-AIP "+suiteVersion+"</b> — "+suiteAuthor;
    return title;
 }
 // The tabs share the same width, spacing and order on all six panels.
@@ -16338,10 +16340,10 @@ constructor(host){
       var credits=tr(
          "<p><b>A · Réponse du capteur</b><br/>Les profils des capteurs et la pondération du vert et du bleu pour extraire l’OIII sont adaptés de DBXtract 1.7, de Raúl Hussein.</p>"+
          "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
-         "<p>SHORGB-AIP 2.3.1 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
+         "<p>SHORGB-AIP 2.3.2 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
          "<p><b>A · Sensor response</b><br/>The sensor profiles and the green and blue weights used to extract OIII are adapted from DBXtract 1.7 by Raúl Hussein.</p>"+
          "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
-         "<p>SHORGB-AIP 2.3.1 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
+         "<p>SHORGB-AIP 2.3.2 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
       new MessageBox(credits,creditsTitle,StdIcon.Information,StdButton.Ok).execute();
    }));
    this.languageCombo=makeCombo(this,["Français","English"],P.language=="en"?1:0,i=>{
@@ -19318,7 +19320,7 @@ function suiteSeed(toRGB) {
 var SuiteWindow=class extends Dialog {
 constructor(section,visited,restore) {
    super();
-   this.windowTitle="SHORGB-AIP "+suiteVersion;
+   this.windowTitle="SHORGB-AIP "+suiteVersion+" — "+suiteAuthor;
    this.section=section;
    this.switching=true;
    this.visited=visited;
@@ -21688,7 +21690,7 @@ function bbPanel(h){
    let d=new Control(h),p=cfg.bb;d.host=h;d.previewDirty=true;d.busy=d.updating=d.completed=d.relaunch=false;
    function stack(a,gap=5){a.sizer=new VerticalSizer;a.sizer.spacing=gap;return a.sizer;}
    let main=stack(d);main.margin=8;
-   let head=row(d);head.add(suiteTabs(d,5,monoState().language));head.addSpacing(6);head.add(suiteHeading(d));head.addStretch();
+   let head=row(d);head.add(suiteTabs(d,5,monoState().language));head.addSpacing(6);d.titleLabel=suiteHeading(d);head.add(d.titleLabel);head.addStretch();
    suiteBlink(d,txt,head);d.blink.shared.visible=false;
    d.languageCombo=combo(d,head,["Français","English"],monoState().language==="en"?1:0,i=>{
       if(!d.busy&&i>=0){monoState().language=i?"en":"fr";d.relaunch=true;h.ok();}

@@ -1,15 +1,15 @@
 # AIP-Scripts
 
-**SHORGB-AIP 2.3.1** is Philippe Bernhard’s bilingual PixInsight script for combining narrowband, RGB and dual-band OSC images.
+**SHORGB-AIP 2.3.2** is Philippe Bernhard’s bilingual PixInsight script for combining narrowband, RGB and dual-band OSC images.
 
-## SHORGB-AIP 2.3.1 guides and downloads
+## Guides and downloads
 
 [Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html)
 
-Click **?** in any tab to open the offline guide in the selected language. Both installation packages include the interactive HTML guides and the native PixInsight documentation.
+Both packages include the French and English HTML and PIDoc guides from version 2.3.1. Click **?** in any tab to open the offline guide in your selected language.
 
-- [Install with PixInsight Updates](#install-with-pixinsight-updates) · [Signed catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Signed update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-2.3.1-signed.zip)
-- [Manual installation ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.1-manual-signed.zip) · [Release history](CHANGELOG.md)
+- [Install with PixInsight Updates](#install-with-pixinsight-updates) · [Signed catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Signed update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-2.3.2-signed.zip)
+- [Manual installation ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.2-manual-signed.zip) · [Release history](CHANGELOG.md)
 
 ## Choose a tab
 
@@ -22,7 +22,11 @@ Click **?** in any tab to open the offline guide in the selected language. Both 
 | [RGB continuum](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#broadband) | Measure and remove emission lines already present in a linear RGB image before replacing them. |
 | [RGB + NB](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#rgb-nb) | Add selected emission lines to a linear or stretched RGB image. Choose a natural mix or adjust individual channel weights. |
 
-## What's new in 2.3.1
+## What's new in 2.3.2
+
+Version 2.3.2 restores Philippe Bernhard’s name in the window title, on all six tabs and in the PixInsight script description. Image processing is unchanged.
+
+## Continuum subtraction in 2.3.1
 
 - **Stellar residuals.** A bright spot left in a starless continuum reference can create a dark hole in a subtracted line. Enable [Correct stellar residuals](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html#halos) separately for Hα, SII or OIII. The script checks the original for a star and estimates a radius for each residual. Adjust the strength and compare before and after at 1:1.
 - **Correction map.** Inspect the affected pixels or create a full-resolution mask. The correction takes account of signal already restored by dark halo correction and leaves the photometric coefficient *k* unchanged.
@@ -36,19 +40,19 @@ Click **?** in any tab to open the offline guide in the selected language. Both 
 
 1. Open **Resources > Updates > Manage Repositories**. If AIP-Scripts is already listed, keep the same address.
 2. Add `https://ccd1024.github.io/AIP-Scripts/` if needed. Check for updates, install SHORGB-AIP and restart PixInsight if prompted.
-3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3.1** and select English or Français.
+3. Open **Script > CCD1024 > SHORGB-AIP**. Check that the title shows **2.3.2** and select English or Français.
 
 The signed catalogue covers PixInsight 1.9.4 through 1.9.6 with V8. The signatures were verified in PixInsight 1.9.6 on macOS.
 
 ## Install manually
 
-Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.1-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
+Extract the [signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-2.3.2-manual-signed.zip) into a personal folder. Keep `SHORGB-AIP.js`, `SHORGB-AIP.xsgn`, `AIP.svg`, both HTML guides and the complete `doc` folder together. Register the folder under **Script > Feature Scripts > Add**. If you already use PixInsight Updates, avoid registering a second copy.
 
 The former SHOLuminance-AIP functions are available under **Mono mixing** and **Continuum subtraction**. The catalogue distributes one combined script.
 
 ## Author, credits and license
 
-Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 2.3.1 is distributed under GNU GPL version 3 (GPL-3.0-only).
+Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 2.3.2 is distributed under GNU GPL version 3 (GPL-3.0-only).
 
 The sensor-response method adapts profiles and OIII weighting from **Raúl Hussein’s DBXtract 1.7**. The Gaia method follows the stellar calibration workflow in **Lighthouse Suite’s NBExtractPI 1.3.0**, which credits **Franklin Marek / Seti Astro** for the design of NBExtract. The Q controls draw on **NBExtractPI 1.4.1** by Neven Krcmarek. **ContinuumTools** inspired the RGB continuum and star repair options. The preview adapts components of **Jacques Pouyaud’s Badassium238 1.2.3** under the MIT license. The natural Hα workflow draws on Jürgen Terpe’s **CombineHaToRGB**. The FORAXX palettes are credited to The Coldest Nights.
 
