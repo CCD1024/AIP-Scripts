@@ -1,16 +1,48 @@
 #engine v8
 #feature-id SHORGB_AIP : CCD1024 > SHORGB-AIP
 #feature-icon @script_icons_dir/AIP.svg
-#feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction, OSC dual-band extraction and RGB + NB injection. English/French.
+#feature-info SHORGB-AIP — RGB mixing, monochrome mixing, continuum subtraction, OSC dual-band extraction, RGB continuum separation, line replacement and RGB + NB injection. English/French.
 
 /*
- * SHORGB-AIP 2.0 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 2.3 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
+ * Modified for 2.3: optional Gaia-assisted continuum photometry and validation.
+ * Six workspaces with bilingual standalone HTML and PixInsight PIDoc manuals.
+ * Modified for 2.2-test20: select the Gaia spectral catalogue for OSC calibration and report the release used.
+ * Modified for 2.2-test19: publish complete histogram series and counts together during interactive redraws.
+ * Modified for 2.2-test18: full interface and context-sensitive preview actions.
+ * Modified for 2.2-test17: per-tab indicator of active advanced settings in Compact mode.
+ * Modified for 2.2-test16: compact and advanced layouts across all six tabs.
+ * Modified for 2.2-test15: review individual halos in descending order of native peak correction.
+ * Modified for 2.2-test14: shared-STF halo comparison, restored signal map and native ROI Blink.
+ * Modified for 2.2-test13: handle rounded histogram bounds during continuum estimation.
+ * Modified for 2.2-test12: common interactive histogram for six workflows.
+ * Modified for 2.2-test11: native region histograms and optional MLStarExtraction.
+ * Modified for 2.2-test10: linked RGB, extraction and OIII histograms for OSC dual band.
+ * Modified for 2.2-test9: advanced OSC spectral separation, QE controls and OIII integration.
+ * Modified for 2.2-test8: report measured k model improvement and threshold per line.
+ * Modified for 2.2-test7: estimate stellar halo radius and strength for the active line.
+ * Modified for 2.2-test6: adjustable stellar halo radius for each line.
+ * Modified for 2.2-test5: optional stellar halo correction for continuum subtraction.
+ * Modified for 2.2-test4: cooperative pause and resume, adjustable RGB continuum STF and histogram.
+ * Modified for 2.2-test3: cooperative Stop controls and cleanup on interruption.
+ * Modified for 2.2-test2: progress display for all six panels and star-hole repair.
+ * Modified for 2.2-test1: broadband separation, line replacement, guided detail, repair and diagnostics.
+ * Modified for 2.1-test3: move Compare and 1:1 regions into all five guides.
+ * Modified for 2.1-test2: place the workbench directly beneath each workflow strip.
+ * Modified for 2.1-test1: shared workbench, diagnostics and optional processing.
+ * Modified for 2.0.1-test7: switch between estimated and manual continuum k values.
+ * Modified for 2.0.1-test6: restore all active photometric k estimates in either panel.
+ * Modified for 2.0.1-test5: shared k colors and double-click restore in Continuum subtraction.
+ * Modified for 2.0.1-test4: mark k values that differ from the photometric estimate in RGB + NB.
+ * Modified for 2.0.1-test3: double-click a linked k to restore its photometric estimate.
+ * Modified for 2.0.1-test2: adjust linked continuum k from RGB + NB.
+ * Modified for 2.0.1-test1: show linked continuum coefficients in RGB + NB.
  * Version 2.0: five guided workspaces with bundled English and French HTML manuals.
  * Modified for 1.8-test17: one-step natural strengths, skies and colour balances.
  * Modified for 1.8-test16: estimate OIII green/blue balance from aligned RGB data.
@@ -47,12 +79,12 @@
 #endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="2.0";
-var suiteRoot="SHORGB-AIP/suite-2.0/";
+var suiteVersion="2.3";
+var suiteRoot="SHORGB-AIP/suite-2.3/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
@@ -62,12 +94,21 @@ function suiteRead(key,...previousKeys) {
 var suiteScriptDir = File.extractDrive( #__FILE__ ) + File.extractDirectory( #__FILE__ );
 function suiteGuidePath(english)
 {
+   var html=suiteScriptDir+"/SHORGB-AIP-"+suiteVersion+(english?"-EN.html":"-FR.html");
+   if(File.exists(html))return html;
+
+   // A compiled manual relies on shared PIDoc resources. A portable copy
+   // may also be used alongside an older installed version of the script.
    var id=english?"SHORGB_AIP":"SHORGB_AIP_FR";
-   var file=id+"/"+id+".html";
-   for(var path of [suiteScriptDir+"/doc/scripts/"+file,
-                    suiteScriptDir+"/SHORGB-AIP-"+suiteVersion+(english?"-EN.html":"-FR.html"),
-                    CoreApplication.docDirPath+"/scripts/"+file])
-      if(File.exists(path))return path;
+   for(var root of [suiteScriptDir+"/doc",CoreApplication.docDirPath])
+   {
+      var file=root+"/scripts/"+id+"/"+id+".html";
+      if(!File.exists(file)||!File.exists(root+"/pidoc/scripts/pidoc-utility.js"))continue;
+      try{
+         if(File.readTextFile(file).includes("<strong>SHORGB-AIP "+suiteVersion+"</strong>"))
+            return file;
+      }catch(e){}
+   }
    return "";
 }
 function suiteHelpButton(panel)
@@ -80,19 +121,13 @@ function suiteHelpButton(panel)
    button.onClick=function()
    {
       var english=panel.languageCombo.currentItem==1;
-      var docRoot=CoreApplication.docDirPath+"/scripts/";
-      var title="SHORGB-AIP "+suiteVersion;
-      for(var en of [english,!english])
-      {
-         var path=suiteGuidePath(en);
-         if(!path)continue;
-         var uri=typeof File.fileURI=="function" ? File.fileURI(path) : path;
-         Dialog.openBrowser(uri,title+(en?" — User guide":" — Notice d’utilisation"));
+      var path=suiteGuidePath(english);
+      if(!path){
+         lab.help22(panel.host);
          return;
       }
-      var msg=english ? "Keep the doc folder next to SHORGB-AIP.js or install both guides in " :
-                         "Conservez le dossier doc à côté de SHORGB-AIP.js ou installez les deux notices dans ";
-      (new MessageBox(msg+docRoot,title,StdIcon.Information,StdButton.Ok)).execute();
+      var uri=typeof File.fileURI=="function" ? File.fileURI(path) : path;
+      Dialog.openBrowser(uri,"SHORGB-AIP "+suiteVersion+(english?" — User guide":" — Notice d’utilisation"));
    };
    return button;
 }
@@ -107,31 +142,31 @@ function suiteFitButton(b){
 function suiteHeading(owner){
    let title=new Label(owner);
    title.useRichText=true;
-   title.text="<b>SHORGB-AIP "+suiteVersion+"</b> — Philippe Bernhard";
+   title.text="<b>SHORGB-AIP "+suiteVersion+"</b>";title.toolTip="Philippe Bernhard";
    return title;
 }
-// The tabs share the same width, spacing and order on all five panels.
+// The tabs share the same width, spacing and order on all six panels.
 function suiteTabs(d,section,language){
    const en=language=="en",bar=d.sectionTabs=new Control(d);
-   const titles=["SHORGB",en?"Mono mixing":"Mixage mono",en?"Continuum subtraction":"Retrait du continuum",en?"Dual-band OSC":"OSC double bande","RGB + NB"];
-   const palette=[["#DCEBFF","#255780"],["#D6F1E6","#196454"],["#FFE6CF","#944912"],["#EAE0FA","#614994"],["#FBDCE6","#8A3659"]];
+   const titles=["SHORGB",en?"Mono mixing":"Mixage mono",en?"Continuum subtraction":"Retrait du continuum",en?"Dual-band OSC":"OSC double bande","RGB + NB","RGB continuum"];
+   const palette=[["#DCEBFF","#255780"],["#D6F1E6","#196454"],["#FFE6CF","#944912"],["#EAE0FA","#614994"],["#FBDCE6","#8A3659"],["#FFF0C3","#765000"]];
    let line=bar.sizer=new HorizontalSizer;
    line.margin=0;line.spacing=d.logicalPixelsToPhysical(3);
    bar.items=[];
    let width=0;
-   for(let i=0;i<titles.length;i++){
+   for(let i of [0,1,2,3,5,4]){
       let b=new PushButton(bar);
       b.text=titles[i];b.toolTip=titles[i];b.defaultButton=false;
-      let w=Math.ceil(b.font.width(b.text))+d.logicalPixelsToPhysical(25);
+      let w=Math.ceil(b.font.width(b.text))+d.logicalPixelsToPhysical(19);
       b.setFixedWidth(w);b.setScaledFixedHeight(29);width+=w;
       b.onClick=()=>{if(bar.onPageSelected)bar.onPageSelected(i);};
-      line.add(b);bar.items.push(b);
+      line.add(b);bar.items[i]=b;
    }
-   bar.setFixedWidth(width+4*line.spacing);bar.setScaledFixedHeight(29);
+   bar.setFixedWidth(width+5*line.spacing);bar.setScaledFixedHeight(29);
    bar.selectTab=index=>{
       bar.currentPageIndex=index;
       bar.items.forEach((b,i)=>{
-         let active=i===index,bg=active?["#ADCEFB","#9BDFC6","#FFC894","#CCADEF","#F8ABC7"][i]:palette[i][0],ink=palette[i][1];
+         let active=i===index,bg=active?["#ADCEFB","#9BDFC6","#FFC894","#CCADEF","#F8ABC7","#F5CF68"][i]:palette[i][0],ink=palette[i][1];
          b.styleSheet="QPushButton { background-color:"+bg+"; color:"+ink+
             ";padding:0px; border: 1px solid "+(active?ink:bg)+"; border-bottom: 3px solid "+(active?ink:bg)+
             "; border-radius:4px; font-weight:"+(active?"bold":"normal")+"; }"+
@@ -290,8 +325,7 @@ function suiteExplain(host,tr){
          "In auto mode the delay starts after the last edit. On a slower machine, choose 0.5 s or Manual and click Update after several edits.");
       tip(p.previewSizeCombo||p.qualityCombo||p.size,"Une petite taille accélère les essais. L’aperçu réduit peut masquer du bruit ou des étoiles fines. Pour les contrôler, tracer une zone à 1:1.",
          "Smaller previews are faster. Downsampling can hide noise or small stars. Drag a 1:1 area to check them.");
-      tip(p.histModeCombo,"Superposer R, V et B pour comparer les fonds, puis isoler un canal ou la luminance. Les mesures portent sur les données avant STF.",
-         "Overlay R, G and B to compare backgrounds, then isolate one channel or luminance. Measurements use data before the STF.");
+
       tip(p.histScaleCombo,"L’échelle verticale représente le nombre de pixels. Le logarithme rend les queues peu peuplées plus lisibles. Le mode linéaire montre le poids des pics.",
          "The vertical axis counts pixels. Log makes sparse tails visible. Linear shows the relative heights of the peaks.");
       tip(p.histZoomCombo,"Agrandir l’axe des intensités pour séparer les pics proches du noir. Déplacer la plage avec Début. Revenir à ×1 pour retrouver l’ensemble.",
@@ -306,10 +340,6 @@ function suiteExplain(host,tr){
          "Search open views for matches to empty slots. When a name is ambiguous, select the image in the layer list.");
       tip(p.sourceDetailsButton,"Consulter les images reconnues et les raisons des affectations manquantes. Des dimensions identiques ne garantissent pas l’alignement des étoiles.",
          "Review which images were recognized and why a slot was skipped. Matching dimensions do not guarantee star registration.");
-      tip(p.prepareButton,"Relire les sources après un changement de vue ou de pixels. Reconstruire l’aperçu avant de comparer. Pour un simple dosage, utiliser Actualiser.",
-         "Reread the inputs after changing a view or its pixels. Rebuild the preview before comparing. Use Update for simple adjustments.");
-      tip(p.updatePreviewButton,"Recalculer avec les sources déjà préparées et les réglages actuels. Après modification des images dans PixInsight, utiliser Préparer / rafraîchir.",
-         "Recompute from prepared inputs and current settings. After editing image data in PixInsight use Prepare / Refresh.");
       tip(p.oneButton,"Afficher un pixel de l’aperçu réduit par pixel écran. Pour voir les vrais pixels de la source, tracer un rectangle dans l’aperçu.",
          "Display one reduced-preview pixel per screen pixel. For actual source pixels, drag a rectangle in the preview.");
       tip(p.fitButton,"Adapter le cadrage à la fenêtre. La taille des données et la résolution de l’image créée restent identiques.",
@@ -376,8 +406,7 @@ function suiteExplain(host,tr){
       "Copy the preset weights into the sliders. Missing sources do not contribute. Adjust the active lines manually afterwards.");
    for(let c of m.weightControls)tip(c,"Doser cette raie dans la combinaison. À 0 elle est exclue. En fusion multiscale, vérifier la bande choisie avant de déplacer le curseur.",
       "Set the weight of this line. Zero excludes it. In multiscale fusion check which band is selected before moving the slider.");
-   tip(m.histViewCombo,"Afficher une raie seule pour isoler son fond ou superposer les sources et la luminance pour comparer les pics. Le choix du graphique ne change pas la sortie.",
-      "Display a single line to isolate its background or overlay inputs and luminance to compare peaks. The graph selection does not affect output.");
+
    tip(m.footCheck,"Aligner le pied des histogrammes avant la combinaison pour rapprocher les fonds. Si les fonds sont déjà homogènes, comparer avec cette option désactivée.",
       "Align histogram feet before combining to bring the backgrounds closer. If the backgrounds already match, compare with this disabled.");
    tip(m.separateFeetCheck,"Définir une cible par raie pour corriger des fonds différents. Replier les réglages avancés conserve ces valeurs. Décocher pour reprendre la cible commune.",
@@ -392,8 +421,8 @@ function suiteExplain(host,tr){
       "Measure k from stars for checked lines. Review the report before adjusting the amount. Estimate and prepare preview also runs the preparation step.");
    tip(m.ctReportButton,"Comparer la régression, la distribution de k, la carte des étoiles et le modèle spatial. Neuf groupes sur la carte correspondent à la recherche rapide. Cocher Toute l’image et réestimer pour couvrir le champ.",
       "Compare regression, k distribution, the star map and spatial model. Nine clusters on the map reflect quick sampling. Enable Whole image and re-estimate for full-field coverage.");
-   tip(m.ctGenButton,"Créer les versions sans étoiles sur des copies monochromes avec StarXTerminator ou StarNet2. Pour OIII et le vert, traiter la raie OIII et la référence verte. Garder les originaux pour k.",
-      "Create starless versions on monochrome copies with StarXTerminator or StarNet2. For OIII and green, process the OIII line and green reference. Keep the originals for k.");
+   tip(m.ctGenButton,"Créer les versions sans étoiles sur des copies monochromes avec StarXTerminator, StarNet2 ou MLStarExtraction. Pour OIII et le vert, traiter la raie OIII et la référence verte. Garder les originaux pour k.",
+      "Create starless versions on monochrome copies with StarXTerminator, StarNet2 or MLStarExtraction. For OIII and green, process the OIII line and green reference. Keep the originals for k.");
    tip(m.ctUseButton,"Associer chaque original à sa version sans étoiles de même cadrage, dimensions et échelle photométrique. Vérifier que les deux sélections sont distinctes.",
       "Pair each original with its starless version at the same registration, size and photometric scale. Verify that the two selections are distinct.");
    tip(m.ctDual,"Afficher deux étapes côte à côte. Commencer par Source / Corrigé pour juger la soustraction puis examiner le signal retiré. Le choix des vues est indépendant de la création.",
@@ -415,8 +444,6 @@ function suiteExplain(host,tr){
          "Choose G or B if one channel is clearly cleaner. Mean gives equal weight. The optimized mix estimates the proportions from stars after a new measurement.");
       else tip(c.reference,"Hα et SII utilisent exclusivement la référence rouge. Vérifier qu’elle est linéaire et alignée sur la raie.",
          "Hα and SII use the red reference only. Check it is linear and registered to the line.");
-      tip(c.amount,"Le pourcentage indique la fraction de référence soustraite. Avec 10 %, le calcul de base retire 0,10 fois la référence. Si des filaments disparaissent, diminuer k. En mode variable, le dosage ajuste toute la surface.",
-         "The percentage is the fraction of reference subtracted. At 10%, basic subtraction removes 0.10 times the reference. Lower k if filaments disappear. With variable k this scales the whole surface.");
       tip(c.estimate,"Mesurer à nouveau cette raie sur les originaux avec étoiles. Contrôler la dispersion dans le bilan avant d’accepter le dosage.",
          "Measure this line again using the originals with stars. Inspect scatter in the report before accepting the amount.");
       tip(c.restore,"Retrouver le dernier dosage estimé pour cette raie après une retouche manuelle. Si les sources ont changé, relancer la mesure.",
@@ -427,12 +454,10 @@ function suiteExplain(host,tr){
       "For method A, choose the OSC sensor model. Its QE response is approximate. This extraction can serve as a reference when Gaia photometry is unavailable.");
    for(let c of o.widthEdits)tip(c,"Pour Gaia, saisir en nm la largeur à mi-hauteur de cette bande indiquée par le fabricant. Vérifier séparément les deux bandes OIII si les filtres diffèrent.",
       "For Gaia, enter this band’s full width at half maximum in nm from the filter specifications. Check the two OIII bands separately when the filters differ.");
-   tip(o.starButton,"Créer des copies sans étoiles avec StarXTerminator ou StarNet2. Conserver les originaux avec étoiles pour Gaia et vérifier ensuite la source des couches finales.",
-      "Make starless copies with StarXTerminator or StarNet2. Keep the originals with stars for Gaia and check the source for final layers afterwards.");
+   tip(o.starButton,"Créer des copies sans étoiles avec StarXTerminator, StarNet2 ou MLStarExtraction. Conserver les originaux avec étoiles pour Gaia et vérifier ensuite la source des couches finales.",
+      "Make starless copies with StarXTerminator, StarNet2 or MLStarExtraction. Keep the originals with stars for Gaia and check the source for final layers afterwards.");
    tip(o.outputSource,"Ce choix fixe les images utilisées à la création. Comparer les starless à l’écran ne change pas cette sélection. Gaia mesure les étoiles des originaux.",
       "Select the images used for output. Comparing starless previews leaves this setting unchanged. Gaia measures stars in the originals.");
-   tip(o.prepare,"Calculer A avec le profil du capteur et tenter B avec les étoiles et le catalogue Gaia local. Si B manque, vérifier la solution astrométrique et les données Gaia/SP.",
-      "Compute A with the sensor profile and attempt B using stars and the local Gaia catalog. If B is missing check the astrometric solution and Gaia/SP data.");
    for(let row of o.methods){
       tip(row.compareButton,"Comparer cette raie dans les deux fenêtres. Utiliser A ou B sur sa ligne pour choisir la méthode de création. Chaque raie peut avoir un choix différent.",
          "Compare this line in both panes. Use A or B in its row to select the output method. You can choose differently for each line.");
@@ -447,8 +472,8 @@ function suiteExplain(host,tr){
       "Clear to keep each OIII extraction A or B. Enable to produce a mixed OIII. Balance the filters if both are present, then set QE, Gaia and channel weights.");
    tip(o.oxygenRef,"Choisir ce que montre la fenêtre de gauche. À droite, surveiller le résultat du mélange. Changer la référence ne modifie aucun coefficient.",
       "Choose the left comparison view. Inspect the mix on the right. Changing the reference leaves all weights unchanged.");
-   tip(o.oxygenFilters,"Moyenne simple conserve les échelles des filtres. Ajustée rapproche le fond et l’amplitude du second filtre de ceux du premier avant pondération. Vérifier les faibles structures.",
-      "Simple mean retains the filter scales. Matched mean adjusts the second background and amplitude to the first before weighting. Check faint structures.");
+   tip(o.oxygenFilters,"Deux OIII · Moyennes et mode adaptatif avec balance. S/B, minimum et maximum combinent les filtres automatiquement.",
+      "Two OIII layers · Means and adaptive scaling allow balance adjustment. SNR, minimum and maximum combine filters automatically.");
    tip(o.estimateMode,"Bruit favorise le filtre le moins bruité par l’inverse de la variance. Rapport signal/bruit tient aussi compte du contraste commun aux deux OIII. Relancer Estimer la balance après ce choix.",
       "Noise favors the quieter filter by inverse variance. Signal-to-noise also accounts for shared OIII contrast. Run Estimate balance after choosing.");
    tip(o.estimateButton,"Proposer la part de chaque filtre dans OIII à partir des sources finales, avant STF. La balance reste ajustable. Utiliser ensuite Estimer le mixage pour les poids QE, Gaia et canal.",
@@ -486,6 +511,22 @@ function suiteExplain(host,tr){
 
 function suiteStarTip(key,c,tr){
    const tips={
+      modelPath:["Choisir le fichier .xmlm du modèle MLStarExtraction ou importer une icône du processus.",
+                 "Select an MLStarExtraction .xmlm model file or import a process icon."],
+      overlapPercent:["Recouvrement entre tuiles de 12 à 50 %. Augmenter si des raccords sont visibles.",
+                      "Tile overlap from 12 to 50%. Increase if seams are visible."],
+      precision:["Rapide ou haute précision. Contrôler les petites étoiles et les filaments à 1:1.",
+                 "Fast or high precision. Inspect small stars and filaments at 1:1."],
+      noise:["Paramètre de bruit du modèle, de 0 à 1. Commencer à 1 et contrôler le fond de ciel.",
+             "Model noise parameter from 0 to 1. Start at 1 and inspect the sky background."],
+      stars:["Ouvrir également l’image des étoiles extraite par MLStarExtraction. Seule la copie starless est attribuée.",
+             "Also open the stars image produced by MLStarExtraction. Only the starless copy is assigned."],
+      useCache:["Activer le cache de MLStarExtraction pour les traitements successifs.",
+                "Enable MLStarExtraction caching for repeated processing."],
+      gpuSessions:["Nombre de sessions GPU, de 1 à 8. Réduire si la mémoire disponible est limitée.",
+                   "Number of GPU sessions, from 1 to 8. Reduce if memory is limited."],
+      verbose:["Niveau de détail des messages du processus dans la console PixInsight.",
+               "Detail level of the process messages in the PixInsight console."],
       ml_version:["Laisser 0 pour le modèle le plus récent. Si une version précise est nécessaire, utiliser un modèle disponible dans le processus ou importer une instance.",
                   "Leave 0 for the latest model. For a specific version, use a model available in the process or import an instance."],
       overlap:["Part commune aux zones traitées. Garder la valeur du processus au départ. En cas de raccord visible, essayer un recouvrement supérieur et contrôler à 1:1.",
@@ -535,9 +576,8 @@ function suiteMixerGuide(d,tr,mono){
       label.setScaledFixedHeight(23);label.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
       bar.add(label,100);g.steps.push(label);
    }
-   let line=new HorizontalSizer;line.spacing=6;g.sizer.add(line);
-   g.hint=new Label(g);g.hint.useRichText=true;g.hint.wordWrapping=true;
-   g.hint.setScaledFixedHeight(29);line.add(g.hint,100);
+   g.hint=new Label(g);g.hint.useRichText=true;
+   let line=lab.guideRow(d.host,g,mono?1:0,g.hint);g.sizer.add(line);
    g.button=new PushButton(g);g.button.visible=false;
    g.button.onClick=()=>{if(!d.updating&&!d.sourceIOBusy()&&g.action)g.action();};
    line.add(g.button);
@@ -578,6 +618,8 @@ function suiteMixerProgress(d,tr,state){
    if(g.inputs!==state.inputs){
       g.restart();g.inputs=state.inputs;
    }
+   suitePreviewActions(d,tr,state.loaded&&!state.problem&&!d.dimensionIssue,state.prepared,
+      state.current&&!g.error,state.auto&&!g.error,!!(g.pending&&state.apply));
    g.summary.text=state.summary;
    let start=()=>{g.modeChosen=true;d.updateMixGuide();};
    let review=()=>{g.reviewed=true;d.updateMixGuide();};
@@ -601,6 +643,66 @@ function suiteMixerProgress(d,tr,state){
    if(!g.reviewed)return g.draw(5,state.check,tr("Vérifier la sortie","Review output"),review);
    g.draw(6,state.output);
 }
+// Drive the cue from each panel's existing validation and preview state.
+// Keep the full label width in reserve when the symbol disappears.
+function suitePreviewButton(b,state,help,wide=false){
+   let caption=b.text.replace(/^[✓→] +/,"");
+   const next=state==="action",done=state==="ready",off=state==="blocked";
+   const text=(next?"→ ":done?"✓ ":"")+caption;
+   const resize=b.previewCaption!==caption||b.previewCue!==state||b.text!==text||b.minWidth<b.previewWidth;
+   if(b.previewCaption!==caption){
+      b.previewCaption=caption;
+      // The native button can restore the platform minimum the first time it is shown.
+      if(!wide)b.onShow=function(){this.setFixedWidth(this.previewWidth);};
+      const w=Math.max(b.font.width("✓ "+caption),b.font.width("→ "+caption));
+      b.previewWidth=Math.max(b.logicalPixelsToPhysical(caption.length<12?96:154),Math.ceil(w*1.12)+b.logicalPixelsToPhysical(24));
+   }
+   if(b.text!==text)b.text=text;
+   if(b.previewCue!==state){
+      b.previewCue=state;
+      const colors=next?["#ffbd42","#422500","#ae5b00","#ffd477"]:
+                   done?["#d2f5e7","#07563d","#378567","#b2ebd5"]:
+                   off?["#e5e7ea","#58626e","#acb2ba","#e5e7ea"]:
+                   ["#deecfa","#124c78","#769dbb","#c7e4ff"];
+      b.styleSheet="QPushButton:enabled{background-color:"+colors[0]+";color:"+colors[1]+
+         ";border:1px solid "+colors[2]+";border-radius:3px;font-weight:bold;}"+
+         "QPushButton:enabled:hover{background-color:"+colors[3]+";}"+
+         "QPushButton:enabled:pressed{background-color:#185c95;color:white;}"+
+         "QPushButton:disabled{background-color:#e5e7ea;color:#646b74;border:1px solid #acb2ba;border-radius:3px;}";
+   }
+   if(resize){
+      if(wide)b.setMinWidth(b.previewWidth);else b.setFixedWidth(b.previewWidth);
+   }
+   if(help&&help!==b.previewHelp){b.previewHelp=help;suiteTip(b,help);}
+}
+
+function suitePreviewActions(d,tr,valid,prepared,current,automatic,hold=false){
+   const ready=valid&&prepared&&current&&!hold;
+   const prepare=!valid?"blocked":ready?"ready":hold||prepared?"idle":"action";
+   let help=!valid?tr("Vérifier les sources, les dimensions et les réglages indiqués dans le bandeau.",
+                     "Check the inputs, dimensions and settings shown in the step bar."):
+      ready?tr("Aperçu à jour. Relire les sources si leurs pixels ont changé dans PixInsight.",
+               "Preview up to date. Read the sources again if their pixels have changed in PixInsight."):
+      hold?tr("Suivre l’étape indiquée dans le bandeau avant de relire les images.",
+              "Follow the step shown in the bar before reloading the images."):
+      !prepared?tr("Cliquer ici pour lire les images et préparer l’aperçu avec ces sources et cette résolution.",
+                   "Click here to read the images and prepare the preview at the selected resolution."):
+      automatic?tr("Mise à jour automatique après un réglage. Cliquer ici pour relire les sources si elles ont changé dans PixInsight.",
+                   "The preview updates automatically after an edit. Click here to reload sources changed in PixInsight."):
+      tr("Pour ce réglage, cliquer sur « Actualiser ». Cliquer ici pour relire les images modifiées dans PixInsight.",
+         "Click Update for this edit. Click here to reload images changed in PixInsight.");
+   suitePreviewButton(d.prepareButton,prepare,help);
+   const update=d.updatePreviewButton||d.updateButton;
+   if(update){
+      const refresh=valid&&prepared&&!ready&&!automatic&&!hold;
+      suitePreviewButton(update,!valid||!prepared?"blocked":refresh?"action":"idle",
+         !prepared?tr("Préparer d’abord l’aperçu avec les images sélectionnées.","First prepare the preview with the selected images."):
+         tr("Recalculer l’aperçu avec les réglages actuels en réutilisant les données préparées. Pour relire toutes les images, cliquer sur « Préparer / rafraîchir ».",
+            "Recompute the preview with current settings using the prepared data. To reload all images, click Prepare / refresh."));
+   }
+}
+
+
 function suiteMixerButton(button,enabled){
    button.styleSheet=enabled?"QPushButton:enabled{background-color:#185c95; color:white; border:1px solid #134f80; border-radius:3px; font-weight:bold;} QPushButton:hover{background-color:#216eaa;} QPushButton:pressed{background-color:#103d66;}":"";
 }
@@ -733,6 +835,7 @@ function suiteBlink(d,tr,bar,osc=false){
          if(!b.frames){
             let local=d.region&&d.region.local,target=b.box.localBitmap||b.box.bitmap;
             let frames=local?(local.blink?local.blink(shared.checked):local.images):b.build(shared.checked);
+            if(local&&d.ctHaloInspect&&b.box===d.ctSecond&&frames.length===3)frames=frames.slice(0,2);
             if(frames.length!=2||frames.some(x=>!x||x.width!=target.width||x.height!=target.height))
                throw Error(tr("Dimensions d’aperçu incompatibles.","Incompatible preview dimensions."));
             b.frames=frames;
@@ -798,18 +901,473 @@ function suiteBindResets(h,tr){
    reset(l.powerExponentControl,2);reset(l.floorTargetControl,.005);
    for(let c of l.sourceFloorControls)reset(c,.005);
    reset(l.stfTargetControl,.25);reset(l.ctRight,.25);
-   for(let row of l.continuumControls)reset(row.amount,0);
+   // Continuum amounts have a per-line photometric reset in the panel.
    reset(l.continuumPreserve,50);reset(l.ctWeights[1],50);reset(l.ctWeights[2],50);
    for(let i=0;i<3;i++)reset(o.oxygenControls[i],i==2?0:100);
    for(let c of o.previewTargets)reset(c,.25);
    suiteSliderReset(o.balanceSlider,500,tr,v=>o.setBalance(v));
 }
 
-// The overview bitmap and the histogram stay global. Read native samples only
+// Keep the full-frame preview and histogram available. Read native samples only
 // after a selection, and display a separate bitmap in the same viewport.
 // Limit temporary pixel buffers, never the size or shape of the selection.
 // Each worker reads original image coordinates, including its convolution halo.
-// Keep only the assembled bitmaps. Allocate an extra Blink frame on demand.
+// Keep assembled bitmaps and sampled plot data. Allocate a Blink frame on demand.
+// Shared DATA histogram. Pixel providers are independent of the screen transfer.
+// Only preferences are portable. Arrays and graphics belong to the current panel.
+const aipZooms=[1,2,5,10,20,50,100,200,500,1000];
+const aipColors=[0xffff6868,0xff51da95,0xff68afff,0xffeef3ff,0xffffbf58,0xff5fe2ff];
+function aipGraphOptions(x={}){
+   if(!x||typeof x!=="object")x={};
+   const num=(v,d,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;
+   let z=Math.round(num(x.zoom,0,0,aipZooms.length-1)),factor=num(x.factor,aipZooms[z],1,1000);
+   let fixed=x.fixed;
+   return {mode:Math.round(num(x.mode,0,0,40)),range:Math.round(num(x.range,0,0,2)),
+      scale:Math.round(num(x.scale,1,0,3)),zoom:z,factor,left:num(x.left,0,0,1-1/factor),
+      before:x.before===true,peaks:x.peaks===true,
+      fixed:fixed&&Number.isFinite(fixed.lo)&&Number.isFinite(fixed.hi)&&fixed.hi>fixed.lo&&Number.isFinite(fixed.top)&&fixed.top>0?
+         {lo:fixed.lo,hi:fixed.hi,top:fixed.top}:null};
+}
+function aipCurve(a,label,color,dot=false){
+   return {a,label,color,dot};
+}
+function aipRGB(rgb,mode,tr,dotted=false,tag=""){
+   const names=["R",tr("V","G"),"B","L"];
+   if(!rgb||!rgb[0])return [];
+   if(mode===4){
+      const l=Float64Array.from(rgb[0],(x,i)=>.2126*x+.7152*rgb[1][i]+.0722*rgb[2][i]);
+      return [aipCurve(l,tag+"L",aipColors[3],dotted)];
+   }
+   return (mode?[mode-1]:[0,1,2]).map(i=>aipCurve(rgb[i],tag+names[i],aipColors[i],dotted));
+}
+function aipOutput(h,mode,tr,prior=false){
+   let names=["R",tr("V","G"),"B","L"];
+   return (mode?[mode-1]:[0,1,2]).map(i=>({...aipCurve(null,names[i],aipColors[i],prior),
+      bins:(prior?h.before:h.hist)[i],lo:h.low,hi:h.high}));
+}
+// Extra comparisons requested by the user are evaluated tile by tile, using
+// the same absolute coordinates and grid as the native image viewer.
+function aipArea(d,read){
+   let area=d.region&&d.region.hist;
+   if(!area)return read(null);
+   let a=area.rect,tiles=null;
+   if(area.grid.step===1)return read(a);
+   for(let y=a.y0;y<a.y1;y+=256)for(let x=a.x0;x<a.x1;x+=2048){
+      let r=new Rect(x,y,Math.min(x+2048,a.x1),Math.min(y+256,a.y1));
+      tiles=suiteHistogramTile(tiles,a,r,read(r));
+      lab.checkpoint();
+   }
+   return tiles.data;
+}
+function aipMeasure(c){
+   let a=c.a,lo=Infinity,hi=-Infinity,n=0,neg=0,over=0,sample=[];
+   if(a){
+      let step=Math.max(1,Math.ceil(a.length/16384));
+      for(let i=0;i<a.length;i++){
+         if((i&131071)===0)lab.checkpoint();
+         let v=a[i];if(!Number.isFinite(v))continue;
+         if(v<lo)lo=v;if(v>hi)hi=v;if(v<0)neg++;if(v>1)over++;
+         if(i%step===0)sample.push(v);n++;
+      }
+      if(!sample.length&&n)sample=[lo,hi];
+   }else{
+      // Full exports have exact bin counts, no second copy of the output image.
+      let b=c.bins,unit=(c.hi-c.lo)/(b.length-1);
+      for(let j=0;j<b.length;j++)n+=b[j];
+      let stride=Math.max(1,Math.ceil(n/16384)),next=0,t=0;
+      for(let j=0;j<b.length;j++)if(b[j]){
+         const x=c.lo+j*unit;
+         lo=Math.min(lo,x);hi=x;if(x<0)neg+=b[j];if(x>1)over+=b[j];
+         t+=b[j];while(next<t){sample.push(x);next+=stride;}
+      }
+   }
+   if(!n)return null;
+   sample.sort((x,y)=>x-y);
+   const q=p=>{
+      const pos=(sample.length-1)*p,i=Math.floor(pos),f=pos-i;
+      return f?sample[i]*(1-f)+sample[i+1]*f:sample[i];
+   },med=q(.5),b0=q(.002),b1=q(.998);
+   const count=sample.length;
+   for(let i=0;i<sample.length;i++)sample[i]=Math.abs(sample[i]-med);
+   sample.sort((x,y)=>x-y);
+   return {lo,hi,n,neg,over,b0,b1,med,count,sigma:1.4826*q(.5)};
+}
+function aipNumber(x){
+   return Math.abs(x)<.00001&&x!==0?x.toExponential(3):String(+x.toFixed(8));
+}
+function aipGraph(d,g,tr,tab,items,defaults){
+   if(!g.sizer||g.sizer.isNull)g.sizer=new VerticalSizer;
+   g.sizer.margin=5;g.sizer.spacing=3;
+   const h=d.chart={group:g,record:null,tab:-1},T=tr;
+   let sync=false,p,revision=0,cache=new WeakMap,views=[];
+   const clamp=(v,l,u)=>Math.max(l,Math.min(u,v));
+   function row(){let r=new HorizontalSizer;r.spacing=4;g.sizer.add(r);return r;}
+   function menu(r,values,fn,width=0){
+      const c=new ComboBox(g);for(let v of values)c.addItem(v);
+      if(width)c.setScaledFixedWidth(width);
+      else c.setScaledMinWidth(80);
+      c.onItemSelected=i=>{if(!sync&&i>=0&&!d.busy)fn(i);};
+      r.add(c,width?0:100);return c;
+   }
+   function check(r,label,fn){
+      const b=new CheckBox(g);b.text=label;b.onCheck=v=>{if(!sync&&!d.busy)fn(v);};r.add(b);return b;
+   }
+   const one=row(),two=row(),three=row();
+   function inspect(){
+      try{lab.task(d,T("Histogramme","Histogram"),()=>h.draw());}
+      catch(e){
+         if(!lab.stopped(e))throw e;
+         h.clear(T("Calcul interrompu · choisir une courbe","Stopped · choose a curve"));
+      }
+   }
+   h.mode=menu(one,[],i=>{p.mode=i;inspect();});
+   h.range=menu(one,[T("Mesurée","Measured"),T("Fond","Background"),"0 – 1"],i=>{
+      p.range=i;p.left=0;h.rebin();
+   },102);
+   h.scale=menu(one,[T("Linéaire","Linear"),T("Logarithme","Logarithmic"),T("Racine carrée","Square root"),T("Carré","Square")],i=>{p.scale=i;update();},111);
+   h.zoom=menu(two,aipZooms.map(x=>"×"+x).concat([T("Libre","Custom")]),i=>{
+      if(i<aipZooms.length)setZoom(aipZooms[i],0);else update();
+   },72);
+   h.pan=new HorizontalSlider(g);h.pan.setRange(0,1000000);h.pan.stepSize=1;h.pan.pageSize=10000;
+   h.pan.setScaledMinWidth(65);two.add(h.pan,100);
+   h.pan.onValueUpdated=v=>{if(!sync&&!d.busy){p.left=v*(1-1/p.factor)/1e6;update();}};
+   h.pan.onMouseDoubleClick=()=>{p.left=0;update();};
+   h.start=new NumericEdit(g);h.start.label.text=T("Début","Start");h.start.setReal(true);
+   const startDigits=8,startStep=Math.pow(10,-startDigits);
+   h.start.setPrecision(startDigits);h.start.enableFixedPrecision(true);
+   h.start.onValueUpdated=v=>{if(!sync&&h.record)h.viewport(v);};two.add(h.start);
+   h.before=check(three,T("Avant","Before"),v=>{p.before=v;inspect();});
+   h.peaks=check(three,T("Pics 100 %","Peaks 100%"),v=>{p.peaks=v;update();});
+   h.lock=check(three,T("Axes fixes","Lock axes"),v=>{
+      if(v&&h.record)p.fixed={lo:h.record.low,hi:h.record.high,top:h.record.max};
+      else p.fixed=null;
+      h.rebin();
+   });
+   three.addStretch();
+   h.extra=(values,fn,width)=>menu(three,values,fn,width);
+   const expand=h.expand=new PushButton(g);expand.text=T("Stats…","Stats…");expand.setScaledFixedWidth(66);three.add(expand);
+   h.range.toolTip=T("Mesurée inclut les extrêmes, même négatifs. Fond cadre les centiles 0,2 et 99,8. Les valeurs hors cadre sont exclues.",
+      "Measured includes all extremes, including negatives. Background fits percentiles 0.2 and 99.8. Values outside the range are omitted.");
+   h.lock.toolTip=T("Conserver la plage des valeurs et le plafond des effectifs pendant le réglage. Décocher pour recadrer. Le zoom reste libre.",
+      "Freeze the value range and count ceiling while tuning. Uncheck to refit. Zoom remains available.");
+   h.peaks.toolTip=T("Aligner la hauteur des pics pour comparer les formes. Les compteurs et les statistiques gardent leurs valeurs réelles.",
+      "Align peak heights to compare shapes. Counts and statistics retain their actual values.");
+   h.before.toolTip=T("Superposer la référence en pointillés sur la même échelle.","Overlay the dotted reference at the same scale.");
+   expand.toolTip=T("Agrandir le graphique et afficher le tableau de toutes les courbes.","Enlarge the plot and show the full table of curve statistics.");
+   h.pan.toolTip=T("Déplacer la plage. Double-clic pour revenir au début.","Pan the range. Double-click to return to its start.");
+   h.zoom.toolTip=T("Zoom horizontal. Maj + glisser dans le graphique définit un zoom libre.","Horizontal zoom. Shift-drag inside the plot for a custom zoom.");
+   h.start.toolTip=T("Valeur au bord gauche du graphique.","Data value at the left edge of the graph.");
+   h.scale.toolTip=T("Échelle verticale des effectifs.","Vertical scale of pixel counts.");
+   const help=T("Molette pour zoomer, glisser pour déplacer, Maj + glisser pour cadrer, double-clic pour réinitialiser les axes. Survol pour lire les effectifs.",
+      "Wheel to zoom, drag to pan, Shift-drag to frame a range, double-click to reset axes. Hover for counts.");
+   h.select=()=>{
+      let i=tab();
+      if(h.tab===i&&p===lab.cfg.charts[i])return;
+      h.tab=i;
+      p=h.p=lab.cfg.charts[i]||(lab.cfg.charts[i]=aipGraphOptions(defaults(i)));
+      sync=true;
+      try{
+         h.mode.clear();let list=items(i);for(let label of list)h.mode.addItem(label);
+         if(p.mode>=list.length)p.mode=0;
+         h.mode.currentItem=p.mode;h.before.visible=i!==3;
+      }finally{sync=false;}
+      h.clear();
+   };
+   function setZoom(z,anchor){
+      const pos=p.left+anchor/p.factor;
+      p.factor=clamp(z,1,1000);p.left=pos-anchor/p.factor;update();
+   }
+   function update(){
+      let m=h.record,lo=m?m.low:0,span=m?m.high-lo:1,z=p.factor,max=1-1/z;
+      const curves=m?m.curves:[];
+      p.left=clamp(p.left,0,max);
+      if(h.changed)h.changed(m);
+      let i=aipZooms.indexOf(z);p.zoom=i>=0?i:0;
+      sync=true;
+      try{
+         h.zoom.currentItem=i<0?aipZooms.length:i;
+         h.zoom.toolTip=help+"  ×"+(+z.toFixed(2));
+         h.mode.currentItem=p.mode;h.range.currentItem=p.range;h.scale.currentItem=p.scale;
+         h.before.checked=!!h.canBefore&&p.before;h.lock.checked=!!p.fixed;h.peaks.checked=p.peaks;
+         h.lock.enabled=!!m||!!p.fixed;h.range.enabled=!p.fixed;
+         h.pan.enabled=h.start.enabled=!!m&&z>1;
+         h.pan.value=max?Math.round(p.left/max*1e6):0;
+         // NumericEdit validates the rounded text on focus loss. Let both
+         // endpoints round outwards in the editor only. Keep the plot exact.
+         const end=lo+max*span;
+         const pad=Math.max(startStep,4*Number.EPSILON*Math.max(Math.abs(lo),Math.abs(end)));
+         h.start.setRange(lo-pad,end+pad);
+         h.start.setValue(lo+p.left*span);
+         expand.enabled=!!m;
+         for(let b of views){
+            b.hist=m?m.counts:[new Uint32Array(2)];
+            b.domainMinimum=lo;b.domainMaximum=lo+span;b.showZero=lo<0;
+            b.scale=p.scale;b.zoom=z;b.start=p.left;
+            b.seriesLabels=m?curves.map(c=>c.label):[h.message||""];
+            b.seriesColors=curves.map(c=>c.color);
+            b.dottedInputs=curves.filter((c,i)=>c.dot&&curves[0].dot).length;
+            b.dottedCurves=curves.findIndex(c=>c.dot);
+            b.toolTip=(h.tip?h.tip+"\n":"")+help;
+            b.update();
+         }
+      }finally{sync=false;}
+   }
+   h.viewport=v=>{
+      if(h.record&&p.factor>1&&Number.isFinite(v)){
+         const lo=h.record.low,span=h.record.high-lo,max=1-1/p.factor;
+         const sameDisplay=x=>Math.abs(v-x)<=startStep/2+2*Number.EPSILON*Math.max(1,Math.abs(x));
+         // Re-reading an unchanged label must not nudge the viewport.
+         if(!sameDisplay(lo+p.left*span))
+            p.left=sameDisplay(lo)?0:sameDisplay(lo+span*max)?max:(v-lo)/span;
+      }
+      update();
+   };
+   h.resetAxes=()=>{p.left=0;p.zoom=0;p.factor=1;p.fixed=null;h.rebin();};
+   h.clear=msg=>{
+      h.message=msg||T("Préparer l’aperçu","Prepare the preview");
+      ++revision;h.record=null;h.tip=h.message;h.canBefore=h.before.enabled=false;
+      g.title=T("Histogramme · avant STF","Histogram · before STF");update();
+   };
+   // Measuring and binning yield to PixInsight. A paint, hover, or nested
+   // selection can run at either checkpoint. Keep the last complete record
+   // visible until all counts, peaks and descriptions belong to the same set.
+   function rebuild(curves,title,tip,before){
+      const request=++revision,previous=h.record;
+      let low=Infinity,high=-Infinity,stats=[];
+      for(let c of curves){
+         let key=c.a||c.bins,info=cache.get(key);
+         if(!info){info={s:aipMeasure(c)};cache.set(key,info);}
+         if(request!==revision)return;
+         let s=info.s;
+         if(!s){h.clear(T("Aucune valeur finie","No finite samples"));return;}
+         stats.push(s);
+         low=Math.min(low,p.range===1?s.b0:s.lo);high=Math.max(high,p.range===1?s.b1:s.hi);
+      }
+      if(p.fixed){low=p.fixed.lo;high=p.fixed.hi;}
+      else if(p.range===2){low=0;high=1;}
+      if(high-low<1e-10){low-=.00001;high+=.00001;}
+      const mult=65535/(high-low);
+      const same=previous&&previous.low===low&&previous.high===high&&previous.curves.length===curves.length&&
+         curves.every((c,i)=>(previous.curves[i].a||previous.curves[i].bins)===(c.a||c.bins));
+      let next=previous;
+      if(!same){
+         const peaks=[],counts=[];
+         for(let c of curves){
+            let a=c.a,z=cache.get(a||c.bins);
+            if(z.b&&z.low===low&&z.high===high){peaks.push(z.peak);counts.push(z.b);continue;}
+            let b=new Uint32Array(65536),peak=0;
+            if(a)for(let i=0;i<a.length;i++){
+               if((i&131071)===0){lab.checkpoint();if(request!==revision)return;}
+               const v=a[i];if(v>=low&&v<=high){let q=++b[Math.round((v-low)*mult)];if(q>peak)peak=q;}
+            }else{
+               let f=(c.hi-c.lo)/(c.bins.length-1);
+               for(let i=0;i<c.bins.length;i++)if(c.bins[i]){
+                  const v=c.lo+i*f;
+                  if(v>=low&&v<=high){let q=b[Math.round((v-low)*mult)]+=c.bins[i];if(q>peak)peak=q;}
+               }
+            }
+            z.low=low;z.high=high;z.peak=peak;z.b=b;peaks.push(peak);counts.push(b);
+         }
+         next={low,high,counts,stats,peaks,max:Math.max(1,...peaks),n:stats[0].n};
+      }
+      // A cache hit can still change legends, colours or reference styles.
+      next.curves=curves;
+      h.record=next;
+      h.tip=tip;h.canBefore=h.before.enabled=before;g.title=title;
+      update();
+   }
+   h.rebin=()=>{
+      if(!h.record){update();return;}
+      rebuild(h.record.curves,g.title,h.tip,h.canBefore);
+   };
+   h.show=(list,title,tip="",before=true)=>{
+      // Copy the descriptors only. The sample buffers remain shared.
+      const inputs=list.filter(c=>c&&(c.a||c.bins)).map(c=>({...c}));
+      if(!inputs.length){h.clear(T("Aucune donnée","No data"));return;}
+      rebuild(inputs,title,tip,before);
+   };
+   h.draw=()=>{
+      h.select();
+      try{if(h.provider)h.provider(p);}
+      catch(e){h.clear(String(e.message||e));if(lab.testing||lab.stopped(e))throw e;}
+   };
+
+
+   function light(c){
+      return 0xff000000+([16,8,0].reduce((v,k)=>v+(Math.round(((c>>>k)&255)*.55+255*.45)<<k),0));
+   }
+   function canvas(parent,big){
+      const b=new Control(parent);b.mouseTracking=true;
+      b.setScaledMinSize(big?680:240,big?340:84);
+      views.push(b);
+      const left=10;
+      let drag=null,cursor=null;
+      function frac(x){return clamp((x-left)/Math.max(1,b.width-2*left-1),0,1);}
+      b.onMouseWheel=(x,y,delta)=>{
+         if(!h.record||!delta||d.busy)return;
+         let a=delta>0?aipZooms.find(v=>v>p.factor):aipZooms.slice().reverse().find(v=>v<p.factor);
+         if(a)setZoom(a,frac(x));
+      };
+      b.onMouseDoubleClick=()=>{drag=cursor=null;h.resetAxes();};
+      b.onMousePress=(x,y,button,buttons,mods)=>{
+         if(!h.record||button!==MouseButton.Left||d.busy)return;
+         drag={anchor:frac(x),x:frac(x),start:p.left,box:!!(mods&KeyModifier.Shift)};
+      };
+      b.onMouseMove=(x,y)=>{
+         cursor=frac(x);
+         if(drag){
+            drag.x=cursor;
+            if(!drag.box){p.left=drag.start+(drag.anchor-cursor)/p.factor;update();return;}
+         }
+         b.update();
+      };
+      b.onMouseRelease=(x,y)=>{
+         if(!drag)return;
+         let q=drag;drag=null;
+         let width=Math.abs(q.anchor-frac(x));
+         if(q.box&&width*b.width>4){
+            p.left=q.start+Math.min(q.anchor,frac(x))/p.factor;
+            p.factor=Math.min(1000,p.factor/width);
+         }
+         update();
+      };
+      b.onLeave=()=>{cursor=null;b.update();};
+      b.onPaint=()=>{
+         let pen=new Graphics(b);
+         try{
+            let W=b.width,H=b.height,w=Math.max(2,W-2*left),base=H-22,top=23;
+            let m=h.record,muted=0xffaec2cf;
+            function text(x,y,s,c=muted){pen.pen=new Pen(c,1);pen.drawText(Math.round(x),Math.round(y),String(s));}
+            const tw=s=>b.font.width(String(s));
+            pen.fillRect(0,0,W,H,new Brush(0xff091621));
+            if(!m){
+               let s=h.message||"";
+               while(s.length&&tw(s)>w-16)s=s.slice(0,-1);
+               text(left,H/2,s===h.message?s:s+"…");return;
+            }
+            const curves=m.curves,z=p.factor,f=p.left,span=m.high-m.low,
+               value=u=>m.low+(f+u/z)*span,idx=u=>clamp(Math.round(65535*(f+u/z)),0,65535);
+            const ceiling=p.fixed?p.fixed.top:m.max;
+            const fmt=x=>Math.abs(x)>1e4?x.toExponential(2):String(+x.toPrecision(6));
+            let x=left;
+            const put=(s,c)=>{text(x,16,s,c);x+=tw(s)+9;};
+            if(cursor!==null){
+               put(fmt(value(cursor)),0xffffffff);
+               for(let j=0;j<curves.length;j++){
+                  let num=m.counts[j][idx(cursor)],s=(curves[j].dot?"⋯ ":"")+curves[j].label+" "+num;
+                  put(tw(s)+x<W-5?s:String(num),curves[j].color);
+               }
+            }else{
+               let size=curves.reduce((a,c)=>a+tw(c.label)+25,0);
+               for(let c of curves){
+                  let name=big?labelFor(c,curves):c.label;
+                  if(!big&&size>w-76&&name.length>8)name=name.slice(0,7)+"…";
+                  pen.pen=new Pen(c.dot?light(c.color):c.color,1);
+                  for(let j=0;j<12;j+=4)pen.drawLine(x+j,12,x+j+(c.dot?2:4),12);
+                  x+=15;put(name,c.dot?light(c.color):c.color);
+               }
+               let label=p.peaks?"100 %":String(ceiling);
+               if(x+tw(label)<W-left)text(W-left-tw(label),16,label);
+            }
+            pen.pen=new Pen(0xff25394a,1);
+            for(let j=1;j<=4;j++){
+               let y=Math.round(top+(base-top)*j/4);
+               pen.drawLine(left,y,W-left,y);
+            }
+            if(value(0)<=0&&value(1)>=0){
+               let zero=left+Math.round(-value(0)/span*z*(w-1));
+               pen.pen=new Pen(0xffe6a759,1);pen.drawLine(zero,top,zero,base);
+            }
+            // Draw references last so equal before/after curves are still identifiable.
+            for(let j of curves.map((c,i)=>i).sort((a,b)=>(curves[a].dot?1:0)-(curves[b].dot?1:0))){
+               const a=m.counts[j],c=curves[j],limit=p.peaks?Math.max(1,m.peaks[j]):ceiling;
+               let lastY=base;
+               pen.pen=new Pen(c.dot?light(c.color):c.color,1);
+               for(let u=0;u<w;u++){
+                  let l=idx(Math.max(0,(u-.5)/(w-1))),r=idx(Math.min(1,(u+.5)/(w-1))),v=a[l];
+                  for(let k=l+1;k<=r;k++)if(a[k]>v)v=a[k];
+                  let t=Math.min(1,v/limit);
+                  if(p.scale===1){const n=p.peaks?1000:limit;t=Math.log(1+t*n)/Math.log(1+n);}
+                  else if(p.scale===2)t=Math.sqrt(t);else if(p.scale===3)t*=t;
+                  let y=base-Math.round(t*(base-top));
+                  if(u&&(!c.dot||u%6<3))pen.drawLine(left+u-1,lastY,left+u,y);
+                  lastY=y;
+               }
+            }
+            if(cursor!==null){
+               let xx=left+Math.round(cursor*(w-1));
+               pen.pen=new Pen(0xffd5ecff,1);pen.drawLine(xx,top,xx,base);
+            }
+            if(drag&&drag.box){
+               let x1=left+Math.round(Math.min(drag.x,drag.anchor)*(w-1)),x2=left+Math.round(Math.max(drag.x,drag.anchor)*(w-1));
+               if(x2>x1)pen.fillRect(x1,top,x2,base,new Brush(0x664aabef));
+            }
+            for(let v of [0,.5,1]){
+               let s=fmt(value(v));text(left+v*(w-tw(s)),H-6,s);
+            }
+         }finally{pen.end();}
+      };
+      return b;
+   }
+   h.plot=canvas(g,false);g.sizer.add(h.plot,100);
+   function labelFor(curve,curves){
+      const duplicate=curves.some(c=>c!==curve&&c.label===curve.label);
+      return duplicate?curve.label+(curve.dot?T(" · avant"," · before"):T(" · après"," · after")):curve.label;
+   }
+   h.statsDialog=()=>{
+      const m=h.record,curves=m.curves;
+      const win=new Dialog;win.windowTitle=g.title;
+      win.sizer=new VerticalSizer;win.sizer.margin=10;win.sizer.spacing=7;
+      let head=label(g.title);head.styleSheet="QLabel {color:#075988;font-weight:bold;}";
+      const big=canvas(win,true);win.sizer.add(big,100);
+      function label(s){let l=new Label(win);l.text=s;win.sizer.add(l);return l;}
+      let table=label("");table.useRichText=true;
+      let rows=[T("Courbe","Curve"),"N",T("Médiane","Median"),"σ (MAD)","Min","Max","&lt; 0","&gt; 1"];
+      const cells=arr=>"<tr>"+arr.map(x=>"<td align='right'>"+x+"</td>").join("")+"</tr>";
+      table.text="<table width='100%' cellspacing='3'>"+cells(rows.map(x=>"<b>"+x+"</b>"))+
+         m.stats.map((s,i)=>cells([labelFor(curves[i],curves),s.n,...[s.med,s.sigma,s.lo,s.hi].map(aipNumber),
+         (100*s.neg/s.n).toFixed(3)+" %",(100*s.over/s.n).toFixed(3)+" %"])).join("")+"</table>";
+      const n=m.stats[0].count;
+      label(T("Médiane et σ robuste (1,4826 × MAD) calculés sur "+n+" valeurs par courbe.",
+         "Median and robust σ (1.4826 × MAD) based on "+n+" samples per curve."));
+      label(T("Statistiques sur la zone entière avant recadrage des axes. Après export, précision limitée par les classes.",
+         "Statistics cover the whole selected area before axis cropping. Exported histograms have bin precision."));
+      label(help).wordWrapping=true;
+      let r=new HorizontalSizer;r.addStretch();
+      let b=new PushButton(win);b.text=T("Fermer","Close");b.onClick=()=>win.ok();r.add(b);win.sizer.add(r);
+      win.adjustToContents();update();return win;
+   };
+   expand.onClick=()=>{if(h.record)try{h.statsDialog().execute();}finally{views.length=1;}};
+   h.select();
+   d.histControl=h.plot;d.histGroup=g;
+   d.histModeCombo=h.mode;d.histScaleCombo=h.scale;d.histZoomCombo=h.zoom;d.histStartControl=h.start;
+   return h;
+}
+
+function suiteHistogramGrid(rect,limit){
+      let step=Math.max(1,Math.ceil(Math.sqrt(rect.width*rect.height/limit)));
+      return {step,w:Math.ceil(rect.width/step),h:Math.ceil(rect.height/step)};
+   }
+function suiteHistogramTile(tiles,rect,a,data){
+      if(a.x0===rect.x0&&a.y0===rect.y0){
+         let grid=suiteHistogramGrid(rect,524288);
+         tiles={rect,grid,data:grid.step===1&&a.width===rect.width&&a.height===rect.height?data:
+            data.map(v=>v?new Float64Array(grid.w*grid.h):null)};
+      }
+      if(!tiles||tiles.data===data)return tiles;
+      const {step,w}=tiles.grid;
+      for(let y=Math.ceil((a.y0-rect.y0)/step);y*step<a.y1-rect.y0;y++){
+         let base=(y*step+rect.y0-a.y0)*a.width+rect.x0-a.x0;
+         for(let x=Math.ceil((a.x0-rect.x0)/step);x*step<a.x1-rect.x0;x++)
+            for(let j=0;j<data.length;j++)if(data[j])tiles.data[j][y*w+x]=data[j][base+x*step];
+      }
+      return tiles;
+}
+function suiteScopeTitle(d,tr){
+   const h=d.region&&d.region.hist;
+   return h?tr(" · Zone 1:1"," · 1:1 region")+(h.grid.step>1?tr(" · pas "," · step ")+h.grid.step:""):"";
+}
+
 function suiteRegionRead(job,a){
    let total=a.width*a.height;
    if(total<=524288)return job.read(a,total);
@@ -839,6 +1397,14 @@ function suiteRegionRead(job,a){
 
 function suiteRegion(d,boxes,tr){
    const r=d.region={boxes:boxes,drag:null,rect:null,job:null,saved:null,local:null};
+   // Keep region data independent of the full preview and export records.
+   // Blink can reread tiles without changing the selected sample set.
+   r.hist=null;r.collecting=false;
+   r.capture=(tile,planes,meta)=>{
+      if(!r.collecting)return;
+      r.pending=suiteHistogramTile(r.pending,r.rect,tile,planes);
+      r.pending.meta=meta;
+   };
    const bar=r.bar=d.regionBar,row=bar.sizer=new HorizontalSizer;
    const projects=d.projectBar,tools=projects.sizer=new HorizontalSizer;
    row.spacing=5;tools.spacing=5;
@@ -850,7 +1416,9 @@ function suiteRegion(d,boxes,tr){
       "Drag a rectangle in the preview. Shift-drag to pan. Right-click for the full image.");
    const full=r.full=button(bar,tr("Vue entière","Full view"),()=>r.cancel());full.toolTip=heading.toolTip;
    let info=r.info=new Label(bar);info.setScaledMinWidth(130);info.setScaledFixedHeight(26);
-   info.wordWrapping=true;row.add(info,100);row.add(d.blink.controls);
+   info.wordWrapping=true;row.add(info,100);
+   if(d.haloNav)row.add(d.haloNav.bar);
+   row.add(d.blink.controls);
    r.openProject=button(projects,tr("Ouvrir un projet…","Open project…"),()=>suiteProjectDialog(d,true,tr));
    r.saveProject=button(projects,tr("Enregistrer le projet…","Save project…"),()=>suiteProjectDialog(d,false,tr));
    for(let b of [r.openProject,r.saveProject])suiteFitButton(b);
@@ -859,14 +1427,25 @@ function suiteRegion(d,boxes,tr){
       let a=r.rect;
       full.enabled=!!a;
       if(d.updateScope)d.updateScope();
+      const next=r.local?r.pending:null;
+      if(r.hist!==next){
+         r.hist=next;
+         if(d.localHistogram)d.localHistogram(next);
+      }
       r.notice(a?"X "+a.x0+"   Y "+a.y0+"     "+a.width+" × "+a.height+tr(" px · clic droit pour revenir"," px · right-click to return"):
          tr("Tracer un rectangle · Maj + glisser pour déplacer","Drag a rectangle · Shift-drag to pan"));
+      if(d.haloNav&&d.ctHaloInspect){
+         // Keep the full gesture hints available in the tooltip.
+         info.text=a?"X "+a.x0+"   Y "+a.y0+"     "+a.width+" × "+a.height+" px":
+            tr("Tracer une zone à la souris","Drag to select a region");
+         d.haloNav.sync();
+      }
    };
    r.detach=(refresh=false)=>{
       if(refresh&&r.saved)r.position=boxes.map(b=>b.localBitmap?{zoom:b.zoom,fit:b.fit,x:b.horizontalScrollPosition,y:b.verticalScrollPosition}:null);
       if(!refresh)r.position=null;
       d.blink.stop();d.blink.frames=null;
-      r.local=null;
+      r.local=null;r.pending=null;
       if(!r.saved)return;
       let old=r.saved;r.saved=null;
       for(let b of boxes)b.localBitmap=null;
@@ -888,7 +1467,9 @@ function suiteRegion(d,boxes,tr){
    };
    r.draw=()=>{
       try{
-         let a=r.rect,res=suiteRegionRead(r.job,a);
+         let a=r.rect,res;
+         r.pending=null;r.collecting=true;
+         try{res=suiteRegionRead(r.job,a);}finally{r.collecting=false;}
          if(!res||!res.images.some(Boolean)||res.images.some(im=>im&&(im.width!=a.width||im.height!=a.height)))
             throw Error(tr("Dimensions locales incorrectes.","Invalid local dimensions."));
          r.saved=boxes.map(b=>({fit:b.fit,zoom:b.zoom,x:b.horizontalScrollPosition,y:b.verticalScrollPosition}));
@@ -914,6 +1495,7 @@ function suiteRegion(d,boxes,tr){
       if(r.saved)r.detach();
       if(r.job&&(r.job.key!==key||w!=r.job.w||h!=r.job.h))r.cancel();
       r.job={key:key,w:w,h:h,step:step,read:read};
+      if(d.host.active)lab.follow(d.host,r);
       if(r.rect)r.draw();else r.update();
    };
    r.map=(b,x,y,clip)=>{
@@ -993,9 +1575,11 @@ function suiteProjectSnapshot(host){
       format:"SHORGB-AIP",schema:1,version:suiteVersion,section:host.section,
       rgb:suiteRGB.state(),mono:suiteMono.state(),osc:suiteMono.osc.state(),nb:suiteMono.nb.state(),
       display:host.mono.continuumDisplay.currentItem,
-      blink:[host.rgb,host.mono,host.osc,host.nb].map(d=>({speed:d.blink.speed.currentItem,shared:d.blink.shared.checked}))
+      blink:[host.rgb,host.mono,host.osc,host.nb,host.bb].map(d=>({speed:d.blink.speed.currentItem,shared:d.blink.shared.checked}))
    }));
+   data.lab=lab.project(host);
    let m=data.mono,ids=new Set(data.rgb.ids.concat(m.ids,m.rgbIds,data.osc.ids,data.osc.starlessIds,data.nb.ids));
+   for(let id of lab.cfg.bb.ids.concat([lab.cfg.rgb.anchor,lab.cfg.mono.l,lab.cfg.ct.mask]))if(id)ids.add(id);
    for(let e of m.ct.links)if(e){ids.add(e.orig);ids.add(e.sl);}
    for(let e of m.ct.extracted)if(e&&ids.has(e.child))ids.add(e.parent);
    data.sources=[];
@@ -1008,7 +1592,7 @@ function suiteProjectSnapshot(host){
 }
 function suiteProjectResolve(data,tr){
    let fail=()=>{throw Error(tr("Projet SHORGB-AIP invalide ou incompatible.","Invalid or incompatible SHORGB-AIP project."));};
-   if(!data||data.format!="SHORGB-AIP"||data.schema!==1||!Number.isInteger(data.section)||data.section<0||data.section>4||
+   if(!data||data.format!="SHORGB-AIP"||data.schema!==1||!Number.isInteger(data.section)||data.section<0||data.section>5||
       !data.rgb||!data.mono||!data.osc||!data.mono.ct||!Array.isArray(data.sources)||data.sources.length>64)fail();
    let m=data.mono,o=data.osc;
    let groups=[[data.rgb.ids,6],[m.ids,3],[m.rgbIds,3],[o.ids,2],[o.starlessIds,2]];
@@ -1066,18 +1650,21 @@ function suiteProjectResolve(data,tr){
       return orig&&sl&&orig!=sl?{orig:orig,sl:sl}:null;
    });
    m.ct.extracted=extractions;
+   lab.resolve(data,resolve);
    data.missing=[...unresolved];return data;
 }
 function suiteProjectApply(project){
    let lang=suiteRGB.state().language;
    suiteRGB.clear();suiteMono.clear();
+   lab.load(project.lab);
    suiteRGB.load(project.rgb);suiteMono.load(project.mono);suiteMono.osc.load(project.osc);suiteMono.nb.load(project.nb||{});
    suiteRGB.state().language=suiteMono.state().language=lang;
    if(project.section==1||project.section==2)suiteMono.state().operation=project.section-1;
 }
 function suiteProjectInterface(host,p){
-   if(Number.isInteger(p.display)&&p.display>=0&&p.display<8)host.mono.continuumDisplay.currentItem=p.display;
-   [host.rgb,host.mono,host.osc,host.nb].forEach((d,i)=>{
+   lab.restore(host,p.lab);
+   if(Number.isInteger(p.display)&&p.display>=0&&p.display<9)host.mono.continuumDisplay.currentItem=p.display;
+   [host.rgb,host.mono,host.osc,host.nb,host.bb].forEach((d,i)=>{
       let b=Array.isArray(p.blink)&&p.blink[i];
       if(b&&[0,1,2].includes(b.speed)){d.blink.speed.currentItem=b.speed;d.blink.speed.onItemSelected(b.speed);}
       if(b&&typeof b.shared=="boolean")d.blink.shared.checked=b.shared;
@@ -1112,7 +1699,7 @@ function suiteProjectDialog(d,open,tr){
    }catch(e){new MessageBox(String(e),"SHORGB-AIP",StdIcon.Error,StdButton.Ok).execute();}
 }
 function suiteRecipe(view,module,details){
-   let recipe=JSON.stringify({script:"SHORGB-AIP",version:suiteVersion,module:module,recipe:details});
+   let recipe=JSON.stringify({script:"SHORGB-AIP",version:suiteVersion,module:module,recipe:details,atelier:lab.options()});
    try{
       view.setPropertyValue("SHORGBAIP:Recipe",recipe,PropertyType.String,PropertyAttribute.Storable|PropertyAttribute.Permanent);
    }catch(e){console.warningln("SHORGB-AIP · XISF · "+String(e));}
@@ -1176,7 +1763,7 @@ var OUTPUT_NAMES = [ "R", "G", "B" ];
 var HIST_BINS = 16384; // Fine DATA bins preserve detail under horizontal zoom.
 var BLOCK_ROWS = 128;
 var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
-var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
+var HIST_ZOOMS = aipZooms;
 var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ]; // Migrate older display levels.
 var MIDTONES_GAMMA_MIN_TICK = 80;
 var MIDTONES_GAMMA_MAX_TICK = 125;
@@ -1800,7 +2387,8 @@ function blockAverageView( view, channel, step, ww, wh, statistics )
             if ( value > maximum ) maximum = value;
          }
       }
-      if ( y0 > 0 && y0 % (BLOCK_ROWS*8) == 0 ) CoreApplication.processEvents();
+      lab.progress(null,y1,H,tr("Lecture · ","Reading · ")+(image.isColor?["R",tr("V","G"),"B"][channel]+" · ":"")+view.id);
+      if ( y0 > 0 && y0 % (BLOCK_ROWS*8) == 0 ) lab.events();
    }
    var out = new Float32Array( ww*wh );
    for ( var by = 0; by < wh; ++by )
@@ -1844,7 +2432,7 @@ function buildPreviewCache( dialog, force, matrix )
    if ( dialog )
    {
       dialog.statusLabel.text = tr( "<b>Préparation du preview...</b>", "<b>Preparing preview...</b>" );
-      CoreApplication.processEvents();
+      lab.events();
    }
 
    for ( var s = 0; s < 6; ++s )
@@ -1868,7 +2456,7 @@ function buildPreviewCache( dialog, force, matrix )
       if ( dialog )
       {
          dialog.statusLabel.text = tr( "Préparation : ", "Preparing: " ) + SOURCE_NAMES[s] + "…";
-         CoreApplication.processEvents();
+         lab.events();
       }
       var statistics = {};
       data[s] = blockAverageView( src.views[s], src.channels[s], step, ww, wh, statistics );
@@ -2290,11 +2878,11 @@ function mixDynamicPreview( cache, palette )
    // The same recipe runs on the preview block means, and on the original
    // pixels at export. A reduced preview is therefore an estimate.
    var n = cache.ww*cache.wh;
-   var out = dynamicRGB(cache.data,palette,n,false,P.foraxxFinishes[palette.id]), hist = zeroHist4();
+   var out = dynamicRGB(cache.data,palette,n,false,P.foraxxFinishes[palette.id]);
    var gamma = activeMidtonesGammaExponents();
    applyMidtonesGamma(out,n,gamma,activeNeutralProtection(gamma));
-   accumulateRGBHistogram(out,hist,n);
-   return {out:out,hist:hist,n:n,low:[0,0,0],high:[0,0,0],
+   lab.colour(out,lab.cfg.rgb,cache);
+   return {out:out,n:n,low:[0,0,0],high:[0,0,0],
            transform:normalizationForExport(0,1)};
 }
 
@@ -2318,6 +2906,7 @@ function mixReduced( cache, dialog )
    var out = [new Float32Array(n),new Float32Array(n),new Float32Array(n)];
    for ( var i = 0; i < n; ++i )
    {
+      if((i&65535)===0)lab.checkpoint();
       for ( var channel = 0; channel < 3; ++channel )
       {
          var value = 0;
@@ -2327,11 +2916,10 @@ function mixReduced( cache, dialog )
          out[channel][i] = normalizedOutputSample(value,transform,true);
       }
    }
-   var hist = zeroHist4();
    var gamma = activeMidtonesGammaExponents();
    applyMidtonesGamma(out,n,gamma,activeNeutralProtection(gamma));
-   accumulateRGBHistogram(out,hist,n);
-   return { out: out, hist: hist, low: [0,0,0], high: [0,0,0], n: n,
+   lab.colour(out,lab.cfg.rgb,cache);
+   return { out: out, low: [0,0,0], high: [0,0,0], n: n,
             floorCorrection: correction, offsets: offsets.slice(0),
             transform: transform, range: range };
 }
@@ -2593,10 +3181,11 @@ function scanMixedRanges( sources, matrix, dialog )
             if ( value < result.minima[channel] ) result.minima[channel] = value;
             if ( value > result.maxima[channel] ) result.maxima[channel] = value;
          }
+      lab.progress(dialog,y1,H,tr("Vérification de la plage RGB","Checking RGB range"));
       if ( dialog && y0 % (BLOCK_ROWS*8) == 0 )
       {
          dialog.statusLabel.text = format(tr("Vérification de la plage réelle : %.0f %%","Checking the full-resolution range: %.0f %%"),100*y1/H);
-         CoreApplication.processEvents();
+         lab.events();
       }
    }
    return result;
@@ -2639,7 +3228,7 @@ function previewMixedRanges( cache, matrix, dialog )
          dialog.timer.stop();
          dialog.enabled = false;
       }
-      try { range = scanMixedRanges(sources,matrix,dialog); }
+      try { range = lab.task(dialog,tr("Plage RGB","RGB range"),()=>scanMixedRanges(sources,matrix,dialog)); }
       finally
       {
          if ( dialog )
@@ -2678,131 +3267,6 @@ function normalizedOutputSample( value, transform, reducedPreview )
 }
 
 // Vertical count scale only; DATA bins and horizontal values are unchanged.
-function histogramCountForScale( count, scale )
-{
-   switch ( scale )
-   {
-   case 1: return Math.log( 1 + count );
-   case 2: return Math.sqrt( count );
-   case 3: return count*count;
-   default: return count;
-   }
-}
-
-// Aggregate only visible high-resolution DATA bins into screen columns.
-// No source counts are changed; this is an independent display operation.
-function histogramForDisplay( histogram, start, end, columns )
-{
-   columns = Math.max( 2, Math.round( columns ) );
-   var result = new Float64Array( columns );
-   var scale = histogram.length - 1;
-   var first = Math.max( 0, Math.ceil( start*scale - 1e-9 ) );
-   var last = Math.min( scale, Math.floor( end*scale + 1e-9 ) );
-   var span = Math.max( 1e-12, end - start );
-   for ( var i = first; i <= last; ++i )
-   {
-      var column = clamp( Math.round( ( i/scale - start )/span*( columns - 1 ) ), 0, columns - 1 );
-      result[column] += histogram[i];
-   }
-   return result;
-}
-
-var HistogramControl = class extends Control {
-constructor( parent )
-{
-   super( parent );
-   this.hist = zeroHist4();
-   this.mode = P.histMode;
-   this.scale = P.histScale;
-   this.zoom = HIST_ZOOMS[P.histZoomIndex];
-   this.start = P.histStart;
-   this.setMinSize( this.logicalPixelsToPhysical( 390 ), this.logicalPixelsToPhysical( 80 ) );
-   var self = this;
-
-   // PJSR painting callbacks must be assigned explicitly. Defining a class
-   // method named onPaint is not sufficient to register the event handler.
-   this.onPaint = function( x0, y0, x1, y1 )
-   {
-      var g = new Graphics( this );
-      try
-      {
-         g.fillRect( x0, y0, x1, y1, new Brush( 0xff151515 ) );
-         var lm = 30, rm = 8, tm = 8, bm = 24;
-         var w = Math.max( 1, this.width - lm - rm );
-         var h = Math.max( 1, this.height - tm - bm );
-         g.pen = new Pen( 0xff6b6b6b, 1 );
-         g.drawLine( lm, tm, lm, tm + h );
-         g.drawLine( lm, tm + h, lm + w, tm + h );
-
-         var channels = self.mode == 0 ? [0,1,2] : [ self.mode == 4 ? 3 : self.mode - 1 ];
-         var colors = [ 0xffff5555, 0xff55dd77, 0xff5599ff, 0xffdddddd ];
-         var start = self.start, end = start + 1/self.zoom;
-         var columns = Math.max( 2, Math.round( w ) );
-         var display = [];
-         var maxY = 0;
-         for ( var k = 0; k < channels.length; ++k )
-         {
-            var hh = histogramForDisplay( self.hist[channels[k]], start, end, columns );
-            display[k] = hh;
-            for ( var i = 0; i < columns; ++i )
-               maxY = Math.max( maxY, histogramCountForScale( hh[i], self.scale ) );
-         }
-         if ( maxY <= 0 ) maxY = 1;
-
-         for ( var k = 0; k < channels.length; ++k )
-         {
-            var c = channels[k], hh = display[k];
-            g.pen = new Pen( colors[c], 1 );
-            var px = lm, py = tm + h;
-            for ( var i = 0; i < columns; ++i )
-            {
-               var xx = lm + Math.round( i*( w - 1 )/( columns - 1 ) );
-               var yy = tm + h - Math.round( histogramCountForScale( hh[i], self.scale )*h/maxY );
-               if ( i > 0 ) g.drawLine( px, py, xx, yy );
-               px = xx; py = yy;
-            }
-         }
-
-         var leftLabel = self.zoom == 1 ? "0" : start.toFixed( 4 );
-         var middleLabel = self.zoom == 1 ? "0.5" : ( start + 0.5/self.zoom ).toFixed( 4 );
-         var rightLabel = self.zoom == 1 ? "1" : end.toFixed( 4 );
-         g.pen = new Pen( 0xffaaaaaa, 1 );
-         g.drawText( lm, tm + h + 17, leftLabel );
-         g.drawText( lm + Math.round( ( w - self.font.width( middleLabel ) )/2 ), tm + h + 17, middleLabel );
-         g.drawText( lm + w - self.font.width( rightLabel ), tm + h + 17, rightLabel );
-      }
-      finally
-      {
-         g.end();
-      }
-   };
-}
-
-setData( h )
-{
-   this.hist = h;
-   this.update();
-}
-
-setMode( mode )
-{
-   this.mode = mode;
-   this.update();
-}
-
-setScale( scale )
-{
-   this.scale = clamp( Math.round( safeNumber( scale, 1 ) ), 0, 3 );
-   this.update();
-}
-
-setViewport( zoom, start )
-{
-   this.zoom = clamp( safeNumber( zoom, 1 ), 1, HIST_ZOOMS[HIST_ZOOMS.length - 1] );
-   this.start = clamp( safeNumber( start, 0 ), 0, 1 - 1/this.zoom );
-   this.update();
-}
-};
 
 var PreviewBox = class extends ScrollBox {
 constructor( parent )
@@ -2966,6 +3430,8 @@ function fullRender( dialog )
    var window = new ImageWindow(W,H,3,32,true,true,id);
    if ( window == null || window.isNull )
       throw new Error(tr("Impossible de créer l'image de sortie.","Cannot create the output image."));
+   let published=false;
+   lab.onStop(()=>{if(!published&&!window.isNull)window.forceClose();});
    var view = window.mainView, image = view.image, completed = false;
    var hist = zeroHist4();
    view.beginProcess(UndoFlag.NoSwapFile);
@@ -2989,12 +3455,14 @@ function fullRender( dialog )
                }
          }
          applyMidtonesGamma(output,n,gamma,neutralProtection);
+         lab.colour(output,lab.cfg.rgb,sources,rect);
          accumulateRGBHistogram(output,hist,n);
          for ( var channel = 0; channel < 3; ++channel ) image.setSamples(output[channel],rect,channel);
+         lab.progress(dialog,y1,H,tr("Création RGB","Creating RGB"));
          if ( y0 % (BLOCK_ROWS*8) == 0 )
          {
             dialog.statusLabel.text = format(tr("Création image finale : %.0f %%","Rendering final image: %.0f %%"),100*y1/H);
-            CoreApplication.processEvents();
+            lab.events();
          }
       }
       image.resetSelections();
@@ -3015,12 +3483,13 @@ function fullRender( dialog )
       if ( P.previewAuto ) dialog.lastMix=displayMix;
       outputSTF=displaySTFParameters(displayMix);
    }
+   lab.checkpoint(true);
    transferDisplaySTF(view,outputSTF);
    suiteRecipe(view,"SHORGB",{ids:P.ids,mode:P.mode,matrix:palette?null:matrix,
       palette:P.dynamicPalette,finish:finish,offsets:palette?null:offsets,shifts:correction.shifts,
       gamma:P.midtonesGamma,background:P.backgroundNormalization,foot:P.histFloorTarget,
       transform:transform,stf:outputSTF});
-   dialog.histControl.setData(hist);
+   dialog.globalHistogram(hist,true);
    dialog.setClipLabel([0,0,0],[0,0,0],total,
                       transform.applied?tr("Image finale normalisée","Normalized final image"):tr("Image finale","Final image"),transform);
    dialog.statusLabel.text = transform.applied ?
@@ -3028,6 +3497,7 @@ function fullRender( dialog )
       tr("Rendu terminé : ","Rendering complete: ")+id;
    if ( outputSTF!=null )
       dialog.statusLabel.text+=tr(" - STF d'affichage transmise (pixels linéaires)"," - display STF transferred (linear pixels)");
+   published=true;
    window.show();
    window.zoomToFit();
    return window;
@@ -3297,14 +3767,72 @@ function rgbSizes(d){
 }
 
 
-function rgbRegionPlan(mix){
+function rgbGraph(d){
+   const h=aipGraph(d,d.histGroup,tr,()=>0,()=>["RGB","R",tr("V","G"),"B","L",
+      tr("Sources SHO","SHO sources"),tr("SHO et RGB","SHO and RGB"),tr("Normalisation RGB","RGB normalization")],
+      ()=>({mode:P.histMode,zoom:P.histZoomIndex,left:P.histStart,scale:P.histScale}));
+   h.mode.toolTip=tr("Sources SHO avant mixage. Normalisation compare les valeurs avant et après la mise à l’échelle commune, avant gamma.",
+      "SHO sources before mixing. Normalization compares data before and after common rescaling, prior to gamma.");
+   h.before.toolTip=tr("Afficher le premier mélange en pointillés.","Overlay the initial mix with dotted curves.");
+   d.localHistogram=()=>h.draw();
+   d.globalHistogram=(bins,final=false)=>{
+      d.globalBins=bins;d.finalPlot=final;
+      if(!d.lastMix&&!final){h.clear();return;}
+      if(!d.region||!d.region.hist)h.draw();
+   };
+   h.provider=p=>{
+      const area=d.region&&d.region.hist,m=area?area.meta.mix:d.lastMix,c=m&&m.cacheReference;
+      const final=d.finalPlot&&!area&&p.mode<5&&!p.before,mode=p.mode;
+      const out=area?area.data:m&&m.out;
+      if(!final&&!out){h.clear();return;}
+      const title=tr("5 · Histogramme · ","5 · Histogram · ")+(final?tr("Image finale","Final image"):h.mode.itemText(mode))+suiteScopeTitle(d,tr);
+      let series=[];
+      if(final)series=aipOutput({hist:d.globalBins,low:0,high:1},mode,tr);
+      else if(mode<5){
+         series=aipRGB(out,mode,tr);
+         let initial=d.initialRGB;
+         if(p.before&&initial){
+            if(area&&!area.first)area.first=aipArea(d,r=>initial.local(r,r.width*r.height));
+            let base=area?area.first:initial.out;
+            series.push(...aipRGB(base,mode,tr,true));
+         }
+      }else{
+         if(!c){h.clear();return;}
+         if(!m.graph)m.graph={palette:!!P.dynamicPalette,matrix:matrixForCalculation(),ids:P.ids.slice()};
+         let opt=m.graph;
+         if(mode===7&&opt.palette){h.clear(tr("Palette dynamique · pas de normalisation commune","Dynamic palette · no common normalization"));return;}
+         let input=area?aipArea(d,r=>c.present.map((yes,i)=>{
+            if(!yes||mode!==7&&i>=3)return null;
+            let a=new Float64Array(r.width*r.height),v=findView(opt.ids[i]);
+            if(!v)return null;
+            v.image.getSamples(a,r,v.image.isColor?i%3:0);return a;
+         })):c.data;
+         if(mode===7){
+            let plan=makeMixPlan(opt.matrix),t=m.transform;
+            for(let j=0;j<3;j++){
+               let a=Float64Array.from(out[j],(_,i)=>mixedSample(input,plan,j,i)+m.floorCorrection.shifts[j]+m.offsets[j]);
+               const label=["R",tr("V","G"),"B"][j];
+               series.push(aipCurve(a,label,aipColors[j],true),aipCurve(Float32Array.from(a,x=>(x+t.addition)*t.scale),label,aipColors[j]));
+            }
+         }else{
+            for(let j=0;j<3;j++)if(c.present[j]&&input[j])series.push(aipCurve(input[j],["SII","Hα","OIII"][j],aipColors[j],mode===6));
+            if(mode===6)series.push(...aipRGB(out,0,tr));
+         }
+      }
+      h.show(series,title,h.mode.toolTip,mode<5);
+   };
+}
+
+function rgbRegionPlan(mix,omit=-1,reduced=null){
+   const style=lab.copy(lab.cfg.rgb);
    let palette=dynamicPaletteById(P.dynamicPalette),matrix=matrixForCalculation();
    let plan=palette||makeMixPlan(matrix),sources=collectSources(matrix,palette),offsets=effectiveOffsets();
    let shifts=mix.floorCorrection?mix.floorCorrection.shifts:[0,0,0],transform=mix.transform;
    let finish=palette?Object.assign({},P.foraxxFinishes[palette.id]):null;
    let gamma=activeMidtonesGammaExponents(),neutral=activeNeutralProtection(gamma);
    return (rect,n)=>{
-      let input=readMixBlock(sources,plan,rect,n),out;
+      let input=reduced?reduced.data.slice():readMixBlock(sources,plan,rect,n),out;
+      if(omit>=0)input[omit]=new Float32Array(n);
       if(palette)out=dynamicRGB(input,palette,n,true,finish);
       else{
          out=[new Float32Array(n),new Float32Array(n),new Float32Array(n)];
@@ -3312,14 +3840,17 @@ function rgbRegionPlan(mix){
             out[c][i]=normalizedOutputSample(mixedSample(input,plan,c,i)+shifts[c]+offsets[c],transform,false);
       }
       applyMidtonesGamma(out,n,gamma,neutral);
+      lab.colour(out,style,reduced||sources,reduced?null:rect);
       return out;
    };
 }
 function rgbRegion(d,cache,mix,initial){
    let current=rgbRegionPlan(mix);
+   if(!mix.graph)mix.graph={palette:!!P.dynamicPalette,matrix:matrixForCalculation(),ids:P.ids.slice()};
    if(!initial.local)initial.local=current;
    d.region.offer(JSON.stringify(P.ids),cache.width,cache.height,cache.step,(a,n)=>{
       let size={ww:a.width,wh:a.height},out=current(a,n),stf=displaySTFParameters(mix);
+      d.region.capture(a,out,{mix});
       let bitmap=previewBitmap(size,{out:out},stf);
       return {images:[bitmap],blink:shared=>[
          previewBitmap(size,{out:initial.local(a,n)},shared?stf:displaySTFParameters(initial)),bitmap]};
@@ -3754,90 +4285,12 @@ constructor(host)
 
    // Histogram ---------------------------------------------------------------
    this.histGroup = new GroupBox( this );
-   this.histGroup.title = tr("5 · Histogramme DATA de sortie","5 · Output DATA histogram");
-   this.histGroup.toolTip = tr(
-      "<p>Données après le mixage, la normalisation de sortie et, en non-linéaire, le gamma des tons moyens. La STF ne modifie que l’affichage.</p><p>Les courbes du preview sont une estimation issue des pixels moyennés. Après la création, l’histogramme compte tous les pixels de l’image finale.</p>",
-      "<p>Data after mixing, output normalization and, in nonlinear mode, midtone gamma. STF only affects the display.</p><p>Preview curves are estimated from averaged pixels. After creation, the histogram counts every final-image pixel.</p>" );
-   this.histControl = new HistogramControl( this.histGroup );
-   this.histModeCombo = new ComboBox( this.histGroup );
-   [ "RGB", "R", "G", "B", "L" ].forEach( function( x ) { self.histModeCombo.addItem( x ); } );
-   this.histModeCombo.currentItem = P.histMode;
-   this.histModeCombo.onItemSelected = function( idx )
-   {
-      P.histMode = idx;
-      self.histControl.setMode( idx );
-   };
-   this.histScaleCombo = new ComboBox( this.histGroup );
-   [ tr( "Linéaire", "Linear" ), tr( "Logarithmique", "Logarithmic" ), tr( "Racine carrée (√)", "Square root (√)" ), tr( "Carrée (x²)", "Square (x²)" ) ].forEach( function( label )
-   {
-      self.histScaleCombo.addItem( label );
-   } );
-   this.histScaleCombo.currentItem = P.histScale;
-   this.histScaleCombo.toolTip =
-      tr( "<p>Échelle verticale des effectifs : linéaire, logarithme, racine carrée ou carré.</p>", "<p>Vertical count scale: linear, logarithmic, square root or square.</p>" ) +
-      tr( "<p>Modifie seulement la hauteur des courbes. Les données, l'axe horizontal, ", "<p>Only changes the height of the curves. The data, horizontal axis, " ) +
-      tr( "le clipping et le STF ne sont pas modifiés.</p>", "clipping and STF are unchanged.</p>" );
-   this.histScaleCombo.onItemSelected = function( idx )
-   {
-      P.histScale = idx;
-      self.histControl.setScale( idx );
-   };
-   this.histZoomCombo = new ComboBox( this.histGroup );
-   HIST_ZOOMS.forEach( function( zoom ) { self.histZoomCombo.addItem( "×" + zoom ); } );
-   this.histZoomCombo.toolTip =
-      tr( "<p>Zoom horizontal du DATA : ×10 affiche une largeur de 0,1.</p>", "<p>Horizontal DATA zoom: ×10 displays a width of 0.1.</p>" ) +
-      tr( "<p>Utilisez Début pour déplacer la fenêtre. Indépendant de l'échelle verticale et du STF.</p>", "<p>Use Start to move the visible interval. Independent of the vertical scale and STF.</p>" );
-   this.histStartControl = new NumericEdit( this.histGroup );
-   this.histStartControl.label.text = tr( "Début :", "Start:" );
-   this.histStartControl.setReal( true );
-   this.histStartControl.setPrecision( 4 );
-   this.histStartControl.enableFixedPrecision( true );
-   this.histStartControl.toolTip = tr( "Borne gauche de la fenêtre du DATA. Par exemple : 0,0200 à ×10 affiche 0,0200 → 0,1200.", "Left edge of the DATA interval. Example: 0.0200 at ×10 displays 0.0200 → 0.1200." );
-   this.histZoomCombo.onItemSelected = function( idx )
-   {
-      self.updateHistogramViewport( idx, P.histStart );
-   };
-   this.histStartControl.onValueUpdated = function( value )
-   {
-      self.updateHistogramViewport( P.histZoomIndex, value );
-   };
-   this.updateHistogramViewport( P.histZoomIndex, P.histStart );
+   rgbGraph(this);
    this.clipLabel = new Label( this.histGroup );
    this.clipLabel.wordWrapping = true;
    this.clipLabel.setMinHeight(this.logicalPixelsToPhysical(43));
    this.clipLabel.text = tr( "Sortie : aucun preview calculé.", "Output: no preview calculated." );
-   var hs = new VerticalSizer;
-   hs.margin = 6;
-   hs.spacing = 4;
-   var scaleRow = new HorizontalSizer;
-   scaleRow.spacing = 5;
-   var scaleLabel = new Label( this.histGroup );
-   scaleLabel.text = tr( "Échelle verticale :", "Vertical scale:" );
-   var channelLabel = new Label( this.histGroup );
-   channelLabel.text = tr( "Canal :", "Channel:" );
-   scaleRow.add( scaleLabel );
-   scaleRow.add( this.histScaleCombo );
-   scaleRow.addStretch();
-   scaleRow.add( channelLabel );
-   scaleRow.add( this.histModeCombo );
-   hs.add( scaleRow );
-   var zoomRow = new HorizontalSizer;
-   zoomRow.spacing = 5;
-   var zoomLabel = new Label( this.histGroup );
-   zoomLabel.text = tr( "Zoom horizontal :", "Horizontal zoom:" );
-   var labelWidth = Math.max(this.font.width(scaleLabel.text),this.font.width(zoomLabel.text));
-   scaleLabel.minWidth = labelWidth;
-   zoomLabel.minWidth = labelWidth;
-   zoomRow.add( zoomLabel );
-   zoomRow.add( this.histZoomCombo );
-   zoomRow.addSpacing( 8 );
-   zoomRow.add( this.histStartControl );
-   zoomRow.addStretch();
-   hs.add( zoomRow );
-   hs.add( this.histControl, 100 );
-   hs.add( this.clipLabel );
-   this.histGroup.sizer = hs;
-
+   this.histGroup.sizer.add(this.clipLabel);
    // Matrix ------------------------------------------------------------------
    this.rgbPresent=rgbAvailability();
    this.matrixGroup = new GroupBox( this );
@@ -3881,6 +4334,7 @@ constructor(host)
             if ( self.updating || P.dynamicPalette || !self.rgbPresent[s] ) return;
             value = coefficientValue(value);
             self.mixGuide.choose();
+            value=lab.lockRow(self,o,s,value);
             P.weights[o][s] = value;
             if(o==1 && (s==1 || s==2) && P.hooGains)self.syncHooBalance();
             if ( nc.value != value ) nc.setValue(value);
@@ -3960,8 +4414,11 @@ constructor(host)
       self.enabled=false;
       try
       {
-         var cache=buildPreviewCache(self,false,PRESET_MATRICES[kind=="HOO"?1:0]);
-         var result=calculateAutoPalette(cache,kind);
+         var result=lab.task(self,"Auto "+kind,()=>{
+            var cache=buildPreviewCache(self,false,PRESET_MATRICES[kind=="HOO"?1:0]);
+            lab.phase("Auto "+kind,true);
+            return calculateAutoPalette(cache,kind);
+         });
          // Only modify the mix once every required plane has been measured.
          P.dynamicPalette="";
          P.backgroundNormalization=true;
@@ -3986,6 +4443,7 @@ constructor(host)
       }
       catch(e)
       {
+         if(lab.stopped(e))return;
          var msg="Auto "+kind+" · "+errText(e);self.mixGuide.error=msg;
          self.statusLabel.text='<b><font color="#cc2020">'+sourceHtml(msg)+'</font></b>';
          showError(self,sourceHtml(msg));
@@ -4004,7 +4462,7 @@ constructor(host)
    this.previewBox.setMinSize( this.logicalPixelsToPhysical( 700 ), this.logicalPixelsToPhysical( 160 ) );
 
    this.prepareButton = new PushButton( this );
-   this.prepareButton.text=tr("4 · Préparer / rafraîchir","4 · Prepare / refresh");suiteMixerButton(this.prepareButton,true);
+   this.prepareButton.text=tr("4 · Préparer / rafraîchir","4 · Prepare / refresh");
    this.prepareButton.toolTip = tr("Relit les couches sources et reconstruit les données de l’aperçu.",
                                   "Reads the source images again and rebuilds the preview data.");
    this.prepareButton.onClick = function() { self.preparePreview(true); };
@@ -4043,7 +4501,7 @@ constructor(host)
    this.fitButton.onClick = function() { self.previewBox.zoomFit(); };
 
    this.oneButton = new PushButton( this );
-   this.oneButton.text = tr( "100 % preview", "100% preview" );
+   this.oneButton.text = tr( "100 %", "100%" );
    this.oneButton.toolTip = tr( "1 pixel du preview réduit = 1 pixel écran.", "1 reduced-preview pixel = 1 screen pixel." );
    this.oneButton.onClick = function() { self.previewBox.zoomOne(); };
 
@@ -4342,13 +4800,14 @@ constructor(host)
       try
       {
          self.mixGuide.choose();self.mixGuide.inProgress=6;self.updateMixGuide();
-         var output=fullRender(self);self.mixGuide.created=output.mainView.id;
+         var output=lab.task(self,tr("Création RGB","Creating RGB"),()=>fullRender(self));self.mixGuide.created=output.mainView.id;
          if ( !P.previewAuto && self.previewDirty )
             self.statusLabel.text += "<br/>" + self.manualPreviewMessage();
          saveSettings();
       }
       catch ( e )
       {
+         if(lab.stopped(e))return;
          showError(self,errText(e));
          self.statusLabel.text = tr("<b>Erreur de rendu.</b>","<b>Rendering error.</b>");
       }
@@ -4515,7 +4974,7 @@ restoreInterfaceState( state )
       if(state.lastMix&&state.lastMix.cacheReference)rgbBlink(this,state.lastMix.cacheReference,state.lastMix);
       if ( state.lastMix != null )
       {
-         this.histControl.setData( state.lastMix.hist );
+         this.globalHistogram(null);
          this.setClipLabel( state.lastMix.low, state.lastMix.high, state.lastMix.n,
                            tr( "Ancienne sortie estimée", "Previous output estimate" ), state.lastMix.transform );
       }
@@ -4550,11 +5009,11 @@ invalidateSourcePreview()
    this.lastMix = null;
    this.mixGuide.edit();this.initialRGB=null;this.blink.clear();if(this.region)this.region.clear();this.updateMixGuide();
    if ( this.previewBox ) this.previewBox.setBitmap(null);
-   if ( this.histControl ) this.histControl.setData(zeroHist4());
+   if ( this.histControl ) this.globalHistogram(null);
    if ( this.clipLabel ) this.clipLabel.text = "";
    if ( this.statusLabel ) this.statusLabel.text = this.rgbError || tr(
-      "<b><font color=\"#cc2020\">Sources modifiées : préparer/rafraîchir le preview.</font></b>",
-      "<b><font color=\"#cc2020\">Sources changed: prepare/refresh the preview.</font></b>");
+      "<b><font color=\"#92580d\">Cliquer sur « Préparer / rafraîchir » pour relire les images.</font></b>",
+      "<b><font color=\"#92580d\">Click Prepare / refresh to reload the images.</font></b>");
 }
 
 updateSourceMetadata()
@@ -4685,8 +5144,12 @@ runSourceImport( paths, targetIndex )
    this.timer.stop();
    this.loadingSources = true;
    this.enabled = false;
+   const importSerial=this.host.stopSerial;
    try
    {
+      lab.task(this,tr("Chargement des sources","Loading sources"),()=>{
+         const ids=P.ids.slice(),rgb=P.rgbIds&&P.rgbIds.slice(),links=P.ct&&P.ct.links&&P.ct.links.slice();
+         lab.onStop(()=>{P.ids=ids;if(rgb)P.rgbIds=rgb;if(links)P.ct.links=links;});
       if ( paths == null )
       {
          for ( var window of ImageWindow.windows ) assigned += this.assignSourceCandidate(window,lines);
@@ -4695,6 +5158,7 @@ runSourceImport( paths, targetIndex )
       {
          try
          {
+            lab.phase(tr("Ouverture ","Opening ")+(paths.indexOf(path)+1)+" / "+paths.length+" · "+File.extractName(path),true);
             var opened = sourceWindowsForPath(path);
             SOURCE_IO.directory = File.extractDirectory(path) + "/";
             if ( opened.reused ) lines.push(path + tr(" : fichier déjà ouvert, réutilisé."," : already open, reused."));
@@ -4713,16 +5177,18 @@ runSourceImport( paths, targetIndex )
                lines.push(sourceWindowLabel(eligible[0]) + " -> " + SOURCE_NAMES[targetIndex] + tr(" (choix manuel)"," (manual selection)"));
             }
          }
-         catch ( e ) { lines.push(path + " : " + errText(e)); }
+         catch ( e ) { if(lab.stopped(e))throw e;lines.push(path + " : " + errText(e)); }
       }
+      });
    }
+   catch(e){if(lab.stopped(e))return;throw e;}
    finally
    {
       this.loadingSources = false;
       this.enabled = true;
       this.refreshSourceLists();
       if ( P.ids.join("\n") != before ) this.invalidateSourcePreview();
-      else if ( P.previewAuto && this.previewDirty && CACHE != null ) this.schedulePreview();
+      else if ( importSerial===this.host.stopSerial && P.previewAuto && this.previewDirty && CACHE != null ) this.schedulePreview();
    }
    if ( lines.length == 0 ) lines.push(tr("Aucune nouvelle attribution.","No new assignment."));
    this.recordSourceReport(lines,assigned);
@@ -5157,11 +5623,7 @@ refreshControlsFromP()
       this.previewUpdateCombo.currentItem = previewUpdateItem();
       this.timer.interval = P.previewDelay;
       this.previewSizeCombo.currentItem = P.previewSizeIndex;
-      this.histModeCombo.currentItem = P.histMode;
-      this.histControl.setMode( P.histMode );
-      this.histScaleCombo.currentItem = P.histScale;
-      this.histControl.setScale( P.histScale );
-      this.updateHistogramViewport( P.histZoomIndex, P.histStart );
+      this.chart.select();
    }
    finally
    {
@@ -5171,17 +5633,6 @@ refreshControlsFromP()
    this.updateAdvancedVisibility();
 }
 
-updateHistogramViewport( zoomIndex, start )
-{
-   P.histZoomIndex = clamp( Math.round( safeNumber( zoomIndex, 0 ) ), 0, HIST_ZOOMS.length - 1 );
-   var maxStart = 1 - 1/HIST_ZOOMS[P.histZoomIndex];
-   P.histStart = clamp( safeNumber( start, 0 ), 0, maxStart );
-   this.histZoomCombo.currentItem = P.histZoomIndex;
-   this.histStartControl.setRange( 0, maxStart );
-   this.histStartControl.setValue( P.histStart );
-   this.histStartControl.enabled = ( P.histZoomIndex != 0 );
-   this.histControl.setViewport( HIST_ZOOMS[P.histZoomIndex], P.histStart );
-}
 
 updateSums()
 {
@@ -5202,7 +5653,7 @@ updateSums()
    if(this.rgbError)
    {
       this.timer.stop();this.previewDirty=true;this.previewPending=false;this.lastMix=null;
-      this.previewBox.setBitmap(null);this.histControl.setData(zeroHist4());this.clipLabel.text="";
+      this.previewBox.setBitmap(null);this.globalHistogram(null);this.clipLabel.text="";
       this.statusLabel.text=this.rgbError;
    }
    this.updateMixGuide();
@@ -5288,19 +5739,19 @@ refreshPalettePreview()
 preparePreview( force )
 {
    if ( this.sourceIOBusy() || this.rgbError ) return;
-   this.blink.stop();
+   lab.resetCache();this.blink.stop();
    this.syncIds();
    this.timer.stop();
    this.mixGuide.edit();this.mixGuide.modeChosen=this.mixGuide.mixChosen=true;this.mixGuide.inProgress=4;this.updateMixGuide();
    this.checkingPreviewRange = true;
    var enabled = this.enabled, failure = null;
    this.enabled = false;
-   try { buildPreviewCache(this,force); }
-   catch ( e ) { failure = e; this.invalidateSourcePreview(); }
+   try { lab.task(this,tr("Préparation RGB","Preparing RGB"),()=>buildPreviewCache(this,force)); }
+   catch ( e ) { if(lab.stopped(e)){this.previewDirty=true;this.updateMixGuide();return;} failure = e; this.invalidateSourcePreview(); }
    finally
    {
       this.enabled = enabled;
-      this.checkingPreviewRange = false;this.mixGuide.inProgress=false;
+      this.checkingPreviewRange = false;this.mixGuide.inProgress=false;this.updateMixGuide();
    }
    if ( failure == null ) this.refreshPreview();
    else
@@ -5313,6 +5764,7 @@ preparePreview( force )
 
 manualPreviewMessage()
 {
+   if(CACHE==null)return tr("Cliquer sur « Préparer / rafraîchir » pour lire les images.","Click Prepare / refresh to read the images.");
    return tr("<b><font color=\"#92580d\">Aperçu en attente. Cliquer sur Actualiser.</font></b>",
              "<b><font color=\"#92580d\">Preview pending. Click Update.</font></b>");
 }
@@ -5373,12 +5825,12 @@ refreshPreview()
    var t0 = Date.now();
    try
    {
-      var dataKey=previewDataKey();
+      var dataKey=previewDataKey()+JSON.stringify(lab.cfg.rgb);
       var mix=this.lastMix;
       var dataChanged=mix==null || mix.cacheReference!==CACHE || mix.dataKey!==dataKey;
       if ( dataChanged )
       {
-         mix=mixReduced(CACHE,this);
+         mix=lab.task(this,tr("Aperçu RGB","RGB preview"),()=>mixReduced(CACHE,this));
          mix.cacheReference=CACHE;
          mix.dataKey=dataKey;
       }
@@ -5389,14 +5841,15 @@ refreshPreview()
       rgbBlink(this,CACHE,mix);
       if ( dataChanged )
       {
-         this.histControl.setData( mix.hist );
-         this.setClipLabel( mix.low, mix.high, mix.n, tr( "Sortie estimée (preview réduit)", "Output estimate (reduced preview)" ), mix.transform );
+         this.globalHistogram(null);
+         this.setClipLabel( mix.low, mix.high, mix.n, tr( "Aperçu global", "Full preview" ), mix.transform );
       }
       this.statusLabel.text = format( tr( "Aperçu %dx%d à jour en %.2f s", "Preview %dx%d updated in %.2f s" ), CACHE.ww, CACHE.wh, (Date.now()-t0)/1000 );
    }
    catch ( e )
    {
       this.previewDirty = true;
+      if(lab.stopped(e))return;
       console.criticalln( TITLE + " preview : " + errText(e) );
       if ( e && e.stack ) console.writeln( e.stack );
       if ( P.dynamicPalette != "" ) this.invalidateSourcePreview();
@@ -5417,7 +5870,8 @@ refreshPreview()
 
 return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:INSTANCE_KEY,
          clear:function(){CACHE=null;}, panel:function(host){return new MixerDialog(host);}, render:fullRender,
-         transferDisplaySTF:transferDisplaySTF};
+         transferDisplaySTF:transferDisplaySTF,lab:{cache:()=>CACHE,build:buildPreviewCache,mix:mixReduced,native:rgbRegionPlan,
+           matrices:PRESET_MATRICES,dynamic:dynamicRGB,palettes:DYNAMIC_PALETTES,available:rgbAvailability}};
 })();
 var suiteMono=(function(){
 /*
@@ -5495,7 +5949,7 @@ var HIST_SOURCE_COLORS = [0xffff6b6b,0xff65e08a,0xff67b3ff], HIST_FINAL_COLOR = 
 var HIST_BINS = 16384, BLOCK_ROWS = 128;
 var PREVIEW_SIZES = [ 1200, 1800, 2400 ];
 var PREVIEW_UPDATE_DELAYS = [ 0.1, 0.3, 0.5 ];
-var HIST_ZOOMS = [ 1, 2, 5, 10, 20 ];
+var HIST_ZOOMS = aipZooms;
 var LEGACY_STF_TARGETS = [ 0.15, 0.25, 0.35 ];
 var POWER_MEAN = 3, MAX_POWER_EXPONENT = 8;
 var MULTISCALE = 4;
@@ -5507,9 +5961,9 @@ var DEFAULTS = {
    operation: 0, rgbIds: ["","",""], continuumView: 1,
    continuumFixedSTF: false, continuumOpenShadows: false, continuumMeasuredRange: false, continuumStarless: false, ct:ctDefaults(),
    continuum: [
-      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null},
-      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null},
-      {reference:3,percent:0,selected:true,background:4,preserve:50,matchStars:false,c:0,w:null}
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null},
+      {reference:0,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null},
+      {reference:3,percent:0,selected:true,background:4,preserve:50,matchStars:false,haloEnabled:false,haloStrength:50,haloRadius:20,c:0,w:null}
    ],
    combination: 0, lightWeights: [1,1,1], screenWeights: [1,1,1], powerWeights: [1,1,1],
    powerExponent: 2, detailWeights: [1,1,1], broadWeights: [1,1,1],
@@ -5529,7 +5983,9 @@ function readMonoSetting(key)
    return suiteRead(key,key+TEST_SUFFIX,key);
 }
 
-function continuumTick(percent) { return Math.round(10*clamp(safeNumber(percent,0),0,100)); }
+function continuumTick(percent) { return Math.round(100*clamp(safeNumber(percent,0),0,100))/10; }
+function ctMeasureTick(percent){return Math.round(10*clamp(percent,0,100));}
+function ctRounded(percent){return Math.round(100*clamp(safeNumber(percent,0),0,100))/100;}
 function previewUpdateItem()
 {
    return P.previewAuto?PREVIEW_UPDATE_DELAYS.indexOf(P.previewDelay):PREVIEW_UPDATE_DELAYS.length;
@@ -5572,12 +6028,15 @@ function loadSettings(project)
          if ( !saved ) continue;
          if ( Number.isInteger(saved.reference) && (CONTINUUM_REFS[saved.reference] || [4,6,7,8].includes(saved.reference)) )
             P.continuum[c].reference=saved.reference;
-         P.continuum[c].percent=continuumTick(saved.percent)/10;
+         P.continuum[c].percent=ctRounded(saved.percent);
          P.continuum[c].selected=saved.selected!==false;
          if ( [0,CONTINUUM_MEDIAN,CONTINUUM_FOOT,CONTINUUM_PROTECT,4,5].indexOf(saved.background)>=0 )
             P.continuum[c].background=saved.background;
          P.continuum[c].preserve=Math.round(clamp(safeNumber(saved.preserve,50),0,100));
          P.continuum[c].matchStars=saved.matchStars===true;
+         P.continuum[c].haloEnabled=saved.haloEnabled===true;
+         P.continuum[c].haloStrength=Number.isFinite(saved.haloStrength)?Math.round(clamp(saved.haloStrength,0,100)):50;
+         P.continuum[c].haloRadius=ctRadius(saved.haloRadius);
          P.continuum[c].c=clamp(safeNumber(saved.c,0),0,1);
          var lineState=P.continuum[c];
          if(ctRedOnly(c)){lineState.needRed=saved.needRed===true;ctRedReset(lineState);}
@@ -5710,7 +6169,8 @@ function blockAverageView( view, channel, step, ww, wh, statistics, kernel )
             if ( value > maximum ) maximum = value;
          }
       }
-      if ( y0 > 0 && y0 % (BLOCK_ROWS*8) == 0 ) CoreApplication.processEvents();
+      lab.progress(null,y1,H,tr("Lecture · ","Reading · ")+(image.isColor?["R",tr("V","G"),"B"][channel]+" · ":"")+view.id);
+      if ( y0 > 0 && y0 % (BLOCK_ROWS*8) == 0 ) lab.events();
    }
    var out = new Float32Array( ww*wh );
    for ( var by = 0; by < wh; ++by )
@@ -5851,160 +6311,6 @@ function normalizationForExport( minimum, maximum )
 }
 
 // Vertical count scale only; DATA bins and horizontal values are unchanged.
-function histogramCountForScale( count, scale )
-{
-   switch ( scale )
-   {
-   case 1: return Math.log( 1 + count );
-   case 2: return Math.sqrt( count );
-   case 3: return count*count;
-   default: return count;
-   }
-}
-
-// Aggregate only visible high-resolution DATA bins into screen columns.
-// No source counts are changed; this is an independent display operation.
-function histogramForDisplay( histogram, start, end, columns )
-{
-   columns = Math.max( 2, Math.round( columns ) );
-   var result = new Float64Array( columns );
-   var scale = histogram.length - 1;
-   var first = Math.max( 0, Math.ceil( start*scale - 1e-9 ) );
-   var last = Math.min( scale, Math.floor( end*scale + 1e-9 ) );
-   var span = Math.max( 1e-12, end - start );
-   for ( var i = first; i <= last; ++i )
-   {
-      var column = clamp( Math.round( ( i/scale - start )/span*( columns - 1 ) ), 0, columns - 1 );
-      result[column] += histogram[i];
-   }
-   return result;
-}
-
-var HistogramControl = class extends Control {
-constructor( parent )
-{
-   super( parent );
-   this.hist = [ new Uint32Array( HIST_BINS ) ];
-   this.domainMinimum = 0; this.domainMaximum = 1;
-   this.seriesColors = [HIST_FINAL_COLOR]; this.seriesLabels = [];
-   this.showZero = false;
-   
-   this.scale = P.histScale;
-   this.zoom = HIST_ZOOMS[P.histZoomIndex];
-   this.start = P.histStart;
-   this.setMinSize( this.logicalPixelsToPhysical( 390 ), this.logicalPixelsToPhysical( 88 ) );
-   var self = this;
-
-   // PJSR painting callbacks must be assigned explicitly. Defining a class
-   // method named onPaint is not sufficient to register the event handler.
-   this.onPaint = function( x0, y0, x1, y1 )
-   {
-      var g = new Graphics( this );
-      try
-      {
-         g.fillRect( x0, y0, x1, y1, new Brush( 0xff151515 ) );
-         var lm = 30, rm = 8, tm = self.seriesLabels.length ? 27 : 8, bm = 24;
-         var w = Math.max( 1, this.width - lm - rm );
-         var h = Math.max( 1, this.height - tm - bm );
-         g.pen = new Pen( 0xff6b6b6b, 1 );
-         g.drawLine( lm, tm, lm, tm + h );
-         g.drawLine( lm, tm + h, lm + w, tm + h );
-
-         var channels = self.hist.map(function(h,index){return index;});
-         var colors = self.seriesColors;
-         var start = self.start, end = start + 1/self.zoom;
-         if ( self.showZero )
-         {
-            var zero = -self.domainMinimum/(self.domainMaximum-self.domainMinimum);
-            if ( zero >= start && zero <= end )
-            {
-               var zeroX = lm+Math.round((zero-start)*w/(end-start));
-               g.pen = new Pen(0xffcc995a,1);
-               g.drawLine(zeroX,tm,zeroX,tm+h);
-            }
-         }
-         var columns = Math.max( 2, Math.round( w ) );
-         var display = [];
-         var maxY = 0;
-         for ( var k = 0; k < channels.length; ++k )
-         {
-            var hh = histogramForDisplay( self.hist[channels[k]], start, end, columns );
-            display[k] = hh;
-            for ( var i = 0; i < columns; ++i )
-               maxY = Math.max( maxY, histogramCountForScale( hh[i], self.scale ) );
-         }
-         if ( maxY <= 0 ) maxY = 1;
-
-         for ( var k = 0; k < channels.length; ++k )
-         {
-            var c = channels[k], hh = display[k];
-            g.pen = new Pen( colors[c] === undefined ? HIST_FINAL_COLOR : colors[c], 1 );
-            var px = lm, py = tm + h;
-            for ( var i = 0; i < columns; ++i )
-            {
-               var xx = lm + Math.round( i*( w - 1 )/( columns - 1 ) );
-               var yy = tm + h - Math.round( histogramCountForScale( hh[i], self.scale )*h/maxY );
-               if ( i > 0 && (!(self.dottedCurves>0 && k>=self.dottedCurves) || (i%6)<3) ) g.drawLine( px, py, xx, yy );
-               px = xx; py = yy;
-            }
-         }
-
-         var legendX = lm;
-         for ( var c = 0; c < self.seriesLabels.length; ++c )
-         {
-            g.pen = new Pen(self.seriesColors[c],1);
-            g.drawLine(legendX,13,legendX+12,13);
-            g.drawText(legendX+17,17,self.seriesLabels[c]);
-            legendX += 17+self.font.width(self.seriesLabels[c])+14;
-         }
-
-         var leftLabel = histogramAxisLabel(self.domainMinimum+start*(self.domainMaximum-self.domainMinimum));
-         var middleLabel = histogramAxisLabel(self.domainMinimum+(start+0.5/self.zoom)*(self.domainMaximum-self.domainMinimum));
-         var rightLabel = histogramAxisLabel(self.domainMinimum+end*(self.domainMaximum-self.domainMinimum));
-         g.pen = new Pen( 0xffaaaaaa, 1 );
-         g.drawText( lm, tm + h + 17, leftLabel );
-         g.drawText( lm + Math.round( ( w - self.font.width( middleLabel ) )/2 ), tm + h + 17, middleLabel );
-         g.drawText( lm + w - self.font.width( rightLabel ), tm + h + 17, rightLabel );
-      }
-      finally
-      {
-         g.end();
-      }
-   };
-}
-
-setData( h, colors, labels )
-{
-   this.hist = h;
-   this.seriesColors = colors || [HIST_FINAL_COLOR];
-   this.seriesLabels = labels || [];
-   this.update();
-}
-
-setMode( mode )
-{
-   this.mode = mode;
-   this.update();
-}
-
-setScale( scale )
-{
-   this.scale = clamp( Math.round( safeNumber( scale, 1 ) ), 0, 3 );
-   this.update();
-}
-
-setDomain( minimum, maximum )
-{
-   this.domainMinimum = minimum; this.domainMaximum = maximum; this.update();
-}
-
-setViewport( zoom, start )
-{
-   this.zoom = clamp( safeNumber( zoom, 1 ), 1, HIST_ZOOMS[HIST_ZOOMS.length - 1] );
-   this.start = clamp( safeNumber( start, 0 ), 0, 1 - 1/this.zoom );
-   this.update();
-}
-};
 
 var PreviewBox = class extends ScrollBox {
 constructor( parent )
@@ -6244,7 +6550,7 @@ function buildPreviewCache( dialog, force )
    {
       present[s] = src.views[s] != null;
       if ( dialog ) dialog.statusLabel.text = tr("Préparation : ","Preparing: ")+SOURCE_NAMES[s];
-      CoreApplication.processEvents();
+      lab.events();
       data[s] = null;
       if ( present[s] )
       {
@@ -6488,7 +6794,7 @@ function mixReduced( cache )
    if ( isNonlinearPowerMean() )
       for ( var s = 0; s < 3; ++s )
          if ( weights[s] > 0 && cache.minima[s]+correction.shifts[s] < 0 ) throw powerMeanRangeError(s);
-   var n = cache.ww*cache.wh, out = new Float32Array(n), hist = new Uint32Array(HIST_BINS);
+   var n = cache.ww*cache.wh, out = new Float32Array(n);
    var combined;
    if ( P.combination == MULTISCALE )
       combined = fuseMultiscale(cache.ww,cache.wh,0,n,fusionFilter(fusionWeights(),cache.step),correction,
@@ -6500,18 +6806,19 @@ function mixReduced( cache )
          if ( weights[s] > 0 ) combineInto(combined,cache.data[s],weights[s],P.combination,correction.shifts[s],correction.scale,P.powerExponent);
       finishMix(combined);
    }
+   lab.mono(combined,cache,null,weights,correction);
    var low = 0, high = 0, minimum = Infinity, maximum = -Infinity;
    for ( var i = 0; i < n; ++i )
    {
+      if((i&65535)===0)lab.checkpoint();
       var value = combined[i];
       if ( !isFinite(value) ) throw new Error(tr("Valeur non valide dans le mélange.","Non-finite sample in the mix."));
       out[i] = value;
       minimum = Math.min(minimum,value); maximum = Math.max(maximum,value);
       if ( value < 0 ) ++low;
       if ( value > 1 ) ++high;
-      ++hist[Math.round(clamp01(value)*(HIST_BINS-1))];
    }
-   return { out:out, hist:[hist], low:low, high:high, minimum:minimum, maximum:maximum, n:n, floorCorrection:correction, weights:weights };
+   return { out:out, low:low, high:high, minimum:minimum, maximum:maximum, n:n, floorCorrection:correction, weights:weights };
 }
 
 function stfTargetValue(value)
@@ -6552,7 +6859,7 @@ function transferMonoSTF(view, stf)
 function luminanceDataKey()
 {
    var mix = P.combination == MULTISCALE ? [P.detailWeights,P.broadWeights,P.fusionScaleIndex] : activeWeights();
-   return JSON.stringify([P.combination,monoAvailability(),mix,P.normalizeWeights,P.powerExponent,
+   return JSON.stringify([lab.monoKey(),P.combination,monoAvailability(),mix,P.normalizeWeights,P.powerExponent,
       P.alignHistogramFoot,P.histFloorTarget,P.separateFootTargets,P.footTargets]);
 }
 
@@ -6616,7 +6923,8 @@ function luminancePreviewRange(cache,mix)
          if(!isFinite(raw[i]))throw new Error(tr("Mélange non valide.","Invalid mix."));
          minimum=Math.min(minimum,raw[i]);maximum=Math.max(maximum,raw[i]);
       }
-      CoreApplication.processEvents();
+      lab.progress(null,bottom,sources.height,tr("Plage de luminance","Luminance range"));
+      lab.events();
    }
    return rememberLuminanceRange(cache,weights,correction,{minimum:minimum,maximum:maximum});
 }
@@ -6626,12 +6934,12 @@ function preparePreviewDisplay( cache, mix )
    if(mix.displayData)
    {
       var previous=mix.displayData;
-      return {values:previous.values,hist:previous.hist,transform:previous.transform,
+      return {values:previous.values,transform:previous.transform,
          stf:monoDisplaySTF(previous.values,previous)};
    }
    var range=luminancePreviewRange(cache,mix);
    var transform=normalizationForExport(range.minimum,range.maximum);
-   var values = new Float32Array(mix.n), histogram = new Uint32Array(HIST_BINS);
+   var values = new Float32Array(mix.n);
    for ( var i = 0; i < mix.n; ++i )
    {
       var value = Math.fround((mix.out[i]+transform.addition)*transform.scale);
@@ -6640,111 +6948,168 @@ function preparePreviewDisplay( cache, mix )
       if ( !isFinite(value) || value < 0 || value > 1 )
          throw new Error(tr("Valeur d'affichage non valide.","Invalid display sample."));
       values[i] = value;
-      // Histogram and preview share this exact pre-STF range. Do not bin raw
-      // values with clamp01: that piles every raw value >1 into the last bin.
-      ++histogram[Math.round(value*(HIST_BINS-1))];
    }
-   mix.displayData={values:values,hist:[histogram],transform:transform};
-   return {values:values,hist:mix.displayData.hist,transform:transform,
+   mix.displayData={values:values,transform:transform};
+   return {values:values,transform:transform,
       stf:monoDisplaySTF(values,mix.displayData)};
 }
 
-function histogramAxisLabel( value )
-{
-   if ( value==0 ) return "0";
-   if ( Math.abs(value)>=10000 || Math.abs(value)<0.0001 ) return value.toExponential(2);
-   return value.toFixed(4).replace(/\.?0+$/,"");
-}
-
-function selectedHistogram( cache, mix, selection )
-{
-   if ( selection==4 || selection==5 ) return overlayHistogram(cache,mix,selection==5);
-   var source=[-1,1,2,0][selection]; // Final, Ha, OIII, SII.
-   var empty={hist:[new Uint32Array(HIST_BINS)],minimum:0,maximum:1,source:source,available:false};
-   if ( cache==null || mix==null ) return empty;
-   if ( selection==0 && !mix.displayHistogram ) return empty;
-   if ( selection==0 ) return {hist:mix.displayHistogram,minimum:0,maximum:1,source:-1,
-      available:true,n:mix.n,low:mix.low,high:mix.high,inactive:false,colors:[HIST_FINAL_COLOR],labels:[tr("Finale","Final")]};
-   if ( source==null || !cache.present[source] ) return empty;
-   if ( !mix.sourceHistograms ) mix.sourceHistograms=[];
-   if ( mix.sourceHistograms[source] ) return mix.sourceHistograms[source];
-   var weights=mix.weights || weightsForCalculation(),correction=mix.floorCorrection;
-   var shifts=[0,0,0],scales=[1,1,1],minimum=0,maximum=1;
-   // Same data axis for all available sources. Expand it rather than clipping
-   // negative samples or >1 samples; do not rescale individual histograms.
-   for ( var s=0;s<3;++s )
-      if ( cache.present[s] )
-      {
-         if ( weights[s]>0 && correction ) {shifts[s]=correction.shifts[s];scales[s]=correction.scale;}
-         minimum=Math.min(minimum,(cache.minima[s]+shifts[s])*scales[s]);
-         maximum=Math.max(maximum,(cache.maxima[s]+shifts[s])*scales[s]);
+function monoGraph(d){
+   const h=aipGraph(d,d.histGroup,tr,()=>P.operation===1?2:1,i=>i===2?[
+      tr("Corrigé","Corrected"),"Original",tr("Continuum seul","Continuum only"),
+      tr("k × continuum","k × continuum"),tr("k estimé / manuel","Estimated / manual k"),
+      tr("Fond protégé","Sky protection"),tr("Halos","Halos")]:
+      [tr("Luminance finale","Final luminance"),"Hα","OIII","SII","SII + Hα + OIII",tr("SHO + finale","SHO + final"),
+      tr("Sources pondérées","Weighted sources"),tr("Pieds des couches","Channel floors")],
+      i=>({mode:i===2?0:P.histView,before:i===2,scale:P.histScale,zoom:P.histZoomIndex,left:P.histStart}));
+   d.histViewCombo=h.mode;d.continuumRangeCombo=h.range;
+   h.changed=m=>{d.histogramMinimum=m?m.low:0;d.histogramMaximum=m?m.high:1;};
+   d.localHistogram=q=>{
+      if(d.ctHaloInspect)ctHaloReadout(d);
+      if(q&&q.data){
+         if(q.meta.line!==undefined)q.continuum=ctRegionHistogram(q);
+         else q.mono=monoRegionHistogram(q);
+         q.data=null;
       }
-   if ( !isFinite(minimum) || !isFinite(maximum) || !(maximum>minimum) )
-      throw new Error(tr("Plage d'histogramme source non valide.","Invalid source histogram range."));
-   var data=cache.data[source],histogram=new Uint32Array(HIST_BINS),low=0,high=0,span=maximum-minimum;
-   for ( var i=0;i<data.length;++i )
-   {
-      var value=(data[i]+shifts[source])*scales[source];
-      if ( !isFinite(value) ) throw new Error(tr("Pixel non valide dans l'histogramme source.","Invalid pixel in source histogram."));
-      if ( value<0 ) ++low;if ( value>1 ) ++high;
-      // The common full-resolution range contains all reduced source samples.
-      // Clamp only the integer bin index against floating-point endpoint drift.
-      var bin=clamp(Math.round((value-minimum)/span*(HIST_BINS-1)),0,HIST_BINS-1);
-      ++histogram[bin];
+      h.draw();
+   };
+   const tip=tr("Pointillés pour la référence. Les poids sont appliqués après correction du pied et avant la combinaison. En moyenne de puissance, chaque terme inclut l’exposant.",
+      "Dotted lines show the reference. Weights apply after floor correction and before combination. Power mean terms include the exponent.");
+   function weighted(c,m){
+      const fix=m.floorCorrection;
+      if(P.combination!==MULTISCALE)return c.data.map((a,i)=>a&&m.weights[i]>0?
+         Float64Array.from(a,x=>m.weights[i]*Math.pow((x+fix.shifts[i])*fix.scale,P.combination===POWER_MEAN?P.powerExponent:1)):null);
+      const weights=fusionWeights(),sources=collectSources(m.weights);
+      return aipArea(d,r=>{
+         let filter=fusionFilter(weights,r?1:c.step),k=filter.halo;
+         const pad=r?new Rect(Math.max(0,r.x0-k),Math.max(0,r.y0-k),Math.min(sources.width,r.x1+k),Math.min(sources.height,r.y1+k)):null;
+         const w=r?pad.width:c.ww,y=r?pad.height:c.wh;
+         return m.weights.map((val,i)=>{
+            if(!(val>0))return null;
+            let f={...filter,fine:filter.fine.map((v,j)=>j===i?v:0),delta:filter.delta.map((v,j)=>j===i?v:0)};
+            let full=fuseMultiscale(w,y,0,w*y,f,fix,j=>{
+               if(!r)return c.data[j];
+               let a=new Float64Array(w*y),v=sources.views[j];v.image.getSamples(a,pad,sourcePlaneChannel(v,j));return a;
+            });
+            if(!r)return full;
+            let data=new Float64Array(r.width*r.height);
+            for(let j=0;j<r.height;j++){
+               let offset=(r.y0-pad.y0+j)*w+r.x0-pad.x0;data.set(full.subarray(offset,offset+r.width),j*r.width);
+            }
+            return data;
+         });
+      });
    }
-   var result={hist:[histogram],minimum:minimum,maximum:maximum,source:source,
-      available:true,n:data.length,low:low,high:high,inactive:weights[source]==0,
-      colors:[HIST_SOURCE_COLORS[source]],labels:[SOURCE_NAMES[source]]};
-   mix.sourceHistograms[source]=result;
-   return result;
-}
-
-function overlayHistogram( cache, mix, includeFinal )
-{
-   var result={hist:[],colors:[],labels:[],minimum:0,maximum:1,available:false,
-      overlay:true,includeFinal:includeFinal,missing:[],inactiveSources:[]};
-   if ( cache==null || mix==null ) {result.hist=[new Uint32Array(HIST_BINS)];return result;}
-   if ( !mix.overlayHistograms ) mix.overlayHistograms={};
-   var key=includeFinal?"sourcesFinal":"sources";
-   if ( mix.overlayHistograms[key] ) return mix.overlayHistograms[key];
-   for ( var s=0;s<3;++s )
-   {
-      var sourceHistogram=selectedHistogram(cache,mix,[3,1,2][s]);
-      if ( !sourceHistogram.available ) {result.missing.push(SOURCE_NAMES[s]);continue;}
-      result.hist.push(sourceHistogram.hist[0]);result.colors.push(HIST_SOURCE_COLORS[s]);result.labels.push(SOURCE_NAMES[s]);
-      result.minimum=sourceHistogram.minimum;result.maximum=sourceHistogram.maximum;
-      if ( sourceHistogram.inactive ) result.inactiveSources.push(SOURCE_NAMES[s]);
+   function ct(opt,area){
+      const q=area?area.continuum:d.lastContinuum,b=area?area.meta.active:q,mode=opt.mode;
+      if(!q||!b){h.clear();return;}
+      const pair=b.math,line=b.line,curves=[],raw=q.source.data,out=q.corrected;
+      const add=(a,label,c=3,dot=false)=>curves.push(aipCurve(a,label,aipColors[c],dot));
+      const pct=v=>(100*v/out.length).toFixed(2)+" %";
+      d.clipLabel.text=(area?"1:1 · ":"")+tr("Négatifs ","Negatives ")+pct(q.negative)+tr(" · brut "," · raw ")+pct(q.rawNegative);
+      if(q.background.mode)d.clipLabel.text+=" · "+continuumBackgroundLabel(q.background);
+      const original=tr("Original","Original"),corrected=tr("Corrigé","Corrected");
+      const info=tr("Référence en pointillés. k × continuum inclut le centrage du fond et le k spatial éventuel. Les comparaisons conservent les réglages actifs.",
+         "Dotted reference. k × continuum includes background centering and any spatial k. Comparisons preserve current settings.");
+      h.mode.toolTip=info;
+      if(mode===1||!q.enabled)add(raw,original);
+      else if(mode===0){
+         if(d.ctHaloInspect&&q.haloBefore){
+            if(opt.before)add(q.haloBefore,tr("Sans correction","Without correction"),4,true);
+            add(out,tr("Avec correction","With correction"),5);
+         }else{
+            if(opt.before)add(raw,original,3,true);add(out,corrected,5);
+         }
+      }else if(mode===4||mode===6){
+         let delta,old=d.lastContinuum,status=d.statusLabel.text,alt,first,second,swap=false;
+         if(mode===6){
+            if(!pair.halo){h.clear(tr("Activer la correction des halos","Enable halo correction"));return;}
+            delta={haloEnabled:false};first=tr("Sans correction","Uncorrected");second=corrected;
+         }else{
+            let target=ctRestoreTarget(line,d,pair.mode);
+            if(target.value===undefined){h.clear(target.hint);return;}
+            swap=target.value===pair.percent;
+            let other=swap?ctManualTarget(line,d,target.value,false):target.value;
+            if(other===undefined){h.clear(tr("Modifier k pour comparer","Adjust k to compare"));return;}
+            delta={percent:other};first=tr("Estimé ","Estimate ")+target.value+" %";second=tr("Manuel ","Manual ")+(swap?other:pair.percent)+" %";
+         }
+         if(mode===6&&d.ctHaloInspect&&q.haloBefore)alt=q.haloBefore;
+         else try{
+            let tmp=continuumPreview(d,continuumPair(line,{...P.continuum[line],...delta},pair.mode));
+            alt=aipArea(d,r=>[r?ctNative(tmp,r,r.width*r.height).corrected:tmp.corrected])[0];
+         }finally{d.lastContinuum=old;d.statusLabel.text=status;}
+         add(swap?out:alt,first,4,true);add(swap?alt:out,second,5);
+         if(mode===6){
+            let changed=0;for(let i=0;i<alt.length;i++)if(out[i]!==alt[i])changed++;
+            d.clipLabel.text+=tr(" · halos "," · halos ")+pct(changed);
+         }
+      }else{
+         if(!pair.percent){h.clear(tr("Régler k pour voir le continuum","Set k to see continuum"));return;}
+         const data=aipArea(d,r=>{
+            let z=r?ctNative(b,r,r.width*r.height):b,grid=r||ctReducedGrid(b);
+            if(mode===5)return [z.raw||subtractContinuum(z.reduced,pair,grid)];
+            let ref=ctComposite(z.reduced,pair),local=ctLocalK(pair,grid);
+            return [mode===2?ref:Float64Array.from(ref,(x,i)=>(x-pair.bg)*(local?local(i):pair.percent/100))];
+         })[0];
+         if(mode===5){add(data,tr("Brut","Raw"),4,true);add(out,corrected,5);}
+         else add(data,h.mode.itemText(mode),4);
+      }
+      h.show(curves,SOURCE_NAMES[line]+tr(" · Histogramme signé"," · Signed histogram")+suiteScopeTitle(d,tr),info,mode===0&&q.enabled);
    }
-   if ( includeFinal && mix.displayHistogram )
-   {
-      var histogram=mix.displayHistogram[0];
-      if ( result.minimum!=0 || result.maximum!=1 )
-      {
-         // Rebin actual normalized pre-STF samples, not rounded histogram bin
-         // centers, onto the SAME real-value axis as the corrected sources.
-         histogram=new Uint32Array(HIST_BINS);
-         var transform=mix.displayTransform,span=result.maximum-result.minimum;
-         if ( !transform ) transform=preparePreviewDisplay(cache,mix).transform;
-         for ( var i=0;i<mix.n;++i )
-         {
-            var value=Math.fround((mix.out[i]+transform.addition)*transform.scale);
-            var bin=clamp(Math.round((value-result.minimum)/span*(HIST_BINS-1)),0,HIST_BINS-1);
-            ++histogram[bin];
+   h.provider=opt=>{
+      let area=d.region&&d.region.hist;
+      if(P.operation===1){ct(opt,area);return;}
+      const m=area?area.mono.mix:d.lastMix,c=area?area.mono.cache:CACHE,mode=opt.mode;
+      if(!m||!c){h.clear();return;}
+      h.mode.toolTip=tip;
+      const list=[],fix=m.floorCorrection,idx=[-1,1,2,0][mode];
+      if(mode===0||mode===5){
+         if(mode===0&&opt.before)list.push(aipCurve(m.out,tr("Brut","Raw"),aipColors[4],true));
+         const t=m.displayTransform,v=m.displayData?m.displayData.values:Float32Array.from(m.out,x=>clamp01((x+t.addition)*t.scale));
+         list.push(aipCurve(v,"L",aipColors[3]));
+      }
+      if(mode>0){
+         const values=mode===6?weighted(c,m):c.data;
+         for(let j=0;j<3;j++)if(c.present[j]&&values[j]&&(mode>=4||idx===j)){
+            let a=values[j],col=aipColors[j],name=["SII","Hα","OIII"][j];
+            if(mode===7){
+               if(!m.weights[j])continue;
+               list.push(aipCurve(a,name,col,true));
+               a=Float64Array.from(a,x=>(x+fix.shifts[j])*fix.scale);
+            }
+            list.push(aipCurve(a,name,col,mode===5));
          }
       }
-      result.hist.push(histogram);result.colors.push(HIST_FINAL_COLOR);result.labels.push(tr("Finale","Final"));
+      h.show(list,tr("5 · Histogramme · avant STF","5 · Histogram · before STF")+suiteScopeTitle(d,tr),tip,mode===0);
+      d.clipLabel.text=tr("Mix brut","Raw mix")+" · < 0  "+(100*m.low/m.n).toFixed(3)+" % · > 1  "+(100*m.high/m.n).toFixed(3)+" %";
+   };
+}
+
+
+function monoRegionHistogram(h){
+   const [out,...planes]=h.data;
+   const mix={...h.meta,out,n:out.length,low:0,high:0};
+   for(let v of out){if(v<0)mix.low++;if(v>1)mix.high++;}
+   return {cache:{data:planes,present:planes.map(Boolean)},mix};
+}
+function ctRegionHistogram(h){
+   const [original,corrected,raw,limited,haloBefore]=h.data;
+   let minimum=0,maximum=0,negative=0,rawNegative=0,count=0;
+   for(let i=0;i<original.length;i++){
+      minimum=Math.min(minimum,original[i],corrected[i]);
+      maximum=Math.max(maximum,original[i],corrected[i]);
+      if(corrected[i]<0)negative++;
+      if(raw[i]<0)rawNegative++;
+      count+=limited[i];
    }
-   result.available=result.hist.length>0;
-   if ( !result.available ) result.hist=[new Uint32Array(HIST_BINS)];
-   mix.overlayHistograms[key]=result;
-   return result;
+   const background={...h.meta.background,limitedPercent:100*count/original.length};
+   return {source:{data:original},corrected,haloBefore,enabled:h.meta.enabled,minimum,maximum,step:h.grid.step,negative,rawNegative,background};
 }
 
 function previewBitmap( cache, mix )
 {
    var display = preparePreviewDisplay(cache,mix);
    mix.displayTransform = display.transform;
-   mix.displayHistogram = display.hist;
    return renderMonoBitmap(cache.ww,cache.wh,display.values,display.stf);
 }
 
@@ -6905,7 +7270,7 @@ function ctSurvey(planes,notify){
    }
    function progress(index){
       if(notify)notify(index,total);
-      CoreApplication.processEvents();
+      lab.events();
       if(console.abortRequested)throw Error(tr("Mesure interrompue.","Measurement interrupted."));
    }
    for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
@@ -6945,7 +7310,7 @@ function ctSurvey(planes,notify){
       while(open.length&&measures.length<P.ct.limit){
          for(let bucket of open){
             while(bucket.pos<bucket.stars.length){
-               if(++seen%128==0){CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Mesure interrompue.","Measurement interrupted."));}
+               if(++seen%128==0){lab.phase(planes[0].view.id+tr(" · Photométrie"," · Photometry"));lab.events();if(console.abortRequested)throw Error(tr("Mesure interrompue.","Measurement interrupted."));}
                let s=bucket.stars[bucket.pos++],r=Math.max(widths?9:6,minimum||0,s.radius),m=r+8;
                if(r>Math.max(21,minimum||0)||s.x<m||s.x>=W-m||s.y<m||s.y>=H-m||nearby(s.x,s.y,2*r+7,s))continue;
                let a=planes.map(p=>continuumStarMeasurement(p,s.x,s.y,r,widths));
@@ -6994,6 +7359,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius,info)
          var accepted=0;
          if(info)info.detected=(info.detected||0)+stars.length;
          var cap=Math.ceil(P.ct.limit/(columns*rows));
+         lab.checkpoint();
          for ( var s=0; s<stars.length && accepted<cap && measurements.length<P.ct.limit; ++s )
          {
             var star = stars[s];
@@ -7019,6 +7385,7 @@ function measureContinuumStars(planes,measureWidth,minimumRadius,info)
             measurements.push(measured);
             ++accepted;
          }
+         lab.progress(null,row*columns+col+1,rows*columns,planes[0].view.id+(measureWidth?" · FWHM":tr(" · Photométrie"," · Photometry")));
       }
    return measurements;
 }
@@ -7103,16 +7470,339 @@ function ctAssignMono(i,view,triple){
 }
 
 
+// Optional Gaia prior for continuum measurements. All wavelengths are nm.
+// Filter order follows the six monochrome inputs. The seventh curve is the common QE.
+function ctGaiaDefaults(){
+   return {enabled:false,release:"Auto",strategy:0,quality:true,colour:true,separate:true,
+      spectra:true,optimise:true,autoColour:true,reference:1,match:3,limit:18.5,
+      bands:[[672.4,5],[656.28,5],[500.70,5],[640,110],[535,100],[460,85],[550,1]].map(
+         a=>({center:a[0],width:a[1],peak:100,shift:0,curve:[],file:""}))};
+}
+function ctGaiaLoad(src){
+   let p=ctGaiaDefaults();
+   if(!src||typeof src!=="object")return p;
+   for(let k of Object.keys(p))if(typeof p[k]==="boolean"&&typeof src[k]==="boolean")p[k]=src[k];
+   if(oscGaiaReleases.includes(src.release))p.release=src.release;
+   if([0,1,2,3,4].includes(src.strategy))p.strategy=src.strategy;
+   for(let [k,lo,hi] of [["match",.5,8],["limit",8,20],["reference",-1,6]])p[k]=clamp(safeNumber(src[k],p[k]),lo,hi);
+   for(let i=0;i<7;i++){
+      let b=p.bands[i],a=src.bands&&src.bands[i];if(!a)continue;
+      for(let [k,lo,hi] of [["center",330,1050],["width",.5,400],["shift",-50,50],["peak",.1,100]])b[k]=clamp(safeNumber(a[k],b[k]),lo,hi);
+      let c=a.curve;
+      if(Array.isArray(c)&&c.length>=2&&c.length<=25000&&c.every((r,j)=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>0&&(!j||r[0]>c[j-1][0])&&r[1]>=0&&r[1]<=1)){
+         b.curve=c.map(r=>r.slice());b.file=typeof a.file==="string"?a.file.slice(0,120):"CSV";
+      }
+   }
+   if((p.strategy===3&&!p.colour)||(p.strategy===4&&!p.spectra))p.strategy=0;
+   return p;
+}
+function ctGaiaCurve(b,x){
+   let a=b.curve;
+   if(!a.length)return b.peak*.01*Math.exp(-4*Math.LN2*((x-b.center)/b.width)**2);
+   if(x<a[0][0]||x>a[a.length-1][0])return 0;
+   let lo=0,hi=a.length-1;
+   while(hi-lo>1){let j=(lo+hi)>>1;if(a[j][0]<=x)lo=j;else hi=j;}
+   return a[lo][1]+(x-a[lo][0])/(a[hi][0]-a[lo][0])*(a[hi][1]-a[lo][1]);
+}
+// Pre-integrate the response against the two linear basis functions of each XP sample interval.
+// The photon weight is lambda times the energy flux density. No extrapolation outside XP.
+function ctGaiaKernel(cat,b,qe){
+   if(!Number.isInteger(cat.count)||cat.count<2||!Number.isFinite(cat.step)||cat.step<=0||!Number.isFinite(cat.start))throw Error(tr("Échantillonnage spectral invalide.","Invalid spectral sampling."));
+   let a=new Float64Array(cat.count),total=0,missing=0;
+   let low=b.curve.length?b.curve[0][0]:b.center-2*b.width;
+   let high=b.curve.length?b.curve[b.curve.length-1][0]:b.center+2*b.width;
+   low=Math.max(200,low+b.shift);high=Math.min(1300,high+b.shift);
+   let step=Math.min(.25,cat.step/3,b.curve.length ? .1 : b.width/8);
+   for(let x=low;x<high;x+=step){
+      let dx=Math.min(high-x,step),nm=x+dx/2,t=ctGaiaCurve(b,nm-b.shift);
+      if(!t)continue;
+      let z=(nm-cat.start)/cat.step,i=Math.floor(z),weight=nm*dx*t;
+      total+=weight;
+      if(i<0||i+1>=a.length||(qe.curve.length&&(nm<qe.curve[0][0]||nm>qe.curve[qe.curve.length-1][0]))){missing+=weight;continue;}
+      if(qe.curve.length)weight*=ctGaiaCurve(qe,nm);
+      a[i]+=weight*(1-(z-i));a[i+1]+=weight*(z-i);
+   }
+   let terms=[];for(let i=0;i<a.length;i++)if(a[i]>0)terms.push([i,a[i]]);
+   if(!terms.length||missing>.05*total)throw Error(tr("Vérifier la couverture des courbes et des spectres.","Check curve and spectrum coverage."));
+   return f=>{
+      let value=0;
+      for(let [i,k] of terms)value+=Number(f[i])*k;
+      return value;
+   };
+}
+function ctGaiaField(planes,cache,p){
+   let ref=planes.find(a=>a.view.window.hasAstrometricSolution);
+   if(!ref)throw Error(tr("Résoudre une couche originale alignée avec ImageSolver.","Plate solve an aligned original with ImageSolver."));
+   let win=ref.view.window,W=ref.image.width,H=ref.image.height;
+   // Reuse only within this estimation and on the same registered field.
+   let sky=[[.5,.5],[0,0],[1,1],[0,1],[1,0]].map(z=>win.imageToCelestial(z[0]*W,z[1]*H));
+   if(!cache.cat||cache.W!==W||cache.H!==H||sky.some((r,i)=>Math.hypot(r.x-cache.sky[i].x,r.y-cache.sky[i].y)>.0001)){
+      cache.cat=oscCatalog(win,p.release,p.limit);
+      cache.W=W;cache.H=H;cache.sky=sky;
+   }
+   let cat=cache.cat,years=0;
+   for(let key of win.keywords)if(key.name==="DATE-OBS"||key.name==="DATE-BEG"){
+      let date=String(key.value).replace(/['"]/g,"").trim();
+      if(/^\d{4}-\d\d-\d\dT[\d:.]+$/.test(date))date+="Z";
+      let t=Date.parse(date);
+      if(isFinite(t)&&cat.epoch>0){years=(2440587.5+t/86400000-cat.epoch)/365.25;break;}
+   }
+   let cells=new Map,side=Math.max(8,2*p.match);
+   function key(x,y){return Math.floor(x/side)+":"+Math.floor(y/side);}
+   for(let i=0;i<cat.rows.length;i++){
+      if(i%256===0)lab.checkpoint();
+      let r=cat.rows[i],ra=r[0],dec=r[1],cos=Math.cos(dec*Math.PI/180);
+      if(cos>1e-5&&isFinite(r[3])&&isFinite(r[4])&&!(r[8]&1)){
+         ra+=years*r[3]/(3600000*cos);dec+=years*r[4]/3600000;
+      }
+      let xy;try{xy=win.celestialToImage(ra,dec);}catch(e){continue;}
+      if(!xy||!(xy.x>=-side&&xy.x<W+side&&xy.y>=-side&&xy.y<H+side))continue;
+      let k=key(xy.x,xy.y);
+      if(!cells.has(k))cells.set(k,[]);
+      cells.get(k).push({x:xy.x,y:xy.y,row:r,id:i});
+   }
+   return {cat,source:ref.id,near(row){
+      let found=[];
+      for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+         let list=cells.get(key(row.x+x*side,row.y+y*side));
+         if(list)for(let s of list){
+            let d=Math.hypot(s.x-row.x,s.y-row.y);
+            if(d<=side)found.push({d,s});
+         }
+      }
+      return found.sort((a,b)=>a.d-b.d);
+   }};
+}
+function ctGaiaMatch(rep,planes,rows,cache,p,info){
+   let field=ctGaiaField(planes,cache,p),cat=field.cat,kernels=null;
+   info.release=cat.release;info.source=field.source;info.catalogue=cat.rows.length;
+   if(p.spectra)try{
+      kernels=[rep.line,...rep.ids.map(i=>i+3)].map(i=>ctGaiaKernel(cat,p.bands[i],p.bands[6]));
+   }catch(e){if(lab.stopped(e))throw e;rep.warnings.push("XP · "+errText(e));}
+   let candidates=[],duplicates=new Set,seen=new Set;
+   function reject(r,reason){info.rejects.push({x:r.x/rep.width,y:r.y/rep.height,reason});}
+   for(let r of rows){
+      if(r.id%32===0)lab.checkpoint();
+      let hits=field.near(r);
+      if(!hits.length||hits[0].d>p.match){reject(r,0);continue;}
+      let a=hits[0].s,t=a.row,flags=t[Gaia.sources_flags===undefined?8:Gaia.sources_flags];
+      if(hits.length>1&&hits[1].d<=(p.quality?Math.max(4,2*p.match):p.match)){reject(r,1);continue;}
+      let bp=t[Gaia.sources_magBP===undefined?6:Gaia.sources_magBP],rp=t[Gaia.sources_magRP===undefined?7:Gaia.sources_magRP],c=bp-rp;
+      if((flags&6)||![bp,rp,c,t[5]].every(Number.isFinite)||c< -1.5||c>7||t[5]>p.limit){reject(r,2);continue;}
+      if(seen.has(a.id))duplicates.add(a.id);seen.add(a.id);
+      let flux=Gaia.sources_flux===undefined?9:Gaia.sources_flux,f=t[flux];
+      if(typeof f==="number"&&t.length>=flux+cat.count)f=t.slice(flux,flux+cat.count);
+      let syn=null;
+      if(kernels&&f&&f.length>=cat.count){
+         let v=kernels.map(k=>k(f));
+         if(v.every(z=>z>0&&Number.isFinite(z)))syn=v;
+      }
+      candidates.push({...r,c,gid:a.id,syn,dist:hits[0].d});
+   }
+   let good=candidates.filter(r=>{
+      if(duplicates.has(r.gid)){reject(r,1);return false;}
+      if(p.quality&&kernels&&!r.syn){reject(r,3);return false;}
+      return true;
+   });
+   info.matches=good.length;info.spectra=good.filter(r=>r.syn).length;
+   if(good.length)info.distance=continuumMedian(good.map(r=>r.dist));
+   return good;
+}
+// Robust colour fit. Project the colour terms jointly with x,y (and second order terms
+// for a sufficiently sampled field). Only the colour terms are removed from stellar k.
+function ctGaiaColour(rows,c0,separate,logRatio){
+   let colours=rows.map(r=>r.c).sort((a,b)=>a-b);
+   let span=colours[Math.floor(.9*rows.length)]-colours[Math.floor(.1*rows.length)];
+   if(span<.3||c0<colours[0]||c0>colours[colours.length-1])
+      throw Error(tr("Couleur de référence hors échantillon ou couleurs trop proches.","Reference outside the sample or insufficient colour range."));
+   let quad=separate&&rows.length>=80&&P.ct.kModel!==1;
+   let mat=rows.map(r=>{
+      let c=(r.c-c0)/span,x=2*r.x-1,y=2*r.y-1;
+      return [1,c,c*c].concat(separate?[x,y]:[],quad?[x*x,x*y,y*y]:[]);
+   }),n=mat[0].length,vals=rows.map(logRatio),coef=[],err=[],cut=1;
+   for(let pass=0;pass<8;pass++){
+      let m=Array.from({length:n},()=>new Float64Array(n+1));
+      for(let j=0;j<mat.length;++j){
+         let a=mat[j],w=pass?cut/Math.max(cut,Math.abs(err[j])):1;
+         for(let r=0;r<n;r++){
+            for(let k=0;k<n;k++)m[r][k]+=a[r]*a[k]*w;
+            m[r][n]+=a[r]*vals[j]*w;
+         }
+      }
+      let lim=m[0][0]*1e-4;
+      for(let l=0;l<n;l++){
+         let b=l;for(let j=l+1;j<n;j++)if(Math.abs(m[j][l])>Math.abs(m[b][l]))b=j;
+         if(!(Math.abs(m[b][l])>lim))throw Error(tr("Couleur et position indissociables.","Colour and position are degenerate."));
+         let tmp=m[b];m[b]=m[l];m[l]=tmp;
+         for(let j=l+1;j<n;j++){
+            let q=m[j][l]/m[l][l];
+            for(let k=l;k<=n;k++)m[j][k]-=q*m[l][k];
+         }
+      }
+      for(let j=n-1;j>=0;j--){
+         let z=m[j][n];for(let k=j+1;k<n;k++)z-=m[j][k]*coef[k];
+         coef[j]=z/m[j][j];
+         if(!Number.isFinite(coef[j]))throw Error("Gaia · BP−RP");
+      }
+      err=mat.map((a,i)=>vals[i]-a.reduce((z,v,k)=>z+v*coef[k],0));
+      cut=Math.max(.003,1.5*ctSpread(err));
+   }
+   return [coef[0],coef[1]/span,coef[2]/(span*span)];
+}
+
+
+// Fit XP fluxes to the observed scale of each master. The per-channel gains
+// absorb exposure and integration normalisations. Minimise dispersion on both
+// predicted and measured line/continuum ratios for the optional OIII mixture.
+function ctGaiaGains(rows){
+   if(rows.length<20)return null;
+   let a=rows[0].f.map((_,j)=>continuumMedian(rows.map(r=>r.f[j]/r.syn[j])));
+   return a.every(x=>Number.isFinite(x)&&x>0)?a:null;
+}
+function ctGaiaPrediction(r,g,w){
+   if(!g||!r.syn)return NaN;
+   let b=0;
+   for(let j=0;j<w.length;j++)b+=w[j]*r.syn[j+1]*g[j+1];
+   return r.syn[0]*g[0]/b;
+}
+function ctGaiaFit(sample,kind,ctx){
+   let {p,rep,fixed,blend}=ctx,rows=kind===6?sample.filter(r=>r.syn):sample;
+   if(rows.length<20)throw Error(tr("Moins de 20 étoiles pour l’ajustement.","Fewer than 20 stars for fitting."));
+   let gains=ctGaiaGains(rows.filter(r=>r.syn)),w=fixed.slice();
+   if(kind===6&&!gains)throw Error(tr("Spectres utilisables insuffisants.","Insufficient usable spectra."));
+   if(blend&&kind===6&&p.optimise){
+      let min=Infinity;
+      for(let j=0;j<=100;j++){
+         if(j%10===0)lab.checkpoint();
+         let trial=[j/100,1-j/100],xp=[],measured=[];
+         for(let r of rows){
+            xp.push(Math.log(ctGaiaPrediction(r,gains,trial)));
+            measured.push(Math.log(r.f[0]/ctDot(trial,r.f)));
+         }
+         let score=ctSpread(xp)+ctSpread(measured);
+         if(score<min){min=score;w=trial;}
+      }
+   }else if(blend)w=ctFit(rows,2,fixed).w;
+   let c0=p.autoColour?continuumMedian(rows.map(r=>r.c)):p.reference;
+   let raw=r=>r.f[0]/ctDot(w,r.f),xp=r=>ctGaiaPrediction(r,gains,w);
+   let co=null,scale=1;
+   if(kind===5)co=ctGaiaColour(rows,c0,p.separate&&rep.field,r=>Math.log(raw(r)));
+   if(kind===6){
+      scale=p.autoColour?continuumMedian(rows.map(xp)):Math.exp(ctGaiaColour(rows,c0,false,r=>Math.log(xp(r)))[0]);
+   }
+   function factor(r){
+      let c=r.c-c0;
+      return kind===5?Math.exp(co[1]*c+co[2]*c*c):kind===6?xp(r)/scale:1;
+   }
+   let points=rows.map(r=>{
+      let f=factor(r),k=raw(r),pred=xp(r);
+      return {x:r.x,y:r.y,c:r.c,raw:k,syn:Number.isFinite(pred)?pred:null,k:f>.25&&f<4?k/f:k,
+         ok:f>.25&&f<4,a:ctDot(w,r.f),b:f>.25&&f<4?r.f[0]/f:r.f[0]};
+   });
+   let use=points.filter(a=>a.ok);
+   if(use.length<20)throw Error(tr("Correction instable.","Unstable correction."));
+   let med=continuumMedian(use.map(a=>a.k)),cut=Math.max(.02*med,3.5*ctSpread(use.map(a=>a.k)));
+   for(let a of points)a.ok=a.ok&&Math.abs(a.k-med)<=cut;
+   use=points.filter(a=>a.ok);
+   let k=continuumMedian(use.map(a=>a.k)),spread=ctSpread(use.map(a=>a.k));
+   if(use.length<16||use.length<.6*rows.length||!(k>=.0005&&k<=1&&spread<.25*k))
+      throw Error(tr("Mesures trop dispersées.","Excessive scatter."));
+   let weights=[0,0,0];rep.ids.forEach((id,j)=>weights[id]=w[j]);
+   let fit={m:kind,ref:ctRedOnly(rep.line)?0:blend?5:P.continuum[rep.line].reference,w:weights,k,spread,points,kept:use.length,
+      widths:rows[0].width.map((_,j)=>{let a=rows.map(r=>r.width[j]).filter(t=>t>0);return a.length?continuumMedian(a):0;}),c0,co,scale,gains,decorrelated:kind===5&&p.separate&&rep.field};
+   if(rep.field)fit.spatial=ctSpatialFit(fit);
+   return {fit,factor};
+}
+function ctGaiaValidation(rows,fit,factor,ctx){
+   let w=ctx.rep.ids.map(i=>fit.w[i]);
+   let amount=ctMeasureTick(100*fit.k)/10;
+   let surface=P.ct.variable&&fit.spatial&&!fit.spatial.reason?ctScaleSurface(fit.spatial,amount):null;
+   let stars=[],applied=[];
+   for(let r of rows){
+      let k=surface?ctFieldValue(surface,r.x-.5,r.y-.5):.01*amount;
+      let ratio=k*ctDot(w,r.f)/r.f[0],z=factor(r);
+      if(!(z>.25&&z<4))z=1;
+      applied.push(ratio-1);stars.push(ratio*z-1);
+   }
+   let errors=stars.map(Math.abs),error=continuumMedian(errors.slice()),image=continuumMedian(applied.map(Math.abs));
+   // Avoid selecting a stellar colour correction at the expense of the actual
+   // continuum coefficient. Penalise extra fitted terms for small samples.
+   let score=.5*(error+image)+.25*ctSpread(errors)+(fit.m>=4 ? .001 : 0)+(fit.m>=5 ? .001 : 0);
+   return {m:fit.m,error,image,score,stars,applied};
+}
+function ctGaiaCompare(rep,planes,aperture,psf,fixed,mode,cache){
+   let p=P.ct.gaia,info=rep.gaia={release:"",requested:p.release,matches:0,spectra:0,rejects:[],tests:[],strategy:p.strategy};
+   let initial=rep.best;
+   function note(msg){info.message=msg;rep.warnings.push("Gaia · "+msg);}
+   try{
+      lab.phase(SOURCE_NAMES[rep.line]+" · Gaia "+p.release,true);
+      let matched=ctGaiaMatch(rep,planes,aperture,cache,p,info).map(r=>({...r,x:r.x/rep.width,y:r.y/rep.height}));
+      let ctx={p,rep,fixed,blend:rep.line===2&&rep.ids.length===2&&mode>=2&&(mode===2||P.continuum[2].reference===5)};
+      let train=matched.filter(r=>r.id%5!==2),test=matched.filter(r=>r.id%5===2);
+      if(p.spectra&&train.filter(r=>r.syn).length>=20&&test.filter(r=>r.syn).length>=6)test=test.filter(r=>r.syn);
+      info.held=test.length;info.base=initial.m;
+      if(test.length<6||train.length<20)throw Error(tr("Étoiles insuffisantes pour une validation indépendante.","Too few stars for independent validation."));
+      lab.phase(SOURCE_NAMES[rep.line]+tr(" · Validation Gaia"," · Gaia validation"),true);
+      // Refit every classical method on its own training subset. Use the same
+      // held-out aperture measurements for all predictions, including PSF.
+      for(let o of rep.options){
+         lab.checkpoint();
+         let rows=(o.m===1?psf:aperture).filter(r=>r.id%5!==2),r=ctFit(rows,o.m,fixed);
+         let f={m:o.m,k:r.k,w:[0,0,0]};
+         rep.ids.forEach((id,j)=>f.w[id]=r.w[j]);
+         if(P.ct.variable){
+            let ratios=rows.map(x=>x.f[0]/ctDot(r.w,x.f)),cut=Math.max(.02*r.k,3.5*ctSpread(ratios));
+            f.points=rows.map((x,j)=>({x:x.x/rep.width,y:x.y/rep.height,k:ratios[j],ok:Math.abs(ratios[j]-r.k)<=cut}));
+            f.spatial=ctSpatialFit(f);
+         }
+         info.tests.push(ctGaiaValidation(test,f,()=>1,ctx));
+      }
+      let classic=info.tests.find(t=>t.m===initial.m),best=classic;
+      for(let kind of [4,5,6]){
+         if((kind===5&&!p.colour)||(kind===6&&(!p.spectra||!test.every(t=>t.syn))))continue;
+         try{
+            let trial=ctGaiaFit(train,kind,ctx),v=ctGaiaValidation(test,trial.fit,trial.factor,ctx);
+            let final=ctGaiaFit(matched,kind,ctx).fit;
+            final.validation=v.error;final.score=v.score;
+            rep.options.push(final);info.tests.push(v);
+            if(p.strategy===0&&v.score<best.score&&v.image<=classic.image)best=v;
+            if(p.strategy>=2&&kind===p.strategy+2)best=v;
+         }catch(e){if(lab.stopped(e)||console.abortRequested)throw e;rep.warnings.push(ctMethods()[kind]+" · "+errText(e));}
+      }
+      if(p.strategy>=2&&best===classic)throw Error(tr("Option Gaia indisponible. Voir le bilan.","Selected Gaia option unavailable. See results."));
+      if(!info.tests.some(t=>t.m>=4))throw Error(tr("Pas de modèle Gaia fiable.","No reliable Gaia model."));
+      if(best!==classic){
+         rep.best=rep.options.find(o=>o.m===best.m);
+         let f=rep.best;
+         rep.divergent=rep.divergent||Math.abs(f.k/initial.k-1)>.15;
+         rep.reliable=f.kept>=40&&best.score<.08&&f.spread<.15*f.k&&!rep.divergent;
+      }
+      info.winner=rep.best.m;
+      if(best===classic)info.message=p.strategy===1?tr("Diagnostic seul","Diagnostics only"):tr("Méthode classique retenue","Classical method retained");
+      else info.message=ctMethods()[best.m];
+      if(best!==classic&&best.image>classic.image){
+         rep.reliable=false;
+         info.message+=tr(" · Erreur du k appliqué supérieure à la méthode classique."," · Higher applied k error than the classical fit.");
+         rep.warnings.push(info.message);
+      }
+   }catch(e){
+      if(lab.stopped(e)||console.abortRequested)throw e;
+      rep.best=initial;info.winner=initial.m;info.fallback=true;note(errText(e));
+   }
+}
+
+
 function ctDefaults(){
- return {mode:0,links:[],method:3,fullField:false,variable:false,kModel:0,limit:500,peak:.9,fluxCorrection:false,extracted:[],dual:false,pair:0,rightTarget:.25,shared:true};
+ return {mode:0,links:[],method:3,gaia:ctGaiaDefaults(),fullField:false,variable:false,kModel:0,limit:500,peak:.9,fluxCorrection:false,extracted:[],dual:false,pair:0,rightTarget:.25,shared:true};
 }
 function ctLoad(o){
  var a=o.ct||{},t=P.ct=ctDefaults();
+ t.gaia=ctGaiaLoad(a.gaia);
  if(Array.isArray(a.extracted))t.extracted=a.extracted.slice(0,6).map(e=>e&&typeof e.parent=="string"&&typeof e.child=="string"?e:null);
  for(var k of ["dual","shared","fluxCorrection","fullField","variable"])if(typeof a[k]=="boolean")t[k]=a[k];
  if(t.variable)t.fullField=true;
  t.kModel=[0,1,2].includes(a.kModel)?a.kModel:(t.variable?1:0);
- for(var [k,lo,hi] of [["mode",0,2],["method",0,3],["limit",20,2000],["pair",0,8]])
+ for(var [k,lo,hi] of [["mode",0,2],["method",0,3],["limit",20,2000],["pair",0,9]])
     t[k]=Math.round(clamp(safeNumber(a[k],t[k]),lo,hi));
  t.peak=clamp(safeNumber(a.peak,.9),.1,1);t.rightTarget=stfTargetValue(safeNumber(a.rightTarget,.25));
  if(Array.isArray(a.links))t.links=a.links.slice(0,6).map(e=>e&&typeof e.orig=="string"&&typeof e.sl=="string"?e:null);
@@ -7128,7 +7818,7 @@ function ctLineWeights(line,s){
  if(!OIII_REFS.includes(s.reference))throw Error(tr("Réestimer OIII avec V ou B.","Re-estimate OIII with G or B."));
  return ctWeights(s.reference,s.w);
 }
-function ctMethods(){return [tr("Ouverture","Aperture"),"DynamicPSF",tr("Composite optimisé","Optimised composite"),tr("Automatique","Automatic")];}
+function ctMethods(){return [tr("Ouverture","Aperture"),"DynamicPSF",tr("Composite optimisé","Optimised composite"),tr("Automatique","Automatic"),tr("Gaia · Sélection","Gaia · Selection"),tr("Gaia · Couleur","Gaia · Colour"),tr("Gaia · Spectres","Gaia · Spectra")];}
 function ctWeights(ref,weights){
  var ids=CONTINUUM_REFS[ref],a=[0,0,0];
  for(var i of ids)a[i]=ref>=5&&weights?clamp(safeNumber(weights[i],0),0,100):1;
@@ -7252,6 +7942,7 @@ function ctPolyRange(m){
    if(det)sample((m.e*m.c-2*m.f*m.b)/det,(m.e*m.b-2*m.d*m.c)/det);
    return [lo,hi];
 }
+const ctMinReduction=10;
 function ctCandidates(fit){
    let stars=fit.points.filter(p=>p.ok&&p.k>0&&[p.k,p.x,p.y].every(Number.isFinite));
    function unavailable(reason){return {plane:{reason:reason},quad:{reason:reason}};}
@@ -7292,7 +7983,8 @@ function ctCandidates(fit){
       let amplitude=range?Math.max(m.a-range[0],range[1]-m.a):.5*(Math.abs(m.b)+Math.abs(m.c));
       if(!(m.a>0)||!Number.isFinite(amplitude)||amplitude>.45*m.a)return {reason:"range"};
       if(amplitude<.01*m.a)return {reason:"flat"};
-      if(!(e0>0&&error<=.9*e0))return {reason:"test"};
+      if(!(e0>0&&error<=(1-ctMinReduction/100)*e0))
+         return {reason:"test",trialDegree:degree,trialImprovement:e0>0?1-error/e0:null};
       let scale=fit.k;
       return {degree:degree,a:m.a/scale,b:m.b/scale,c:m.c/scale,
          d:degree==2?m.d/scale:0,e:degree==2?m.e/scale:0,f:degree==2?m.f/scale:0,
@@ -7300,9 +7992,9 @@ function ctCandidates(fit){
    }
    let p=candidate(plane,1,e1),s=candidate(quad,2,e2);
    let against=p.reason?0:1,baseline=against?e1:e0;
-   let prefer2=!s.reason&&baseline>1e-10*fit.k&&e2<=.90*baseline&&
-      folds.filter(f=>f[2]<f[against]).length>=3;
-   return {plane:p,quad:s,prefer2:prefer2,errors:[e0,e1,e2]};
+   let wins=folds.filter(f=>f[2]<f[against]).length,nearZero=!(baseline>1e-10*fit.k);
+   let prefer2=!s.reason&&!nearZero&&e2<=(1-ctMinReduction/100)*baseline&&wins>=3;
+   return {plane:p,quad:s,prefer2,wins,nearZero,errors:[e0,e1,e2]};
 }
 // 0 = automatic selection per line, 1 = legacy plane, 2 = quadratic.
 // An unstable fit never supplies coefficients to an output image.
@@ -7311,12 +8003,15 @@ function ctSpatialFit(fit,mode=P.ct.kModel){
    if(mode==1)return p;
    if(mode==2){
       if(!q.reason)return q;
-      if(!p.reason)return Object.assign({},p,{fallback:q.reason});
+      if(!p.reason)return Object.assign({},p,{fallback:q.reason,fallbackDetail:q});
       return q;
    }
    if(models.prefer2)return q;
    if(!p.reason)return p;
-   if(!q.reason)return {reason:"test"};
+   if(!q.reason)return {reason:"test",trialDegree:2,trialImprovement:q.improvement,
+      wins:models.wins,nearZero:models.nearZero};
+   // Both models failed the same check. Explain the better trial without applying it.
+   if(p.reason=="test"&&q.reason=="test"&&q.trialImprovement>p.trialImprovement)return q;
    return p;
 }
 function ctModelName(degree){
@@ -7332,14 +8027,49 @@ function ctModelScores(fit){
    return tr("Écart médian de k en points de %   ","Median k error in percentage points   ")+
      a.map((v,i)=>ctModelName(i)+" "+pct(v)).join("   ·   ");
 }
-function ctSpatialReason(code){
+// Relative change in the cross-validated median absolute error, not a change to k.
+function ctErrorChange(fraction,belowThreshold=false){
+   if(!Number.isFinite(fraction))return tr("erreur uniforme nulle","zero uniform error");
+   let x=Math.abs(100*fraction),pct=x.toFixed(2);
+   if(x>0 && pct=="0.00")pct=tr("moins de 0.01","less than 0.01");
+   // Never round a rejected fit up to the acceptance threshold.
+   if(belowThreshold && Number(pct)==ctMinReduction && fraction>0)pct=tr("moins de ","less than ")+ctMinReduction;
+   pct=pct.replace(".",tr(",","."))+" %";
+   return (fraction<0?tr("l’erreur augmente de","error increases by"):tr("amélioration de","improvement of"))+" "+pct;
+}
+function ctThreshold(){
+   return tr("seuil de ","threshold ")+ctMinReduction+" %";
+}
+function ctTrialLabel(m){
+   if(!m||!m.trialDegree)return tr("mesure indisponible","measurement unavailable");
+   if(m.trialImprovement===null)return tr("erreur uniforme nulle","zero uniform error");
+   return ctModelName(m.trialDegree)+" · "+ctErrorChange(m.trialImprovement,m.wins===undefined);
+}
+function ctTrialCheck(m){
+   if(m&&m.nearZero)return tr("erreur quasi nulle","near-zero error");
+   if(m&&m.wins!==undefined)return tr("meilleur sur ","better in ")+m.wins+tr("/5 groupes (3 requis)","/5 folds (3 required)");
+   return ctThreshold();
+}
+function ctSpatialTip(fit){
+   let a=fit.models&&fit.models.errors;
+   if(!a)return "";
+   let rows=[tr("Réduction de l’erreur médiane sur les étoiles de contrôle par rapport au k uniforme. Minimum requis ","Reduction in median error on validation stars relative to uniform k. Required minimum ")+ctMinReduction+" %."];
+   if(a[0]>0){
+      for(let i=1;i<=2;++i)if(Number.isFinite(a[i]))
+         rows.push(ctModelName(i)+" · "+ctErrorChange(1-a[i]/a[0],a[i]>(1-ctMinReduction/100)*a[0]));
+   }else rows.push(tr("L’erreur du k uniforme est nulle. Le pourcentage ne peut pas être calculé.","The uniform k error is zero. A percentage cannot be calculated."));
+   rows.push(ctModelScores(fit));
+   return rows.join("\n");
+}
+function ctSpatialReason(m){
+   let code=typeof m=="string"?m:m.reason;
    switch(code){
       case "few":return tr("moins de 40 étoiles","fewer than 40 stars");
       case "few2":return tr("moins de 80 étoiles","fewer than 80 stars");
       case "coverage2":return tr("couverture insuffisante pour le degré 2","poor coverage for degree 2");
       case "coverage":return tr("couverture insuffisante","poor field coverage");
       case "flat":return tr("gradient faible","weak gradient");
-      case "test":return tr("gain insuffisant","little improvement");
+      case "test":return ctTrialLabel(m)+" · "+ctTrialCheck(m);
       case "range":return tr("variation excessive","excessive variation");
       default:return tr("réestimer sur toute l’image","estimate again on the whole image");
    }
@@ -7367,12 +8097,12 @@ function ctSpatialState(d,i,option){
    return (option||d.ctReports[i].best).spatial||{reason:"stale"};
 }
 function ctAttachSurface(pair,d,option,output=false){
-   pair.field=null;pair.fallback=null;
+   pair.field=null;pair.fallback=null;pair.spatialRejection=null;
    if(!P.ct.variable||!pair.percent)return pair;
    let model=ctSpatialState(d,pair.line,option);
    if(model.reason){
       if(output&&model.reason=="stale")throw Error(SOURCE_NAMES[pair.line]+" · "+ctSpatialReason("stale"));
-      pair.fallback=model.reason;return pair;
+      pair.fallback=model.reason;pair.spatialRejection=model;return pair;
    }
    let field=ctScaleSurface(model,pair.percent);
    if(field.high*pair.c>.90+1e-10)
@@ -7416,6 +8146,8 @@ function continuumPair(line,override,mode=ctMode()){
  if(1-percent*c/100<.10-1e-10)throw Error(tr("Gain excessif. Réduire k ou c (k × c ≤ 0,90).","Excessive gain. Reduce k or c (k × c ≤ 0.90)."));
  return {line:line,width:planes[0].image.width,height:planes[0].image.height,percent:percent,enabled:s.selected,
    matchStars:percent>0&&mode==0&&s.matchStars,background:percent>0?s.background:0,preserve:s.preserve,
+   halo:percent>0&&s.haloEnabled?Math.round(clamp(safeNumber(s.haloStrength,50),0,100)):0,
+   haloRadius:ctRadius(s.haloRadius),
    planes:planes,ids:ids,w:ids.map(i=>w[i]),c:c,mode:mode};
 }
 function ctComposite(planes,pair){
@@ -7430,6 +8162,461 @@ function ctPrepareMath(pair,sample){
  pair.pivot=pair.c?sampledPercentiles(sample[0],[q])[0]:0;
  pair.gain=1/(1-pair.percent*pair.c/100);
 }
+// Stellar halo correction. Work in signed native samples, before the existing
+// background policy and export transform. A stellar original supplies positions
+// only. Flux always comes from the actual planes selected for subtraction.
+function ctRadius(value){
+   return Number.isFinite(value)?Math.round(clamp(value,5,200)):20;
+}
+// Leave two sky rings outside the largest tested annulus. At the edge
+// reduce the search locally rather than losing all stars in a wide strip.
+function ctHaloMargin(r){return r+Math.max(6,Math.ceil(.15*r));}
+function ctHaloLimit(r,space){
+   return Math.min(r,space-6,Math.floor(space*20/23));
+}
+function ctHaloGuide(line,ids,weights){
+   // Prefer the broad-band stellar image with the largest active weight.
+   let slots=ids.map((n,j)=>({i:3+n,w:weights[j]})).sort((a,b)=>b.w-a.w);
+   slots.push({i:line,w:0});
+   for(let item of slots){
+      let v=findView(ctId(item.i,false));
+      if(ctMono(v))return {view:v,id:v.id,history:v.historyIndex};
+   }
+   return null;
+}
+function ctHaloSource(pair){
+   if(!pair.halo)return null;
+   let g=ctHaloGuide(pair.line,pair.ids,pair.w);
+   if(!g)throw Error(SOURCE_NAMES[pair.line]+tr(" · Halos noirs : associer un original avec étoiles de la raie ou de sa référence, ou décocher la correction.",
+      " · Dark halos: pair a stellar original for the line or its reference, or disable correction."));
+   if(g.view.image.width!==pair.width||g.view.image.height!==pair.height)
+      throw Error(g.id+tr(" · Aligner et recadrer l’original avec étoiles."," · Register and crop the stellar original."));
+   return g;
+}
+function ctHaloStamp(pair){
+   const g=ctHaloSource(pair);
+   return g?[pair.halo,pair.haloRadius,g.id,g.history]:null;
+}
+function ctHaloNoise(a,w){
+   let d=[],stride=Math.max(2,Math.floor(a.length/8192));
+   for(let k=0;k<a.length-1;k+=stride)if(k%w!==w-1)d.push(Math.abs(a[k]-a[k+1]));
+   return Math.max(1e-10,continuumMedian(d)*1.04836);
+}
+function ctHaloRings(w,margin){
+   let rings=[];
+   for(let r=1;r<=margin;r++){
+      let row=[],n=r<=26?24:r<=65?48:72;
+      for(let j=0;j<n;j++){
+         let a=n===24?j*Math.PI/12:j*2*Math.PI/n,x=Math.round(r*Math.cos(a)),y=Math.round(r*Math.sin(a));
+         if(!row.some(u=>u.x===x&&u.y===y))row.push({x,y,offset:y*w+x});
+      }
+      rings[r]=row;
+   }
+   return rings;
+}
+// Fit a robust local plane to two outer rings. Opposite arcs make the
+// estimate less sensitive to a sky gradient or a nearby bright pixel.
+function ctHaloSkyRings(rings,r){
+   const m=ctHaloMargin(r),inner=r+Math.floor((m-r)/2);
+   const outer=rings[m].concat(rings[inner]);
+   const cut=Math.round(.82*(m+inner)/2);
+   const span=r===20?46:2*continuumMedian(outer.filter(p=>p.x>=cut).map(p=>p.x));
+   return {outer,cut,span};
+}
+function ctHaloSky(a,index,{outer,cut,span}){
+   const samples=outer.map(p=>a[index+p.offset]);
+   let left=[],right=[],top=[],bottom=[];
+   for(let i=0;i<outer.length;i++){
+      let {x,y}=outer[i],v=samples[i];
+      if(x<=-cut)left.push(v);if(x>=cut)right.push(v);
+      if(y<=-cut)top.push(v);if(y>=cut)bottom.push(v);
+   }
+   const dx=(continuumMedian(right)-continuumMedian(left))/span;
+   const dy=(continuumMedian(bottom)-continuumMedian(top))/span;
+   let residual=samples.map((v,i)=>v-outer[i].x*dx-outer[i].y*dy);
+   const level=continuumMedian(residual);
+   return {level,dx,dy,noise:1.4826*continuumMedian(residual.map(v=>Math.abs(v-level)))};
+}
+function ctHaloStars(guide,w,start,end,y0,rings,R,m,H){
+   const peaks=[],noise=ctHaloNoise(guide,w);
+   const near=[-1,1,-w,w,-w-1,-w+1,w-1,w+1];
+   // Keep the 10 px core test for ordinary stars. Bright broad cores can
+   // fill this entire test ring, so also try wider scales when requested.
+   function stellar(i,v,r){
+      const offset=Math.round(.9*r);
+      let count=0;
+      for(let j of near)if(v-guide[i+j*offset]>6*noise)count++;
+      if(count<6)return false;
+      const sky=rings[r].map(q=>guide[i+q.offset]),base=continuumMedian(sky),peak=v-base;
+      if(peak<=Math.max(9*noise,5*ctSpread(sky)))return false;
+      if(near.filter(j=>guide[i+j]>base+.08*peak).length<3)return false;
+      // A noisy ridge on a large aureole has local maxima too. It fades
+      // rapidly across the ridge but stays bright along it. Require a
+      // roughly circular falloff at several distances from a wide peak.
+      if(r>10)for(let t=6;t<=r;t*=2){
+         const arc=rings[t].map(q=>guide[i+q.offset]).sort((a,b)=>a-b);
+         const trim=Math.floor(arc.length/8);
+         if(arc[arc.length-1-trim]-arc[trim]>.45*peak+4*noise)return false;
+      }
+      const core=rings[Math.round(.6*r)];
+      return core.filter(q=>guide[i+q.offset]<base+.65*peak).length>=.7*core.length;
+   }
+   for(let y=start;y<end;y++){
+      if((y&31)===0)lab.checkpoint();
+      for(let x=m,i=(y-y0)*w+x;x<w-m;x++,i++){
+         const v=guide[i];
+         if(v<=guide[i-1]||v<guide[i+1])continue;
+         let cx=x,k=i;
+         // A clipped stellar core can have a flat top. Test one centre
+         // instead of treating pixels along its rim as separate stars.
+         if(R>20&&v===guide[i+1]){
+            let e=1;
+            while(e<2*R&&x+e+1<w&&guide[i+e+1]===v)e++;
+            if(e>=2*R)continue;
+            cx+=e>>1;k+=e>>1;
+            if(cx>=w-m)continue;
+            const max=Math.min(R,y,H-1-y);
+            let u=0,d=0;
+            while(u<max&&guide[k-(u+1)*w]===v)u++;
+            while(d<max&&guide[k+(d+1)*w]===v)d++;
+            if(u===max||d===max||d-u<0||d-u>1)continue;
+         }else if(v<=guide[k-w]||v<guide[k+w])continue;
+         if(v<guide[k-w-1]||v<guide[k-w+1]||v<guide[k+w-1]||v<guide[k+w+1])continue;
+         const radius=ctHaloLimit(R,Math.min(cx,w-1-cx,y,H-1-y));
+         let found=stellar(k,v,10);
+         const wide=!found||cx!==x;
+         if(!found&&radius>20){
+            const limit=Math.min(radius,100);
+            for(let r=20;;r=Math.min(limit,r*2)){
+               if(stellar(k,v,r)){found=true;break;}
+               if(r===limit)break;
+            }
+         }
+         if(found)peaks.push({x:cx,y,i:k,radius,wide});
+      }
+   }
+   return peaks;
+}
+function ctHaloPatch(star,ctx,R=star.radius){
+   const {w,rings,sky,raw,ref,pair,localK,noise,lift,top}=ctx,outer=sky[R];
+   const index=star.i,b=ctHaloSky(raw,index,outer),c=ctHaloSky(ref,index,outer);
+   const sigma=Math.max(noise,b.noise,1e-10);
+   // A nebular dip alone is insufficient. Only give back continuum that
+   // was actually removed above the local broad-band sky at this pixel.
+   function excess(i,x,y){
+      let deficit=b.level+b.dx*x+b.dy*y-raw[i];
+      if(deficit<=0)return 0;
+      const k=localK?localK(i):pair.percent/100;
+      const available=(ref[i]-c.level-c.dx*x-c.dy*y)*k/(1-k*pair.c);
+      return Math.max(0,Math.min(deficit,available));
+   }
+   // Probe the extended range first. Keep the original local sky estimate for
+   // compact stars if there is no evidence for a wider annulus.
+   const profile=new Float64Array(R+2);
+   let contiguous=false,last=0;
+   for(let r=R;r>=1;r--){
+      if(r===19&&R>20&&!contiguous&&!profile[20])return ctHaloPatch(star,ctx,20);
+      if(r>26){
+         const row=rings[r],stride=row.length/8;
+         let support=0;
+         for(let j=0;j<8;j++){
+            const q=row[Math.floor(j*stride)];
+            if(excess(index+q.offset,q.x,q.y)>2*sigma)support++;
+         }
+         if(support<3)continue;
+      }
+      const values=rings[r].map(q=>excess(index+q.offset,q.x,q.y));
+      // Require a coherent annulus on most sides, spanning at least two radii.
+      if(values.filter(v=>v>2*sigma).length<.625*values.length)continue;
+      let depth=continuumMedian(values);
+      if(depth<3*sigma)continue;
+      profile[r]=depth;
+      if(profile[r+1]>0){contiguous=true;if(!last)last=r+1;}
+   }
+   if(!contiguous||profile[R]>0)return false; // leave an unbounded dip untouched
+   for(let r=1;r<R;r++)if(!profile[r-1]&&!profile[r+1])profile[r]=0;
+   if(ctx.survey){
+      ctHaloMeasure(ctx.survey,star,rings,profile,last,sigma,index,excess);
+      if(ctx.survey.measureOnly)return true;
+   }
+   profile[0]=profile[1]?Math.min(profile[1],excess(index,0,0)):0;
+   let changed=false;
+   // Interpolation ends one pixel beyond the last supported sample.
+   for(let y=-last;y<=last;y++)for(let x=-last;x<=last;x++){
+      const dist=Math.sqrt(x*x+y*y),r=Math.floor(dist);
+      if(r>=R)continue;
+      const cap=profile[r]+(dist-r)*(profile[r+1]-profile[r]);
+      if(cap<=0)continue;
+      let i=index+y*w+x,v=Math.min(cap,excess(i,x,y));
+      if(v<=0)continue;
+      // Use the strongest correction only where two halos overlap.
+      const k=(star.y+y-top)*w+star.x+x;
+      if(v>lift[k]){
+         lift[k]=v;
+         ctx.owners[k]=ctx.owner;
+      }
+      changed=true;
+   }
+   return changed;
+}
+function ctHaloBand(map,lift,y0,y1,w,owners){
+   let count=0,n=(y1-y0)*w;
+   for(let i=0;i<n;i++)if(lift[i]>0)count++;
+   if(!count)return;
+   const at=new Uint32Array(count),amplitude=new Float32Array(count);
+   let j=0;
+   for(let i=0;i<n;i++)if(lift[i]>0){
+      at[j]=i;amplitude[j++]=lift[i];map.peak=Math.max(map.peak,lift[i]);
+      // Count only final winning pixels. A neighbouring star, even in the
+      // next strip, may have superseded a candidate in the overlap.
+      const star=map.ranked[owners[i]];
+      star.sum+=lift[i];
+      if(lift[i]>star.peak){
+         star.peak=lift[i];star.peakX=i%w;star.peakY=y0+Math.floor(i/w);
+      }
+   }
+   map.bands.push({y0,y1,at,amplitude});map.pixels+=count;
+}
+function ctHaloBuild(pair,match,g,survey=null){
+   const measuring=survey&&survey.measureOnly;
+   const W=pair.width,H=pair.height,R=ctHaloLimit(pair.haloRadius,Math.floor((Math.min(W,H)-1)/2));
+   const M=ctHaloMargin(R),m=ctHaloMargin(Math.min(R,20));
+   const map={bands:[],pixels:0,stars:0,peak:0,guide:g.id,ranked:[]};
+   if(R<5)return map;
+   const rings=ctHaloRings(W,M),sky=[];
+   for(let r=Math.min(R,20);r<=R;r++)sky[r]=ctHaloSkyRings(rings,r);
+   const rows=Math.max(64,Math.min(192,Math.floor(1600000/W)));
+   let tail=null,ownerTail=null;
+   for(let y=0;y<H;y+=rows){
+      let bottom=Math.min(H,y+rows),y0=Math.max(0,y-M),y1=Math.min(H,bottom+M);
+      const rect=new Rect(0,y0,W,y1),size=W*(y1-y0);
+      const top=Math.max(0,y-R),finish=bottom===H?H:Math.max(0,bottom-R);
+      let guide=new Float32Array(size);g.view.image.getSamples(guide,rect,0);
+      const stars=ctHaloStars(guide,W,Math.max(y,m),Math.min(bottom,H-m),y0,rings,R,m,H);
+      const lift=measuring?null:new Float32Array(W*(Math.min(H,bottom+R)-top));
+      const owners=measuring?null:new Uint32Array(lift.length);
+      if(tail){lift.set(tail);owners.set(ownerTail);}
+      if(stars.length){
+         const planes=pair.planes.map((p,j)=>{
+            let a=new Float64Array(size);
+            readContinuumSamples(p.image,p.channel,rect,a,match?match.kernels[j]:null);
+            return a;
+         });
+         const raw=subtractContinuum(planes,pair,rect);
+         const ctx={pair,rings,sky,raw,survey,ref:ctComposite(planes,pair),localK:ctLocalK(pair,rect),
+            noise:ctHaloNoise(raw,W),lift,w:W,top,owners,owner:0};
+         for(let i=0;i<stars.length;i++){
+            if((i&15)===0)lab.checkpoint();
+            ctx.owner=map.ranked.length;
+            const star=stars[i];
+            if(ctHaloPatch(star,ctx)){
+               map.stars++;
+               if(!measuring)map.ranked.push({x:star.x,y:star.y,peak:0,sum:0});
+            }
+         }
+      }
+      // Keep boundary rows until every star that can reach them was tested.
+      if(!measuring){
+         ctHaloBand(map,lift,top,finish,W,owners);
+         tail=bottom===H?null:lift.slice((finish-top)*W);
+         ownerTail=bottom===H?null:owners.slice((finish-top)*W);
+      }
+      const title=measuring?tr(" · Estimation du rayon des halos"," · Estimating halo radius"):
+         survey?tr(" · Estimation de l’intensité des halos"," · Estimating halo strength"):tr(" · Analyse des halos"," · Analysing halos");
+      lab.progress(null,survey&&!measuring?H+bottom:bottom,survey?2*H:H,SOURCE_NAMES[pair.line]+title);
+      if(console.abortRequested)throw Error(tr("Analyse interrompue.","Analysis interrupted."));
+   }
+   if(!measuring){
+      // A single strength multiplier applies to all stars in this line.
+      // Keep native peaks independent of display, ROI and that multiplier.
+      map.ranked=map.ranked.filter(s=>s.peak>0);
+      map.ranked.sort((a,b)=>b.peak-a.peak||b.sum-a.sum||a.y-b.y||a.x-b.x);
+      map.stars=map.ranked.length;
+   }
+   return map;
+}
+function ctHaloMapKey(pair,match,g){
+   return JSON.stringify([pair.planes.map(p=>[p.id,p.view.historyIndex,p.channel]),pair.width,pair.height,
+      pair.mode,pair.percent,pair.w,pair.c,pair.field,pair.bg,pair.pivot,match?match.widths:null,pair.haloRadius,g.id,g.history]);
+}
+function ctHaloPrepare(d,pair,match){
+   // A previous map must never feed back into the raw signed residuals.
+   pair.haloMap=null;
+   if(!pair.halo)return;
+   const g=ctHaloSource(pair);
+   const key=ctHaloMapKey(pair,match,g);
+   const old=d&&d.ctHaloCache&&d.ctHaloCache[pair.line];
+   if(old&&old.key===key){pair.haloMap=old.map;return;}
+   lab.phase(SOURCE_NAMES[pair.line]+tr(" · Repérage des étoiles"," · Locating stars"),true);
+   const map=ctHaloBuild(pair,match,g);
+   lab.checkpoint();
+   if(d){
+      if(!d.ctHaloCache)d.ctHaloCache=[];
+      d.ctHaloCache[pair.line]={key,map};
+   }
+   pair.haloMap=map;
+}
+// Reuse one native correction for the full image, the reduced preview,
+// signed diagnostics, arbitrary 1:1 rectangles and both linked RGB panels.
+function ctHaloAdd(pair,grid,values){
+   const map=pair.haloMap;
+   if(!map||!map.pixels||!grid)return;
+   const W=pair.width,H=pair.height,step=grid.step||1,skip=grid.skip||1;
+   const x0=grid.x0||0,y0=grid.y0||0,x1=grid.x1||W,y1=grid.y1||H;
+   for(const b of map.bands){
+      if(b.y0>=y1||b.y1<=y0)continue;
+      for(let i=0;i<b.at.length;i++){
+         if((i&65535)===0)lab.checkpoint();
+         const off=b.at[i],dy=Math.floor(off/W),x=off-dy*W,y=dy+b.y0;
+         if(x<x0||x>=x1||y<y0||y>=y1)continue;
+         let index,weight=1;
+         if(grid.sx){
+            if(x%grid.sx||y%grid.sy)continue;
+            index=y/grid.sy*grid.width+x/grid.sx;
+         }else if(step>1){
+            const u=Math.floor(x/step),v=Math.floor(y/step);
+            index=v*grid.width+u;
+            weight=Math.min(step,W-u*step)*Math.min(step,H-v*step);
+         }else index=(y-y0)*grid.width+x-x0;
+         if(index%skip===0)values[index/skip]+=b.amplitude[i]*(pair.halo/100)/weight;
+      }
+   }
+}
+function ctHaloMessage(pair){
+   if(!pair.haloMap)return "";
+   return tr(" · Halos "," · Halos ")+pair.halo+" % · "+pair.haloRadius+" px · "+pair.haloMap.stars+tr(" étoile(s)"," star(s)");
+}
+
+// Estimate from the same signed native profiles as the manual correction.
+// Each star votes once, regardless of its brightness or the area of its halo.
+function ctHaloMeasure(survey,star,rings,profile,last,sigma,index,excess){
+   let edge=0,best=0,strength=0;
+   for(let r=last;r>0;){
+      if(!profile[r]){r--;continue;}
+      const end=r;
+      let peak=r;
+      while(r>0&&profile[r]>0){
+         if(profile[r]>profile[peak])peak=r;
+         r--;
+      }
+      if(end-r<2)continue;
+      const depth=profile[peak],snr=depth/sigma;
+      if(snr<4)continue;
+      const samples=rings[peak].map(q=>excess(index+q.offset,q.x,q.y));
+      const coverage=samples.filter(v=>v>2*sigma).length/samples.length;
+      const scatter=1.4826*continuumMedian(samples.map(v=>Math.abs(v-depth)))/depth;
+      if(coverage<.75||scatter>.50)continue;
+      // Give a lone wide ring a say if its stellar signature is clear.
+      // Discard faint detached fragments that might otherwise set the radius.
+      if(end>20&&(snr<6||coverage<.80||end-r<3))continue;
+      edge=Math.max(edge,end);
+      const score=snr*coverage/(1+scatter);
+      if(score>best){
+         best=score;
+         // Leave a noise margin. Penalize incomplete or asymmetric rings.
+         strength=100*(1-1.5/snr)*coverage*(1-.65*scatter);
+      }
+   }
+   if(!edge)return;
+   const radius=Math.max(star.wide?21:5,edge+Math.max(3,Math.ceil(edge*.10)));
+   survey.radius=Math.max(survey.radius,Math.min(200,radius));
+   survey.values.push(strength);
+   if(best>=6)survey.strong++;
+}
+function ctHaloSurvey(measureOnly){
+   return {measureOnly,radius:5,values:[],strong:0};
+}
+function ctHaloReliable(survey){
+   return survey.strong>0||survey.values.length>=3;
+}
+function ctHaloInput(d,line){
+   // A private pair makes estimation independent of the current checkbox,
+   // radius and amount. Never change k, the extraction mode or the inputs.
+   const pair=ctCheckedPair(line,d);
+   pair.halo=100;
+   pair.haloRadius=200;
+   const guide=ctHaloSource(pair);
+   const id=JSON.stringify([pair.planes.map(p=>[p.id,p.view.historyIndex,p.channel]),pair.width,pair.height,
+      pair.mode,pair.percent,pair.w,pair.c,pair.field,pair.background,pair.matchStars,guide.id,guide.history]);
+   return {pair,guide,id};
+}
+function ctHaloEstimate(d,input){
+   const {pair,guide}=input;
+   lab.phase(SOURCE_NAMES[pair.line]+tr(" · Mesure des halos"," · Measuring halos"),true);
+   const match=measureContinuumPSF(pair,d);
+   const samples=pair.background||pair.c?pair.planes.map((p,i)=>{
+      lab.checkpoint();
+      return continuumSamplePlane(p,match?match.kernels[i]:null);
+   }):null;
+   ctPrepareMath(pair,samples);
+   // No correction bitmap or lift buffers during the full-range search.
+   const scan=ctHaloSurvey(true);
+   ctHaloBuild(pair,match,guide,scan);
+   lab.checkpoint(true);
+   if(!ctHaloReliable(scan))return null;
+   // Validate against the sampled sky of the suggested radius. Retain the
+   // exact correction map for the preview and the final full-frame pass.
+   pair.haloRadius=scan.radius;
+   const validation=ctHaloSurvey(false);
+   const map=ctHaloBuild(pair,match,guide,validation);
+   lab.checkpoint(true);
+   if(!ctHaloReliable(validation)||!map.pixels)return null;
+   return {radius:scan.radius,strength:Math.round(clamp(continuumMedian(validation.values),20,95)),
+      count:validation.values.length,cache:{map,key:ctHaloMapKey(pair,match,guide)}};
+}
+function ctHaloUpdateEstimate(d){
+   if(!d.haloEstimate||P.operation!==1)return;
+   const line=P.continuumView,s=P.continuum[line],label=d.haloEstimateInfo;
+   let input=null,hint="";
+   if(!findView(P.ids[line])||!s.selected)hint=tr("Charger et cocher la raie.","Load and select the line.");
+   else if(!(s.percent>0)||s.needGB||s.needRed)hint=tr("Régler k avant d’estimer les halos.","Set k before estimating halos.");
+   else try{input=ctHaloInput(d,line);}catch(e){hint=errText(e);}
+   d.haloEstimate.enabled=!!input;
+   const result=d.haloEstimates[line];
+   let info=hint;
+   if(input){
+      if(result&&result.id===input.id){
+         if(!result.count)info=tr("Aucun halo fiable · réglages conservés","No reliable halo · settings kept");
+         else info=tr("Estimé sur ","Based on ")+result.count+(result.count===1?" halo":" halos")+" · "+result.strength+" % · "+result.radius+" px";
+      }else info=result?tr("Sources ou k modifiés · réestimer","Inputs or k changed · re-estimate"):
+         tr("Estimation pour ","Estimate for ")+SOURCE_NAMES[line];
+   }
+   label.text=info.length>52?info.slice(0,49)+"…":info;
+   label.toolTip=info+(input&&result&&result.id===input.id&&result.count?
+      tr("\nL’estimation utilise les profils les plus fiables. Le compteur de navigation inclut toutes les étoiles corrigées.",
+         "\nEstimation uses the most reliable profiles. The navigation counter includes all corrected stars."):"");
+   d.haloEstimate.toolTip=(hint?hint+"\n":"")+d.haloEstimateTip;
+}
+function ctHaloRunEstimate(d){
+   if(d.busy||d.updating||!d.haloEstimate.enabled)return;
+   d.commitEdits();
+   const line=P.continuumView;
+   let ready=false,input,result;
+   d.runBusy(()=>{
+      input=ctHaloInput(d,line);
+      result=ctHaloEstimate(d,input);
+      ready=true;
+   });
+   // Do not commit partial measurements on Stop or on an invalid input.
+   if(!ready)return;
+   if(!result){
+      d.haloEstimates[line]={id:input.id,count:0};
+      ctHaloUpdateEstimate(d);
+      d.statusLabel.text=SOURCE_NAMES[line]+tr(" · Pas de halo assez net pour estimer la correction. Réglages conservés.",
+         " · No clear halo for automatic correction. Settings kept.");
+      return;
+   }
+   const s=P.continuum[line];
+   s.haloRadius=result.radius;s.haloStrength=result.strength;s.haloEnabled=true;
+   if(!d.ctHaloCache)d.ctHaloCache=[];
+   d.ctHaloCache[line]=result.cache;
+   d.haloEstimates[line]={id:input.id,count:result.count,strength:result.strength,radius:result.radius};
+   lab.resetCache();
+   d.updateContinuumActions();
+   d.schedulePreview();
+}
+
+
 function subtractContinuum(planes,pair,grid){
  var original=planes[0],reference=ctComposite(planes,pair),k=pair.percent/100,values=new Float64Array(original.length);
  let local=ctLocalK(pair,grid);
@@ -7439,11 +8626,12 @@ function subtractContinuum(planes,pair,grid){
     if(!isFinite(v))throw Error(tr("Pixel non valide.","Invalid sample."));
     values[i]=v;
  }
+ if(pair.haloMap)ctHaloAdd(pair,grid,values);
  return values;
 }
 function ctSignature(line){
  var s=P.continuum[line];
- return JSON.stringify([(ctRedOnly(line)?[line,3]:[line,4,5]).map(i=>{var a=findView(ctId(i,false));return a?[a.id,a.historyIndex]:null;}),s.reference,ctLineWeights(line,s).map(v=>Math.round(v*1e8)),s.matchStars,P.ct.limit,P.ct.peak,P.ct.method,P.ct.fullField]);
+ return JSON.stringify([(ctRedOnly(line)?[line,3]:[line,4,5]).map(i=>{var a=findView(ctId(i,false));return a?[a.id,a.historyIndex]:null;}),s.reference,ctLineWeights(line,s).map(v=>Math.round(v*1e8)),s.matchStars,P.ct.limit,P.ct.peak,P.ct.method,P.ct.fullField,lab.maskKey(),...(P.ct.gaia.enabled?[P.ct.gaia,P.ct.variable,P.ct.kModel]:[])]);
 }
 function ctSpread(x){
  var m=continuumMedian(x.slice());
@@ -7456,14 +8644,16 @@ function ctPSF(planes,stars){
     ps.views=[[a.view.id]];ps.astrometry=false;ps.autoPSF=false;ps.gaussianPSF=true;ps.autoAperture=true;ps.searchRadius=3;
     for(let k of ["moffatPSF","moffat10PSF","moffat8PSF","moffat6PSF","moffat4PSF","moffat25PSF","moffat15PSF","lorentzianPSF","variableShapePSF"])ps[k]=false;
     ps.stars=stars.map(row=>[0,a.channel,DynamicPSF.Star_DetectedOk,row.x-3,row.y-3,row.x+3,row.y+3,row.x,row.y]);
+    lab.phase("DynamicPSF · "+(planes.indexOf(a)+1)+" / "+planes.length+" · "+a.view.id,true);
     if(!ps.executeGlobal())throw Error("DynamicPSF · "+a.id);
+    lab.checkpoint(true);
     var j=planes.indexOf(a);
     for(let fit of ps.psf){
        var i=fit[0],r=stars[i];
        if(!r||fit[3]!=DynamicPSF.PSF_FittedOk||!(fit[16]>0&&isFinite(fit[16]))||Math.hypot(fit[6]-r.x,fit[7]-r.y)>2)continue;
        flux[i][j]=fit[16];width[i][j]=GAUSSIAN_FWHM*Math.sqrt(fit[8]*fit[9]);
     }
-    CoreApplication.processEvents();
+    lab.events();
  }
  return stars.map((r,i)=>planes.every((_,j)=>flux[i][j]>0)?{x:r.x,y:r.y,f:flux[i],width:width[i],id:i}:null).filter(Boolean);
 }
@@ -7525,16 +8715,16 @@ function ctFit(rows,method,base){
  if(!(k>=.0005&&k<=1))throw Error(tr("k hors plage, vérifier les échelles.","k out of range, check scales."));
  return {k:k,w:coeff};
 }
-function ctMeasure(line,notify){
- try{return ctMeasureSet(line,false,notify);}
+function ctMeasure(line,notify,cache){
+ try{return ctMeasureSet(line,false,notify,cache);}
  catch(e){
     // Failure of the extra comparison channel must not prevent a valid single-band fit.
-    if(ctRedOnly(line)||P.ct.method!=3||P.continuum[line].reference>=3||console.abortRequested)throw e;
-    var result=ctMeasureSet(line,true,notify);
+    if(lab.stopped(e)||ctRedOnly(line)||P.ct.method!=3||P.continuum[line].reference>=3||console.abortRequested)throw e;
+    var result=ctMeasureSet(line,true,notify,cache);
     result.warnings.push(errText(e));return result;
  }
 }
-function ctMeasureSet(line,onlyFixed,notify){
+function ctMeasureSet(line,onlyFixed,notify,cache){
  var red=ctRedOnly(line),s=P.continuum[line],mode=P.ct.method;
  if(red&&mode==2)mode=3; // Compare aperture and PSF on R only, even in a composite batch.
  var base=ctLineWeights(line,s),ids=red?[0]:CONTINUUM_REFS[s.reference].slice();
@@ -7547,13 +8737,16 @@ function ctMeasureSet(line,onlyFixed,notify){
  ctCheck(planes);
  var fixed=ids.map(i=>base[i]),minimum=0;
  let field=P.ct.fullField?ctSurvey(planes,notify):null;
+ lab.phase(SOURCE_NAMES[line]+tr(" · Mesure des étoiles"," · Measuring stars"),true);
  try{minimum=Math.ceil(1.7*continuumStarWidths(planes,field).target);}
- catch(e){if(console.abortRequested)throw e;}
+ catch(e){if(lab.stopped(e)||console.abortRequested)throw e;}
  var info={},stars=field?field.sample(false,minimum,info):measureContinuumStars(planes,false,minimum,info);
+ stars=lab.stars(stars,planes[0].image);
  if(stars.length<10)throw Error(tr("Moins de 10 étoiles utilisables.","Fewer than 10 usable stars."));
  var aperture=stars.map((r,i)=>({x:r.x,y:r.y,f:r.map(s=>s.flux),width:r.map(s=>s.fwhm),id:i}));
  var psf=[],warnings=[];
- if(mode==1||mode==3)try{psf=ctPSF(planes,stars);}catch(e){warnings.push(errText(e));}
+ if(mode==1||mode==3)try{psf=ctPSF(planes,stars);}catch(e){if(lab.stopped(e))throw e;warnings.push(errText(e));}
+ lab.phase(SOURCE_NAMES[line]+tr(" · Ajustement de k"," · Fitting k"),true);
  var options=[],K=ctMethods(),w=planes[0].image.width,h=planes[0].image.height;
  // Same independent validation stars and aperture-flux targets for all candidates.
  var held=aperture.filter((r,i)=>i%5==2);
@@ -7574,7 +8767,7 @@ function ctMeasureSet(line,onlyFixed,notify){
        var ref=red?0:m==2?5:s.reference;
        options.push({m:m,ref:ref,w:weights,k:fit.k,score:score,validation:validation,points:points,kept:kept,spread:spread,
            widths:planes.map((_,j)=>{var f=set.map(r=>r.width[j]).filter(v=>v>0);return f.length?continuumMedian(f):0;})});
-    }catch(e){warnings.push(K[m]+" · "+errText(e));}
+    }catch(e){if(lab.stopped(e))throw e;warnings.push(K[m]+" · "+errText(e));}
  }
  if(mode==2&&ids.length==1)throw Error(tr("Sélectionner deux ou trois canaux du continuum pour l’optimisation.","Select two or three continuum channels for optimisation."));
  var valid=options.filter(a=>mode==3||a.m==mode);
@@ -7586,8 +8779,10 @@ function ctMeasureSet(line,onlyFixed,notify){
  }))>.15);
  var reliable=chosen.kept>=40&&chosen.score<.08&&chosen.spread<.15*chosen.k&&!divergent;
  if(field)for(let fit of options)fit.spatial=ctSpatialFit(fit);
- return {line:line,field:!!field,width:w,height:h,best:chosen,options:options,ids:ids,detected:info.detected,usable:stars.length,held:held.length,
+ let report={line:line,field:!!field,width:w,height:h,best:chosen,options:options,ids:ids,detected:info.detected,usable:stars.length,held:held.length,
          warnings:warnings,reliable:reliable,divergent:divergent};
+ if(P.ct.gaia.enabled)ctGaiaCompare(report,planes,aperture,psf,fixed,mode,cache);
+ return report;
 }
 
 
@@ -7620,10 +8815,12 @@ function ctGenerate(d,slots,request){
  try{
     for(var job of jobs){
        d.statusLabel.text=engine+" · "+job.v.id+" · "+(outputs.length+1)+" / "+jobs.length;
-       CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Interrompu","Aborted"));
+       lab.phase(d.statusLabel.text,true);
+       lab.events();if(console.abortRequested)throw Error(tr("Interrompu","Aborted"));
        var copy=oscRemoveStars(job.v,engine,cfg[engine]);
        outputs.push(copy);
        if(cfg.assign)ctSetLink(job.i,copy.id);
+       lab.checkpoint(true);
     }
     if(outputs.length&&cfg.assign&&P.ct.mode==0)P.ct.mode=1;
     return outputs;
@@ -7686,7 +8883,7 @@ function ctStarDialog(d,generate){
     if(generate){
        var slots=rows.map(({c},i)=>c.enabled&&c.checked?i:-1).filter(i=>i>=0);
        if(!slots.length)throw Error(tr("Cocher au moins une source.","Check at least one source."));
-       if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator ou StarNet2.","Install StarXTerminator or StarNet2."));
+       if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator, StarNet2 ou MLStarExtraction.","Install StarXTerminator, StarNet2 or MLStarExtraction."));
        var cfg=new OscStarDialog(slots);
        if(!cfg.execute())return false;
        box.task={slots:slots,request:cfg.request};
@@ -7725,16 +8922,150 @@ function ctManager(d,generate){
 }
 
 
+function ctGaiaTabs(){
+   return [tr("Gaia · Comparatif","Gaia · Comparison"),"Gaia · k / BP−RP",tr("Gaia · k mesuré / XP","Gaia · measured k / XP"),
+      tr("Gaia · Carte avant","Gaia · Before map"),tr("Gaia · Carte après","Gaia · After map"),
+      tr("Gaia · Résidus","Gaia · Residuals"),tr("Gaia · Rejets","Gaia · Rejections")];
+}
+function ctGaiaPlotTip(i){
+   return [
+      tr("Une coche indique la méthode retenue. Toutes les lignes utilisent les mêmes étoiles de contrôle exclues de l’ajustement. Étoiles inclut la correction chromatique individuelle. Appliqué évalue le k seul, arrondi et éventuellement spatial. Plus le score est faible, mieux c’est.",
+         "The check marks the chosen method. All rows use the same held-out stars. Stars includes per-star colour correction. Applied tests the rounded, possibly spatial k alone. A lower score is better."),
+      tr("Rapport brut par étoile selon BP−RP. La verticale indique la couleur de référence du modèle Couleur. La courbe donne la tendance ajustée au centre du champ. Les étoiles grises sont écartées.",
+         "Raw stellar ratio versus BP−RP. The vertical line marks the Colour reference. The curve shows the fitted trend at the field centre. Grey stars are excluded."),
+      tr("k observé en ordonnée et k issu du spectre en abscisse, remis à l’échelle des images. La diagonale indique un accord exact. Les spectres XP ont une résolution limitée.",
+         "Observed k against spectral k, scaled to the images. The diagonal marks exact agreement. XP spectral resolution is limited."),
+      tr("Rapports bruts des étoiles de la méthode Gaia indiquée. Comparer à Carte après, avec les mêmes étoiles et la même échelle.",
+         "Raw ratios for the indicated Gaia model. Compare with After using the same stars and scale."),
+      tr("Rapports ramenés au continuum de référence, avant tout ajustement de surface. Une tendance persistante peut justifier k variable.",
+         "Ratios corrected to the reference continuum before any spatial fit. A persistent trend may warrant Variable k."),
+      tr("Écarts signés du k appliqué sur les mêmes étoiles de contrôle. Zéro donne un accord parfait. À droite, retrait excessif. Un pic plus étroit et centré sur zéro est préférable.",
+         "Signed errors of the applied k for the same held-out stars. Zero is exact agreement. Positive values indicate excess subtraction. A tighter peak around zero is preferable."),
+      tr("Localisation des rejets de l’appariement et de l’ajustement Gaia. Les étoiles de la photométrie initiale sont les seules examinées.",
+         "Rejected matches and fit outliers among the stars measured by aperture photometry.")
+   ][i-4];
+}
+function ctGaiaPlot(g,w,h,tab,fit,rep){
+   let z=rep.gaia,white=0xffe6edf2,grey=0xff8699ab,blue=0xff36cdfc,orange=0xffffad47,green=0xff5fe1ae,red=0xfff26b72;
+   function text(x,y,t,col=white){g.pen=new Pen(col);g.drawText(Math.round(x),Math.round(y),t);}
+   function bar(x,y,u,v,col){g.pen=new Pen(col);g.drawLine(Math.round(x),Math.round(y),Math.round(u),Math.round(v));}
+   function pct(v){return (v*100).toFixed(2)+" %";}
+   if(!z){text(18,34,tr("Gaia désactivé pour cette mesure.","Gaia disabled for this measurement."));return;}
+   let model=fit.m>=4?fit:rep.best.m>=4?rep.best:([5,6,4].map(m=>rep.options.find(a=>a.m===m)).find(Boolean));
+   let names=ctMethods(),pts=model?model.points:[],desc=model?names[model.m]:"";
+   if(tab===4&&z.tests.length){
+      let columns=[.025,.32,.45,.57,.72,.88],dy=Math.floor((h-90)/7);
+      [tr("Méthode","Method"),"k","σ",tr("Étoiles","Stars"),tr("Appliqué","Applied"),"Score"].forEach((a,i)=>text(w*columns[i],26,a,blue));
+      z.tests.forEach((v,j)=>{
+         let f=rep.options.find(a=>a.m===v.m),chosen=f===rep.best;
+         if(!f)return;
+         let y=28+dy*(j+1);
+         if(chosen)g.fillRect(6,y-dy+6,w-6,y+6,new Brush(0xff134238));
+         [(chosen?"✓ ":"")+names[v.m],pct(f.k),pct(f.spread),pct(v.error),pct(v.image),v.score.toFixed(4)].forEach((a,i)=>text(w*columns[i],y,a,chosen?green:white));
+      });
+      text(18,h-45,z.held+tr(" étoiles de contrôle communes · erreurs absolues médianes · score faible préférable"," shared validation stars · median absolute errors · lower score is better"));
+      text(18,h-17,z.fallback?tr("Repli sur la méthode classique","Classical fallback"):z.strategy===0?
+         tr("Auto exige un score inférieur sans hausse de l’erreur du k appliqué par rapport à ","Auto requires a lower score with no increase in applied k error versus ")+names[z.base]+".":z.message,green);return;
+   }
+   if(!model&&!(tab===10&&z.rejects.length)){text(18,36,z.message||tr("Gaia indisponible","Gaia unavailable"),orange);return;}
+   let X=76,Y=38,W=w-X-40,H=h-Y-53;
+   if(H<10||W<10)return;
+   let px=a=>Math.round(X+clamp(a,0,1)*W),py=a=>Math.round(Y+(1-clamp(a,0,1))*H);
+   for(let j=0;j<=4;j++){
+      bar(px(j/4),Y,px(j/4),Y+H,0xff304154);
+      bar(X,py(j/4),X+W,py(j/4),0xff304154);
+   }
+   function dot(x,y,c){let a=px(x),b=py(y);g.fillRect(a-2,b-2,a+3,b+3,new Brush(c));}
+   if(tab===10){
+      let colors=[grey,orange,blue,red,0xffd489fa],n=[0,0,0,0,0];
+      for(let p of pts)if(p.ok)dot(p.x,1-p.y,0xff264955);else{dot(p.x,1-p.y,colors[4]);n[4]++;}
+      for(let r of z.rejects){dot(r.x,1-r.y,colors[r.reason]);n[r.reason]++;}
+      text(X,24,(desc||"Gaia")+"   ·   "+tr("Appariement et rejets","Matching and rejections"));
+      [tr("Absent","Missing"),tr("Ambigu","Ambiguous"),"BP−RP","XP",tr("Ajustement","Fit")].forEach((t,i)=>text(15+i*(w-20)/5,h-18,t+" "+n[i],colors[i]));return;
+   }
+   if(tab===7||tab===8){
+      let k=model.k,arr=pts.filter(p=>p.ok).map(p=>Math.max(Math.abs(p.raw-k),Math.abs(p.k-k))).sort((a,b)=>a-b);
+      let range=Math.max(.001*k,arr[Math.floor(.95*arr.length)]);
+      text(X,24,desc+"    ·    "+(tab===7?tr("Avant","Before"):tr("Après","After"))+"    ·    k = "+pct(k));
+      for(let p of pts){
+         let u=((tab===7?p.raw:p.k)-k)/range;
+         dot(p.x,1-p.y,!p.ok?grey:Math.abs(u)<.15?white:u<0?blue:orange);
+      }
+      text(X,h-18,"< "+pct(k-.15*range),blue);text(px(.33),h-18,tr("Proche de k","Close to k"));text(px(.61),h-18,"> "+pct(k+.15*range),orange);text(px(.85),h-18,tr("Rejet","Rejected"),grey);return;
+   }
+   if(tab===9){
+      let a=z.tests.find(v=>v.m===z.base),b=z.tests.find(v=>v.m===model.m);
+      if(!a||!b)return;
+      let bins=25,r=Math.max(.01,...a.applied.map(Math.abs),...b.applied.map(Math.abs));
+      function hist(v){let h=new Array(bins).fill(0);for(let t of v.applied)h[clamp(Math.floor(bins*(.5+.5*t/r)),0,bins-1)]++;return h;}
+      let a1=hist(a),b1=hist(b),n=Math.max(1,...a1,...b1);
+      text(X,24,names[a.m]+"    "+pct(a.image),blue);text(px(.5),24,desc+"    "+pct(b.image),orange);
+      bar(px(.5),Y,px(.5),Y+H,white);
+      for(let i=0;i<bins;i++)for(let j of [0,1]){
+         let y=py((j?b1:a1)[i]/n);
+         if(y<Y+H)g.fillRect(px((i+j*.5)/bins),y,px((i+(j+1)*.5)/bins),Y+H,new Brush(j?orange:blue));
+      }
+      text(X-25,Y+6,String(n));text(X-12,h-21,pct(-r));text(px(.5)-15,h-21,"0 %");text(X+W-58,h-21,pct(r));return;
+   }
+   let xp=tab===6;
+   if(xp)pts=pts.filter(p=>p.syn>0);
+   if(!pts.length){text(X,24,tr("Activer Spectres et vérifier les courbes et le catalogue.","Enable Spectra and check response curves and catalogue."),orange);return;}
+   let chosen=pts.filter(a=>a.ok);
+   if(!chosen.length)chosen=pts;
+   function bounds(data){
+      let lo=Math.min(...data),hi=Math.max(...data),pad=Math.max(.00001,.08*(hi-lo));
+      return [lo-pad,hi+pad];
+   }
+   let [lo,hi]=bounds(xp?chosen.map(p=>p.raw).concat(chosen.map(p=>p.syn)):chosen.map(p=>p.raw));
+   let [l,r]=xp?[lo,hi]:bounds(pts.map(p=>p.c)),x=t=>(t-l)/(r-l),y=t=>(t-lo)/(hi-lo);
+   text(X,24,desc+"   ·   "+(xp?tr("k mesuré / k spectral XP","measured k / spectral k"):tr("k brut / couleur BP−RP","raw k / BP−RP colour")));
+   if(xp)bar(X,Y+H,X+W,Y,white);
+   else{
+      bar(X,py(y(model.k)),X+W,py(y(model.k)),grey);
+      if(model.co){
+         let co=model.co,pred=c=>Math.exp(co[0]+co[1]*(c-model.c0)+co[2]*(c-model.c0)**2);
+         bar(px(x(model.c0)),Y,px(x(model.c0)),Y+H,green);
+         for(let j=1;j<=100;j++)bar(px((j-1)/100),py(y(pred(l+(r-l)*(j-1)/100))),px(j/100),py(y(pred(l+(r-l)*j/100))),orange);
+      }
+   }
+   for(let p of pts)dot(x(xp?p.syn:p.c),y(p.raw),p.ok?blue:grey);
+   for(let j=0;j<=4;j++){
+      let v=l+(r-l)*j/4;text(4,py(j/4)+4,pct(lo+(hi-lo)*j/4));
+      text(px(j/4)-24,h-21,xp?pct(v):v.toFixed(2));
+   }
+}
+
 function ctPlot(g,w,h,tab,fit,report){
  var pts=fit.points,X=56,Y=36,W=w-82,H=h-75;
  var x=u=>Math.round(X+clamp(u,0,1)*W),y=v=>Math.round(Y+(1-clamp(v,0,1))*H);
  var pen=c=>g.pen=new Pen(c),label=(a,b,t)=>g.drawText(Math.round(a),Math.round(b),t);
  g.fillRect(0,0,w,h,new Brush(0xff101923));pen(0xff324357);
+ if(tab>=4){ctGaiaPlot(g,w,h,tab,fit,report);return;}
  if(tab==3){
     let m=fit.spatial;
     pen(0xffeeeeee);
     if(!m||m.reason){
-       label(X,30,tr("k uniforme · ","Uniform k · ")+ctSpatialReason(m?m.reason:"stale"));
+       if(m&&m.reason=="test"){
+          label(X,30,tr("k uniforme retenu","Uniform k retained")+"    ·    k = "+ctPct(100*fit.k));
+          label(X,60,tr("Amélioration requise par rapport au k uniforme","Required improvement over uniform k")+"   "+ctMinReduction+" %");
+          let errors=fit.models.errors;
+          if(m.trialImprovement===null||m.wins!==undefined)label(X,87,m.trialImprovement===null?ctTrialLabel(m):ctTrialCheck(m));
+          if(errors&&errors[0]>0){
+             for(let i=1;i<=2;++i){
+                let candidate=i==1?fit.models.plane:fit.models.quad;
+                if(!Number.isFinite(errors[i]))continue;
+                let change=1-errors[i]/errors[0];
+                pen(change<0?0xffffbc8e:0xff90ddff);
+                label(X,90+34*i,ctModelName(i)+"    ·    "+ctErrorChange(change,errors[i]>(1-ctMinReduction/100)*errors[0])+
+                   (candidate.reason&&candidate.reason!="test"?"    ·    "+ctSpatialReason(candidate):""));
+             }
+          }
+          pen(0xffdddfe4);
+          label(X,h-45,tr("Comparaison de l’erreur médiane sur les étoiles de contrôle.","Median error on validation stars compared with uniform k."));
+          label(X,h-21,tr("Une hausse indique une estimation de k moins précise.","An increase means a less accurate estimate of k."));
+          return;
+       }
+       label(X,30,tr("k uniforme · ","Uniform k · ")+ctSpatialReason(m||"stale"));
        label(X,60,"k = "+ctPct(100*fit.k));return;
     }
     let selected=report&&report.best===fit&&report.key===ctSignature(report.line),applied=selected&&P.ct.variable&&P.continuum[report.line].selected;
@@ -7797,13 +9128,15 @@ function ctReport(d){
  if(!lines.length)throw Error(tr("Estimer au moins une raie.","Estimate at least one line."));
  var head=ctRow(),info=makeLabel(box,""),graph=new Control(box),index=Math.max(0,lines.indexOf(P.continuumView));
  var line=makeCombo(box,lines.map(i=>SOURCE_NAMES[i]),index,()=>update(true));
- var method=makeCombo(box,[],0,()=>update(false)),tab=makeCombo(box,[tr("Régression","Regression"),tr("Distribution de k","Distribution of k"),tr("Carte de k","Map of k"),tr("Modèle de k","k model")],0,()=>{plotTip();graph.update();});
+ let withGaia=lines.some(i=>!!d.ctReports[i].gaia);
+ var method=makeCombo(box,[],0,()=>update(false)),tab=makeCombo(box,[tr("Régression","Regression"),tr("Distribution de k","Distribution of k"),tr("Carte de k","Map of k"),tr("Modèle de k","k model"),...(withGaia?ctGaiaTabs():[])],0,()=>{plotTip();graph.update();});
  suiteTip(line,tr("Choisir une raie déjà mesurée pour examiner ses étoiles et son coefficient k.","Select a measured line to inspect its stars and coefficient k."));
  suiteTip(method,tr("Comparer les résultats pour cette raie. La coche indique la méthode retenue. Changer de graphique ou de méthode ici laisse les dosages intacts.",
      "Compare results for this line. The check marks the chosen method. Changing this graph or method leaves the mix unchanged."));
  suiteTip(tab,tr("Régression montre la pente k. Distribution révèle la dispersion des rapports. Carte situe les étoiles dans le champ. Modèle montre la variation spatiale retenue.",
      "Regression shows slope k. Distribution shows the spread of ratios. Map locates stars in the field. Model shows the selected spatial variation."));
  function plotTip(){
+    if(tab.currentItem>=4){suiteTip(graph,ctGaiaPlotTip(tab.currentItem));return;}
     suiteTip(graph,[
        tr("Une étoile par point. La pente donne k. Un nuage resserré autour de la droite indique un rapport régulier. Les points rouges sont écartés.",
           "Each point is a star. The slope gives k. A tight cloud around the line indicates a consistent ratio. Red points are rejected."),
@@ -7817,7 +9150,7 @@ function ctReport(d){
  }
  plotTip();
  head.add(line);head.add(method,100);head.add(tab);box.sizer.add(head);
- info.setScaledMinSize(660,128);info.wordWrapping=true;box.sizer.add(info);graph.setScaledMinSize(660,300);box.sizer.add(graph,100);
+ info.setScaledMinSize(withGaia?780:660,withGaia?165:128);info.wordWrapping=true;box.sizer.add(info);graph.setScaledMinSize(withGaia?780:660,withGaia?330:300);box.sizer.add(graph,100);
  var active=null,updating=false;
  function update(reset){
     if(updating)return;updating=true;
@@ -7828,24 +9161,170 @@ function ctReport(d){
     }
     var a=active=rep.options[method.currentItem],q=a.points.map(p=>p.k).sort((a,b)=>a-b);
     var pc=x=>(x*100).toFixed(2)+" %";
+    let common=rep.gaia&&rep.gaia.tests.find(t=>t.m===a.m);
     info.text=tr("Détectées / utilisables / retenues / hors ajustement","Detected / usable / retained / fit outliers")+"    "+[rep.detected,rep.usable,a.kept,a.points.length-a.kept].join(" / ")+
-     "    ·    "+tr("Contrôle","Validation")+" "+rep.held+"    ·    "+tr("Erreur k global","Global k error")+" "+pc(a.validation)+
+     "    ·    "+tr("Contrôle","Validation")+" "+(common?rep.gaia.held:rep.held)+"    ·    "+(common?tr("Erreur k appliqué","Applied k error"):tr("Erreur k global","Global k error"))+" "+pc(common?common.image:a.validation)+
      "\nk = "+pc(a.k)+tr("    ·    Appliqué ","    ·    Applied ")+s.percent.toFixed(1)+" %    ·    σ = "+pc(a.spread)+"    ·    Q1 – Q3    "+pc(q[Math.floor(q.length*.25)])+" – "+pc(q[Math.floor(q.length*.75)])+
      "\n"+(ctRedOnly(l)?[0]:[1,2]).map(i=>rgbLabel(i)+" "+pc(a.w[i])).join("    ")+"    ·    FWHM    "+a.widths.map((v,i)=>(i?rgbLabel(rep.ids[i-1]):SOURCE_NAMES[l])+" "+(v?v.toFixed(2):"—")).join(" / ")+" px"+
      "\n"+(rep.key!=ctSignature(l)?tr("Sources ou réglages modifiés, réestimer.","Changed inputs or settings, estimate again."):rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler","Check measurement"))+
-     (rep.divergent?tr(" · Méthodes divergentes"," · Methods disagree"):"")+"    ·    "+rep.options.map(o=>ctMethods()[o.m]+" "+pc(o.k)).join("   ");
+     (rep.divergent?tr(" · Méthodes divergentes"," · Methods disagree"):"")+"    ·    "+(rep.gaia?tr("Choix","Selected")+" · "+ctMethods()[rep.best.m]:rep.options.map(o=>ctMethods()[o.m]+" "+pc(o.k)).join("   "));
     info.text+="\n"+(rep.field?tr("Recherche sur toute l’image","Whole-image search"):tr("Recherche rapide par zones","Quick regional search"));
-    if(a.spatial)info.text+=a.spatial.reason?tr(" · k uniforme · "," · uniform k · ")+ctSpatialReason(a.spatial.reason):
-       " · "+ctModelName(a.spatial.degree)+tr(" · écart médian −"," · median error −")+ctPct(100*a.spatial.improvement);
-    if(a.spatial&&a.spatial.fallback)info.text+=tr(" · degré 2 écarté · "," · degree 2 rejected · ")+ctSpatialReason(a.spatial.fallback);
+    if(a.spatial)info.text+=a.spatial.reason?tr(" · k uniforme · "," · uniform k · ")+ctSpatialReason(a.spatial):
+       " · "+ctModelName(a.spatial.degree)+" · "+ctErrorChange(a.spatial.improvement)+(a.spatial.fallback?"":" · "+ctThreshold());
+    if(a.spatial&&a.spatial.fallback)info.text+=tr(" · degré 2 écarté · "," · degree 2 rejected · ")+ctSpatialReason(a.spatial.fallbackDetail||a.spatial.fallback);
     let scores=ctModelScores(a);
     if(scores)info.text+="\n"+scores;
-    info.toolTip=rep.warnings.join("\n");updating=false;graph.update();
+    if(rep.gaia){
+       let z=rep.gaia;
+       info.text+="\n"+(z.release||"Gaia "+z.requested)+" · "+z.matches+"/"+rep.usable+tr(" appariées"," matched")+" · "+z.spectra+" XP"+
+          (z.distance!==undefined?" · Δ "+z.distance.toFixed(2)+" px":"")+(a.m===5?" · BP−RP "+a.c0.toFixed(2):"")+
+          (a.decorrelated?tr(" · couleur et position séparées"," · separate colour and position"):"");
+       info.text+="\n"+(z.fallback?tr("Repli classique","Classical fallback")+" · ":"")+z.message;
+    }
+    info.toolTip=[ctSpatialTip(a),...rep.warnings].filter(Boolean).join("\n");updating=false;graph.update();
  }
  graph.onPaint=function(){if(!active)return;var g=new Graphics(graph);try{ctPlot(g,graph.width,graph.height,tab.currentItem,active,d.ctReports[lines[line.currentItem]]);}finally{g.end();}};
  var end=ctRow();end.addStretch();end.add(makeButton(box,tr("Fermer","Close"),()=>box.ok()));box.sizer.add(end);
- update(true);box.adjustToContents();box.graph=graph;box.tabs=tab;box.methods=method;return box;
+ update(true);box.adjustToContents();box.graph=graph;box.tabs=tab;box.methods=method;box.lines=line;return box;
 }
+function ctGaiaModes(){
+   return [tr("Auto par raie","Auto per line"),tr("Diagnostic seul","Diagnostics only"),...ctMethods().slice(4)];
+}
+function ctGaiaSettings(d){
+   let box=new Dialog;ctStack(box);
+   box.windowTitle=tr("Continuum · Calibration Gaia et filtres","Continuum · Gaia calibration and filters");
+   box.setScaledMinWidth(675);
+   let p=ctGaiaLoad(P.ct.gaia),edits=[],editors=[];
+   function text(s,lines=2){
+      let t=makeLabel(box,s);t.wordWrapping=true;t.setScaledMinHeight(lines*16);
+      box.sizer.add(t);return t;
+   }
+   function heading(s){
+      let t=makeLabel(box,s);t.styleSheet="QLabel {color:#155a80;background:#dceffc;padding:4px;font-weight:bold;}";box.sizer.add(t);
+   }
+   function line(){let row=ctRow();box.sizer.add(row);return row;}
+   function field(a,k,title,lo,hi,digits){
+      let e=new NumericEdit(box);e.label.text=title;e.setReal(digits>0);e.setRange(lo,hi);e.setPrecision(digits);e.enableFixedPrecision(true);e.edit.setScaledMinWidth(digits>=2?62:46);
+      e.setValue(a[k]);e.onValueUpdated=v=>{a[k]=v;};edits.push(e);return e;
+   }
+   function check(row,key,title,help){
+      let c=ctCheckBox(box,title,p[key],v=>{p[key]=v;sync();});
+      row.add(c);suiteTip(c,help);return c;
+   }
+   heading(tr("1 · Choix de l’estimation de k","1 · Estimating k"));
+   let row=line();row.add(makeLabel(box,tr("Méthode Gaia","Gaia method")));
+   let mode=makeCombo(box,ctGaiaModes(),p.strategy,i=>{p.strategy=i;sync();});
+   row.add(mode,100);
+   row.add(makeLabel(box,tr("Catalogue","Catalogue")));
+   let release=makeCombo(box,oscGaiaReleases,oscGaiaReleases.indexOf(p.release),i=>p.release=oscGaiaReleases[i]);
+   row.add(release,60);release.toolTip=d.ctGRelease.toolTip;
+   suiteTip(mode,tr("Auto compare les candidats Gaia à la méthode classique retenue à l’étape 3. Diagnostic conserve toujours le résultat classique. Sélection, Couleur et Spectres imposent le modèle demandé s’il est exploitable.",
+                       "Auto compares Gaia candidates with the classical fit selected in step 3. Diagnostics keeps the classical result. Selection, Colour and Spectra request a specific model when usable."));
+   text(tr("Auto exige un meilleur score et une erreur médiane qui ne monte pas pour le k appliqué. Le contrôle utilise des étoiles réservées. Si Gaia est inutilisable, le résultat classique reste disponible.",
+      "Auto requires a better score without increasing the median error of the applied k. A separate set of stars is reserved for validation. The classical estimate remains available if Gaia cannot be used."));
+   row=line();
+   check(row,"quality",tr("Sélection stricte","Strict selection"),tr("Écarter les voisins proches et les spectres inexploitables. Les doublons et les couleurs manquantes sont toujours exclus.","Reject close neighbours and unusable spectra. Duplicates and missing colours are always excluded."));
+   let radius=field(p,"match",tr("Rayon (px)","Radius (px)"),.5,8,1),mag=field(p,"limit",tr("Magnitude G max.","Max G magnitude"),8,20,1);
+   row.addStretch();row.add(radius);row.addStretch();row.add(mag);
+   suiteTip(radius,tr("Écart maximal entre la détection et la position Gaia corrigée du mouvement propre si possible. Vérifier la solution avant d’élargir le rayon.","Maximum offset from the Gaia position, corrected for proper motion when possible. Check astrometry before increasing the radius."));
+   suiteTip(mag,tr("Magnitude limite de la recherche locale. Augmenter ajoute des étoiles faibles et peut accroître les confusions.","Faint limit of the local query. Including fainter stars can increase confusion."));
+   heading(tr("2 · Couleur du continuum et position","2 · Continuum colour and position"));
+   row=line();
+   let colour=check(row,"colour",tr("Correction BP−RP","BP−RP correction"),tr("Ajuster log(k) en fonction de BP−RP et de son carré. La couleur est celle des étoiles étalons. Un seul k de référence est appliqué, éventuellement variable sur le champ.","Fit log(k) versus BP−RP and its square using calibration stars. Apply a single reference k, optionally varying over the field."));
+   row.addStretch();
+   let separate=check(row,"separate",tr("Séparer couleur et gradient spatial","Separate colour and spatial gradient"),tr("Toute l’image permet de distinguer la tendance de couleur d’un plan ou d’une surface de degré 2. Cocher aussi k variable pour appliquer un gradient validé.","Whole image separates the colour trend from a plane or quadratic. Enable Variable k as well to apply a validated gradient."));
+   row=line();
+   let automatic=check(row,"autoColour",tr("Référence automatique","Automatic reference"),tr("Couleur médiane des étoiles pour le modèle chromatique, rapport synthétique médian pour le modèle spectral.","Median star colour for the colour model, median synthetic ratio for the spectral model."));
+   row.addStretch();
+   let ref=field(p,"reference",tr("Couleur cible BP−RP (mag)","Target BP−RP colour (mag)"),-1,6,2);row.add(ref);
+   suiteTip(ref,tr("Pour une référence commune entre champs, choisir une couleur présente dans les étoiles mesurées. Aucune extrapolation au-delà de cet échantillon.","For a common reference across fields, choose a colour represented among the measured stars. There is no extrapolation beyond the sample."));
+   text(tr("La couleur du continuum diffus reste inconnue. Une tendance de couleur dans les étoiles ne doit pas créer un gradient artificiel dans la nébuleuse.",
+      "The diffuse continuum colour is unknown. A stellar colour trend should not introduce an artificial gradient in the nebula."));
+   heading(tr("3 · Spectres BP/RP et réponse instrumentale","3 · BP/RP spectra and instrument response"));
+   row=line();
+   let spectra=check(row,"spectra",tr("Photométrie synthétique","Synthetic photometry"),tr("Intégrer chaque spectre avec la transmission et le rendement quantique. Les flux mesurés ajustent les échelles de chaque image.","Integrate each spectrum with transmission and quantum efficiency. Measured fluxes set the scale of each image."));
+   row.addStretch();
+   let optimise=check(row,"optimise",tr("Optimiser V+B avec les spectres OIII","Optimise G+B with OIII spectra"),tr("Choisir V+B optimisé pour OIII. Tester des proportions de 0 à 100 % en minimisant la dispersion des rapports mesurés et synthétiques. Hα et SII utilisent exclusivement R.","Select Optimised G+B for OIII. Test fractions from 0 to 100% to minimise measured and synthetic ratio scatter. Hα and SII use R only."));
+   text(tr("Profils gaussiens indicatifs à adapter à tes filtres. Un CSV remplace le profil de sa ligne. Décalage négatif vers le bleu. Sans courbe QE, la réponse est uniforme. Les spectres Gaia résolvent mal les raies très étroites.",
+      "Adapt the approximate Gaussian profiles to your filters. CSV data replace the profile in that row. Negative shifts move to the blue. Without a QE curve, response is flat. Gaia spectra have limited resolution for very narrow lines."),3);
+   let sizes=[55,100,100,84,86,120,59,48];
+   function col(r,i,c){c.setScaledFixedWidth(sizes[i]);r.add(c,i===5?100:0);}
+   row=line();
+   [tr("Bande","Band"),tr("Centre nm","Centre nm"),tr("Largeur nm","FWHM nm"),tr("Pic %","Peak %"),tr("Décal. nm","Shift nm"),tr("Réponse","Response"),"CSV",""].forEach((t,i)=>col(row,i,makeLabel(box,t)));
+   for(let i=0;i<7;i++){
+      let b=p.bands[i],r=line(),label=makeLabel(box,i<3?SOURCE_NAMES[i]:i<6?rgbLabel(i-3):"QE");
+      col(r,0,label);
+      let fields=[];
+      for(let [j,[k,l,h,n]] of [["center",330,1050,2],["width",.5,400,2],["peak",.1,100,1],["shift",-50,50,2]].entries()){
+         let e=i===6?makeLabel(box,""):field(b,k,"",l,h,n);
+         if(i!==6)suiteTip(e,[tr("Longueur d’onde centrale (nm).","Central wavelength (nm)."),tr("Largeur à mi-hauteur (nm).","Full width at half maximum (nm)."),tr("Transmission maximale (%).","Peak transmission (%)."),tr("Décalage appliqué à la courbe entière, CSV inclus (nm).","Shift the full profile, including CSV data (nm).")][j]);
+         col(r,1+j,e);fields.push(e);
+      }
+      let source=makeLabel(box,""),load=makeButton(box,tr("Lire…","Load…"),()=>{
+         let f=new OpenFileDialog;f.multipleSelections=false;f.filters=[["CSV / TSV","*.csv","*.txt","*.tsv"]];
+         if(!f.execute())return;
+         try{
+            let path=f.fileName||f.filePath,a=lab.parseCurve(File.readTextFile(path),2);
+            if(!a.some(q=>q[1]>0))throw Error(tr("Réponse nulle.","Zero response."));
+            b.curve=a;b.file=path.split(/[\\/]/).pop();sync();
+         }catch(e){showError(box,errText(e));}
+      }),remove=makeButton(box,"×",()=>{b.curve=[];b.file="";sync();});
+      suiteTip(load,tr("Deux colonnes par fichier. Longueurs d’onde croissantes en nm puis transmission ou QE de 0 à 1 ou de 0 à 100 %. Séparateurs acceptés incluant virgule, point-virgule et tabulation.",
+         "Two columns per file. Increasing wavelengths in nm, then transmission or QE in 0–1 or 0–100%. Comma, semicolon and tab delimiters are accepted."));
+      suiteTip(remove,tr("Retirer le CSV et revenir au profil indicatif.","Remove CSV and restore the approximate profile."));
+      col(r,5,source);col(r,6,load);col(r,7,remove);
+      editors.push(()=>{let on=p.spectra,custom=b.curve.length>0;
+         fields.forEach((v,j)=>v.enabled=on&&(!custom||j===3));load.enabled=on;remove.enabled=on&&custom;
+         source.text=custom?"CSV · "+b.curve.length:i===6?tr("Uniforme","Flat"):tr("Gaussien","Gaussian");
+         source.toolTip=custom?b.file:source.text;
+      });
+   }
+   function sync(){
+      if(p.strategy===3)p.colour=true;
+      if(p.strategy===4)p.spectra=true;
+      colour.checked=p.colour;colour.enabled=p.strategy!==3;spectra.checked=p.spectra;spectra.enabled=p.strategy!==4;
+      separate.enabled=p.colour&&P.ct.fullField;ref.enabled=!p.autoColour&&(p.colour||p.spectra);
+      automatic.enabled=p.colour||p.spectra;optimise.enabled=p.spectra;
+      for(let update of editors)update();
+   }
+   let end=line();end.addStretch();
+   let ok=makeButton(box,tr("Appliquer","Apply"),()=>{
+      for(let e of edits)if(e.enabled)e.evaluate();
+      box.next=ctGaiaLoad(p);box.ok();
+   });
+   end.add(ok);end.add(makeButton(box,tr("Annuler","Cancel"),()=>box.cancel()));
+   if(lab.testing)box.qaApply=ok;
+   sync();box.adjustToContents();return box;
+}
+function ctGaiaBuild(d,group){
+   let row=ctRow();
+   function change(){
+      d.ctDone="";d.ctError=[];d.updateContinuumActions();
+      if(P.ct.variable)d.schedulePreview();
+      d.statusLabel.text=tr("Réestimer k avec « Tout estimer ». Les dosages actuels sont conservés.","Re-estimate k with Estimate all. Current amounts are unchanged.");
+   }
+   row.add(d.ctGaia=ctCheckBox(group,"Gaia/SP",P.ct.gaia.enabled,on=>{
+      if(d.busy||d.updating||on===P.ct.gaia.enabled)return;
+      P.ct.gaia.enabled=on;change();
+   }));
+   suiteTip(d.ctGaia,tr("Compléter les mesures classiques avec les étoiles Gaia des originaux alignés. Il faut une solution astrométrique et un catalogue local DR4/SP ou DR3/SP. Le bilan explique le choix par raie.",
+      "Supplement classical estimates using Gaia stars on registered originals. Requires an astrometric solution and a local DR4/SP or DR3/SP catalogue. Results explain the choice per line."));
+   row.add(d.ctGRelease=makeCombo(group,oscGaiaReleases,oscGaiaReleases.indexOf(P.ct.gaia.release),i=>{
+      if(d.busy||d.updating||!oscGaiaReleases[i]||P.ct.gaia.release===oscGaiaReleases[i])return;
+      P.ct.gaia.release=oscGaiaReleases[i];change();
+   }),100);
+   suiteTip(d.ctGRelease,tr("Auto essaie DR4/SP puis DR3/SP si nécessaire. Un catalogue imposé n’est jamais remplacé par l’autre. Ce choix est indépendant de l’onglet OSC.",
+      "Auto tries DR4/SP and then DR3/SP if needed. A manual selection never switches releases. This is independent of the OSC tab."));
+   row.add(d.ctGOptions=makeButton(group,tr("Paramètres Gaia…","Gaia settings…"),()=>{
+      let box=ctGaiaSettings(d);
+      if(box.execute()&&box.next){P.ct.gaia=box.next;change();}
+   }));
+   suiteFitButton(d.ctGOptions);
+   suiteTip(d.ctGOptions,tr("Comparer les corrections de couleur, les gradients et les spectres. Régler la référence BP−RP, les filtres et la courbe QE.","Compare colour, gradient and spectrum corrections. Set the BP−RP reference, filters and QE curve."));
+   group.sizer.add(row);
+}
+
+
 function ctAdvanced(d){
  var box=new Dialog;ctStack(box);box.windowTitle=tr("Mesures et correction du flux","Measurement and flux correction");
  function entry(text,min,max,prec,v){
@@ -7890,8 +9369,8 @@ function ctAdvanced(d){
  if(box.execute()){d.updateContinuumActions();d.schedulePreview();}
 }
 
-function ctViews(){return [tr("Corrigé","Corrected"),tr("Original","Original"),"Starless",tr("Continuum composite","Composite continuum"),tr("Continuum retiré","Removed signal"),tr("Zones à risque","At-risk pixels"),tr("Surcorrection","Oversubtraction"),tr("Protection des creux","Shadow protection")];}
-function ctComparisons(){return [tr("Source / Corrigé","Source / Corrected"),tr("Starless / Corrigé","Starless / Corrected"),tr("Continuum / Retiré","Composite / Removed"),tr("Original / Starless","Original / Starless"),tr("Ouverture / PSF","Aperture / PSF"),tr("Ouverture / Composite","Aperture / Composite"),tr("Corrigé / Risques","Corrected / Risk"),tr("Corrigé / Surcorrection","Corrected / Oversubtraction"),tr("Corrigé / Protection","Corrected / Protection")];}
+function ctViews(){return [tr("Corrigé","Corrected"),tr("Original","Original"),"Starless",tr("Continuum composite","Composite continuum"),tr("Continuum retiré","Removed signal"),tr("Zones à risque","At-risk pixels"),tr("Surcorrection","Oversubtraction"),tr("Protection des creux","Shadow protection"),tr("Correction des halos","Halo correction")];}
+function ctComparisons(){return [tr("Source / Corrigé","Source / Corrected"),tr("Starless / Corrigé","Starless / Corrected"),tr("Continuum / Retiré","Composite / Removed"),tr("Original / Starless","Original / Starless"),tr("Ouverture / PSF","Aperture / PSF"),tr("Ouverture / Composite","Aperture / Composite"),tr("Corrigé / Risques","Corrected / Risk"),tr("Corrigé / Surcorrection","Corrected / Oversubtraction"),tr("Corrigé / Protection","Corrected / Protection"),tr("Halos avant / après","Halos before / after")];}
 // UI workflow only. Photometry, image generation, preview and full-size
 // processing all use their existing 1.7 implementations.
 function ctBuildGuide(d){
@@ -7907,7 +9386,7 @@ function ctBuildGuide(d){
       strip.add(label,100);g.steps.push(label);
    }
    g.hint=makeLabel(g,"");g.hint.useRichText=true;
-   g.hint.setScaledFixedHeight(19);g.sizer.add(g.hint);
+   g.sizer.add(lab.guideRow(d.host,g,2,g.hint));
    g.coach=suiteCoach(g,g.steps,2,tr,g.sizer);
    d.ctManual=[];d.ctError=[];d.ctDone="";
 }
@@ -7915,8 +9394,171 @@ function ctEstimateValid(d,l){
    var rep=d.ctReports[l];
    return !!rep&&rep.key===ctSignature(l);
 }
-function ctEstimatedPercent(d,l){return continuumTick(100*d.ctReports[l].best.k)/10;}
-function ctPct(v){return (P.language=="fr"?v.toFixed(1).replace(".",","):v.toFixed(1))+" %";}
+// Use the same input checks and spatial model for the readout and the renderer.
+// Resolving a pair only reads settings and view metadata. No pixels are processed.
+function ctCheckedPair(i,mono,percent=P.continuum[i].percent,mode=ctMode()){
+   let s={...P.continuum[i],percent:percent};
+   if(!s.selected||!findView(P.ids[i])||s.needGB||s.needRed||!(s.percent>0))
+      throw Error(nbLines[i]+tr(" · Cocher la raie et régler k dans Retrait du continuum."," · Enable the line and set k in Continuum subtraction."));
+   return ctAttachSurface(continuumPair(i,s,mode),mono,null,true);
+}
+function ctRestoreTarget(j,mono,mode=ctMode()){
+   if(!mono.ctReports[j])
+      return {hint:tr("Pour activer le double-clic, estimer k dans « Retrait du continuum ».",
+                      "Estimate k in Continuum subtraction to enable double-click restore.")};
+   try{
+      if(mono.ctError[j]||!ctEstimateValid(mono,j))
+         return {hint:tr("Estimation périmée. Réestimer k dans « Retrait du continuum ».",
+                         "The estimate is out of date. Estimate k again in Continuum subtraction.")};
+      const value=ctEstimatedPercent(mono,j);
+      // Recheck the current references, spatial model and flux correction on each reset.
+      ctCheckedPair(j,mono,value,mode);
+      return {value:value,hint:tr("Double-clic sur k pour rétablir l’estimation de "+ctPct(value)+".",
+                                  "Double-click k to restore the photometric estimate of "+ctPct(value)+".")};
+   }catch(e){return {hint:errText(e)};}
+}
+function ctEstimatedPercent(d,l){return ctMeasureTick(100*d.ctReports[l].best.k)/10;}
+// Both panels share the active k and one manual alternative per photometric report.
+// The alternative never participates in processing or in the validity signature.
+function ctApplyK(d,line,value){
+   const amount=d.continuumControls[line].amount;
+   amount.setValue(value);amount.onValueUpdated(value);
+}
+function ctRestoreEstimate(d,line){
+   ctApplyK(d,line,ctEstimatedPercent(d,line));
+   d.ctManual[line]=null;
+}
+function ctManualTarget(i,d,estimate,fromMix){
+   // A line already adjusted by hand takes precedence over any older alternative.
+   if(estimate===undefined||continuumTick(P.continuum[i].percent)!==continuumTick(estimate))return;
+   const value=d.ctReports[i].manualPercent;
+   if(value===undefined||continuumTick(value)===continuumTick(estimate))return;
+   // Zero is a valid bypass in Continuum, but cannot supply a linked NB line.
+   if(value===0&&!fromMix)return 0;
+   try{ctCheckedPair(i,d,value,fromMix?ctMode():0);return value;}
+   catch(e){return;}
+}
+function ctChangedEstimates(lines,valueFor){
+   return lines.filter(i=>{
+      const value=valueFor(i);
+      return value!==undefined&&continuumTick(value)!==continuumTick(P.continuum[i].percent);
+   });
+}
+function ctCompareK(parent,panel,fromMix=false){
+   const group=new Control(parent);
+   group.sizer=new HorizontalSizer;group.sizer.spacing=group.logicalPixelsToPhysical(2);
+   group.setScaledFixedWidth(fromMix?140:190);
+   function apply(manual){
+      const mono=fromMix?panel.host.mono:panel;
+      if(panel.updating||panel.busy||mono.updating||mono.sourceIOBusy()||mono.ctRunning)return;
+      // Check each report again at click time. Photometry precedes star removal.
+      const lines=fromMix?nbLinesUsed().filter(nbLinked):mono.checkedContinuumLines();
+      const mode=fromMix?ctMode():0;
+      const values=[];
+      for(const i of lines){
+         const estimate=ctRestoreTarget(i,mono,mode).value;
+         values[i]=manual?ctManualTarget(i,mono,estimate,fromMix):estimate;
+      }
+      const changed=ctChangedEstimates(lines,i=>values[i]).filter(i=>!lab.cfg.ct.locks[i]);
+      if(!changed.length){
+         if(fromMix)panel.refreshSourceLists();else mono.updateContinuumActions();
+         return;
+      }
+      // Only the displayed line can schedule the continuum preview. From RGB + NB
+      // the hidden continuum panel defers rendering and we request one update below.
+      for(const i of changed){
+         if(manual)ctApplyK(mono,i,values[i]);else ctRestoreEstimate(mono,i);
+      }
+      if(fromMix){
+         for(const i of changed)panel.refreshContinuumLabel(i);
+         panel.estimateRecord=null;panel.redMessage="";
+         panel.change();
+      }else mono.updateContinuumActions();
+   }
+   const scope=fromMix?
+      tr("Seules les raies cochées en mode Continuum AIP changent. Les fichiers directs et les dosages RGB restent inchangés.",
+         "Only checked Continuum AIP lines change. Direct inputs and RGB weights stay unchanged."):
+      tr("Seules les raies cochées avec une estimation valide changent. Les réglages du fond restent inchangés.",
+         "Only checked lines with valid estimates change. Background settings stay unchanged.");
+   const estimate=panel.restoreAllK=makeButton(group,tr("k estimés","Estimated"),()=>apply(false));
+   const manual=panel.manualK=makeButton(group,tr("Mes k","My k"),()=>apply(true));
+   estimate.helpText=tr("Revenir aux k estimés sans relancer la photométrie. « Mes k » permet de retrouver tes réglages.",
+      "Restore estimated k values without repeating photometry. Use My k to recover your adjustments.")+"\n"+scope;
+   manual.helpText=tr("Rappeler le dernier k manuel de chaque raie pour cette estimation. Les valeurs déjà ajustées sont conservées.",
+      "Recall the last manual k for each line with this estimate. Lines already adjusted keep their current values.")+"\n"+scope;
+   for(const b of [estimate,manual]){
+      b.enabled=false;b.defaultButton=false;b.setScaledFixedHeight(21);
+      b.setMinWidth(Math.ceil(b.font.width(b.text))+b.logicalPixelsToPhysical(10));
+      group.sizer.add(b,b===estimate?58:42);
+   }
+   return group;
+}
+function ctUpdateRestoreAll(panel,lines,rows){
+   lines=lines.filter(i=>!lab.cfg.ct.locks[i]);
+   const estimated=ctChangedEstimates(lines,i=>rows[i].restoreValue);
+   const manual=ctChangedEstimates(lines,i=>rows[i].manualValue);
+   function update(b,targets,key,active,ink,fill){
+      b.enabled=targets.length>0;
+      const state=active?"active":b.enabled?"available":"empty";
+      if(b.kState!==state){
+         b.kState=state;
+         const border=active?ink:b.enabled?"#858e98":"#c3c7cc";
+         b.styleSheet="QPushButton {padding:0px;border-radius:3px;border:1px solid "+border+
+            ";background-color:"+(active?fill:b.enabled?"#fafbfc":"#e5e7eb")+";color:"+
+            (active?ink:b.enabled?"#253448":"#737b84")+";font-weight:"+(active?"bold":"normal")+";}"+
+            "QPushButton:enabled:hover {border-color:"+ink+";background-color:"+fill+";}"+
+            "QPushButton:pressed {background-color:"+ink+";color:white;}";
+      }
+      const summary=targets.length?targets.map(i=>nbLines[i]+" → "+ctPct(rows[i][key])).join("   ·   "):
+         active?tr("Valeurs appliquées.","Values applied."):tr("Aucune autre valeur disponible.","No other values available.");
+      b.toolTip=suiteHelpWrap(summary+"\n"+b.helpText);
+   }
+   const valid=lines.some(i=>rows[i].restoreValue!==undefined);
+   update(panel.restoreAllK,estimated,"restoreValue",valid&&!estimated.length,"#83400c","#ffe6cf");
+   update(panel.manualK,manual,"manualValue",!!estimated.length&&!manual.length,"#084578","#c9e6ff");
+}
+function ctPct(v){let text=v.toFixed(Math.round(100*v)%10?2:1);return (P.language=="fr"?text.replace(".",","):text)+" %";}
+// Same tenth-of-a-point comparison in both panels, including spatial k.
+function ctKDelta(tick,target){
+   return tick&&target.value!==undefined ? tick-continuumTick(target.value) : null;
+}
+function ctKColor(active,valid,delta){
+   if(!active)return "#e5e7eb;color:#58606b";
+   if(!valid)return "#fde1e1;color:#a01421";
+   if(delta===null)return "#f4f5f7;color:#364152";
+   return delta===0?"#ffe6cf;color:#83400c":"#c9e6ff;color:#084578";
+}
+function ctKHint(target,delta){
+   if(!delta)return target.hint;
+   const offset=(delta>0?"+":"−")+(Math.abs(delta)/10).toFixed(Math.round(10*Math.abs(delta))%10?2:1);
+   return tr("* Écart à l’estimation de k · "+offset.replace(".",",")+" pt",
+             "* Difference from estimated k · "+offset+" pp")+"\n"+target.hint;
+}
+function ctAppliedK(d,row,i,active){
+   const amount=row.amount,edit=amount.edit,tick=continuumTick(P.continuum[i].percent);
+   // The stellar estimate can be restored before the starless copies are generated.
+   const target=active?ctRestoreTarget(i,d,0):{hint:tr("Charger et cocher la raie.","Load and enable the line.")};
+   row.restoreValue=target.value;
+   row.manualValue=ctManualTarget(i,d,target.value,false);
+   let problem="";
+   if(active){
+      try{ctCheckedPair(i,d);}
+      catch(e){problem=errText(e);}
+   }
+   const delta=problem?null:ctKDelta(tick,target);
+   const color=ctKColor(active,!problem,delta);
+   if(edit.tint!==color){
+      edit.tint=color;
+      edit.styleSheet="QLineEdit {background-color:"+color+";font-weight:bold;}";
+   }
+   // Keep the editable field numeric, including when a project is saved or reloaded.
+   const caption=tr("Appliqué (%)","Applied (%)")+(delta?" *":"");
+   if(amount.label.text!==caption)amount.label.text=caption;
+   const tip=suiteHelpWrap((problem&&problem!==target.hint?problem+"\n":"")+ctKHint(target,delta)+"\n"+amount.toolTip);
+   for(let c of [edit,amount.label,amount.slider])if(c.toolTip!==tip)c.toolTip=tip;
+   row.restore.enabled=target.value!==undefined&&tick!==continuumTick(target.value);
+   row.restore.toolTip=target.value===undefined?target.hint:tr("Revenir à l’estimation de ","Restore estimate of ")+ctPct(target.value);
+}
 function ctLayerList(a){return a.map(i=>sourceSlotLabel(i)).join(" / ");}
 function ctRequired(lines){
    let layers=new Set(),refs=new Set();
@@ -7958,18 +9600,24 @@ function ctFormula(l,d){
 function ctHistogramHeading(d){
    let line=P.continuumView;
    let name=findView(P.ids[line])?SOURCE_NAMES[line]+" · ":"";
-   d.histGroup.title=name+tr("Histogramme DATA signé","Signed DATA histogram");
+   d.histGroup.title=name+tr("Histogramme DATA signé","Signed DATA histogram")+suiteScopeTitle(d,tr);
 }
 function ctRefreshGuide(d){
    if(P.operation!=1||!d.ctGuide||!d.ctSummary)return;
+   ctHaloUpdateEstimate(d);
    if(d.previewDirty)d.blink.clear();
-   d.blink.shared.visible=!P.ct.dual;
+   d.blink.shared.visible=!P.ct.dual&&!d.ctHaloInspect;
+   if(d.previewDirty){d.haloPeak.enabled=false;ctHaloReadout(d);}
    if(d.lastContinuum&&d.lastContinuum.line!=P.continuumView){
       d.blink.clear();d.lastContinuum=null;d.previewDirty=true;
-      d.previewBox.setBitmap(null);d.ctSecond.setBitmap(null);
+      d.previewBox.setBitmap(null);d.ctSecond.setBitmap(null);d.ctSignal.setBitmap(null);d.haloPoint=null;d.haloPeak.enabled=false;
+      // Clear only the old line's histogram. Keep the same rectangle for
+      // the new line, subject to the normal source and size checks in offer.
+      if(d.region)d.region.update();
       d.updateSelectedHistogram();
    }
    ctHistogramHeading(d);
+   if(d.ctHaloInspect)d.haloNav.sync();
    let g=d.ctGuide,lines=d.checkedContinuumLines(),l=P.continuumView,s=P.continuum[l];
    let assigned=[0,1,2].filter(i=>!!findView(P.ids[i])),req=ctRequired(lines),problem=ctEstimateProblem(lines);
    let missing=req.all.filter(i=>!findView(ctPrimary(i))),bad="",manual=false,review=false;
@@ -7997,14 +9645,27 @@ function ctRefreshGuide(d){
    else if(!lines.length)hint=tr("Cocher une ou plusieurs raies à traiter.","Check one or more lines to process.");
    else if(missing.length)hint=tr("Ajouter la référence manquante ou modifier le choix. ","Add the missing reference or change the selection. ")+ctLayerList(missing);
    else if(geom)hint=geom;
-   else if(bad&&P.ct.variable)hint=problem||bad+tr(" · Cliquer sur « Tout estimer » pour calculer k(x,y), ou décocher « k variable » pour utiliser un dosage uniforme.",
-      " · Click Estimate all to calculate k(x,y), or clear Variable k to apply a uniform amount.");
+   else if(bad&&manual)hint=problem||bad+tr(" · Utiliser « Estimer… » sur cette raie pour conserver les autres dosages manuels.",
+      " · Use Estimate on this line to keep the other manual amounts.");
+   else if(bad&&P.ct.variable)hint=problem||bad+tr(" · Cliquer sur « Estimer et préparer l’aperçu » pour calculer k(x,y), ou décocher « k variable » pour utiliser un dosage uniforme.",
+      " · Click Estimate and prepare preview to calculate k(x,y), or clear Variable k to apply a uniform amount.");
    else if(bad)hint=problem||bad+tr(" · Choisir le traitement des étoiles, puis cliquer sur « Estimer et préparer l’aperçu » ou régler k à la main."," · Choose star processing, then click Estimate and prepare preview or set k manually.");
    else if(req.missing.length)hint=tr("Générer ou associer les starless pour ","Generate or pair starless images for ")+ctLayerList(req.missing)+".";
    else if(!lines.includes(l))hint=tr("Afficher une raie cochée pour contrôler la correction.","Select a checked line to inspect its correction.");
-   else if(!current)hint=d.continuumPrepared?tr("Actualiser l’aperçu après les réglages.","Update the preview after editing."):tr("Préparer l’aperçu puis comparer avec « Double ».","Prepare the preview, then compare with Dual.");
+   else if(!current)hint=!d.continuumPrepared?tr("Cliquer sur « Préparer / rafraîchir », puis comparer avec Blink.","Click Prepare / refresh, then compare with Blink."):
+      P.previewAuto?tr("Mise à jour automatique de l’aperçu…","Updating the preview automatically…"):
+      tr("Cliquer sur « Actualiser » pour appliquer les réglages à l’aperçu.","Click Update to apply the settings to the preview.");
    else if(done)hint=tr("Création terminée. Les images sont ouvertes dans PixInsight.","Output created. Images are open in PixInsight.");
-   else hint=(review?tr("Contrôler le bilan. ","Check the report. "):"")+tr("Comparer avec « Double », ajuster k et le fond puis créer la couche ou les raies cochées.","Compare with Dual, adjust k and the background, then create the current or checked layers.");
+   else hint=(review?tr("Contrôler le bilan. ","Check the report. "):"")+tr("Comparer avec Blink, ajuster k et le fond puis créer la couche ou les raies cochées.","Compare with Blink, adjust k and the background, then create the current or checked layers.");
+   if(current&&d.ctHaloInspect&&!bad&&ready){
+      const q=d.lastContinuum.math;
+      hint=!q.halo?tr("Cliquer sur « Estimer » près de « Corriger les halos noirs » ou activer et doser la correction.",
+         "Click Estimate beside Correct dark halos or enable and adjust correction."):
+         !q.haloMap||!q.haloMap.pixels?tr("Aucune correction détectée pour cette raie. Les deux vues sont identiques.",
+         "No correction detected for this line. Both images are identical."):
+         tr("« Halo suivant » parcourt les étoiles de la plus forte correction à la plus faible. Blink alterne au centre. Le turquoise montre le signal rétabli.",
+         "Next halo steps through stars from strongest to weakest correction. Blink alternates in the middle pane. Turquoise shows restored signal.");
+   }
    if(sizeIssue&&geom)hint=sizeIssue;
    if(d.ctRunning){n=d.ctRunning-1;hint=d.ctProgress;}
    g.steps.forEach((a,i)=>{
@@ -8021,7 +9682,10 @@ function ctRefreshGuide(d){
    g.coach(n+1);
    g.hint.visible=true;
    d.ctAll.enabled=d.ctGo.enabled=!!lines.length&&!problem&&!missing.length&&!geom;
-   d.ctGo.styleSheet=d.ctGo.enabled?"QPushButton { background-color:#185c95; color:white; border:1px solid #134f80; border-radius:3px; font-weight:bold; } QPushButton:hover {background-color:#216eaa;} QPushButton:pressed {background-color:#103d66;}":"";
+   const measure=ready&&!!bad&&!problem&&!manual;
+   const canPreview=ready&&!req.missing.length&&lines.includes(l);
+   suitePreviewButton(d.ctGo,!ready||problem?"blocked":measure?"action":"idle",null,true);
+   suitePreviewActions(d,tr,canPreview,d.continuumPrepared,current,P.previewAuto,measure);
    suiteTip(d.ctGo,((problem||geom)?(problem||geom)+"\n":"")+tr(
       "Mesurer k sur les raies cochées, préparer si besoin les starless après confirmation puis afficher l’aperçu. Vérifier le résultat avant de créer les couches.",
       "Measure k on checked lines, prepare any missing starless copies after confirmation, then display the preview. Check the result before creating layers."));
@@ -8031,17 +9695,20 @@ function ctRefreshGuide(d){
       tr("Starless associées · ","Paired starless · ")+ctLayerList(req.sl);
    d.ctStars.toolTip=req.sl.map(i=>sourceSlotLabel(i)+" · "+sourceHtml(ctId(i,true)||"—")).join("<br/>");
    for(let i=0;i<3;i++){
-      let row=d.continuumControls[i],v=P.continuum[i],chosen=lines.includes(i),valid=chosen&&ctEstimateValid(d,i);
+      let row=d.continuumControls[i],v=P.continuum[i],chosen=lines.includes(i),valid=chosen&&!d.ctError[i]&&ctEstimateValid(d,i);
       let was=valid?ctEstimatedPercent(d,i):null;
-      row.restore.enabled=valid&&was!=v.percent;
-      row.estimate.enabled=chosen&&!ctEstimateProblem([i]);
-      row.restore.toolTip=valid?tr("Revenir à l’estimation de ","Restore estimate of ")+ctPct(was):tr("Estimer cette raie d’abord.","Estimate this line first.");
+      ctAppliedK(d,row,i,chosen);
+      row.estimate.enabled=chosen&&!lab.cfg.ct.locks[i]&&!ctEstimateProblem([i]);
+      if(lab.cfg.ct.locks[i]){row.amount.enabled=false;row.restore.enabled=false;row.measured.text="▣ "+ctPct(v.percent); }
       row.measured.text=!chosen?"—":d.ctError[i]?tr("Échec","Failed"):valid?ctPct(was)+(was!=v.percent?" *":""):
           d.ctManual[i]===ctSignature(i)?tr("Manuel","Manual"):d.ctReports[i]?tr("À refaire","Stale"):tr("Non mesuré","Not measured");
       row.measured.toolTip=sourceHtml(d.ctError[i]||tr("Estimation de k. * indique un dosage ajusté.","Estimated k. * indicates an adjusted amount."));
       ctDoseHint(d,row,i,valid);
+      if(lab.cfg.ct.locks[i])row.measured.text=tr("Verrouillé","Locked")+" · "+ctPct(v.percent);
    }
+   ctUpdateRestoreAll(d,lines,d.continuumControls);
    d.ctSummary.text=lines.includes(l)?tr("6 · Base  ","6 · Base  ")+ctFormula(l,d)+(s.background==CONTINUUM_PROTECT?tr("  ·  Protection ","  ·  Protection ")+s.preserve+" %":"")+
+      (s.haloEnabled&&s.haloStrength&&s.percent?tr(" · Halos "," · Halos ")+s.haloStrength+" % · "+ctRadius(s.haloRadius)+" px":"")+
       (ctFluxCoefficient(s)?tr("  ·  Flux corrigé","  ·  Flux corrected"):""):tr("6 · Création","6 · Output");
    d.ctSummary.toolTip=tr("Soustraction de base avant les options de fond et de flux. La STF ne change pas les pixels.","Basic subtraction before background and flux options. STF does not change pixel values.");
 }
@@ -8052,7 +9719,7 @@ function ctProgress(d,n,msg){
 }
 function ctGenerateNeeded(d,slots,guided){
    if(!slots.length)return true;
-   if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator ou StarNet2, ou utiliser des starless existantes.","Install StarXTerminator or StarNet2, or use existing starless images."));
+   if(!oscStarEngines().length)throw Error(tr("Installer StarXTerminator, StarNet2 ou MLStarExtraction, ou utiliser des starless existantes.","Install StarXTerminator, StarNet2 or MLStarExtraction, or use existing starless images."));
    let opts=new OscStarDialog(slots);
    if(guided){opts.assign.checked=true;opts.assign.enabled=false;}
    d.ctGenerationError=false;
@@ -8085,11 +9752,235 @@ function ctRunGuided(d){
       for(let l of lines)continuumPair(l);
       ctProgress(d,5,tr("Préparation de l’aperçu…","Preparing preview…"));
       // Present the selected correction, even after a comparison of older fits.
-      d.continuumDisplay.currentItem=0;
-      if(P.ct.dual)P.ct.pair=0;
+      if(!d.ctHaloInspect)d.continuumDisplay.currentItem=0;
+      if(P.ct.dual&&!d.ctHaloInspect)P.ct.pair=0;
       d.updateContinuumActions();d.preparePreview(false);
    }catch(e){d.statusLabel.text=errText(e);showError(d,sourceHtml(errText(e)));}
    finally{d.timer.stop();d.ctRunning=0;d.updateContinuumActions();}
+}
+
+
+// The inspector belongs to the preview. Neither its stretch nor the
+// uncorrected reference is part of the output recipe.
+function ctHaloControls(d,tools){
+   d.ctHaloInspect=false;
+   const enter=tr("Comparer les halos","Compare halos"),leave=tr("Retour à l’aperçu","Back to preview");
+   const button=d.haloCompare=makeButton(d,enter,()=>{
+      if(d.busy||d.updating||d.sourceIOBusy()||P.operation!==1)return;
+      d.blink.clear();
+      d.ctHaloInspect=!d.ctHaloInspect;
+      d.updateContinuumActions();
+      // This is an explicit request to compare, including in manual mode.
+      if(d.ctHaloInspect||d.continuumPrepared)d.preparePreview(false);
+   });
+   button.enter=enter;button.leave=leave;
+   button.setMinWidth(Math.ceil(Math.max(button.font.width(enter),button.font.width(leave)))+button.logicalPixelsToPhysical(38));
+   button.toolTip=tr("Comparer la même soustraction sans et avec correction, à k et STF identiques. Estimer les halos ou activer la correction pour la raie affichée. Blink alterne au centre. Les images créées gardent les réglages de la raie.",
+      "Compare the same subtraction without and with halo correction using identical k and STF. Estimate halos or enable correction for the displayed line. Blink alternates in the middle pane. Output uses the line settings.");
+   tools.add(button);
+   // A rank only identifies a star on the current line. The selected
+   // rectangle belongs to the normal region controller, including Blink.
+   const nav=d.haloNav={bar:new Control(d.regionBar),line:-1,items:[],index:-1,rect:null};
+   const bar=nav.bar;
+   bar.sizer=ctRow();bar.visible=false;
+   const peak=d.haloPeak=makeButton(d,tr("Zoom sur le halo","Zoom to halo"),()=>go(0));
+   peak.enabled=false;peak.visible=false;suiteFitButton(peak);tools.add(peak);
+   peak.toolTip=tr("Revenir à l’étoile dont la correction atteint le maximum avant protection du fond. Choisir « Vue entière » pour tracer librement une autre zone.",
+      "Return to the star with the highest peak correction before background protection. Use Full view to draw another region.");
+   const prev=nav.prev=makeButton(bar,tr("Halo précédent","Previous halo"),()=>go(nav.index-1));
+   const rank=nav.rank=makeLabel(bar,"");
+   const next=nav.next=makeButton(bar,tr("Halo suivant","Next halo"),()=>go(nav.index+1));
+   prev.toolTip=tr("Revenir à l’étoile précédente, dont la correction est plus forte. Blink reste actif si vous l’avez démarré.",
+      "Go back towards stronger corrections. Blink continues if already running.");
+   next.toolTip=tr("Commencer par la correction maximale, puis parcourir les étoiles de cette raie par correction décroissante. Blink reste actif.",
+      "Start at the strongest correction, then step through stars on this line in decreasing order. Blink stays on.");
+   for(const b of [prev,next]){suiteFitButton(b);b.enabled=false;}
+   rank.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+   rank.setScaledFixedHeight(21);rank.setScaledMinWidth(96);
+   rank.styleSheet="QLabel {background:#dceffc;color:#075486;font-weight:bold;border-radius:3px;padding:0 4px;}";
+   bar.sizer.add(prev);bar.sizer.add(rank);bar.sizer.add(next);
+   function clearSelection(){nav.index=-1;nav.rect=null;}
+   nav.reset=()=>{clearSelection();nav.items=[];nav.line=-1;};
+   nav.bind=p=>{
+      const list=p.math.haloMap?p.math.haloMap.ranked:[];
+      if(p.line!==nav.line)clearSelection();
+      if(list!==nav.items&&nav.index>=0){
+         // Keep the star, not its old rank, after a new radius or k.
+         const old=nav.items[nav.index];
+         nav.index=list.findIndex(s=>s.x===old.x&&s.y===old.y);
+         if(nav.index<0)clearSelection();
+      }
+      nav.items=list;nav.line=p.line;
+   };
+   function ready(){
+      const p=d.lastContinuum,r=d.region;
+      return d.ctHaloInspect&&!d.previewDirty&&P.operation===1&&nav.line===P.continuumView&&
+         p&&p.line===nav.line&&p.haloBefore&&p.math.haloMap&&p.math.haloMap.ranked===nav.items&&r&&r.job;
+   }
+   nav.sync=()=>{
+      const r=d.region;
+      if(nav.rect&&(!r||r.rect!==nav.rect))clearSelection();
+      const n=ready()?nav.items.length:0,i=n?nav.index:-1;
+      peak.enabled=n>0;
+      prev.enabled=i>0;
+      next.enabled=i+1<n;
+      rank.text=n?(i<0?n+(n===1?" halo":" halos"):"Halo "+(i+1)+" / "+n):d.previewDirty?"…":tr("Aucun halo","No halos");
+      let tip=tr("Étoiles corrigées de la raie affichée, classées par pic de correction avant protection du fond, à la résolution de l’image.",
+                 "Corrected stars in the displayed line, ranked by peak native pixel correction before background protection.");
+      if(i>=0){
+         const star=nav.items[i],value=star.peak*d.lastContinuum.math.halo/100;
+         tip+="\n"+SOURCE_NAMES[nav.line]+" · X "+star.x+" · Y "+star.y+" · Δ max +"+value.toPrecision(5);
+      }
+      rank.toolTip=tip;
+   };
+   function go(i){
+      if(!ready()||d.busy||d.updating||d.sourceIOBusy()||i<0||i>=nav.items.length)return;
+      const r=d.region,pt=nav.items[i],resume=d.blink.running;
+      const side=Math.max(64,2*d.lastContinuum.math.haloRadius+32);
+      const w=Math.min(side,r.job.w),h=Math.min(side,r.job.h);
+      const x=clamp(pt.x-Math.floor(w/2),0,r.job.w-w),y=clamp(pt.y-Math.floor(h/2),0,r.job.h-h);
+      nav.index=i;nav.rect=new Rect(x,y,x+w,y+h);
+      r.choose(nav.rect);
+      if(r.local){
+         d.fitButton.onClick();
+         if(resume)d.blink.start(false);
+      }else clearSelection();
+      nav.sync();
+   }
+
+   const p=d.continuumPreviewTools;
+   const info=d.haloReadout=makeLabel(p,"");
+   info.wordWrapping=true;info.setScaledFixedHeight(23);info.setScaledMinWidth(100);
+   info.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+   info.toolTip=tr("Valeurs linéaires avant et après correction. Δ indique leur différence signée. Sur l’aperçu réduit, la valeur décrit un bloc. Dans une grande zone, le pas indiqué correspond à l’échantillon lu sur la grille de l’histogramme.",
+      "Linear values before and after correction. Δ is their signed difference. A reduced preview shows block values. Large regions use the indicated histogram sample spacing.");
+   p.sizer.add(info,100);
+   d.haloSTF=makeCombo(p,[tr("STF commune · ombres ouvertes","Shared STF · open shadows"),
+      tr("STF commune · adaptative","Shared STF · adaptive"),tr("STF commune · original","Shared STF · original")],0,()=>{
+      if(d.ctHaloInspect&&!d.busy&&!d.updating)d.preparePreview(false);
+   });
+   d.haloSTF.toolTip=tr("Même étirement dans les deux premières vues. Les ombres ouvertes aident à distinguer les creux. La carte turquoise est amplifiée séparément.",
+      "Both images use the same stretch. Open shadows help reveal dark dips. The turquoise map is amplified separately.");
+   p.sizer.add(d.haloSTF);
+}
+function ctHaloToolsSync(d,active,available){
+   if(!active)d.ctHaloInspect=false;
+   const on=d.ctHaloInspect;
+   d.haloCompare.visible=active;
+   d.haloCompare.enabled=on||available;
+   d.haloCompare.text=on?d.haloCompare.leave:d.haloCompare.enter;
+   suiteMixerButton(d.haloCompare,on);
+   d.haloReadout.visible=d.haloPeak.visible=d.haloSTF.visible=d.ctHaloTitles.visible=d.ctSignal.visible=on;
+   d.ctDual.visible=d.continuumSTFCombo.visible=!on;
+   d.haloNav.bar.visible=on;
+   if(!on){d.haloPoint=null;d.haloNav.reset();}
+   d.haloNav.sync();
+}
+function ctHaloReadout(d,box,x,y){
+   if(!d.ctHaloInspect)return;
+   const info=d.haloReadout,p=d.lastContinuum;
+   const reset=()=>{info.text=tr("Survoler une vue pour lire les valeurs avant et après","Hover over a pane to inspect the before and after values");};
+   if(!box||!p||d.previewDirty||d.busy||!p.haloBefore||!box.bitmap)return reset();
+   const local=d.region.local,roi=d.region.hist,bmp=box.localBitmap||box.bitmap;
+   const w=Math.round(bmp.width*box.zoom),h=Math.round(bmp.height*box.zoom);
+   const ox=box.maxHorizontalScrollPosition>0?-box.horizontalScrollPosition:Math.floor((box.viewport.width-w)/2);
+   const oy=box.maxVerticalScrollPosition>0?-box.verticalScrollPosition:Math.floor((box.viewport.height-h)/2);
+   if(x<ox||y<oy||x>=ox+w||y>=oy+h)return reset();
+   const sx=Math.floor((x-ox)*bmp.width/w),sy=Math.floor((y-oy)*bmp.height/h);
+   let i=sx,j=sy,q=p,n=p.ww,step=p.step,x0=0,y0=0;
+   if(local){
+      if(!roi||!roi.continuum||!roi.continuum.haloBefore)return reset();
+      q=roi.continuum;n=roi.grid.w;step=roi.grid.step;
+      i=Math.floor(sx/step);j=Math.floor(sy/step);x0=roi.rect.x0;y0=roi.rect.y0;
+   }
+   const k=j*n+i,a=q.haloBefore[k],b=q.corrected[k];
+   if(!Number.isFinite(a)||!Number.isFinite(b))return reset();
+   const hint=step>1?(local?tr("pas ","step "):tr("bloc ","block "))+step+" · ":"";
+   info.text=hint+"X "+(x0+i*step)+"  Y "+(y0+j*step)+"     "+a.toFixed(7)+" → "+b.toFixed(7)+"     Δ "+(b>a?"+":"")+(b-a).toFixed(7);
+}
+function ctHaloLocate(d,p){
+   ctHaloReadout(d);
+   const map=p.math.haloMap,first=map&&map.ranked[0];
+   d.haloPoint=first?{x:first.peakX,y:first.peakY,radius:p.math.haloRadius}:null;
+   d.haloNav.bind(p);
+}
+function ctHaloCaptions(d){
+   const bar=d.ctHaloTitles=new Control(d);bar.sizer=ctRow();
+   const labels=[tr("Sans correction","Without correction"),tr("Avec correction","With correction"),tr("Signal rétabli","Restored signal")];
+   d.haloCaptions=labels.map((text,i)=>{
+      let c=makeLabel(bar,text);
+      c.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+      c.setScaledFixedHeight(20);
+      c.styleSheet="QLabel {background:"+["#daebfa","#d8f4e7","#133e4b"][i]+";color:"+["#104d7d","#075849","#89ffdf"][i]+";font-weight:bold;border-radius:3px;}";
+      c.toolTip=i===2?tr("Gain positif après réglage du fond, avant STF et normalisation. Le noir indique un gain nul. La racine carrée amplifie les faibles écarts.",
+         "Positive increase after background handling, before STF and normalization. Black means no increase. A square root brings out small differences."):d.haloCompare.toolTip;
+      bar.sizer.add(c,100);return c;
+   });
+   return bar;
+}
+// Show the actual positive difference after the selected background rule.
+// Never subtract stretched bitmaps. Keep a single native scale across ROI tiles.
+function ctRestoredSignal(before,after){
+   const delta=new Float32Array(after.length);
+   for(let j=0;j<delta.length;j++)delta[j]=Math.max(0,after[j]-before[j]);
+   return delta;
+}
+function ctSignalBitmap(width,height,before,after,scale){
+   const delta=ctRestoredSignal(before,after),image=new Image(width,height,3,ColorSpace.RGB,32,PixelSampleType.Float);
+   try{
+      const rect=new Rect(0,0,width,height);
+      for(let j=0;j<delta.length;j++)delta[j]=scale>0?Math.sqrt(Math.min(1,delta[j]/scale)):0;
+      image.setSamples(delta,rect,1);
+      for(let j=0;j<delta.length;j++)delta[j]*=.88;
+      image.setSamples(delta,rect,2);
+      for(let j=0;j<delta.length;j++)delta[j]*=.45;
+      image.setSamples(delta,rect,0);
+      return image.render();
+   }finally{image.free();}
+}
+function ctHaloReference(d,preview){
+   if(!preview.math.haloMap||!preview.math.haloMap.pixels)return preview;
+   const l=preview.line,old=d.lastContinuum;
+   try{
+      return continuumPreview(d,continuumPair(l,{...P.continuum[l],haloEnabled:false},preview.math.mode));
+   }finally{d.lastContinuum=old;}
+}
+function ctLinkPreviews(d,right){
+   const strip=ctRow(),a=d.previewBox,b=d.ctSecond=new PreviewBox(d),c=d.ctSignal=new PreviewBox(d);
+   const boxes=[a,b,c];
+   right.add(d.regionBar);right.add(ctHaloCaptions(d));
+   for(const box of boxes){box.setScaledMinSize(220,185);strip.add(box,100);}
+   right.add(strip,100);
+   d.ctDisplaySlot=new VerticalSizer;right.add(d.ctDisplaySlot);
+   d.ctAlign=box=>{
+      if(d.ctSyncing||P.operation!==1||(!P.ct.dual&&!d.ctHaloInspect)||!box.bitmap||!box.visible)return;
+      d.ctSyncing=true;
+      try{
+         for(const other of boxes){
+            if(other===box||!other.visible||!other.bitmap||!!other.localBitmap!==!!box.localBitmap)continue;
+            other.fit=box.fit;other.zoom=box.zoom;other.updateRange();
+            other.horizontalScrollPosition=box.horizontalScrollPosition;
+            other.verticalScrollPosition=box.verticalScrollPosition;
+            other.viewport.update();
+         }
+      }finally{d.ctSyncing=false;}
+   };
+   for(const box of boxes){
+      box.viewport.mouseTracking=true;
+      box.viewport.onLeave=()=>ctHaloReadout(d);
+      for(const ev of ["onMouseWheel","onMouseMove"]){
+         const fn=box.viewport[ev];
+         box.viewport[ev]=function(...args){
+            fn.apply(this,args);
+            if(ev==="onMouseWheel"||box.dragging)d.ctAlign(box);
+            if(d.ctHaloInspect)ctHaloReadout(d,box,args[0],args[1]);
+         };
+      }
+      for(const ev of ["onHorizontalScrollPosUpdated","onVerticalScrollPosUpdated"])
+         box[ev]=function(){this.viewport.update();d.ctAlign(box);};
+   }
+   d.fitButton.onClick=()=>{for(const box of boxes)if(box===a||box.visible)box.zoomFit();};
+   d.oneButton.onClick=()=>{for(const box of boxes)if(box===a||box.visible)box.zoomOne();};
 }
 
 
@@ -8124,7 +10015,7 @@ function ctBuild(d,right){
  d.continuumInputRow.sizer.add(d.ctAdvancedButton=makeButton(d.continuumInputRow,tr("Réglages avancés…","Advanced settings…"),()=>ctAdvanced(d)));
  var group=d.ctEstGroup=new GroupBox(d);ctStack(group);group.title=tr("3 · Estimation photométrique","3 · Photometric estimation");
  group.sizer.margin=4;group.sizer.spacing=2;
- var row=ctRow();d.ctMethod=makeCombo(group,ctMethods().map((n,i)=>i==2?tr("Composite OIII · auto R","OIII composite · auto R"):n),P.ct.method,i=>{if(!d.updating){P.ct.method=i;d.updateContinuumActions();if(P.ct.variable)d.schedulePreview();}});
+ var row=ctRow();d.ctMethod=makeCombo(group,ctMethods().slice(0,4).map((n,i)=>i==2?tr("Composite OIII · auto R","OIII composite · auto R"):n),P.ct.method,i=>{if(!d.updating){P.ct.method=i;d.updateContinuumActions();if(P.ct.variable)d.schedulePreview();}});
  row.add(d.ctMethod,100);row.add(d.ctAll=makeButton(group,tr("Tout estimer","Estimate all"),()=>d.ctEstimate(d.checkedContinuumLines())));
  row.add(d.ctReportButton=makeButton(group,tr("Bilan…","Results…"),()=>{try{ctReport(d).execute();}catch(e){showError(d,errText(e));}}));group.sizer.add(row);
  d.ctNote=makeLabel(group,"");d.ctNote.wordWrapping=true;d.ctNote.setScaledFixedHeight(28);
@@ -8154,10 +10045,10 @@ function ctBuild(d,right){
        for(let fit of report.options)fit.spatial=ctSpatialFit(fit,i);
     d.ctDone="";d.updateContinuumActions();d.schedulePreview();
  });
- d.ctKModel.toolTip=tr("Auto par raie compare k uniforme, plan et surface de degré 2 par validation croisée. Il faut au moins 40 étoiles pour le plan et 80 bien réparties pour le degré 2. Un modèle insuffisamment étayé cède la place à un modèle plus simple.",
-    "Auto per line compares uniform k, a plane and a quadratic by cross-validation. A plane needs 40 stars and a quadratic 80 well-distributed stars. A simpler model is used when validation fails.");
+ d.ctKModel.toolTip=tr("Auto par raie compare k uniforme, plan et surface de degré 2 par validation croisée. Il faut au moins 40 étoiles pour le plan et 80 bien réparties pour le degré 2. L’erreur médiane doit baisser d’au moins 10 % par rapport au k uniforme. En automatique, le degré 2 doit aussi gagner sur au moins 3 groupes sur 5 et améliorer le plan de 10 % si celui-ci est valide.",
+    "Auto per line compares uniform k, a plane and a quadratic by cross-validation. A plane needs 40 stars and a quadratic 80 well-distributed stars. Median error must decrease by at least 10 % relative to uniform k. In Auto, degree 2 must also win at least 3 of 5 folds and improve on a valid plane by 10 %.");
  coverage.add(d.ctFull);coverage.addStretch();coverage.add(d.ctVariable);coverage.add(d.ctKModel,100);
- group.sizer.add(coverage);group.sizer.add(d.ctNote);
+ group.sizer.add(coverage);ctGaiaBuild(d,group);group.sizer.add(d.ctNote);
  d.ctGo=makeButton(h,tr("Estimer et préparer l’aperçu","Estimate and prepare preview"),()=>ctRunGuided(d));
  d.ctGo.setScaledFixedHeight(28);h.sizer.add(d.ctGo);
  var p=d.continuumPreviewTools;d.ctDual=ctCheckBox(p,tr("Double","Dual"),P.ct.dual,v=>{if(!d.updating){P.ct.dual=v;d.updateContinuumActions();d.schedulePreview();}});
@@ -8165,28 +10056,7 @@ function ctBuild(d,right){
  d.ctPair=makeCombo(p,ctComparisons(),P.ct.pair,i=>{if(!d.updating){P.ct.pair=ctRedOnly(P.continuumView)&&i>=5?i+1:i;d.schedulePreview();}});p.sizer.add(d.ctPair);
  d.ctPair.toolTip=tr("La comparaison seule ne modifie pas les réglages de sortie. L’histogramme représente la source et le résultat sélectionnés.","Comparison does not change the output recipe. The histogram shows the selected input and output.");
  d.ctShared=ctCheckBox(p,tr("STF commune","Shared STF"),P.ct.shared,v=>{if(!d.updating){P.ct.shared=v;d.updateContinuumActions();d.schedulePreview();}});p.sizer.add(d.ctShared);
- var strip=ctRow(),a=d.previewBox,b=d.ctSecond=new PreviewBox(d);
- a.setScaledMinSize(235,185);b.setScaledMinSize(235,185);right.add(d.regionBar);strip.add(a,100);strip.add(b,100);right.add(strip,100);
- d.ctDisplaySlot=new VerticalSizer;right.add(d.ctDisplaySlot);
- for(let [box,other] of [[a,b],[b,a]]){
-    function sync(){
-       if(d.ctSyncing||P.operation!=1||!P.ct.dual||!other.bitmap||!box.bitmap)return;
-       d.ctSyncing=true;
-       try{
-         other.fit=box.fit;other.zoom=box.zoom;other.updateRange();
-         other.horizontalScrollPosition=box.horizontalScrollPosition;other.verticalScrollPosition=box.verticalScrollPosition;
-         other.viewport.update();
-       }finally{d.ctSyncing=false;}
-    }
-    for(let ev of ["onMouseWheel","onMouseMove"]){
-       let fn=box.viewport[ev];box.viewport[ev]=function(...args){fn.apply(this,args);if(ev=="onMouseWheel"||box.dragging)sync();};
-    }
-    for(let ev of ["onHorizontalScrollPosUpdated","onVerticalScrollPosUpdated"]){
-       box[ev]=function(){this.viewport.update();sync();};
-    }
- }
- d.fitButton.onClick=()=>{a.zoomFit();if(b.visible)b.zoomFit();};
- d.oneButton.onClick=()=>{a.zoomOne();if(b.visible)b.zoomOne();};
+ ctLinkPreviews(d,right);
  var target=d.ctRight=new NumericControl(d);
  suiteTip(target,tr("En affichage double avec deux STF indépendantes, modifier la luminosité de droite sans changer le dosage du continuum.",
       "In dual view with separate STFs, adjust the right pane brightness without changing continuum subtraction."));
@@ -8222,30 +10092,34 @@ function ctBuild(d,right){
 }
 function ctSync(d){
  var t=P.ct,l=P.continuumView,s=P.continuum[l],enabled=!!findView(P.ids[l])&&s.selected,active=P.operation==1;
- d.ctLineGroup.visible=d.ctStarGroup.visible=active;d.ctEstGroup.visible=active;d.ctSecond.visible=active&&t.dual;
- d.ctRight.visible=active&&t.dual&&!t.shared;
+ ctHaloToolsSync(d,active,enabled&&!s.needGB&&!s.needRed);
+ d.ctLineGroup.visible=d.ctStarGroup.visible=active;d.ctEstGroup.visible=active;
+ d.ctSecond.visible=active&&(d.ctHaloInspect||t.dual);
+ d.ctRight.visible=active&&!d.ctHaloInspect&&t.dual&&!t.shared;
  if(!active)return;
  d.ctGenButton.visible=!P.continuumStarless;
  d.ctGenButton.enabled=d.ctUseButton.enabled=P.ids.concat(P.rgbIds).some(id=>ctMono(findView(id)));
  d.ctUseButton.text=P.continuumStarless?tr("Associer les originaux…","Pair originals…"):tr("Utiliser des starless existantes…","Use existing starless…");
  d.ctMode.currentItem=ctMode();d.ctMode.enabled=!P.continuumStarless;
  d.ctFull.checked=t.fullField;d.ctVariable.checked=t.variable;
+ d.ctGaia.checked=t.gaia.enabled;d.ctGRelease.currentItem=oscGaiaReleases.indexOf(t.gaia.release);
+ d.ctGRelease.enabled=d.ctGOptions.enabled=t.gaia.enabled;
  d.ctKModel.enabled=t.variable;d.ctKModel.currentItem=t.kModel;
- d.ctMethod.currentItem=t.method;d.ctDual.checked=t.dual;d.ctPair.visible=d.ctShared.visible=t.dual;
+ d.ctMethod.currentItem=t.method;d.ctDual.checked=t.dual;d.ctPair.visible=d.ctShared.visible=t.dual&&!d.ctHaloInspect;
  if(ctRedOnly(l)&&t.pair==5)t.pair=4;
  if(d.ctPair.redLocked!==ctRedOnly(l)){
     d.ctPair.redLocked=ctRedOnly(l);d.ctPair.clear();
     ctComparisons().forEach((label,i)=>{if(!ctRedOnly(l)||i!=5)d.ctPair.addItem(label);});
  }
  d.ctPair.currentItem=ctRedOnly(l)&&t.pair>=6?t.pair-1:t.pair;d.ctShared.checked=t.shared;d.ctRight.setValue(t.rightTarget);
- d.continuumDisplay.visible=!t.dual;
+ d.continuumDisplay.visible=!t.dual&&!d.ctHaloInspect;
  d.ctComp.visible=!ctRedOnly(l)&&s.reference>=3;d.ctComp.enabled=enabled;
  var w=ctLineWeights(l,s);
  d.ctWeights.forEach((c,i)=>{c.enabled=enabled&&CONTINUUM_REFS[s.reference].includes(i);c.setValue(w[i]*100);});
  var rep=d.ctReports[l];
  d.ctNote.toolTip=rep?rep.warnings.join("\n"):"";
  d.ctNote.text=s.needRed?SOURCE_NAMES[l]+tr(" · ancien composite écarté. Réestimer k sur R."," · previous composite discarded. Estimate k on R again."):rep?SOURCE_NAMES[l]+" · "+ctMethods()[rep.best.m]+" · "+(rep.best.k*100).toFixed(2)+" % · "+rep.best.kept+tr(" étoiles"," stars")+"\n"+
-    (rep.key!=ctSignature(l)?tr("Paramètres modifiés · réestimer k","Settings changed · re-estimate k"):rep.divergent?tr("Méthodes divergentes · voir le bilan","Methods disagree · check results"):s.percent!=continuumTick(100*rep.best.k)/10?tr("Dosage manuel","Manual amount"):rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler · voir le bilan","Check results")):
+    (rep.key!=ctSignature(l)?tr("Paramètres modifiés · réestimer k","Settings changed · re-estimate k"):rep.divergent?tr("Méthodes divergentes · voir le bilan","Methods disagree · check results"):s.percent!=ctMeasureTick(100*rep.best.k)/10?tr("Dosage manuel","Manual amount"):rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler · voir le bilan","Check results")):
     tr("Mesurer k sur les originaux avec étoiles. Le dosage reste modifiable.","Measure k on originals with stars. The amount stays editable.");
  if(!enabled)d.ctNote.text=tr("Cocher une raie et sélectionner sa référence.","Check a line and select its reference.");
  else if(d.ctError[l])d.ctNote.text=SOURCE_NAMES[l]+" · "+d.ctError[l];
@@ -8253,12 +10127,27 @@ function ctSync(d){
  else if(!rep&&P.continuumStarless&&!findView(ctId(l,false)))d.ctNote.text=tr("Associer les originaux avec étoiles pour mesurer k ou régler k manuellement.","Pair originals with stars for estimation or set k manually.");
  if(t.variable&&enabled&&!d.ctError[l]){
     let m=ctSpatialState(d,l);
-    d.ctNote.toolTip=d.ctNote.text;
-    d.ctNote.text=SOURCE_NAMES[l]+" · "+(m.reason=="stale"?tr("Cliquer sur « Tout estimer »","Click Estimate all"):
-       m.reason?tr("k uniforme · ","Uniform k · ")+ctSpatialReason(m.reason):
+    let tip=rep&&m.reason!="stale"?ctSpatialTip(rep.best):"";
+    d.ctNote.toolTip=[d.ctNote.text,tip,d.ctNote.toolTip].filter(Boolean).join("\n");
+    if(m.reason=="test")
+       d.ctNote.text=SOURCE_NAMES[l]+tr(" · k uniforme retenu · "," · uniform k retained · ")+ctTrialCheck(m)+"\n"+ctTrialLabel(m);
+    else if(m.fallback=="test")
+       d.ctNote.text=SOURCE_NAMES[l]+tr(" · plan retenu · "," · plane retained · ")+ctThreshold()+"\n"+ctTrialLabel(m.fallbackDetail);
+    else d.ctNote.text=SOURCE_NAMES[l]+" · "+(m.reason=="stale"?tr("Cliquer sur « Tout estimer »","Click Estimate all"):
+       m.reason?tr("k uniforme · ","Uniform k · ")+ctSpatialReason(m):
        ctSpatialLabel(ctScaleSurface(m,s.percent))+"\n"+(m.fallback?
-          tr("Degré 2 écarté · ","Degree 2 rejected · ")+ctSpatialReason(m.fallback):
-          tr("Écart médian sur les étoiles −","Median stellar error −")+ctPct(100*m.improvement)));
+          tr("Degré 2 écarté · ","Degree 2 rejected · ")+ctSpatialReason(m.fallbackDetail||m.fallback):
+          ctErrorChange(m.improvement)+" · "+ctThreshold()));
+ }
+ if(enabled&&t.gaia.enabled&&!d.ctError[l]){
+    let z=rep&&rep.gaia;
+    if(z&&ctEstimateValid(d,l)){
+       let name=z.release||("Gaia "+z.requested);
+       d.ctNote.toolTip=[name+" · "+z.message,d.ctNote.toolTip].filter(Boolean).join("\n");
+       d.ctNote.text=z.fallback?tr("Gaia indisponible · k classique · voir Bilan","Gaia unavailable · classical k · see Results")+"\n"+z.message:
+          name+" · "+z.matches+"/"+rep.usable+" · "+ctMethods()[rep.best.m]+"\n"+(t.variable?d.ctNote.text.split("\n")[0]:
+            "k = "+ctPct(100*rep.best.k)+" · "+(rep.reliable?tr("Mesure stable","Stable measurement"):tr("À contrôler · voir le bilan","Review results")));
+    }else if(!rep)d.ctNote.text=tr("Gaia · Estimer avec les originaux résolus et leurs étoiles.","Gaia · Estimate using plate-solved originals with stars.");
  }
  ctRefreshGuide(d);
 }
@@ -8278,8 +10167,16 @@ function ctMapLimits(p){
    return p.mapLimits={floor:q[1]-2.34*(q[1]-q[0]),excess:k[0]+2.34*(k[1]-k[0]),
       low:sampledPercentiles(lo,[.001,.01])};
 }
-function ctDiagnostic(i,p,block){
+function ctDiagnostic(i,p,block,area=null){
    let map=new Float32Array(block.corrected.length);
+   if(i===12){
+      let m=p.math.haloMap;
+      if(m&&m.peak>0){
+         ctHaloAdd(p.math,area||ctReducedGrid(p),map);
+         for(let j=0;j<map.length;j++)map[j]=Math.sqrt(Math.min(1,map[j]/m.peak));
+      }
+      return map;
+   }
    if(i==11){
       if(p.background.mode==CONTINUUM_PROTECT&&block.limited)
          for(let j=0;j<map.length;j++)map[j]=block.limited[j]?1:0;
@@ -8319,8 +10216,12 @@ function ctRegion(d,p,indexes,displays,alts){
    let pair=p.math,l=p.line;
    d.region.offer("C"+JSON.stringify([P.ids,P.rgbIds]),pair.width,pair.height,p.step,(a,n)=>{
       let active=alts.starless||p,buffer=ctNative(active,a,n);
+      let before=alts.inspect?(alts[13]===p?buffer:ctNative(alts[13],a,n)).corrected:null;
+      d.region.capture(a,[buffer.original,buffer.corrected,buffer.raw,buffer.limited,before],
+         {background:active.background,enabled:active.enabled,line:active.line,active});
       function plane(i){
          if(i==0)return buffer.corrected;
+         if(i===13&&before)return before;
          if(i==6||i==2&&alts.starless)return buffer.original;
          if(i==1||i==2){
             let v=ctPlane(l,i==2),out=new Float64Array(n);
@@ -8328,10 +10229,11 @@ function ctRegion(d,p,indexes,displays,alts){
          }
          if(i==3)return ctComposite(buffer.reduced,pair);
          if(i==4)return Float64Array.from(buffer.corrected,(v,j)=>buffer.reduced[0][j]-v);
-         if(i==5||i>=10)return ctDiagnostic(i,p,buffer);
+         if(i===5||i>=10&&i<=12)return ctDiagnostic(i,p,buffer,a);
          return ctNative(alts[i],a,n).corrected;
       }
       let images=indexes.map((i,j)=>renderMonoBitmap(a.width,a.height,plane(i),displays[j].stf,displays[j].transform));
+      if(alts.inspect)images.push(ctSignalBitmap(a.width,a.height,before,buffer.corrected,alts.signalScale));
       return {images:images,blink:indexes.length>1?null:shared=>{
          let first=p.source.display,second=shared?first:continuumDisplayData(p.corrected,p.correctedMin,p.correctedMax);
          let frame=(buf,disp)=>renderMonoBitmap(a.width,a.height,buf,monoDisplaySTF(disp.values,disp,P.continuumOpenShadows),disp.transform);
@@ -8368,7 +10270,7 @@ function ctDoseHint(d,row,i,valid){
          tr("Dosage proche de l’estimation.","Amount near the estimate."));
       if(P.ct.variable){
          let m=ctSpatialState(d,i);
-         extra+="\n"+(m.reason?ctSpatialReason(m.reason):ctSpatialLabel(ctScaleSurface(m,s.percent)));
+         extra+="\n"+(m.reason?ctSpatialReason(m):ctSpatialLabel(ctScaleSurface(m,s.percent)));
       }
       flag=over?"#fbe1df;color:#99221d":check?"#ffedca;color:#874200":"#d8f3e8;color:#07563f";
    }
@@ -8378,11 +10280,12 @@ function ctDoseHint(d,row,i,valid){
 
 
 function ctDisplay(d,pair,preview){
- var t=P.ct,l=pair.line,labels=ctViews(),dual=t.dual&&pair.enabled;
+ const inspect=d.ctHaloInspect;
+ var t=P.ct,l=pair.line,labels=ctViews(),dual=inspect||t.dual&&pair.enabled;
  let extra=labels.splice(6),alts={},displays=[],sel=d.continuumDisplay.currentItem;
- var indexes=dual?[[6,0],[2,0],[3,4],[1,2],[7,8],[7,9],[0,5],[0,10],[0,11]][t.pair]:[pair.enabled?(sel>=6?sel+4:sel):6];
- labels.push(tr("Source","Source"),...ctMethods().slice(0,3),...extra);
- function isMap(i){return i==5||i==10||i==11;}
+ var indexes=inspect?[13,0]:dual?[[6,0],[2,0],[3,4],[1,2],[7,8],[7,9],[0,5],[0,10],[0,11],[13,0]][t.pair]:[pair.enabled?(sel>=6?sel+4:sel):6];
+ labels.push(tr("Source","Source"),...ctMethods().slice(0,3),...extra,tr("Sans correction des halos","Without halo correction"));
+ function isMap(i){return i==5||i==10||i==11||i==12;}
  function plane(i){
     if(i==6)return preview.source.data;
     if(i==0)return preview.corrected;
@@ -8399,39 +10302,69 @@ function ctDisplay(d,pair,preview){
     }
     if(i==4)return Float64Array.from(preview.corrected,(v,j)=>preview.reduced[0][j]-v);
     if(isMap(i))return ctDiagnostic(i,preview,preview);
+    if(i===13){
+       const base=continuumPair(l,{...P.continuum[l],haloEnabled:false});
+       try{alts[i]=continuumPreview(d,base);return alts[i].corrected;}finally{d.lastContinuum=preview;}
+    }
     var rep=d.ctReports[l],option=rep&&rep.options.find(a=>a.m==i-7);
     if(!option||rep.key!=ctSignature(l))throw Error(tr("Réestimer cette raie en mode Automatique pour comparer ces méthodes.","Estimate this line in Automatic mode to compare these methods."));
-    var alt=continuumPair(l,Object.assign({},P.continuum[l],{percent:continuumTick(100*option.k)/10,reference:option.ref,w:option.w}));
+    var alt=continuumPair(l,Object.assign({},P.continuum[l],{percent:ctMeasureTick(100*option.k)/10,reference:option.ref,w:option.w}));
     try{alts[i]=continuumPreview(d,alt,option);return alts[i].corrected;}finally{d.lastContinuum=preview;}
  }
  var data;
- if(dual&&t.pair==1&&pair.mode!=1){
+ preview.haloBefore=null;
+ if(inspect){
+    alts.inspect=true;
+    alts[13]=ctHaloReference(d,preview);
+    data=[alts[13].corrected,preview.corrected];
+    preview.haloBefore=data[0];
+    const map=preview.math.haloMap;
+    alts.signalScale=map?map.peak:0;
+    labels[13]=tr("Sans correction","Without correction");
+    labels[0]=tr("Avec correction","With correction");
+ }else if(dual&&t.pair==1&&pair.mode!=1){
     var slPair=continuumPair(l,null,1);
     try{var slPreview=continuumPreview(d,slPair);alts.starless=slPreview;data=[slPreview.source.data,slPreview.corrected];}
     finally{d.lastContinuum=preview;}
  }else data=indexes.map(plane);
- function stretch(values,target){
+ function stretch(values,target,open=P.continuumOpenShadows){
     var lo=Infinity,hi=-Infinity;
     for(let v of values){if(v<lo)lo=v;if(v>hi)hi=v;}
+    if(inspect&&open&&preview.step>1&&alts.signalScale>0)lo-=alts.signalScale;
     var o=continuumDisplayData(values,lo,hi),old=P.stfTargetMedian;
-    try{P.stfTargetMedian=target;o.stf=monoDisplaySTF(o.values,o,P.continuumOpenShadows);}
+    try{P.stfTargetMedian=target;o.stf=monoDisplaySTF(o.values,o,open);}
     finally{P.stfTargetMedian=old;}
     return o;
  }
- var first=stretch(P.continuumFixedSTF?preview.source.data:data[0],P.stfTargetMedian);
+ var first=inspect?stretch(d.haloSTF.currentItem===2?preview.source.data:data[0],P.stfTargetMedian,d.haloSTF.currentItem===0):
+    stretch(P.continuumFixedSTF?preview.source.data:data[0],P.stfTargetMedian);
  for(let i=0;i<data.length;i++){
-    let disp=displays[i]=isMap(indexes[i])?{}:i==0||t.shared?first:stretch(P.continuumFixedSTF?preview.source.data:data[i],t.rightTarget);
+    let disp=displays[i]=isMap(indexes[i])?{}:i==0||inspect||t.shared?first:stretch(P.continuumFixedSTF?preview.source.data:data[i],t.rightTarget);
     (i?d.ctSecond:d.previewBox).setBitmap(renderMonoBitmap(preview.ww,preview.wh,data[i],disp.stf,disp.transform));
  }
+ if(inspect){
+    d.ctSignal.setBitmap(ctSignalBitmap(preview.ww,preview.wh,data[0],data[1],alts.signalScale));
+    ctHaloLocate(d,preview);
+ }else if(d.ctSignal.bitmap)d.ctSignal.setBitmap(null);
  if(!dual)d.ctSecond.setBitmap(null);
- else if(!d.previewBox.fit){
-    d.ctSecond.fit=false;d.ctSecond.zoom=d.previewBox.zoom;d.ctSecond.updateRange();
-    d.ctSecond.horizontalScrollPosition=d.previewBox.horizontalScrollPosition;d.ctSecond.verticalScrollPosition=d.previewBox.verticalScrollPosition;
- }
+ else if(!d.previewBox.fit)d.ctAlign(d.previewBox);
  if(d.region)ctRegion(d,preview,indexes,displays,alts);
  ctBlink(d,preview,dual,indexes.map(i=>labels[i]));
+ if(inspect){
+    if(d.region&&d.region.local)d.ctAlign(d.previewBox);
+    const q=preview.math;
+    d.statusLabel.text=SOURCE_NAMES[l]+" · "+(q.field?ctSpatialLabel(q.field):"k = "+q.percent.toFixed(1)+" %");
+    if(!q.halo)d.statusLabel.text+=tr(" · Correction inactive. Régler k puis estimer les halos ou activer la correction et régler l’intensité.",
+       " · Correction off. Set k, then estimate halos or enable correction and set the strength.");
+    else if(!d.haloPoint)d.statusLabel.text+=tr(" · Aucun halo corrigé. Les deux vues sont identiques."," · No halos corrected. The two views are identical.");
+    else d.statusLabel.text+=ctHaloMessage(q)+tr(" · Blink au centre · carte amplifiée"," · Blink in the middle · enhanced map");
+    return;
+ }
  d.statusLabel.text=SOURCE_NAMES[l]+" · "+indexes.map(i=>labels[i]).join("    |    ")+" · "+(pair.field?ctSpatialLabel(pair.field):"k = "+pair.percent.toFixed(1)+" %"+(pair.fallback?tr(" uniforme"," uniform"):""))+" · "+preview.ww+" × "+preview.wh+
     (indexes.includes(5)?tr(" · blanc = négatifs, gris = pixels limités ou bas 1 %"," · white = negative, grey = limited or lowest 1%"):"");
+ const haloPair=alts.starless?alts.starless.math:preview.math;
+ d.statusLabel.text+=ctHaloMessage(haloPair);
+ if((indexes.includes(12)||indexes.includes(13))&&!haloPair.halo)d.statusLabel.text+=tr(" · Correction des halos inactive"," · Halo correction off");
  if(indexes.includes(10))d.statusLabel.text+=tr(" · blanc = résidu négatif, gris = creux suspect avant protection"," · white = negative, grey = suspect dip before protection");
  if(indexes.includes(11))d.statusLabel.text+=preview.background.mode==CONTINUUM_PROTECT?
     tr(" · blanc = soustraction limitée"," · white = limited subtraction"):
@@ -8620,23 +10553,6 @@ function continuumDisplayData(values,minimum,maximum)
    })};
 }
 
-function continuumHistogram(preview)
-{
-   var measured=P.continuumMeasuredRange;
-   if ( preview.histogram && preview.histogram.measured==measured ) return preview.histogram;
-   var minimum=preview.minimum,maximum=measured?preview.maximum:Math.max(1,preview.maximum);
-   if ( minimum==maximum ) maximum=minimum+1;
-   var hist=[new Uint32Array(HIST_BINS)];
-   if ( preview.enabled ) hist.push(new Uint32Array(HIST_BINS));
-   var original=preview.source.data,corrected=preview.corrected;
-   for ( var i=0; i<original.length; ++i )
-   {
-      ++hist[0][Math.round((original[i]-minimum)/(maximum-minimum)*(HIST_BINS-1))];
-      if ( preview.enabled ) ++hist[1][Math.round((corrected[i]-minimum)/(maximum-minimum)*(HIST_BINS-1))];
-   }
-   preview.histogram={measured:measured,minimum:minimum,maximum:maximum,hist:hist};
-   return preview.histogram;
-}
 
 function continuumPreview(dialog,pair,option=null)
 {
@@ -8645,7 +10561,7 @@ function continuumPreview(dialog,pair,option=null)
    var ww=Math.ceil(pair.width/step),wh=Math.ceil(pair.height/step);
    var match=measureContinuumPSF(pair,dialog);
    var key=JSON.stringify([pair.planes.map(function(plane){return [plane.view.id,plane.channel,plane.view.historyIndex];}),step,
-                           pair.percent,pair.enabled,pair.background,pair.preserve,pair.w,pair.c,pair.mode,pair.field,pair.fallback,match?match.widths:null]);
+                           pair.percent,pair.enabled,pair.background,pair.preserve,pair.w,pair.c,pair.mode,pair.field,pair.fallback,match?match.widths:null,ctHaloStamp(pair)]);
    if ( dialog.lastContinuum && dialog.lastContinuum.key==key ) return dialog.lastContinuum;
    function preparedPlane(plane,kernel)
    {
@@ -8671,23 +10587,26 @@ function continuumPreview(dialog,pair,option=null)
       return entry.sample;
    }):null;
    ctPrepareMath(pair,sampled);
+   ctHaloPrepare(dialog,pair,match);
    var buffers=reduced.map(entry=>entry.data);
    var corrected=pair.percent>0?subtractContinuum(buffers,pair,{width:ww,step:step}):original;
    var risk=null;
    var originalMin=Infinity,originalMax=-Infinity,correctedMin=Infinity,correctedMax=-Infinity,negative=0;
    for ( var i=0; i<corrected.length; ++i )
    {
+      if((i&65535)===0)lab.checkpoint();
       originalMin=Math.min(originalMin,original[i]);originalMax=Math.max(originalMax,original[i]);
       correctedMin=Math.min(correctedMin,corrected[i]);correctedMax=Math.max(correctedMax,corrected[i]);
       if ( corrected[i]<0 ) ++negative;
    }
    let floorMinimum=correctedMin;
-   if(pair.field&&pair.background==CONTINUUM_FOOT){
+   if((pair.field||pair.haloMap)&&pair.background==CONTINUUM_FOOT){
       floorMinimum=Infinity;
       for(let y=0;y<pair.height;y+=BLOCK_ROWS){
          let area=new Rect(0,y,pair.width,Math.min(pair.height,y+BLOCK_ROWS));
          let block=continuumBlock(pair,area,area.width*area.height,match);
          for(let j=0;j<block.corrected.length;j++)floorMinimum=Math.min(floorMinimum,block.corrected[j]);
+         lab.progress(dialog,area.y1,pair.height,tr("Mesure du pied","Measuring shadows"));
          if(console.abortRequested)throw Error(tr("Calcul du pied interrompu.","Foot calculation interrupted."));
       }
    }
@@ -8748,6 +10667,7 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
          var protect=pair.background==CONTINUUM_PROTECT;
          var grid=(pair.background||pair.c)?pair.planes.map(samplePlane):null;
          ctPrepareMath(pair,grid);
+         ctHaloPrepare(dialog,pair,match);
          var background=protect?continuumBackground(pair,grid):null;
          var sampleStep=Math.max(1,Math.ceil(width*height/65536));
          for ( var y=0; y<height; y+=BLOCK_ROWS )
@@ -8772,10 +10692,11 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
             }
             for ( var i=(sampleStep-(width*y)%sampleStep)%sampleStep; i<values.length; i+=sampleStep )
                samples.push(values[i]);
+            lab.progress(dialog,bottom,height,name+tr(" · Vérification du continuum"," · Checking continuum"));
             if ( dialog && y%(BLOCK_ROWS*8)==0 )
             {
                dialog.statusLabel.text=name+format(tr(" — vérification %.0f %%"," — checking %.0f%%"),100*bottom/height);
-               CoreApplication.processEvents();
+               lab.events();
             }
          }
          if ( protect ) background.limitedPercent=100*limited/(width*height);
@@ -8818,10 +10739,11 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
                   output[i]=value;
                }
                view.image.setSamples(output,rect,0);
+               lab.progress(dialog,bottom,height,name+tr(" · Création de la couche"," · Creating layer"));
                if ( dialog && y%(BLOCK_ROWS*8)==0 )
                {
                   dialog.statusLabel.text=name+format(tr(" — création %.0f %%"," — creating %.0f%%"),100*bottom/height);
-                  CoreApplication.processEvents();
+                  lab.events();
                }
             }
          }
@@ -8844,19 +10766,25 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
             uniformReason:pair.fallback,
             channels:pair.ids.map(i=>["R","G","B"][i]),c:pair.c,mode:pair.mode,background:background,
             selectedMethod:ctEstimateValid(dialog,pair.line)?ctMethods()[dialog.ctReports[pair.line].best.m]:null,
+            gaia:ctEstimateValid(dialog,pair.line)&&dialog.ctReports[pair.line].gaia?
+               {release:dialog.ctReports[pair.line].gaia.release,matched:dialog.ctReports[pair.line].gaia.matches,
+                applied:dialog.ctReports[pair.line].best.m>=4,referenceBP_RP:dialog.ctReports[pair.line].best.c0,
+                requested:P.ct.gaia.release}:null,
             kSearch:ctEstimateValid(dialog,pair.line)?(dialog.ctReports[pair.line].field?"full":"quick"):null,
+            haloCorrection:pair.haloMap?{strength:pair.halo,radius:pair.haloRadius,guide:pair.haloMap.guide,stars:pair.haloMap.stars,pixels:pair.haloMap.pixels}:null,
             starMatching:pair.matchStars,transform:transform});
          var detail=id+format(tr(" — dosage %.1f %% | brut sous 0 : %.2f %% | normalisation : ajout %.8f, facteur %.8f",
                                   " — amount %.1f%% | raw below zero: %.2f%% | normalization: addition %.8f, scale %.8f"),
                               pair.percent,100*negative/(width*height),transform.addition,transform.scale);
          detail+=" | "+pair.ids.map((v,i)=>rgbLabel(v)+" "+(pair.w[i]*100).toFixed(2)+" %").join(" + ")+" | c = "+pair.c.toFixed(3);
          if(pair.field)detail+=" | "+ctSpatialLabel(pair.field);
-         if(pair.fallback)detail+=tr(" | k uniforme · "," | Uniform k · ")+ctSpatialReason(pair.fallback);
+         if(pair.fallback)detail+=tr(" | k uniforme · "," | Uniform k · ")+ctSpatialReason(pair.spatialRejection||pair.fallback);
          var backgroundLabel=continuumBackgroundLabel(background);
          if ( backgroundLabel ) detail+=" | "+backgroundLabel;
          if ( match ) detail+=" | "+continuumPSFLabel(pair,match);
-         results.push(detail);
+         results.push(detail+ctHaloMessage(pair));
       }
+      lab.checkpoint(true);
       for ( var window of windows ) { window.show(); window.zoomToFit(); }
    }
    catch ( e )
@@ -8870,7 +10798,11 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
    return windows;
 }
 
-function readMixedBlock( sources, weights, rect, count, correction, fusion )
+function readMixedBlock(sources,weights,rect,count,correction,fusion){
+   let result=labMonoBlock(sources,weights,rect,count,correction,fusion);
+   return lab.mono(result,sources,rect,weights,correction);
+}
+function labMonoBlock( sources, weights, rect, count, correction, fusion )
 {
    if ( correction == null ) correction = {shifts:[0,0,0],scale:1};
    if ( fusion )
@@ -8928,13 +10860,16 @@ function fullRender( dialog )
          if ( !isFinite(value) ) throw new Error(tr("Mélange non valide.","Invalid mix."));
          minimum = Math.min(minimum,value); maximum = Math.max(maximum,value);
       }
+      lab.progress(dialog,bottom,H,tr("Luminance · Vérification","Luminance · Checking"));
       if ( dialog ) dialog.statusLabel.text = format(tr("Vérification : %.0f %%","Checking: %.0f %%"),100*bottom/H);
-      CoreApplication.processEvents();
+      lab.events();
    }
    var transform = normalizationForExport(minimum,maximum);
    var id = validId("SHO_Luminance_"+["Mean","Lighten","Screen","PowerMean","Multiscale"][P.combination]);
    var window = new ImageWindow(W,H,1,32,true,false,id);
    if ( window == null || window.isNull ) throw new Error(tr("Création de l'image impossible.","Cannot create the image."));
+   let published=false;
+   lab.onStop(()=>{if(!published&&!window.isNull)window.forceClose();});
    var view = window.mainView, completed = false;
    view.beginProcess(UndoFlag.NoSwapFile);
    try
@@ -8950,8 +10885,9 @@ function fullRender( dialog )
             out[i] = value;
          }
          view.image.setSamples(out,rect,0);
+         lab.progress(dialog,bottom,H,tr("Luminance · Création","Luminance · Rendering"));
          if ( dialog ) dialog.statusLabel.text = format(tr("Création : %.0f %%","Rendering: %.0f %%"),100*bottom/H);
-         CoreApplication.processEvents();
+         lab.events();
       }
       view.image.resetSelections();
       completed = true;
@@ -8990,14 +10926,16 @@ function fullRender( dialog )
       var displayMix=mixReduced(displayCache);
       var display=preparePreviewDisplay(displayCache,displayMix);
       outputSTF=display.stf;
-      displayMix.displayTransform=display.transform;displayMix.displayHistogram=display.hist;
+      displayMix.displayTransform=display.transform;
       displayMix.cacheReference=displayCache;displayMix.dataKey=luminanceDataKey();
       if(dialog&&P.previewAuto)dialog.lastMix=displayMix;
    }
+   lab.checkpoint(true);
    transferMonoSTF(view,outputSTF);
    suiteRecipe(view,"Luminance",{ids:P.ids,combination:combination,weights:weights,bands:bands,
       power:P.powerExponent,normalise:P.normalizeWeights,sourceMode:P.sourceMode,foot:correction,
       transform:transform,stf:outputSTF});
+   published=true;
    window.show(); window.zoomToFit();
    if ( dialog ) dialog.statusLabel.text = id + (transform.applied ? format(tr(" — remise à l'échelle ×%.6f"," — rescaled ×%.6f"),transform.scale) : tr(" — créée"," — created"));
    if(dialog&&outputSTF)dialog.statusLabel.text+=tr(" — STF d'affichage transmise (pixels conservés)"," — display STF transferred (pixels preserved)");
@@ -9174,6 +11112,7 @@ var oscSensors=[
 ];
 var oscKey="SHORGB_AIP_dualBand", oscNames=["Ha","OIII_filtreOH","SII","OIII_filtreOS"];
 var oscP;
+const oscGaiaReleases=["Auto","DR4/SP","DR3/SP"];
 function oscFilter(slot){return slot ? "SII + OIII" : "Ha + OIII";}
 function oscLineName(line){
    if(line==0)return "Hα";
@@ -9203,8 +11142,11 @@ function oscLoad(project){
       balanceMetric:raw.balanceMetric===1?1:0,
       filterBalance:clamp(Math.round(safeNumber(raw.filterBalance,500)),0,1000),
       sensor:index(raw.sensor,oscSensors.length),line:index(raw.line,4),
+      gaiaRelease:oscGaiaReleases.includes(raw.gaiaRelease)?raw.gaiaRelease:"Auto",
       starlessIds:[0,1].map(i=>typeof (raw.starlessIds||[])[i]=="string"?raw.starlessIds[i]:""),
       starRemoval:oscStarSettings(raw.starRemoval),
+      histogram:oscHistogramOptions(raw.histogram),
+      advanced:qOptions(raw.advanced,!!((project||icon)&&!raw.advanced&&raw.ids)),
       exportStarless:raw.exportStarless===true,
       previewSTF:readOscPreviewSTF(raw.previewSTF),oxygen:oxygenSettings(raw.oxygen),
       inspectStarless:raw.inspectStarless===true,comparison:index(raw.comparison,2),
@@ -9214,10 +11156,239 @@ function oscLoad(project){
 function oscSave(){Settings.write(suiteRoot+"osc",DataType.String,JSON.stringify(oscP));}
 function oscDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
 function oscTotal(a){return a[0]+a[1]+a[2];}
-function oscQE(sensor,slot){
-   var p=oscSensors[sensor],i=1+3*slot;
+// Q is applied before the OIII mixer. Keep the two original Gaia inverse
+// rows intact, and use one common model for a filter and its starless copy.
+function qOptions(raw,legacy=false){
+   let a=raw||{},list=(key,n,f)=>Array.from({length:n},(_,i)=>f((a[key]||[])[i]));
+   return {
+      modes:list("modes",4,v=>v===1||v===2?v:0),
+      resets:list("resets",4,v=>v===1?1:0),
+      manual:list("manual",4,v=>Math.round(clamp(safeNumber(v,1),0,1)*100)/100),
+      refs:list("refs",2,v=>[1,2,3].includes(v)?v:0),
+      conservative:typeof a.conservative=="boolean"?a.conservative:!legacy,
+      useSL:a.useSL!==false,custom:a.custom===true,
+      qe:list("qe",2,v=>Array.isArray(v)&&v.length===6&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?v.slice():null)
+   };
+}
+function qDefaultQE(sensor,slot){
+   let row=lab.sensor(oscSensors[sensor],slot);
+   return [1+3*slot,2+3*slot,3+3*slot,7,8,9].map(k=>row[k]/100);
+}
+function qSensor(sensor,slot,adv=oscP.advanced){
+   if(!(adv&&adv.custom&&adv.qe[slot]))return lab.sensor(oscSensors[sensor],slot);
+   let row=oscSensors[sensor].slice();
+   {
+      for(let j=0;j<3;j++){
+         row[1+3*slot+j]=100*adv.qe[slot][j];
+         row[7+j]=100*adv.qe[slot][j+3];
+      }
+   }
+   return row;
+}
+function qModes(){return [tr("Auto · matrice","Auto · matrix"),tr("Auto · image","Auto · image"),tr("Manuel","Manual")];}
+function qRefs(){return [tr("Auto","Auto"),tr("Vert","Green"),tr("Bleu","Blue"),tr("Moyenne V+B","Mean G+B")];}
+function qPrior(model,j,opt,slot){
+   const resp=model.response[j],order=[0,1,2].sort((a,b)=>resp[b]-resp[a]);
+   let ref=j?opt.refs[slot]:0,channels=ref===3?[1,2]:ref?[ref]:[order[0]];
+   if(!ref&&opt.conservative&&resp[order[0]]-resp[order[1]]<=.05*oscTotal(resp))channels.push(order[1]);
+   let sensitivity=channels.reduce((s,c)=>s+resp[c],0),fallback=false;
+   if(ref&&!(sensitivity>.001*channels.length)){
+      fallback=true;channels=[order[0]];sensitivity=resp[order[0]];
+   }
+   if(!(sensitivity>.001*channels.length))throw Error(oscFilter(slot)+tr(" · Réponse trop faible. Choisir la référence Auto."," · Response too weak. Choose Auto reference."));
+   // Unit response to the target line. Use the same sky convention at both ends.
+   let coeff=[0,1,2].map(c=>channels.includes(c)?1/sensitivity:0);
+   let k=model.condition,base=clamp(1/(1+.1*k),.2,.9);
+   let other=order.slice(1).map(c=>resp[c]),sum=other[0]+other[1];
+   let similarity=sum>1e-10?2*Math.min(...other)/sum:1;
+   let matrixQ=j?clamp(Math.max(.2,base/k)*(opt.conservative?1-.8*similarity*similarity:1),.2,.9):base;
+   return {coeff,matrixQ,similarity,cross:oscDot(coeff,model.response[1-j]),
+      fallback,label:(fallback?"Auto · ":"")+channels.slice().sort((a,b)=>a-b).map(c=>["R",tr("V","G"),"B"][c]).join("+")};
+}
+function qCoefficients(model,j,prior,q){
+   return model.pure[j].map((x,i)=>q*x+(1-q)*prior.coeff[i]);
+}
+function qPixel(item,row,i){
+   return (item.rgb[0][i]-item.sky[0])*row[0]+(item.rgb[1][i]-item.sky[1])*row[1]+(item.rgb[2][i]-item.sky[2])*row[2];
+}
+// An empirical compromise on identical, deterministic sample positions. It is
+// not a spectrophotometric uncertainty. Retain the matrix estimate in weak fields.
+function qMeasure(item,j,prior,useSL){
+   let src=useSL&&item.inspection?item.inspection:item,model=item.models[1],
+       pure=model.pure[j],other=model.pure[1-j],w=src.w,h=src.h,
+       step=Math.max(1,Math.ceil(Math.sqrt(w*h/16000))),values=[],signal=[],contaminant=[],da=[],db=[];
+   let skip={fallback:true,q:prior.matrixQ,starless:src!==item};
+   if(w<16||h<16)return skip;
+   for(let y=2;y<h-2;y+=step)for(let x=2;x<w-2;x+=step){
+      let i=y*w+x,k=(values.length&1)?w:1,a=qPixel(src,pure,i),b=qPixel(src,prior.coeff,i),z=qPixel(src,other,i);
+      if(![a,b,z].every(Number.isFinite))continue;
+      da.push(qPixel(src,pure,i-k)+qPixel(src,pure,i+k)-2*a);
+      db.push(qPixel(src,prior.coeff,i-k)+qPixel(src,prior.coeff,i+k)-2*b);
+      values.push([a,b,z]);signal.push(a);contaminant.push(z);
+   }
+   if(values.length<100)return skip;
+   function sigma(d){
+      let med=continuumMedian(d.slice());
+      return continuumMedian(d.map(v=>Math.abs(v-med)))/1.652272;
+   }
+   let noise=sigma(da),rawNoise=sigma(db),mid=continuumMedian(signal.slice()),zmid=continuumMedian(contaminant.slice()),refmid=continuumMedian(values.map(v=>v[1]));
+   let peak=sampledPercentiles(signal,[.98])[0]-mid,cut=sampledPercentiles(contaminant,[.92])[0]-zmid;
+   if(!(noise>1e-12&&rawNoise>1e-12&&peak>3.5*noise))return skip;
+   // Strong opposite line with little recovered target. Do not penalise
+   // astrophysical correlation throughout the nebula.
+   let weak=[],dips=[],halos=[];
+   for(let v of values){
+      if(v[2]-zmid>Math.max(cut,4*noise)&&Math.abs(v[0]-mid)<2.5*noise)weak.push(v);
+      if(v[0]-mid < -2.5*noise||v[1]-refmid < -2.5*rawNoise)dips.push(v);
+   }
+   // Ring minus local background around compact maxima in the original only.
+   // Demand a coherent depression, avoiding single dark pixels in the ring.
+   const offsets=r=>[r,-r,r*w,-r*w].concat([1,-1].flatMap(a=>[1,-1].map(b=>Math.round(.7*r)*(a+b*w))));
+   let core=offsets(1),ring=offsets(3),outer=offsets(7);
+   let bright=sampledPercentiles(item.rgb[0],[.985])[0]-item.sky[0];
+   let luma=i=>item.rgb[0][i]+item.rgb[1][i]+item.rgb[2][i];
+   let sky=oscTotal(item.sky);
+   for(let y=8;y<h-8&&halos.length<256;y++)for(let x=8;x<w-8&&halos.length<256;x++){
+      let i=y*w+x,t=luma(i);
+      if(t-sky<Math.max(8*noise,bright)||core.some(d=>luma(i+d)>=t))continue;
+      if(t-core.reduce((s,d)=>s+luma(i+d)/8,0)<2*noise)continue;
+      let profile=c=>continuumMedian(ring.map(d=>qPixel(item,c,i+d)))-continuumMedian(outer.map(d=>qPixel(item,c,i+d)));
+      halos.push([profile(pure),profile(prior.coeff)]);
+   }
+   // q=1 retains all the inverse, q=0 retains all the raw channel.
+   let aa=0,ab=0,bb=0,n=0;
+   for(let i=0;i<da.length;i++)if(Math.abs(da[i])<6*noise&&Math.abs(db[i])<6*rawNoise){
+      let a=da[i],b=db[i];aa+=a*a;ab+=a*b;bb+=b*b;n++;
+   }
+   if(n<80||aa<=0||bb<=0)return skip;
+   let leak=weak.length>=16?continuumMedian(weak.map(v=>Math.abs((v[1]-refmid)-(v[0]-mid))))/peak:prior.cross;
+   let floor=Math.min(noise,rawNoise),best=null;
+   for(let tick=20;tick<=90;tick++){
+      let q=tick/100,r=1-q;
+      let noiseRatio=Math.sqrt(Math.max(0,aa*q*q+2*ab*q*r+bb*r*r)/Math.min(aa,bb));
+      let holes=0,ringLoss=0;
+      for(let v of dips)holes+=clamp(-(q*(v[0]-mid)+r*(v[1]-refmid))/noise-2.5,0,6);
+      if(halos.length>=5)for(let v of halos)ringLoss+=clamp(-(q*v[0]+r*v[1])/floor-1.5,0,6);
+      let risk=holes/Math.max(50,dips.length)+ringLoss/Math.max(5,halos.length);
+      let score=2*(q-prior.matrixQ)**2+.45*noiseRatio**2+1.6*r*r*clamp(leak,0,2)+.55*risk;
+      if(!best||score<best.score)best={score,q,noiseRatio,risk};
+   }
+   return Object.assign(best,{noise,rawNoise,leak,points:n,rings:halos.length,weak:weak.length,starless:src!==item});
+}
+function qChoice(item,j,opt,cache){
+   let index=2*item.slot+j,model=item.models[1],mode=opt.modes[index],prior=qPrior(model,j,opt,item.slot);
+   let key=[index,opt.conservative,opt.refs[item.slot],opt.useSL].join("/");
+   let automatic=mode===2?opt.resets[index]:mode;
+   let measured=automatic===1?(cache[key]||(cache[key]=qMeasure(item,j,prior,opt.useSL))):null;
+   let estimate=measured?measured.q:prior.matrixQ,value=mode===2?opt.manual[index]:estimate;
+   return {mode,value,estimate,prior,measured,coeff:qCoefficients(model,j,prior,value)};
+}
+function qMaterialize(item,opt,cache){
+   let model=item.models[1];
+   let models=[oscQE(oscP.sensor,item.slot,opt)];
+   if(model){
+      let meta=[0,1].map(i=>qChoice(item,i,opt,cache)),rows=meta.map(z=>z.coeff);
+      models.push(Object.assign({},model,{normal:rows,bright:rows,quality:meta}));
+   }
+   function refresh(source){
+      let out=Object.assign({},source,{models,results:[]});
+      for(let j=0;j<2;j++)out.results[j]=models.map((m,k)=>{
+         let prior=source.results[j]&&source.results[j][k];
+         let same=prior&&["normal","bright"].every(b=>m[b][j].every((v,c)=>v===prior.model[b][j][c]));
+         let data=same?prior.data:oscPixels(source.rgb,source.sky,m,j);
+         return {model:m,data,stats:same?prior.stats:oscSummary(data),item:out,line:j};
+      });
+      return out;
+   }
+   let rebuilt=refresh(item);
+   if(item.inspection)rebuilt.inspection=refresh(item.inspection);
+   return rebuilt;
+}
+function qRefresh(d,opt,cache={}){
+   let updated=d.items.map((it,i)=>{
+      if(!it)return null;
+      oscVerifyPrepared(it,oscP.ids[i]);
+      if(it.inspection)oscVerifyPrepared(it.inspection,oscP.starlessIds[i]);
+      return qMaterialize(it,opt,cache);
+   });
+   lab.checkpoint(true);
+   d.items=updated;
+   d.oxygenCache={};d.balanceEstimate=d.mixEstimate=d.checkedMix=null;d.createdKey="";d.creationMessage="";
+   d.seen=[];lab.resetCache();
+}
+function qRecipe(m){
+   if(!m||!m.quality)return null;
+   return {condition:m.condition,rows:m.normal,values:m.quality.map(q=>q.value),
+      modes:m.quality.map(q=>q.mode),refs:m.quality.map(q=>q.prior.coeff),
+      matrixQ:m.quality.map(q=>q.prior.matrixQ),image:m.quality.map(q=>q.measured)};
+}
+
+// OH/OS integration is a separate stage, before QE / Gaia / channel mixing.
+function oscIntegrations(){
+   return [tr("Moyenne simple","Simple mean"),tr("Moyenne ajustée","Matched mean"),
+      tr("Adaptative · échelle","Adaptive · scaling"),tr("Pondérée S/B","SNR weighted"),"Minimum","Maximum"];
+}
+function oscIntegrationHelp(which){
+   return [
+      tr("Conserve les niveaux. Balance réglable.","Preserves input levels. Adjustable balance."),
+      tr("Ajuste le fond et le contraste du second filtre au premier. Balance réglable.","Matches the second sky and contrast to the first. Adjustable balance."),
+      tr("Centre et réduit chaque image puis rétablit la moyenne et l’écart type pondérés. Balance réglable.","Standardises both images, then restores weighted mean and standard deviation. Adjustable balance."),
+      tr("Poids automatiques par composante selon le carré du rapport contraste/bruit de l’aperçu linéaire.","Each component uses squared contrast-to-noise weights from the linear preview."),
+      tr("Conserve la valeur la plus faible de chaque pixel. Les deux filtres contribuent sans balance.","Takes the lower value at each pixel. Uses both filters without balance."),
+      tr("Conserve la valeur la plus forte de chaque pixel. Les deux filtres contribuent sans balance.","Takes the higher value at each pixel. Uses both filters without balance.")
+   ][which];
+}
+function oscIntegrationStats(e){
+   if(e.stats.integration)return e.stats.integration;
+   let a=e.data,w=e.item.w,h=e.item.h,n=0,avg=0,m2=0,d=[];
+   let stride=Math.max(1,Math.floor(a.length/35000));
+   for(let i=0;i<a.length;i+=stride){
+      let t=a[i]-avg;
+      avg+=t/(++n);m2+=t*(a[i]-avg);
+      if(i%w>0&&i%w<w-1)d.push(Math.abs(a[i-1]+a[i+1]-2*a[i]));
+   }
+   let sd=Math.sqrt(Math.max(0,m2/Math.max(1,n)));
+   let noise=d.length?continuumMedian(d)/1.652272:0;
+   let contrast=Math.max(0,sampledPercentiles(a,[.97])[0]-e.stats.mid-1.88*noise);
+   let snr=noise>1e-12?contrast/noise:0;
+   return e.stats.integration={avg,sd,snr};
+}
+function oscAdvancedCombine(a,b,method,weight){
+   if(method>=4)return [0,0,0,method];
+   let x=oscIntegrationStats(a),y=oscIntegrationStats(b);
+   if(method===3){
+      let xx=x.snr*x.snr,yy=y.snr*y.snr;
+      let s=xx+yy>1e-12?clamp(yy/(xx+yy),.001,.999):.5;
+      return [1-s,s,0,3,s];
+   }
+   if(!(x.sd>1e-12&&y.sd>1e-12))throw Error(tr("Contraste insuffisant pour la fusion adaptative. Choisir la moyenne simple.","Not enough contrast for adaptive integration. Choose simple mean."));
+   let r=1-weight,sd=r*x.sd+weight*y.sd;
+   let u=r*sd/x.sd,v=weight*sd/y.sd;
+   return [u,v,(r-u)*x.avg+(weight-v)*y.avg,2];
+}
+function oscIntegrationLabel(){
+   let mode=oscP.oxygen.integration;
+   return mode>=3?oscIntegrations()[mode]:(mode===2?oscIntegrations()[mode]+" · ":"")+oscRatioLabel();
+}
+function oscSetIntegration(d,mode){
+   if(d.updating||oscP.oxygen.integration===mode)return;
+   oscP.oxygen.integration=mode;oscP.oxygen.match=mode===1;
+   d.oxygenCache={};d.checkedMix=null;d.balanceEstimate=d.mixEstimate=null;
+   d.createdKey="";d.creationMessage="";lab.resetCache();
+   if(d.items.some(Boolean))d.display();else d.updateActions();
+}
+
+function oscQE(sensor,slot,adv=oscP.advanced){
+   var p=qSensor(sensor,slot,adv),i=1+3*slot;
    var r=p[i]/100,g=p[i+1]/100,b=p[i+2]/100,or=p[7]/100,og=p[8]/100,ob=p[9]/100;
+   if(adv&&adv.custom&&adv.qe[slot]){
+      let n=(r*r+g*g+b*b)*(or*or+og*og+ob*ob);
+      if(!(n>1e-14&&n-(r*or+g*og+b*ob)**2>.0001*n))
+         throw Error(oscFilter(slot)+tr(" · Colonnes QE trop proches ou nulles. Vérifier les réponses."," · QE columns too similar or empty. Check the responses."));
+   }
    // Solve oxygen from each non-red channel then combine both estimates.
+   if(!(r>0&&og>0&&ob>0&&og-or*g/r>1e-6&&ob-or*.9*Math.min(1,b/r)>1e-6))
+      throw Error(tr("Réponses spectrales incompatibles ou insuffisantes.","Insufficient or incompatible spectral responses."));
    var wg=2*og/(2*og+ob),kg=.9*Math.min(.12,g/r),kb=.9*Math.min(1,b/r);
    var gv=wg*clamp(1.5*og/.93,.5,2),bv=(1-wg)*clamp(ob,.25,1);
    var green=gv/(og-or*g/r),blue=bv/(ob-or*kb);
@@ -9236,42 +11407,58 @@ function oscBand(f,start,step,center,width){
    }
    return step*sum;
 }
-function oscCatalog(win){
+function oscCatalog(win,selection=oscP.gaiaRelease,magLimit=null){
    if(!win.hasAstrometricSolution)throw Error(tr("Résoudre l’image couleur avec ImageSolver pour la méthode B.","Plate solve the color image with ImageSolver for method B."));
-   var unavailable=tr("Configurer Gaia DR4/SP ou DR3/SP (spectres BP/RP, fichiers XPSD) dans le processus Gaia.",
-                      "Configure Gaia DR4/SP or DR3/SP (BP/RP spectra, XPSD files) in the Gaia process.");
-   if(typeof Gaia=="undefined")throw Error(unavailable);
-   // BestAvailable_SP resolves to the newest installed spectral database.
-   // Earlier Gaia modules only expose the explicit DR3/SP selection.
-   var spectralRelease=Gaia.DataRelease_BestAvailable_SP;
-   if(spectralRelease===undefined)spectralRelease=Gaia.DataRelease_3_SP;
-   if(spectralRelease===undefined)throw Error(unavailable);
+   if(typeof Gaia=="undefined")throw Error(tr("Le processus Gaia est absent de cette instance de PixInsight.","Gaia is not installed in this PixInsight instance."));
    var im=win.mainView.image,rad=Math.PI/180,c=win.imageToCelestial(im.width/2,im.height/2),radius=0;
    for(var x of [0,im.width])for(var y of [0,im.height]){
       var p=win.imageToCelestial(x,y);
       var v=Math.sin((p.y-c.y)*rad/2)**2+Math.cos(c.y*rad)*Math.cos(p.y*rad)*Math.sin((p.x-c.x)*rad/2)**2;
       radius=Math.max(radius,2*Math.asin(Math.sqrt(clamp(v,0,1)))/rad);
    }
-   var g=new Gaia;
-   g.dataRelease=spectralRelease;g.command="search";
-   g.centerRA=c.x;g.centerDec=c.y;g.radius=radius*1.03+.003;
-   g.sourceLimit=12000;g.magnitudeLow=-1.5;g.magnitudeHigh=16.5;
-   g.normalizeSpectrum=false;g.photonFluxUnits=false;g.sortBy=Gaia.SortBy_G;
-   g.generateTextOutput=false;g.verbosity=0;
-   try{
-      var ok=g.executeGlobal();
-   }catch(error){
-      if(console.abortRequested)throw error;
-      throw Error(unavailable+" "+errText(error));
+   // Probe specific SP releases. BestAvailable_SP can select a broken DR4/SP
+   // database even when DR3/SP is usable. A manual selection is strict.
+   const releases=selection==="Auto"?oscGaiaReleases.slice(1):[selection];
+   let failures=[];
+   for(let name of releases){
+      let id=name==="DR4/SP"?Gaia.DataRelease_4_SP:Gaia.DataRelease_3_SP;
+      if(id===undefined){
+         failures.push(name+tr(" non pris en charge par cette version de PixInsight"," unsupported by this PixInsight version"));
+         continue;
+      }
+      lab.phase(tr("Lecture du catalogue Gaia ","Reading Gaia ")+name,true);
+      try{
+         // Older DR3-only processes can search without the newer get-info API.
+         if(Gaia.DataRelease_4_SP!==undefined){
+            let info=new Gaia;
+            info.command="get-info";info.dataRelease=id;info.verbosity=0;
+            let valid=info.executeGlobal()&&info.isValid;
+            lab.checkpoint(true);
+            if(!valid)throw Error(tr("absent ou invalide dans cette instance","missing or invalid in this instance"));
+         }
+         let g=new Gaia;
+         g.dataRelease=id;g.command="search";
+         g.centerRA=c.x;g.centerDec=c.y;g.radius=radius*1.03+.003;
+         g.sourceLimit=magLimit===null?12000:30000;g.magnitudeLow=-1.5;g.magnitudeHigh=magLimit===null?16.5:magLimit;
+         g.normalizeSpectrum=false;g.photonFluxUnits=false;g.sortBy=Gaia.SortBy_G;
+         g.generateTextOutput=false;g.verbosity=0;
+         let ok=g.executeGlobal();
+         lab.checkpoint(true);
+         if(!ok)throw Error(tr("échec de la recherche","search failed"));
+         if(g.outputDataRelease!==undefined&&g.outputDataRelease!==id)
+            throw Error(tr("version renvoyée inattendue","unexpected release returned"));
+         if(!g.databaseHasMeanSpectrumData||!(g.databaseSpectrumStep>0))
+            throw Error(tr("spectres BP/RP indisponibles","BP/RP spectra unavailable"));
+         // Legacy DR3 modules have no databaseEpoch. DR3 coordinates are at J2016.0.
+         let epoch=g.databaseEpoch>0?g.databaseEpoch:name==="DR3/SP"?2457389:null;
+         return {rows:g.sources,start:g.databaseSpectrumStart,step:g.databaseSpectrumStep,
+                 count:g.databaseSpectrumCount,epoch:epoch,release:"Gaia "+name};
+      }catch(error){
+         if(lab.stopped(error)||console.abortRequested)throw error;
+         failures.push(name+" · "+errText(error));
+      }
    }
-   if(!ok||!g.databaseHasMeanSpectrumData||!(g.databaseSpectrumStep>0))throw Error(unavailable);
-   var actual=g.outputDataRelease===undefined?spectralRelease:g.outputDataRelease;
-   var dr3=actual===Gaia.DataRelease_3_SP;
-   var release=dr3?"Gaia DR3/SP":actual===Gaia.DataRelease_4_SP?"Gaia DR4/SP":"Gaia/SP";
-   // Legacy DR3 modules have no databaseEpoch. DR3 coordinates are at J2016.0.
-   var epoch=g.databaseEpoch>0?g.databaseEpoch:dr3?2457389:null;
-   return {rows:g.sources,start:g.databaseSpectrumStart,step:g.databaseSpectrumStep,
-           count:g.databaseSpectrumCount,epoch:epoch,release:release};
+   throw Error("Gaia "+failures.join(" / ")+tr(". Vérifier les fichiers XPSD dans Gaia.",". Check XPSD files in Gaia."));
 }
 function oscPhotometry(view,slot,catalog){
    var im=view.image,win=view.window,rows=[],used=[],years=0;
@@ -9283,7 +11470,7 @@ function oscPhotometry(view,slot,catalog){
    }
    var examined=0;
    for(var star of catalog.rows){
-      if(++examined%100==0){CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));}
+      if(++examined%100==0){lab.phase("Gaia · "+view.id+" · "+rows.length+tr(" étoiles"," stars"));lab.events();if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));}
       if(rows.length>=350)break;
       var cos=Math.cos(star[1]*Math.PI/180),ra=star[0],dec=star[1];
       if(cos>1e-5&&isFinite(star[3])&&isFinite(star[4])){ra+=years*star[3]/(3600000*cos);dec+=years*star[4]/3600000;}
@@ -9370,13 +11557,10 @@ function oscFit(rows){
    var aa=oscDot(u,u),ab=oscDot(u,v),bb=oscDot(v,v),det=aa*bb-ab*ab;
    if(!(det>.04*aa*bb))throw Error(bad);
    var cond=(aa+bb+Math.hypot(aa-bb,2*ab))/(2*Math.sqrt(det));
-   var strength=clamp(1/(1+.1*cond),.2,.9);
    var matrix=[u.map((x,c)=>(bb*x-ab*v[c])/det),v.map((x,c)=>(aa*x-ab*u[c])/det)];
-   for(var j=0;j<2;j++){
-      var q=j?Math.max(.2,strength/cond):strength;
-      matrix[j]=matrix[j].map((x,c)=>q*x+(1-q)*(c==(j?strongest:0)?1:0));
-   }
-   return {normal:matrix,bright:matrix,stars:rows.length,rms:Math.sqrt(best.score),condition:cond};
+   // Only the calibration is shared. Rebuild the weighted rows from this
+   // unmodified inverse each time Q changes, never from a previous blend.
+   return {normal:matrix,bright:matrix,pure:matrix,response:[u,v],stars:rows.length,rms:Math.sqrt(best.score),condition:cond};
 }
 
 function oscPixels(rgb,sky,model,line){
@@ -9421,7 +11605,7 @@ function oscPrepare(view,slot,notify,calibration){
    var w=Math.ceil(W/step),h=Math.ceil(H/step);
    notify(view.id+tr(" · Lecture des canaux…"," · Reading channels…"));
    var rgb=[0,1,2].map(c=>blockAverageView(view,c,step,w,h)),sky=rgb.map(v=>sampledPercentiles(v,[.5])[0]);
-   var item={view:view,signature:oscSignature(view),W:W,H:H,w:w,h:h,sky:sky,slot:slot,models:[oscQE(oscP.sensor,slot)],results:[],error:""};
+   var item={view:view,rgb:rgb,signature:oscSignature(view),W:W,H:H,w:w,h:h,sky:sky,slot:slot,models:[oscQE(oscP.sensor,slot)],results:[],error:""};
    item.channels=[rgb[1],rgb[2]].map(data=>({data:data,stats:oscSummary(data)}));
    if(calibration){
       item.calibrationView=calibration.view;
@@ -9432,16 +11616,10 @@ function oscPrepare(view,slot,notify,calibration){
    try{
       var catalog=oscCatalog(view.window);
       var model=oscFit(oscPhotometry(view,slot,catalog));
+      lab.phase(tr("Extraction OSC · ","OSC extraction · ")+view.id,true);
       model.release=catalog.release;
       item.models.push(model);
-   }catch(e){if(console.abortRequested)throw e;item.error=errText(e);console.warningln(view.id+" · Gaia · "+item.error);}
-   }
-   for(var j=0;j<2;j++){
-      var line=item.results[j]=[];
-      for(var model of item.models){
-         var data=oscPixels(rgb,sky,model,j);
-         line.push({model:model,data:data,stats:oscSummary(data),item:item,line:j});
-      }
+   }catch(e){if(lab.stopped(e)||console.abortRequested)throw e;item.error=(catalog?catalog.release+" · ":"")+errText(e);console.warningln(view.id+" · "+item.error);}
    }
    return item;
 }
@@ -9466,6 +11644,7 @@ function oscAstrometricView(item){
 function oscOxygenSlot(items){
    if(!items[0])return 1;
    if(!items[1])return 0;
+   if(oscP.oxygen.integration>=3)return -1;
    return oscP.filterBalance==0?0:oscP.filterBalance==1000?1:-1;
 }
 function oscOxygenActive(items){
@@ -9490,6 +11669,7 @@ function oscCombine(a,b,mode){
    var map=oscFilterMapping(a,b,mode),ratio=map.ratio,shift=map.shift;
    // The entire adjusted signal (including its pedestal) gets the OS weight.
    var os=oscP.filterBalance/1000;
+   if(oscP.oxygen.integration>=2)return oscAdvancedCombine(a,b,oscP.oxygen.integration,os);
    return [(1000-oscP.filterBalance)/1000,ratio*os,shift*os];
 }
 // Final oxygen mixer. First combine the filters per component. Never feed an
@@ -9500,14 +11680,16 @@ function oxygenSettings(raw){
       return [100,100,0].map((v,i)=>Math.round(10*clamp(safeNumber((p[key]||[])[i],v),0,max))/10);
    }
    return {enabled:p.enabled===true,mode:[1,2].includes(p.mode)?p.mode:0,channel:[1,2].includes(p.channel)?p.channel:0,
-      match:p.match===true,reference:[1,2].includes(p.reference)?p.reference:0,
+      integration:Number.isInteger(p.integration)?clamp(p.integration,0,5):(p.match===true?1:0),
+      match:Number.isInteger(p.integration)?p.integration===1:p.match===true,reference:[1,2].includes(p.reference)?p.reference:0,
       weights:weights("weights",300),opacity:weights("opacity",100)};
 }
-function oxygenChannels(){return [tr("Vert","Green"),tr("Bleu","Blue"),tr("Moyenne (V+B)/2","Mean (G+B)/2")];}
-function oxygenNames(){return ["OIII QE","OIII Gaia",oscP.oxygen.channel==2?tr("(V+B)/2","(G+B)/2"):oxygenChannels()[oscP.oxygen.channel]];}
+function oxygenChannels(){return [tr("Vert","Green"),tr("Bleu","Blue"),lab.channelName()];}
+function oxygenNames(){return ["OIII QE","OIII Gaia",oscP.oxygen.channel==2?lab.channelName():oxygenChannels()[oscP.oxygen.channel]];}
 function oxygenAverage(g,b){
+   const weight=lab.cfg.osc.green/100;
    var a=new Float64Array(g.length);
-   for(var k=0;k<a.length;k++)a[k]=(g[k]+b[k])*.5;
+   for(var k=0;k<a.length;k++)a[k]=g[k]*weight+b[k]*(1-weight);
    return a;
 }
 function oxygenChannelPlane(item,channel){
@@ -9557,14 +11739,14 @@ function oxygenComponent(inputs,i,channel,match){
 function oxygenPlan(items,cache){
    var inputs=oxygenInputs(items),p=oscP.oxygen,weights=oxygenWeights(items);
    function component(i){
-      var key=i+"/"+(i==2?p.channel:0)+"/"+p.match;
+      var key=i+"/"+(i==2?p.channel:0)+"/"+p.integration;
       if(!cache[key])cache[key]=oxygenComponent(inputs,i,p.channel,p.match);
       return cache[key];
    }
    var parts=weights.map((w,i)=>w>0?component(i):null);
    var id=inputs.length==2?"OIII_combine":oscNames[2*inputs[0].slot+1];
    var mix={inputs:inputs,channel:p.channel,mode:p.mode,weights:weights,parts:parts,
-            label:oxygenSummary(items)+(inputs.length==2?" · "+oscRatioLabel():""),reference:component};
+            label:oxygenSummary(items)+(inputs.length==2?" · "+oscIntegrationLabel():""),reference:component};
    var reduced=parts.map(part=>part&&part.data);
    var range=p.mode==2?oxygenRange(reduced,[0,1]):[0,1];
    mix.screen=normalizationForExport(range[0],range[1]);
@@ -9734,7 +11916,8 @@ function oscEstimateNoiseBalance(items){
          if(recipe.screen)for(var planes of pair)oxygenRange(planes,range);
          samples.push(pair);
       }
-      CoreApplication.processEvents();
+      lab.progress(null,y+1,ny,tr("Balance OIII · Mesures","OIII balance · Sampling"));
+      lab.events();
       if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
    }
    var scale=normalizationForExport(range[0],range[1]),first=[],second=[],cells=[];
@@ -9772,7 +11955,7 @@ function oxygenEstimateSamples(items){
       if(k==1&&!gaia){mix.parts.push(null);continue;}
       var coeff=null;
       if(inputs.length==2){
-         var entries=inputs.map(it=>k==2?{item:it,stats:oxygenChannelPlane(it,p.channel).stats}:it.results[1][k]);
+         var entries=inputs.map(it=>k==2?Object.assign({item:it},oxygenChannelPlane(it,p.channel)):it.results[1][k]);
          coeff=oscCombine(entries[0],entries[1],p.match?0:1);
       }
       mix.parts.push({coeff:coeff});
@@ -9793,7 +11976,8 @@ function oxygenEstimateSamples(items){
          if(p.mode==2)oxygenRange(planes,range);
          samples.push({planes:planes,x:x0,y:y0});
       }
-      CoreApplication.processEvents();
+      lab.progress(null,y+1,ny,tr("Mixage OIII · Mesures","OIII mix · Sampling"));
+      lab.events();
       if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
    }
    var fail=tr("Pas assez de signal OIII mesurable. Essayer les starless ou régler les coefficients manuellement.",
@@ -9904,13 +12088,14 @@ function oxygenEstimateMix(items){
    }
    // Joint search, then refine around the best measured mixture.
    for(var step of [100,20,5]){
+      lab.phase(tr("Optimisation OIII · Passe ","OIII optimisation · Pass ")+([100,20,5].indexOf(step)+1)+" / 3",true);
       var center=best?best.raw.slice():[500,500,0],radius=step==100?1000:step*5;
       for(var b=Math.max(0,center[2]-radius);b<=Math.min(1000,center[2]+radius);b+=step){
          if(!samples.gaia)trial(1000-b,0,b);
          else for(var q=Math.max(0,center[0]-radius);q<=Math.min(1000-b,center[0]+radius);q+=step)
             trial(q,1000-b-q,b);
       }
-      CoreApplication.processEvents();
+      lab.events();
       if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));
    }
    if(!best)throw Error(tr("Mixage indéterminé. Vérifier les sources.","No reliable mix. Check the inputs."));
@@ -9933,6 +12118,7 @@ function oxygenPrepareScreen(plan,W,H,notify){
    for(var y=0;y<H;y+=64){
       var last=Math.min(H,y+64);
       oxygenRange(oxygenPlanes(mix,new Rect(0,y,W,last),W*(last-y)),range);
+      lab.progress(null,last,H,tr("OIII · Contrôle des niveaux","OIII · Checking levels"));
       if(y%512==0)notify(tr("Écran · contrôle des niveaux ","Screen · checking levels ")+Math.round(100*last/H)+" %");
    }
    mix.screen=normalizationForExport(range[0],range[1]);
@@ -9969,10 +12155,15 @@ function oscBlock(source,rect,n){
    return oscPixels(rgb,source.item.sky,source.model,source.line);
 }
 function oscMerge(a,b,coeff){
+   if(coeff[3]===4||coeff[3]===5){
+      let f=coeff[3]===4?Math.min:Math.max;
+      for(let k=0;k<a.length;k++)a[k]=f(a[k],b[k]);
+      return a;
+   }
    for(var k=0;k<a.length;k++)a[k]=a[k]*coeff[0]+b[k]*coeff[1]+coeff[2];
    return a;
 }
-function oscRender(plans,notify){
+function oscRender(plans,notify,owner=null){
    var created=[];
    try{
       for(var plan of plans){
@@ -9991,6 +12182,7 @@ function oscRender(plans,notify){
                var buf=oscPlanBlock(plan,rect,n);
                for(var k=0;k<n;k++){var x=Math.fround(buf[k]);if(!isFinite(x))throw Error(tr("Pixel OSC non valide.","Non-finite OSC sample."));lo=Math.min(x,lo);hi=Math.max(x,hi);}
                if(lo>=0&&hi<=1)v.image.setSamples(buf,rect,0);
+               lab.progress(owner,last,H,tr("Extraction ","Extracting ")+(plans.indexOf(plan)+1)+" / "+plans.length+" · "+id);
                if(y%512==0)notify(id+" · "+Math.round(100*last/H)+" %");
             }
             var t=normalizationForExport(lo,hi);
@@ -10001,6 +12193,7 @@ function oscRender(plans,notify){
                if(y%512==0)notify(id+tr(" · Mise à l’échelle "," · Rescaling ")+Math.round(100*last/H)+" %");
                for(var k=0;k<buf.length;k++)buf[k]=(Math.fround(buf[k])+t.addition)*t.scale;
                v.image.setSamples(buf,rect,0);
+               lab.progress(owner,last,H,tr("Normalisation · ","Rescaling · ")+id);
             }
             v.image.resetSelections();
          }finally{v.endProcess();}
@@ -10013,13 +12206,14 @@ function oscRender(plans,notify){
          suiteRecipe(v,"OSC",{layer:plan.id,starless:!!item.calibrationView,sensor:"IMX"+oscSensors[oscP.sensor][0],
             sources:inputs.map(it=>({id:it.view.id,filter:oscFilter(it.slot),sky:it.sky,
                calibration:it.calibrationView?it.calibrationView.id:it.view.id,
-               gaia:it.models[1]?it.models[1].release:null})),bandwidths:oscP.widths,
-            mix:plan.oxygen?{mode:oxygenModes()[plan.oxygen.mode],weights:plan.oxygen.weights,
+               gaia:it.models[1]?it.models[1].release:null,Q:qRecipe(it.models[1]),qe:it.models[0]})),bandwidths:oscP.widths,
+            gaiaRelease:oscP.gaiaRelease,advanced:oscP.advanced,mix:plan.oxygen?{integration:oscP.oxygen.integration,mode:oxygenModes()[plan.oxygen.mode],weights:plan.oxygen.weights,
                channel:oxygenChannels()[plan.oxygen.channel],screen:plan.oxygen.screen,
                mapping:plan.oxygen.parts.map(part=>part?part.coeff:null),
-               filterOS:inputs.length==2?oscP.filterBalance/1000:item.slot}:null,transform:t});
+               filterOS:inputs.length==2?(oscP.oxygen.integration>=3?null:oscP.filterBalance/1000):item.slot}:null,transform:t});
          console.writeln(id+" · "+item.view.id+" · ["+lo+", "+hi+"] · offset "+t.addition+" × "+t.scale);
       }
+      lab.checkpoint(true);
       for(var w of created){w.show();w.zoomToFit();}
       return created;
    }catch(e){for(var w of created)if(!w.isNull)w.forceClose();throw e;}
@@ -10028,18 +12222,42 @@ function oscRender(plans,notify){
 
 // Star removal is explicitly requested and runs on a separate full-size RGB view.
 // Store only process parameters, never images or references to process instances.
+function oscMLModel(){
+   // Suggest a single matching model. Never choose between multiple versions.
+   const dir=File.homeDirectory+"/Documents/PIXINSIGHT/Machine Learning/";
+   try{
+      const files=[],ff=new FileFind;
+      if(ff.begin(dir+"MLStarExtraction*.xmlm")){
+         try{do{if(ff.isFile)files.push(dir+ff.name);}while(ff.next());}finally{ff.end();}
+      }
+      if(files.length==1)return files[0];
+   }catch(e){}
+   return "";
+}
 function oscStarEngines(){
    var engines=[];
    if(typeof StarXTerminator!="undefined")engines.push("StarXTerminator");
    if(typeof StarNet2!="undefined")engines.push("StarNet2");
+   if(typeof MLStarExtraction!="undefined")engines.push("MLStarExtraction");
    return engines;
 }
 function oscStarProcess(name){
    if(name=="StarXTerminator"&&typeof StarXTerminator!="undefined")return new StarXTerminator;
    if(name=="StarNet2"&&typeof StarNet2!="undefined")return new StarNet2;
+   if(name=="MLStarExtraction"&&typeof MLStarExtraction!="undefined")return new MLStarExtraction;
    throw Error(name+tr(" est indisponible."," is unavailable."));
 }
 function oscStarFields(name){
+   if(name=="MLStarExtraction")return [
+      ["modelPath",tr("Modèle","Model")],
+      ["overlapPercent",tr("Recouvrement (%)","Overlap (%)"),12,50,0],
+      ["precision",tr("Précision","Precision")],
+      ["noise",tr("Bruit","Noise"),0,1,2],
+      ["stars",tr("Générer une image des étoiles","Generate a stars image")],
+      ["useCache",tr("Utiliser le cache","Use cache")],
+      ["gpuSessions",tr("Sessions GPU","GPU sessions"),1,8,0],
+      ["verbose",tr("Console","Console")]
+   ];
    if(name=="StarXTerminator")return [
       ["ml_version",tr("Modèle IA (0 = dernier)","AI model (0 = latest)"),0,99,1],
       ["overlap",tr("Recouvrement (%)","Overlap (%)"),0,50,0,100],
@@ -10064,15 +12282,17 @@ function oscStarFields(name){
 }
 function oscStarSettings(raw){
    var saved=raw&&typeof raw=="object"?raw:{};
-   var settings={engine:saved.engine=="StarNet2"?"StarNet2":"StarXTerminator",assign:saved.assign!==false};
-   for(var name of ["StarXTerminator","StarNet2"]){
+   var settings={engine:["StarNet2","MLStarExtraction"].includes(saved.engine)?saved.engine:"StarXTerminator",assign:saved.assign!==false};
+   for(var name of ["StarXTerminator","StarNet2","MLStarExtraction"]){
       var input=saved[name]||{},values={};
       for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
          var value=input[key];
-         if(key=="stride"){
-            if(Number.isInteger(value)&&value>=0&&value<=2)values[key]=value;
+         if(key=="modelPath"){
+            if(typeof value=="string")values[key]=value.trim();
+         }else if(["stride","precision","verbose"].includes(key)){
+            if(Number.isInteger(value)&&value>=0&&value<=(key=="precision"?1:2))values[key]=value;
          }else if(lo!==undefined){
-            if(Number.isFinite(value))values[key]=clamp(value*(factor||1),lo,hi)/(factor||1);
+            if(Number.isFinite(value))values[key]=clamp((precision===0&&!factor)?Math.round(value):value*(factor||1),lo,hi)/(factor||1);
          }else if(typeof value=="boolean")values[key]=value;
       }
       settings[name]=values;
@@ -10083,6 +12303,8 @@ function oscConfigureStarProcess(name,settings){
    var process=oscStarProcess(name);
    for(var [key] of oscStarFields(name))
       if(process[key]!==undefined&&settings[key]!==undefined)process[key]=settings[key];
+   if(name=="MLStarExtraction"&&(!process.modelPath||!/\.xmlm$/i.test(process.modelPath)||!File.exists(process.modelPath)))
+      throw Error(tr("Choisir un fichier de modèle MLStarExtraction .xmlm existant.","Select an existing MLStarExtraction .xmlm model file."));
    if(name=="StarXTerminator"&&!process.output_stars)process.unscreen=false;
    process.validateOrThrow();
    return process;
@@ -10118,10 +12340,6 @@ constructor(ctSlots=null){
       "Choose an installed process to make starless copies. Available options depend on the installed version."));
    engineRow.add(this.engineCombo,100);
    this.sizer.add(engineRow);
-   if(this.engines.length==1){
-      var missingName=this.engines[0]=="StarNet2"?"StarXTerminator":"StarNet2";
-      this.sizer.add(makeLabel(this,missingName+tr(" · module indisponible"," · module unavailable")));
-   }
    if(ctSlots){
       this.sizer.add(makeLabel(this,tr("Copies · ","Copies · ")+ctSlots.map(sourceSlotLabel).join(" / ")));
    }else{
@@ -10149,10 +12367,24 @@ constructor(ctSlots=null){
       let process=oscStarProcess(name);
       for(let [key,label,lo,hi,precision,factor] of oscStarFields(name)){
          let c;
-         if(key=="stride"){
+         if(key=="modelPath"){
+            let row=new HorizontalSizer;row.spacing=6;row.add(makeLabel(box,label));
+            c=new Edit(box);c.setScaledMinWidth(315);row.add(c,100);
+            let browse=makeButton(box,tr("Parcourir…","Browse…"),()=>{
+               let f=new OpenFileDialog;f.multipleSelections=false;
+               f.caption=tr("Modèle MLStarExtraction","MLStarExtraction model");
+               f.filters=[["MLStarExtraction","*.xmlm"]];
+               if(f.execute())c.text=f.filePath||f.fileName;
+            });
+            browse.enabled=process[key]!==undefined;
+            row.add(browse);box.sizer.add(row);
+         }else if(["stride","precision","verbose"].includes(key)){
             let row=new HorizontalSizer;row.spacing=6;
             row.add(makeLabel(box,label));
-            c=makeCombo(box,[tr("Grand","Large"),"Standard",tr("Petit","Small")],1,()=>{});
+            let opts=key=="precision"?[tr("Rapide","Fast"),tr("Haute précision","High precision")]:
+               key=="verbose"?[tr("0 · Silencieux","0 · Quiet"),"1 · Normal",tr("2 · Détaillé","2 · Detailed")]:
+               [tr("Grand","Large"),"Standard",tr("Petit","Small")];
+            c=makeCombo(box,opts,1,()=>{});
             row.add(c,100);box.sizer.add(row);
          }else if(lo!==undefined){
             c=key=="ml_version"?new NumericEdit(box):new NumericControl(box);
@@ -10176,7 +12408,9 @@ constructor(ctSlots=null){
             c.enabled=false;c.toolTip=tr("Paramètre absent de cette version.","Unavailable in this version.");
          }else{fields.controls[key]=c;suiteStarTip(key,c,tr);}
       }
-      var info=makeLabel(box,name=="StarNet2"?
+      var info=makeLabel(box,name=="MLStarExtraction"?
+         tr("Vérifier le modèle .xmlm avant de générer les copies. Les originaux restent intacts.",
+            "Check the .xmlm model before generating copies. Originals remain intact."):name=="StarNet2"?
          tr("En linéaire, StarNet2 utilise la STF de la copie ou son étirement automatique.",
             "For linear data, StarNet2 uses the copy’s STF or its automatic stretch."):
          tr("Indiquer un modèle disponible dans RC Astro ou laisser 0.",
@@ -10233,7 +12467,8 @@ fill(name,process,values){
    for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
       var c=controls[key];if(!c)continue;
       var v=values[key]===undefined?process[key]:values[key];
-      if(key=="stride")c.currentItem=v;
+      if(key=="modelPath")c.text=v||oscMLModel();
+      else if(["stride","precision","verbose"].includes(key))c.currentItem=v;
       else if(lo!==undefined)c.setValue(v*(factor||1));
       else c.checked=!!v;
    }
@@ -10278,7 +12513,8 @@ readRequest(){
       for(var [key,label,lo,hi,precision,factor] of oscStarFields(name)){
          var c=controls[key];if(!c)continue;
          var values=this.settings[name];
-         if(key=="stride")values[key]=c.currentItem;
+         if(key=="modelPath")values[key]=c.text.trim();
+         else if(["stride","precision","verbose"].includes(key))values[key]=c.currentItem;
          else if(lo!==undefined){
             c.evaluate();values[key]=c.value/(factor||1);
          }else values[key]=c.checked;
@@ -10296,7 +12532,7 @@ function oscRemoveStars(original,name,settings){
    var process=oscConfigureStarProcess(name,settings);
    var image=original.image;
    var color=image.isColor,nch=image.numberOfNominalChannels;
-   var id=validId(original.id+(name=="StarNet2"?"_SN2":"_SXT"));
+   var id=validId(original.id+(name=="MLStarExtraction"?"_MLSE":name=="StarNet2"?"_SN2":"_SXT"));
    var work=new ImageWindow(image.width,image.height,nch,image.isReal&&image.bitsPerSample==64?64:32,true,color,id);
    if(!work||work.isNull)throw Error(tr("Création impossible : ","Cannot create ")+id);
    try{
@@ -10418,13 +12654,20 @@ function nativeMonoSamples(sources,mix,a,n){
       let i=(a.y0-pad.y0+y)*pad.width+a.x0-pad.x0;
       out.set(full.subarray(i,i+a.width),y*a.width);
    }
-   return out;
+   return lab.mono(out,sources,a,mix.weights,mix.floorCorrection);
 }
 function monoRegion(d,cache,mix,index){
    let sources=collectSources(mix.weights),display=mix.displayData;
    let stf=monoDisplaySTF(display.values,display);
    d.region.offer("L"+JSON.stringify(P.ids),cache.width,cache.height,cache.step,(a,n)=>{
       let data=nativeMonoSamples(sources,mix,a,n);
+      if(d.region.collecting){
+         const planes=sources.views.map((v,i)=>{
+            if(!v)return null;
+            const x=new Float64Array(n);v.image.getSamples(x,a,sourcePlaneChannel(v,i));return x;
+         });
+         d.region.capture(a,[data,...planes],{weights:mix.weights,floorCorrection:mix.floorCorrection,displayTransform:display.transform});
+      }
       let bitmap=renderMonoBitmap(a.width,a.height,data,stf,display.transform);
       return {images:[bitmap],blink:shared=>{
          let plane=new Float64Array(n),v=sources.views[index];
@@ -10436,6 +12679,7 @@ function monoRegion(d,cache,mix,index){
    });
 }
 function oscRegion(d,source,pair,stretches,mode,plan,scale,refIndex){
+   d.oscHist.frameFor(source,pair,mode,plan,refIndex);
    let key=plan?plan.oxygen.inputs.map(x=>x.view.id).join("/"):source.view.id;
    d.region.offer("OSC"+key,source.W,source.H,Math.max(1,Math.ceil(Math.max(source.W,source.H)/1400)),(a,n)=>{
       let data=pair.map((entry,i)=>{
@@ -10450,6 +12694,7 @@ function oscRegion(d,source,pair,stretches,mode,plan,scale,refIndex){
          let samples=new Float64Array(n);
          source.view.image.getSamples(samples,a,i+1);return samples;
       });
+      d.oscHist.tile(a,data);
       return {images:data.map((buf,i)=>buf?renderMonoBitmap(a.width,a.height,buf,stretches[i],i==1?scale:null):null)};
    });
 }
@@ -10521,7 +12766,7 @@ function nbLoad(project){
          q.weights[i][c]=Math.round(10*clamp(safeNumber(v,q.weights[i][c]),0,200))/10;
       }
    }
-   for(let [key,hi] of [["histMode",4],["histScale",3],["histZoom",HIST_ZOOMS.length-1],["mode",4],["linearMatch",3],["match",3],["size",3]])if(Number.isInteger(o[key])&&o[key]>=0&&o[key]<=hi)q[key]=o[key];
+   for(let [key,hi] of [["histMode",4],["histScale",3],["histZoom",HIST_ZOOMS.length-1],["mode",5],["linearMatch",3],["match",3],["size",3]])if(Number.isInteger(o[key])&&o[key]>=0&&o[key]<=hi)q[key]=o[key];
    for(let k of ["linearRGB","linearMean","normalize","stf","gate","invert"])if(typeof o[k]=="boolean")q[k]=o[k];
    for(let [k,min,max,scale] of [["globalNB",0,200,10],["stfMedian",.05,.5,100],["stfLink",0,100,1],["threshold",0,5,10],["smooth",0,5,10],["soft",0,100,1],["target",5,95,1],["protect",0,100,1]])
       q[k]=Math.round(scale*clamp(safeNumber(o[k],q[k]),min,max))/scale;
@@ -10536,7 +12781,7 @@ function nbLoad(project){
       q.sigmas[i]=Math.round(10*clamp(safeNumber((o.sigmas||[])[i],q.smooth),0,5))/10;
       for(let k of ["modes","haModes"]){
          let v=(o[k]||[])[i];
-         if(Number.isInteger(v)&&v>=0&&v<=4)q[k][i]=v;
+         if(Number.isInteger(v)&&v>=0&&v<=5)q[k][i]=v;
          else if(k=="modes")q.modes[i]=q.mode;
       }
    }
@@ -10576,7 +12821,7 @@ function nbLoad(project){
 }
 function nbSave(){Settings.write(suiteRoot+"nb",DataType.String,JSON.stringify(nbP));}
 function nbModes(){return [tr("Addition","Add"),tr("Écran (Screen)","Screen"),tr("Éclaircir (Lighten)","Lighten"),
-   tr("Moyenne pondérée","Weighted mean"),tr("Addition protégée","Protected add")];}
+   tr("Moyenne pondérée","Weighted mean"),tr("Addition protégée","Protected add"),tr("Addition douce MTF","Soft MTF add")];}
 function nbKinds(){return [tr("Linéaire","Linear"),tr("Étirée","Stretched"),"Continuum AIP"];}
 function nbMatches(){return [tr("Aucun","None"),tr("Médiane","Median"),tr("Médiane + MAD","Median + MAD"),tr("Percentiles 10 – 99,5","Percentiles 10 – 99.5")];}
 // The two workspaces retain their own gains, merges and source selection.
@@ -10603,7 +12848,7 @@ function nbLinesUsed(){
 }
 function nbLineNames(lines){return [1,2,0].filter(i=>lines.includes(i)).map(i=>nbLines[i]).join(" + ");}
 function nbSigma(p,i){return nbNatural(p)?p[nbLineKey[i]+"Smooth"]:p.individual?p.sigmas[i]:p.smooth;}
-function nbBlends(p){return nbNatural(p)?p.haModes:p.linkModes?[p.mode,p.mode,p.mode]:p.modes;}
+function nbBlends(p){return nbNatural(p)?p.haModes.map(m=>p.linearRGB&&m===5?0:m):p.linkModes?[p.mode,p.mode,p.mode]:p.modes;}
 function nbFloor(p,i){
    let id=nbLineKey[i];
    return p[id+"Curve"]?clamp(Math.round((p[id+"Floor"]+p[id+"Fine"])*1e6)/1e6,0,2):0;
@@ -10743,6 +12988,10 @@ function nbHaSignal(x,t){
    return Math.max(0,x-t.sky);
 }
 function nbLinked(i){return nbP.kind[i]==2;}
+function nbContinuumHelp(){
+   return tr("Continuum AIP recalcule la soustraction avec les réglages de l’onglet « Retrait du continuum ». Pour utiliser une image _CS déjà créée et encore linéaire, choisir « Linéaire » et sélectionner cette vue.",
+      "Continuum AIP recalculates the subtraction using the Continuum subtraction tab settings. To use an existing linear _CS image, choose Linear and select that view.");
+}
 function nbStamp(v){return [v.id,v.historyIndex,v.image.width,v.image.height];}
 function nbInputs(d){
    let base=findView(nbP.ids[0]),mask=findView(nbP.ids[4]),mono=d.host.mono;
@@ -10764,20 +13013,19 @@ function nbInputs(d){
          signature.push([i,nbP.kind[i],nbStamp(view)]);
          return {line:i,view:view,channel:0,linear:!nbP.kind[i]};
       }
-      let s=P.continuum[i];
-      if(!s.selected||!findView(P.ids[i])||s.needGB||s.needRed||!(s.percent>0))
-         throw Error(nbLines[i]+tr(" · Cocher la raie et régler k dans Retrait du continuum."," · Enable the line and set k in Continuum subtraction."));
-      let pair=ctAttachSurface(continuumPair(i),mono,null,true);
+      let pair=ctCheckedPair(i,mono);
       check(pair.planes[0].view,nbLines[i]);
-      signature.push([i,2,pair.planes.map(p=>nbStamp(p.view)),pair.w,pair.percent,pair.c,pair.mode,pair.field,pair.fallback,
-         pair.background,pair.preserve,pair.matchStars,ctSignature(i)]);
-      return {line:i,view:pair.planes[0].view,linear:true,linked:true};
+      // Changing k affects this line's pixels, but not the registered source grid.
+      signature.push([i,2,pair.planes.map(p=>nbStamp(p.view)),pair.w,pair.c,pair.mode,pair.fallback,
+         pair.background,pair.preserve,pair.matchStars,ctHaloStamp(pair),ctSignature(i)]);
+      return {line:i,view:pair.planes[0].view,linear:true,linked:true,kKey:JSON.stringify([pair.percent,pair.field])};
    });
    let sourceKey=JSON.stringify(signature);
    return {base:base,mask:mask,W:W,H:H,rows:rows,sourceKey:sourceKey,
-      key:JSON.stringify([sourceKey,lines.map(i=>nbSigma(nbP,i))])};
+      key:JSON.stringify([sourceKey,rows.map(s=>s.kKey),lines.map(i=>nbSigma(nbP,i))])};
 }
 function nbAbort(){
+   lab.checkpoint();
    if(console.abortRequested)throw Error(tr("Traitement interrompu.","Processing cancelled."));
 }
 function nbKernel(sigma){
@@ -10846,7 +13094,8 @@ function nbCollect(d,cache,src,k,observe=null){
             if(broadband){if(v<low)low=v;if(v>high)high=v;}
          }
       }
-      if(y0%(BLOCK_ROWS*4)==0){CoreApplication.processEvents();nbAbort();}
+      lab.progress(d,end,H,tr("Lecture · ","Reading · ")+(broadband?rgbLabel(src.channel):src.line!==undefined?SOURCE_NAMES[src.line]:tr("Masque","Mask")));
+      if(y0%(BLOCK_ROWS*4)==0){lab.events();nbAbort();}
    }
    let reduced=new Float32Array(ww*wh);
    for(let y=0;y<wh;y++)for(let x=0;x<ww;x++)
@@ -10892,36 +13141,39 @@ function nbLinkedHa(d,cache,src){
 }
 
 function nbPrepare(d,cache,previous=null){
-   if(previous&&previous.sourceKey===cache.sourceKey){
-      // Build a fresh list first so cancelling a convolution leaves the old
-      // frame and all its measurements intact.
-      const next={...previous,key:cache.key,kernel:nbKernel(nbP.smooth)};
-      next.rows=previous.rows.map(old=>{
-         const sigma=nbSigma(nbP,old.line);
-         if(old.sigma===sigma)return old;
-         d.status.text=tr("Lissage · ","Smoothing · ")+nbLines[old.line];
-         let row={...old,sigma:sigma,kernel:nbKernel(sigma)};
-         row.plane=nbCollect(d,next,row,row.kernel);
-         return row;
-      });
-      return next;
-   }
-   let linked=cache.rows.filter(s=>s.linked);
+   // Keep the last complete frame intact until all changed rows are ready.
+   const reuse=previous&&previous.sourceKey===cache.sourceKey;
+   let linked=cache.rows.filter((s,j)=>s.linked&&(!reuse||s.kKey!==previous.rows[j].kKey));
    if(linked.length){
       d.status.text=tr("Calcul du continuum AIP sur les couches choisies…","Preparing AIP continuum on the selected layers…");
       let stages=renderContinuumLayers(d.host.mono,linked.map(s=>s.line),true);
       linked.forEach((s,j)=>s.stage=stages[j]);
    }
-   cache.step=Math.max(1,Math.ceil(Math.max(cache.W,cache.H)/nbSizes[nbP.size]));
-   cache.ww=Math.ceil(cache.W/cache.step);cache.wh=Math.ceil(cache.H/cache.step);
-   cache.kernel=nbKernel(nbP.smooth);
-   cache.channels=[0,1,2].map(channel=>({channel:channel,view:cache.base}));
-   cache.rgb=cache.channels.map(o=>{d.status.text="RGB · "+rgbLabel(o.channel);return nbCollect(d,cache,o,null);});
-   if(cache.mask){
-      let layer={view:cache.mask};
-      cache.alpha=nbCollect(d,cache,layer,null);cache.maskSample=layer.sample;
+   if(reuse)cache={...previous,key:cache.key,rows:cache.rows};
+   else{
+      cache.step=Math.max(1,Math.ceil(Math.max(cache.W,cache.H)/nbSizes[nbP.size]));
+      cache.ww=Math.ceil(cache.W/cache.step);cache.wh=Math.ceil(cache.H/cache.step);
+      cache.channels=[0,1,2].map(channel=>({channel:channel,view:cache.base}));
+      cache.rgb=cache.channels.map(o=>{d.status.text="RGB · "+rgbLabel(o.channel);return nbCollect(d,cache,o,null);});
+      if(cache.mask){
+         let layer={view:cache.mask};
+         cache.alpha=nbCollect(d,cache,layer,null);cache.maskSample=layer.sample;
+      }
    }
-   for(let src of cache.rows){
+   cache.kernel=nbKernel(nbP.smooth);
+   for(let j=0;j<cache.rows.length;j++){
+      const src=cache.rows[j],old=reuse&&previous.rows[j];
+      if(old&&old.kKey===src.kKey){
+         const sigma=nbSigma(nbP,src.line);
+         if(old.sigma===sigma)cache.rows[j]=old;
+         else{
+            d.status.text=tr("Lissage · ","Smoothing · ")+nbLines[src.line];
+            const row={...old,sigma:sigma,kernel:nbKernel(sigma)};
+            row.plane=nbCollect(d,cache,row,row.kernel);
+            cache.rows[j]=row;
+         }
+         continue;
+      }
       d.status.text=nbLines[src.line]+" · "+src.view.id;
       src.natural=nbNatural(nbP);
       src.sigma=nbSigma(nbP,src.line);
@@ -10995,6 +13247,7 @@ function nbLinearMerge(plan,block,view){
    let sums=[0,0,0];
    for(let t of plan.parts)for(let c=0;c<3;c++)sums[c]+=t.w[c];
    for(let i=0;i<n;++i){
+      if((i&65535)===0)lab.checkpoint();
       let alpha=block.alpha?clamp01(block.alpha[i]):1;
       if(block.alpha&&p.invert)alpha=1-alpha;
       if(line){
@@ -11007,10 +13260,12 @@ function nbLinearMerge(plan,block,view){
          if(sums[c]&&alpha){
             let sum=0;
             for(let r=0;r<plan.parts.length;r++){
-               let t=plan.parts[r],w=t.w[c],fit=t.map[c];
+               let t=plan.parts[r],w=t.w[c]*(block.factors?block.factors[r][i]:1),fit=t.map[c];
                if(w)sum+=w*(fit[0]*block.planes[r][i]+fit[1]);
             }
-            let mixed=(b+sum)/(p.linearMean?1+sums[c]:1);
+            let den=sums[c];
+            if(p.linearMean&&block.factors){den=0;for(let r=0;r<plan.parts.length;r++)den+=plan.parts[r].w[c]*block.factors[r][i];}
+            let mixed=(b+sum)/(p.linearMean?1+den:1);
             v=Math.fround(b+alpha*(mixed-b));
             if(!Number.isFinite(v))throw Error(tr("Valeur RGB linéaire non valide.","Invalid linear RGB value."));
          }
@@ -11071,15 +13326,19 @@ function nbScreen(p,rgb,transform,diagnostic=false){
       samples[c].push(x);all.push(x);
    }
    function stats(a){
-      let median=sampledPercentiles(a,[.5])[0];
+      let q=sampledPercentiles(a,p.guardFlatSky?[.5,.98]:[.5]),median=q[0];
       let mad=sampledPercentiles(a.map(x=>Math.abs(x-median)),[.5])[0];
-      return {median:median,mad:mad};
+      return {median,mad,span:p.guardFlatSky?q[1]-median:0};
    }
    let pooled=stats(all),f=diagnostic?1:prefs.stfLink/100;
    return samples.map(a=>{
       let own=f==1?pooled:stats(a);
       let median=f*pooled.median+(1-f)*own.median,mad=f*pooled.mad+(1-f)*own.mad;
       let c0=clamp01(median-2.8*1.4826*mad),target=prefs.stfMedian;
+      if(p.guardFlatSky){
+         let floor=Math.max(1.2e-5,.04*(f*pooled.span+(1-f)*own.span));
+         c0=Math.min(c0,Math.max(0,median-floor));
+      }
       if(c0>=median-1e-8)c0=0;
       // Sparse differences can have exactly zero background.
       if(median<=1e-8){
@@ -11101,6 +13360,7 @@ function nbDisplay(p,result,mode,range=null){
 // native sampling grid already collected for the actual mix, not the bitmap,
 // the STF or the selected 1:1 rectangle. No auto action on slider changes.
 function nbEstimateLinear(plan){
+   lab.phase(tr("Estimation du mixage linéaire","Estimating linear mix"),true);
    const p=plan.p,cache=plan.cache;
    if(!nbLinearMatrix(p))throw Error(tr("Sélectionner Mixage libre avec un RGB linéaire.","Select Custom mix with linear RGB."));
    const stride=Math.max(1,Math.ceil(Math.sqrt(cache.W*cache.H/60000)));
@@ -11239,6 +13499,7 @@ function nbFitRead(p,lines){
 // matched local structure in the original RGB, independent of all mix gains.
 // Use the same grid (including ROI origin and mask) as nbEstimateNatural.
 function nbEstimateOxygen(plan){
+   lab.phase(tr("Balance OIII","OIII balance"),true);
    const {cache:c,p}=plan,src=plan.parts.find(t=>t.src.line===2).src;
    let r={natural:true,oxygenOnly:true,values:{},count:0,measured:0};
    function reject(fr,en){r.issue=tr(fr,en);return r;}
@@ -11303,6 +13564,7 @@ function nbEstimateOxygen(plan){
 
 
 function nbEstimateNatural(plan,balanceOnly=false,keepPair=false){
+   lab.phase(tr("Estimation du mixage naturel","Estimating natural mix"),true);
    const p=plan.p,cache=plan.cache,cols=cache.channels;
    let report={natural:true,rows:[],measured:0,count:0,values:{}};
    let stride=Math.max(1,Math.ceil(Math.sqrt(cache.W*cache.H/60000)));
@@ -11471,7 +13733,8 @@ function nbEstimateArea(plan,area,estimate=nbNatural(plan.p)?nbEstimateNatural:n
                else if(y+1<end)noise.push(pixels[j]-pixels[j+W]);
             }
          }
-         if(y0%(4*BLOCK_ROWS)==0){CoreApplication.processEvents();nbAbort();}
+         lab.progress(null,end,H,tr("Mesure 1:1 · ","1:1 measurement · ")+(source.line!==undefined?SOURCE_NAMES[source.line]:rgbLabel(source.channel)));
+         if(y0%(4*BLOCK_ROWS)==0){lab.events();nbAbort();}
       }
       let stats=nbRobust(samples);
       stats.sigma=noise.length?nbRobust(noise).mad/Math.SQRT2:0;
@@ -11519,7 +13782,7 @@ function nbContribution(plan,block,mode,full){
          for(let mask=1;mask<last;mask++){
             let active=(_,i)=>(mask&(1<<i))!==0;
             let part={p:plan.p,parts:plan.parts.filter(active)};
-            let sub={rgb:base,alpha:block.alpha?slice(block.alpha):null,planes:block.planes.filter(active).map(slice)};
+            let sub={rgb:base,extra:block.extra&&block.extra.filter(active).map(q=>q?{w:q.w,d:slice(q.d)}:null),alpha:block.alpha?slice(block.alpha):null,factors:block.factors?block.factors.filter(active).map(slice):null,guard:block.guard?slice(block.guard):null,planes:block.planes.filter(active).map(slice)};
             sets[mask]=nbMerge(part,sub,0).rgb;
          }
       }
@@ -11573,7 +13836,7 @@ function nbDiagnostic(d,plan,block,mode,rect=null){
    }
    let keep=(_,k)=>k!==j;
    let all=nbMerge(plan,block),rest=nbMerge({p:plan.p,parts:plan.parts.filter(keep)},
-      {rgb:block.rgb,planes:block.planes.filter(keep),alpha:block.alpha});
+      {rgb:block.rgb,extra:block.extra&&block.extra.filter(keep),planes:block.planes.filter(keep),alpha:block.alpha,guard:block.guard,factors:block.factors?block.factors.filter(keep):null});
    for(let c=0;c<3;c++)for(let i=0;i<all.rgb[c].length;i++)
       all.rgb[c][i]=Math.abs(all.rgb[c][i]-rest.rgb[c][i]);
    return all;
@@ -11589,11 +13852,71 @@ function nbInspectLabels(linear){
 }
 
 function nbHistKey(c,p){
-   return JSON.stringify([c.key,c.rows.map(s=>nbSigma(p,s.line)),p.weights,p.globalNB,p.invert,p.linearRGB,
+   return JSON.stringify([c.key,lab.cfg.nb,c.rows.map(s=>nbSigma(p,s.line)),p.weights,p.globalNB,p.invert,p.linearRGB,
       nbLinearMatrix(p)?[p.linearMean,p.linearMatch,p.normalize]:
       nbNatural(p)?[c.rows.map(s=>[nbChannelWeights(p,s.line),nbFloor(p,s.line)]),p.haModes,p.protect]:
       [nbBlends(p),p.match,p.gate,p.threshold,p.soft,p.protect,p.target]]);
 }
+function nbGraph(d,g){
+   const h=aipGraph(d,g,tr,()=>4,()=>["RGB","R",tr("V","G"),"B","L",
+      tr("Apports par raie","Change per line"),tr("Hα et SII dans R","Hα and SII in R"),tr("OIII dans V et B","OIII in G and B"),
+      tr("Avant / après NB","Before / after NB"),tr("Méthodes · L","Methods · L")],
+      ()=>({mode:nbP.histMode,scale:nbP.histScale,zoom:nbP.histZoom,left:nbP.histLeft,before:nbP.overlay}));
+   d.overlay=h.before;
+   h.changed=m=>{
+      d.localBins=m&&d.region&&d.region.hist?m:null;
+      if(m)m.hist=m.counts;
+   };
+   const tip=tr("Apport effectif de chaque raie en valeur absolue, avant normalisation commune. Méthodes compare L avec les mêmes poids, masques et niveaux. Les pointillés indiquent le RGB initial.",
+      "Absolute change from each line before common normalization. Methods compares L with identical weights, masks and levels. Dots show the initial RGB.");
+   h.mode.toolTip=tip;
+   h.provider=p=>{
+      const area=d.region&&d.region.hist,frame=d.chartFrame,record=d.histRecord,mode=p.mode;
+      const final=!area&&record&&record.final&&(mode<=4||mode===8);
+      let list=[],plan=area?area.meta.plan:frame&&frame.plan;
+      if(!final&&!plan){h.clear();return;}
+      if(mode<5||mode===8){
+         let index=mode===8?0:mode,overlay=mode===8||p.before;
+         if(final){
+            list=aipOutput(record,index,tr);
+            if(overlay)list.push(...aipOutput(record,index,tr,true));
+         }else{
+            let z=area||frame,after=area?area.data.slice(0,3):frame.after,
+               before=area?area.data.slice(3):frame.before,t=area?area.meta.transform:frame.t;
+            if(t&&t.applied){
+               if(!z.mapped)z.mapped=after.map(a=>Float32Array.from(a,x=>(x+t.addition)*t.scale));
+               after=z.mapped;
+            }
+            list=aipRGB(after,index,tr);
+            if(overlay)list.push(...aipRGB(before,index,tr,true));
+         }
+      }else{
+         const present=j=>plan.parts.some(t=>t.src.line===j);
+         let lines=(mode===5?[0,1,2]:mode===6?[1,0]:[2]).filter(present);
+         if(mode!==9&&!lines.length){h.clear(tr("Activer la raie à examiner","Enable the line to inspect"));return;}
+         const methods=nbLinearMatrix(plan.p)?[0,3]:[0,3,1,2];
+         const labels=["Addition",tr("Écran","Screen"),tr("Éclaircir","Lighten"),tr("Moyenne","Mean")];
+         const L=rgb=>aipRGB(rgb,4,tr)[0].a;
+         const values=aipArea(d,r=>{
+            let block=nbBlock(plan,r);
+            if(mode===9)return methods.map(k=>{
+               const opt={...plan.p,linearMean:k===3,linkModes:true,mode:k,haModes:[k,k,k]};
+               return L(nbMerge({...plan,p:opt},block).rgb);
+            });
+            const delta=j=>nbDiagnostic(d,plan,block,12+j,r).rgb;
+            if(mode===7)return delta(2).slice(1);
+            return lines.map(j=>mode===6?delta(j)[0]:L(delta(j)));
+         });
+         list=values.map((a,i)=>{
+            if(mode===9)return aipCurve(a,labels[methods[i]],aipColors[i]);
+            if(mode===7)return aipCurve(a,i?"B":tr("V","G"),aipColors[i+1]);
+            let j=lines[i];return aipCurve(a,nbLines[j],[aipColors[4],aipColors[0],aipColors[5]][j]);
+         });
+      }
+      h.show(list,tr("5 · Histogramme · ","5 · Histogram · ")+(final?tr("Image finale","Final image"):h.mode.itemText(mode))+suiteScopeTitle(d,tr),tip,mode<5);
+   };
+}
+
 function nbHistNew(plan,final,low=0,high=1){
    return {key:nbHistKey(plan.cache,plan.p),final:final,low:Math.min(low,plan.cache.low||0),high:Math.max(high,plan.cache.high||1),
       hist:[0,1,2,3].map(()=>new Uint32Array(nbBins)),before:[0,1,2,3].map(()=>new Uint32Array(nbBins))};
@@ -11615,13 +13938,14 @@ function nbPlan(cache){
    let p=JSON.parse(JSON.stringify(nbP));
    return {p:p,cache:cache,parts:cache.rows.map(src=>{
       let weights=nbChannelWeights(p,src.line);
+      if(!p.linearRGB)weights=weights.map(v=>v*(lab.cfg.nb.chroma[src.line]/100));
       if(nbNatural(p))return {src:src,transfer:nbHaTransfer(src,p),map:[[1,0],[1,0],[1,0]],w:weights};
       if(nbLinearMatrix(p))return {src:src,transfer:{linear:true,stretch:false},map:nbLinearLevels(src,cache,p),w:weights};
       let transfer=nbTransfer(src,p);
       return {src:src,transfer:transfer,map:nbLevels(src,transfer,cache,p.match),w:weights};
    })};
 }
-function nbBlock(plan,rect){
+function nbRawBlock(plan,rect){
    let c=plan.cache;
    if(!rect)return {rgb:c.rgb,planes:c.rows.map(s=>s.plane),alpha:c.alpha};
    return {rgb:c.channels.map(s=>nbPlane(s,rect)),planes:c.rows.map(s=>nbFiltered(s,rect,s.kernel,c.W,c.H)),
@@ -11629,13 +13953,21 @@ function nbBlock(plan,rect){
 }
 // Commutative accumulation across SII, Ha and OIII. The mask is applied once
 // to the RGB difference. All modes preserve the input at zero weight.
+function nbBlock(plan,rect){
+   return lab.nbBlock(plan,rect,nbRawBlock);
+}
 function nbMerge(plan,block,view=0){
+   if(!lab.nbOn()||view===1||view>=2&&view<=4)return nbBasic(plan,block,view);
+   return lab.nbFinish(plan,block,nbBasic(plan,block,0),view);
+}
+function nbBasic(plan,block,view=0){
    if(nbLinearMatrix(plan.p))return nbLinearMerge(plan,block,view);
    let p=plan.p,base=block.rgb,n=base[0].length,parts=plan.parts;
    let rgb=base.map(a=>new Float32Array(a)),hit=new Uint8Array(n),clipped=0;
    if(view==1)return {rgb:base,clipped:0};
    let signals=new Float64Array(3),gates=new Float64Array(3),methods=nbBlends(p);
    for(let i=0;i<n;++i){
+      if((i&65535)===0)lab.checkpoint();
       let alpha=block.alpha?clamp01(block.alpha[i]):1;
       if(block.alpha&&p.invert)alpha=1-alpha;
       for(let r=0;r<parts.length;r++){
@@ -11651,11 +13983,12 @@ function nbMerge(plan,block,view=0){
          rgb[0][i]=rgb[1][i]=rgb[2][i]=v;continue;
       }
       for(let c=0;c<3;c++){
-         let b=base[c][i],sum=0,weight=0,screen=1,light=b;
+         let b=base[c][i],sum=0,weight=0,screen=1,light=b,mt=0;
          for(let r=0;r<parts.length;r++){
-            let part=parts[r],w=part.w[c]*gates[r];
+            let part=parts[r],w=part.w[c]*gates[r]*(block.factors?block.factors[r][i]:1);
             if(!(w>0))continue;
             let fit=part.map[c],s=w*clamp01(fit[0]*signals[r]+fit[1]);
+            if(methods[c]===5&&!p.linearRGB)mt+=w*lab.mtfx(s/w);
             sum+=s;weight+=w;screen*=1-clamp01(s);light=Math.max(light,s);
          }
          if(!weight||!alpha)continue;
@@ -11665,6 +13998,7 @@ function nbMerge(plan,block,view=0){
             case 1:value=1-(1-b)*screen;break;
             case 2:value=light;break;
             case 3:value=(b+sum)/(1+weight);break;
+            case 5:value=p.linearRGB?b+sum:lab.mtfx(lab.mtfx(b)+mt,true);break;
             default:{
                let f=p.protect/100;
                value=(1-f)*Math.min(1,b+sum)+f*(b+(1-b)*(1-Math.exp(-sum)));
@@ -11721,7 +14055,7 @@ function nbRecipe(plan,clipped,transform,stf){
       outputState:nbLinearMatrix(p)?"linear":p.linearRGB?(recipe==="Natural Ha"?"unstretched natural Ha":"unstretched natural mix"):"stretched",transform:transform,displaySTF:stf,
       outsideBeforeNormalization:nbLinearMatrix(p)?clipped:undefined,
       preset:nbNatural(p)?recipe:"Matrix",
-      fusion:nbLinearMatrix(p)?(p.linearMean?"weighted":"add"):nbBlends(p).map(m=>["add","screen","lighten","weighted","protected"][m]),
+      fusion:nbLinearMatrix(p)?(p.linearMean?"weighted":"add"):nbBlends(p).map(m=>["add","screen","lighten","weighted","protected","mtf"][m]),
       saturatedPixels:nbLinearMatrix(p)?undefined:clipped,
       lines:plan.parts.map(t=>{
          let s=t.src,b=s.stage,a=b&&b.pair;
@@ -11752,8 +14086,9 @@ function nbOutput(d,plan){
             clipped+=block.clipped;
             if(nbLinearMatrix(plan.p)){minimum=Math.min(minimum,block.minimum);maximum=Math.max(maximum,block.maximum);}
             if(!nbLinearMatrix(plan.p)||(minimum>=0&&maximum<=1))nbHistAdd(data,block.rgb);
+            lab.progress(d,end,H,tr("Création RGB + NB","Creating RGB + NB"));
             d.status.text=tr("Création RGB + NB · ","Creating RGB + NB · ")+Math.round(100*end/H)+" %";
-            CoreApplication.processEvents();nbAbort();
+            lab.events();nbAbort();
          }
 
          if(nbLinearMatrix(plan.p)){
@@ -11777,8 +14112,9 @@ function nbOutput(d,plan){
                   }
                   if(!transform.applied)nbHistAdd(data,c.channels.map(src=>nbPlane(src,rect)),null,true);
                   nbHistAdd(data,rgb);
+                  lab.progress(d,end,H,transform.applied?tr("Normalisation RGB","RGB normalization"):tr("Histogramme DATA","DATA histogram"));
                   d.status.text=(transform.applied?tr("Normalisation RGB commune · ","Common RGB normalization · "):tr("Histogramme DATA · ","DATA histogram · "))+Math.round(100*end/H)+" %";
-                  CoreApplication.processEvents();nbAbort();
+                  lab.events();nbAbort();
                }
             }
          }
@@ -11794,6 +14130,7 @@ function nbOutput(d,plan){
          screen=nbResultDisplay(plan,out,0,transform).stf;
          suiteRGB.transferDisplaySTF(view,screen);
       }
+      lab.checkpoint(true);
       suiteRecipe(view,"RGB + NB",nbRecipe(plan,clipped,transform,screen));
       win.show();win.zoomToFit();
       d.status.text=id+" · "+W+" × "+H+tr(" · nouveaux pixels saturés "," · newly saturated pixels ")+(100*clipped/(W*H)).toFixed(4)+" %";
@@ -11812,6 +14149,7 @@ constructor(host){
    super(host);this.host=host;this.busy=this.updating=this.relaunch=this.committing=false;
    this.previewDirty=true;this.cache=null;this.hasResult=false;this.outputKey="";
    this.lists=[];this.dims=[];this.opens=[];this.clears=[];this.checks=[];this.kinds=[];
+   this.continuumLabels=[];
    this.amounts=[];this.controls=[];this.settings={};this.guideLabels=[];
    let d=this;
    function row(){let s=new HorizontalSizer;s.spacing=5;return s;}
@@ -11881,7 +14219,7 @@ constructor(host){
       let a=makeLabel(this,"");a.caption=label;a.useRichText=true;a.setScaledFixedHeight(23);
       a.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;guide.add(a,100);this.guideLabels.push(a);
    }
-   this.hint=wrap(this,26);
+   this.hint=makeLabel(this,"");
    let left=new Control(this),ls=left.sizer=stack(),right=stack();left.setScaledFixedWidth(460);
    let src=group(tr("1 · Image RGB et 2 · Raies alignées","1 · RGB image and 2 · Registered lines"));
    src.sizer.spacing=3;ls.add(src);
@@ -11895,7 +14233,7 @@ constructor(host){
          let k=d.kinds[j]=combo(src,nbKinds(),nbP.kind[j],idx=>{
             nbP.kind[j]=idx;d.selectLine(j,idx==2||!!nbP.ids[i]);d.refreshSourceLists();d.change(true);
          });
-         k.setScaledFixedWidth(115);k.toolTip=tr("Continuum AIP reprend cette raie et ses réglages dans le troisième onglet, avant l’étirement.","Continuum AIP reads the selected line and settings from the third tab before stretching it.");
+         k.setScaledFixedWidth(115);k.toolTip=nbContinuumHelp();
          r.add(k);
       }else{
          let lab=makeLabel(src,i?tr("Masque","Mask"):"RGB");lab.setScaledFixedWidth(55);r.add(lab);
@@ -11915,6 +14253,25 @@ constructor(host){
          }
       }
       let list=d.lists[i]=new ViewList(src);r.add(list,100);
+      if(i>=1&&i<=3){
+         let box=new Control(src);
+         box.sizer=row();box.sizer.spacing=1;box.setScaledMinWidth(125);box.setScaledFixedHeight(20);
+         let label=d.continuumLabels[j]=makeLabel(box,"");
+         label.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+         label.onMouseDoubleClick=(x,y,button)=>{
+            if(button===undefined||button===MouseButton.Left)d.adjustContinuum(j);
+         };
+         box.sizer.add(label,100);
+         for(let step of [-1,1]){
+            let button=new ToolButton(box);
+            button.text=step<0?"−":"+";
+            button.setScaledFixedSize(19,20);
+            lab.modKeys(button);button.onClick=()=>d.adjustContinuum(j,step,lab.kStep(button));
+            if(step<0)label.less=button;else label.more=button;
+            box.sizer.add(button);
+         }
+         box.visible=false;r.add(box,100);
+      }
       let dim=d.dims[i]=sourceSizeColumn(src,list);r.add(dim);
       list.onViewSelected=v=>{if(!d.updating&&!d.busy)d.assign(i,v);};
       let open=d.opens[i]=icon(src,"select-file",tr("Ouvrir un fichier","Open a file"),()=>d.openInput(i));
@@ -11923,12 +14280,20 @@ constructor(host){
    }
    let nav=row();
    nav.add(makeButton(src,tr("Retrait du continuum…","Continuum subtraction…"),()=>host.selectSection(2)));
-   nav.add(this.linkButton=makeButton(src,tr("Reprendre les raies cochées","Use checked lines"),()=>d.useContinuum()),100);
+   nav.add(this.linkButton=makeButton(src,tr("Lier les raies cochées","Use checked lines"),()=>d.useContinuum()),100);
+   nav.add(ctCompareK(src,d,true));
    src.sizer.add(nav);
-   this.linkButton.toolTip=tr("Reprendre la sélection du troisième onglet sans créer de vues intermédiaires. Les dosages RGB restent modifiables.",
-      "Use the selection from the third tab without intermediate windows. RGB weights remain adjustable.");
+   this.linkButton.toolTip=nbHint(tr("Lier les raies cochées dans « Retrait du continuum ». Le script recalcule chaque raie avec son coefficient k. Les dosages RGB restent modifiables.",
+      "Link the lines checked in Continuum subtraction. The script recalculates each line using its own k. RGB weights remain adjustable."));
    let files=row();files.add(makeButton(src,tr("Rafraîchir les vues","Reload views"),()=>{d.refreshSourceLists();d.change(true);}));
-   files.addStretch();files.add(makeButton(src,tr("Tout vider","Clear inputs"),()=>{nbForgetScreen();nbP.ids=nbDefaults().ids;nbP.enabled=[false,false,false];nbP.naturalEnabled=null;nbP.redMode=0;nbP.redSII=nbP.redHbBase=null;nbP.redGlobal=nbP.oiiiGlobal=100;nbP.kind=[0,0,0];d.refreshSourceLists();d.change(true);}));
+   this.continuumNote=makeLabel(src,"");
+   this.continuumNote.visible=false;
+   this.continuumNote.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+   this.continuumNote.toolTip=nbHint(nbContinuumHelp());
+   this.continuumNote.styleSheet="QLabel {background-color:#ffe6cf;color:#83400c;border-radius:3px;font-weight:bold;}";
+   this.continuumNote.setScaledFixedHeight(20);
+   files.addStretch();files.add(this.continuumNote);files.addStretch();
+   files.add(makeButton(src,tr("Tout vider","Clear inputs"),()=>{nbForgetScreen();nbP.ids=nbDefaults().ids;nbP.enabled=[false,false,false];nbP.naturalEnabled=null;nbP.redMode=0;nbP.redSII=nbP.redHbBase=null;nbP.redGlobal=nbP.oiiiGlobal=100;nbP.kind=[0,0,0];d.refreshSourceLists();d.change(true);}));
    src.sizer.add(files);
    let signal=this.signalGroup=group("");signal.sizer.spacing=2;ls.add(signal);
    let workspace=row();
@@ -12008,11 +14373,11 @@ constructor(host){
    this.unlinkNote=makeLabel(blend,tr("Méthodes au-dessus des colonnes RVB","Methods above the RGB columns"));
    blendRow.add(this.unlinkNote,100);blend.sizer.add(blendRow);
    let haRow=row();this.haModeControls=[];
-   const shortModes=[tr("Addition","Add"),tr("Écran","Screen"),tr("Éclaircir","Lighten"),tr("Moyenne","Average"),tr("Protégée","Protected")];
+   const shortModes=[tr("Addition","Add"),tr("Écran","Screen"),tr("Éclaircir","Lighten"),tr("Moyenne","Average"),tr("Protégée","Protected"),"MTF"];
    for(let c of [0,1,2]){
       let label=makeLabel(blend,rgbLabel(c)),control=combo(blend,shortModes,nbP.haModes[c],v=>{nbP.haModes[c]=v;d.change();});
-      control.toolTip=tr("Fusion dans ce canal. Écran freine la montée vers le blanc. Addition cumule les signaux et peut saturer. Éclaircir garde le maximum. Moyenne pondère aussi le RGB et peut l’assombrir. Protégée comprime les hautes lumières. Contrôler les pixels saturés dans Afficher.",
-         "Blend for this channel. Screen tapers near white. Add sums the signals and may clip. Lighten takes the maximum. Average weights the RGB too and can darken it. Protected compresses highlights. Check the saturation view under Display.");
+      control.toolTip=tr("Fusion dans ce canal. Écran freine la montée vers le blanc. Addition cumule les signaux et peut saturer. Éclaircir garde le maximum. Moyenne pondère aussi le RGB et peut l’assombrir. Protégée comprime les hautes lumières. Sur RGB étiré, MTF additionne les signaux transformés. Ajuster m dans Injection NB puis vérifier la saturation.",
+         "Blend for this channel. Screen tapers near white. Add sums the signals and may clip. Lighten takes the maximum. Average weights the RGB too and can darken it. Protected compresses highlights. On stretched RGB, MTF adds transformed signals. Adjust m under NB injection and check saturation.");
       haRow.add(label);haRow.add(control,100);this.haModeControls.push({label,control,c});
    }
    blend.sizer.add(haRow);
@@ -12027,29 +14392,9 @@ constructor(host){
    option(blend,"protect",tr("Hautes lumières (%)","Highlights (%)"),0,100,0,tr("À 100 %, l’ajout est comprimé progressivement dans la marge restante jusqu’au blanc.","At 100%, the added signal rolls off smoothly within the available headroom."));
    this.methodText=wrap(blend,33);blend.sizer.add(this.methodText);
    let output=this.histGroup=group("");ls.add(output,100);
-   output.toolTip=tr("RGB enrichi après injection et normalisation éventuelle, avant STF. Estimation sur l’aperçu réduit, puis comptage de tous les pixels à la création. La zone 1:1 et les vues de contrôle ne changent pas les données mesurées.",
-      "Blended RGB after injection and any normalization, before STF. Estimated on the reduced preview, then counted over all output pixels. The 1:1 region and diagnostic views do not affect the data.");
-   let hrow=row();
-   this.histModeCombo=combo(output,["RGB","R",tr("V","G"),"B","L"],nbP.histMode,i=>{nbP.histMode=i;d.showHistogram();});
-   this.histModeCombo.toolTip=tr("Canaux RGB superposés, canal seul ou luminance.","Overlaid RGB, individual channel or luminance.");
-   hrow.add(this.histModeCombo);
-   this.histScaleCombo=combo(output,[tr("Linéaire","Linear"),tr("Logarithme","Logarithmic"),tr("Racine carrée","Square root"),tr("Carré","Square")],nbP.histScale,i=>{nbP.histScale=i;d.histControl.setScale(i);});
-   this.histScaleCombo.toolTip=tr("Échelle verticale","Vertical scale");hrow.add(this.histScaleCombo,100);
-   this.histZoomCombo=combo(output,HIST_ZOOMS.map(z=>"×"+z),nbP.histZoom,i=>{nbP.histZoom=i;d.histViewport();});
-   this.histZoomCombo.toolTip=tr("Zoom horizontal","Horizontal zoom");hrow.add(this.histZoomCombo);
-   let start=this.histStartControl=new NumericEdit(output);start.label.text=tr("Début","Start");
-   start.setReal(true);start.setPrecision(5);start.enableFixedPrecision(true);
-   start.onValueUpdated=v=>{if(!d.updating&&!d.busy)d.histViewport(v);};
-   hrow.add(start);
-   this.overlay=ctCheckBox(output,tr("Avant","Before"),nbP.overlay,v=>{
-      if(!d.updating&&!d.busy){nbP.overlay=v;d.showHistogram();}
-   });
-   this.overlay.toolTip=tr("Superposer le RGB initial en pointillés au RGB enrichi en trait plein. Même échelle, avant STF.",
-      "Overlay the input RGB (dotted) on the blended RGB (solid). Same scale, before STF.");
-   hrow.add(this.overlay);
-   output.sizer.add(hrow);
-   this.histControl=new HistogramControl(output);this.histRecord=null;
-   output.sizer.add(this.histControl,100);
+   output.toolTip=tr("RGB enrichi après injection et normalisation éventuelle, avant STF. Estimation sur l’aperçu réduit, puis comptage de tous les pixels à la création. La zone 1:1 limite la comparaison avant/après au rectangle sélectionné, même dans une vue de contrôle.",
+      "Blended RGB after injection and any normalization, before STF. Estimated on the reduced preview, then counted over all output pixels. The 1:1 region restricts the before/after comparison to the selected rectangle, even in diagnostic views.");
+   nbGraph(this,output);this.histRecord=null;
    this.summary=wrap(output,42);output.sizer.add(this.summary);
    this.showHistogram();
    this.outputInfo=wrap(d,24);this.stretchedInfo=tr("La nouvelle image RGB est non linéaire. Les vues sources restent intactes. Le masque facultatif est blanc dans les zones à modifier.",
@@ -12059,6 +14404,7 @@ constructor(host){
    tools.add(this.updateButton=makeButton(d,tr("Actualiser","Update"),()=>d.run(()=>d.renderNB())));
    this.delay=combo(d,[tr("Auto · 0,1 s","Auto · 0.1 s"),tr("Auto · 0,3 s","Auto · 0.3 s"),tr("Auto · 0,5 s","Auto · 0.5 s"),tr("Manuel","Manual")],[.1,.3,.5,-1].indexOf(nbP.delay),i=>{
       nbP.delay=[.1,.3,.5,-1][i];d.timer.stop();if(d.previewDirty)d.schedulePreview();
+      d.updateNB();
    });
    tools.add(this.delay);
    tools.add(this.size=combo(d,nbSizes.map(x=>x+" px"),nbP.size,i=>{nbP.size=i;d.change(true);}));
@@ -12274,8 +14620,8 @@ constructor(host){
       "Adaptive recalculates the display after each change. Input RGB keeps the original brightness reference. Frozen holds the current result display. All three use the full field.");
    this.prepareButton.toolTip=tr("Relit les sources alignées et prépare un aperçu réduit. À utiliser après un changement de source. Pour un simple réglage manuel, cliquer sur Actualiser.",
       "Reread the aligned inputs and build the reduced preview after changing sources. For manual tuning, click Update.");
-   this.updateButton.toolTip=tr("Recalcule l’aperçu avec les valeurs actuelles sans relancer l’estimation. Seules les raies dont le lissage a changé sont relues.",
-      "Refresh with current values without running the estimator again. Only lines whose smoothing changed need to be read again.");
+   this.updateButton.toolTip=tr("Actualise l’aperçu sans relancer l’estimation. Seules les raies dont le lissage ou le coefficient k a changé sont relues.",
+      "Refresh the preview without estimating again. Only lines with a change in smoothing or k need to be read again.");
    this.settings.stfLink.toolTip=tr("À 100 %, une STF commune préserve les rapports de couleur à l’écran. À 0 %, chaque canal s’affiche séparément. Utiliser une liaison forte pour juger la teinte.",
       "At 100%, a shared STF preserves channel ratios on screen. At 0%, each channel is stretched separately. Use strong linking to judge color.");
    this.settings.stfMedian.toolTip=tr("Augmenter pour éclaircir le fond à l’écran. Avec une STF figée, sélectionner une autre STF pour retrouver ce réglage. Les pixels restent identiques.",
@@ -12299,10 +14645,13 @@ constructor(host){
    foot.add(instance);
    foot.add(makeButton(d,tr("Réinitialiser les réglages","Reset settings"),()=>d.resetOptions()));
    foot.addStretch();
+   let replaceButton=makeButton(d,tr("Remplacer les raies…","Replace lines…"),()=>lab.replacement(host));
+   replaceButton.toolTip=tr("Ouvre RGB continuum avec les entrées linéaires compatibles. Choisir le retrait et la réinjection, puis créer le RGB recomposé.","Open RGB continuum with compatible linear inputs. Set removal and reinjection, then create the recomposed RGB.");
+   foot.add(replaceButton);
    foot.add(this.createButton=makeButton(d,tr("Créer le RGB enrichi","Create blended RGB"),()=>d.run(()=>d.create())));
    foot.add(makeButton(d,tr("Fermer","Close"),()=>{if(!d.busy)host.ok();}));
    this.sizer=stack();this.sizer.margin=8;
-   this.sizer.add(header);this.sizer.add(guide);this.sizer.add(this.hint);this.coach=suiteCoach(this,this.guideLabels,4,tr,this.sizer);this.sizer.add(body,100);this.sizer.add(foot);
+   this.sizer.add(header);this.sizer.add(guide);this.sizer.add(lab.guideRow(host,this,4,this.hint));this.coach=suiteCoach(this,this.guideLabels,4,tr,this.sizer);this.sizer.add(body,100);this.sizer.add(foot);
    this.timer=new Timer;this.timer.periodic=false;this.timer.interval=.3;
    this.timer.onTimeout=()=>{if(d.cache&&!d.busy&&d.host.active===d&&nbP.delay>=0)d.run(()=>d.renderNB());};
    this.refreshSourceLists();
@@ -12320,8 +14669,9 @@ run(fn){
    if(this.busy)return null;
    try{
       this.commitEdits();this.timer.stop();this.blink.stop();this.busy=true;this.enabled=false;
-      return fn();
+      return lab.task(this,"RGB + NB",fn);
    }catch(e){
+      if(lab.stopped(e))return null;
       this.status.text=errText(e);console.criticalln(errText(e));if(e.stack)console.writeln(e.stack);
       showError(this,sourceHtml(errText(e)));return null;
    }finally{this.enabled=true;this.busy=false;this.updateNB();}
@@ -12374,21 +14724,92 @@ syncValues(){
       this.split.checked=nbP.individual;this.linkModes.checked=nbP.linkModes;
       this.lineSmooth.forEach((v,j)=>v.setValue(nbP.sigmas[j]));
       this.channelMethods.forEach((v,j)=>v.currentItem=nbP.modes[j]);
-      for(let a of this.haModeControls)a.control.currentItem=nbP.haModes[a.c];
+      for(let a of this.haModeControls)a.control.currentItem=nbP.linearRGB&&nbP.haModes[a.c]===5?0:nbP.haModes[a.c];
       for(let k in this.settings)this.settings[k].setValue(nbControlState(k)[k]);
       this.redControls();
-      this.overlay.checked=nbP.overlay;this.screenMode.currentItem=nbDisplayPrefs(nbP).stfMode;
+      this.screenMode.currentItem=nbDisplayPrefs(nbP).stfMode;
       this.rgbType.currentItem=nbP.linearRGB?1:0;this.screen.checked=nbDisplayPrefs(nbP).stf;this.normalize.checked=nbP.normalize;
       this.linearMode.currentItem=nbP.linearMean?1:0;this.linearLevels.currentItem=nbP.linearMatch;
       this.mode.currentItem=nbP.mode;this.levels.currentItem=nbP.match;this.invert.checked=nbP.invert;
-      this.histModeCombo.currentItem=nbP.histMode;this.histScaleCombo.currentItem=nbP.histScale;
-      this.histZoomCombo.currentItem=nbP.histZoom;this.histViewport();
+      this.chart.select();
       this.size.currentItem=nbP.size;this.delay.currentItem=[.1,.3,.5,-1].indexOf(nbP.delay);this.gate.checked=nbP.gate;
    }finally{this.updating=was;}
 }
 viewIds(){
    let ids=nbP.ids.slice();for(let i=0;i<3;i++)if(nbLinked(i))ids[i+1]=ctId(i,ctMode()==1);
    return ids;
+}
+adjustContinuum(j,step=null,size=lab.kStep()){
+   const mono=this.host.mono;
+   if(lab.cfg.ct.locks[j])return;
+   if(this.updating||this.busy||mono.busy||mono.updating||!nbLinked(j)||!nbLineSwitches()[j])return;
+   if(step===null){
+      const target=ctRestoreTarget(j,mono);
+      if(target.value===undefined){
+         this.status.text=nbLines[j]+" · "+target.hint;
+         return;
+      }
+      const changed=P.continuum[j].percent!==target.value;
+      ctRestoreEstimate(mono,j);
+      this.status.text=nbLines[j]+tr(" · k estimé = "," · estimated k = ")+ctPct(target.value);
+      if(!changed)return;
+   }else{
+      const tick=Math.round(10*continuumTick(P.continuum[j].percent)+step*100*size)/10;
+      if(tick<.1||tick>1000)return;
+      try{ctCheckedPair(j,mono,tick/10);}
+      catch(e){this.status.text=errText(e);return;}
+      const amount=mono.continuumControls[j].amount;
+      amount.setValue(tick/10);amount.onValueUpdated(tick/10);
+   }
+   this.refreshContinuumLabel(j);
+   this.estimateRecord=null;this.redMessage="";
+   this.change();
+}
+refreshContinuumLabel(j){
+   let label=this.continuumLabels[j],linked=nbLinked(j);
+   this.lists[j+1].visible=!linked;label.parent.visible=linked;
+   label.less.enabled=label.more.enabled=false;
+   label.estimateDelta=null;
+   label.restoreValue=undefined;
+   label.manualValue=undefined;
+   if(!linked)return;
+   const mono=this.host.mono,tick=continuumTick(P.continuum[j].percent);
+   const hint=tr("Le pas des boutons − et + se règle dans l’atelier du continuum.",
+      "Choose the −/+ step in the continuum workbench.");
+   let info=[];
+   label.canLower=label.canRaise=false;
+   const target=ctRestoreTarget(j,mono);
+   label.restoreValue=target.value;
+   label.manualValue=ctManualTarget(j,mono,target.value,true);
+   try{
+      // Zero is not a valid linked output. Allow a configured line to start at 0.1%.
+      let pair=ctCheckedPair(j,mono,Math.max(1,tick)/10);
+      // Compare at slider precision. Returning to the estimate with +/- clears the mark too.
+      label.estimateDelta=ctKDelta(tick,target);
+      let k=ctPct(tick/10);
+      label.text=(pair.field?"k(x,y) "+k:"k = "+k)+(label.estimateDelta?"*":"");
+      info.push(nbLines[j]+" · "+pair.planes[0].id,
+         tr("Référence · ","Reference · ")+pair.planes.slice(1).map(p=>p.id).join(" + "));
+      if(!tick)info.push(tr("Cliquer sur + pour activer le retrait.","Click + to enable subtraction."));
+      else if(pair.field)info.push(tr("k de référence · ","Reference k · ")+k,ctSpatialLabel(pair.field));
+      else if(pair.fallback)info.push(tr("k uniforme · ","Uniform k · ")+ctSpatialReason(pair.spatialRejection||pair.fallback));
+      label.valid=tick>0;
+      label.canLower=tick>10*lab.kStep();label.canRaise=tick+10*lab.kStep()<=1000;
+      if(label.canRaise&&pair.c){
+         try{ctCheckedPair(j,mono,(tick+10*lab.kStep())/10);}
+         catch(e){label.canRaise=false;info.push(errText(e));}
+      }
+      info.unshift(ctKHint(target,label.estimateDelta));
+      info.push(hint);
+   }catch(e){
+      label.valid=false;
+      label.text=tr("À configurer","Setup required");
+      info.push(errText(e));
+   }
+   label.less.visible=label.more.visible=label.valid||label.canRaise;
+   label.less.toolTip=nbHint(nbLines[j]+" · −"+ctPct(.1)+"\n"+hint);
+   label.more.toolTip=nbHint(nbLines[j]+" · +"+ctPct(.1)+"\n"+hint);
+   label.toolTip=nbHint(info.join("\n")+"\n\n"+nbContinuumHelp());
 }
 refreshSourceLists(){
    this.updating=true;
@@ -12397,21 +14818,26 @@ refreshSourceLists(){
       for(let i=0;i<5;i++){
          let v=findView(ids[i]),link=i>=1&&i<=3&&nbLinked(i-1);
          refreshImageRow(this.lists[i],this.dims[i],v);
+         if(i>=1&&i<=3)this.refreshContinuumLabel(i-1);
          this.lists[i].enabled=this.opens[i].enabled=!link;
          this.clears[i].enabled=!!v||link||!!nbP.ids[i];
       }
       this.syncValues();
    }finally{this.updating=false;}
-   let stale=false;
-   if(this.cache)try{stale=this.cache.key!=nbInputs(this).key;}catch(e){stale=true;}
-   if(stale)this.dropCache();
+   if(this.cache)try{
+      const input=nbInputs(this);
+      if(this.cache.sourceKey!==input.sourceKey)this.dropCache();
+      else if(this.cache.key!==input.key){
+         this.previewDirty=true;this.outputKey="";this.estimateRecord=null;this.blink.clear();
+      }
+   }catch(e){this.dropCache();}
    this.updateNB();
 }
 dropCache(){
    this.redMessage="";this.timer.stop();this.cache=null;this.previewDirty=true;this.hasResult=false;
    this.blink.clear();if(this.region)this.region.clear();this.previewBox.setBitmap(null);
    this.stats.text=this.stats.toolTip="";this.status.text="";this.outputKey="";
-   this.histRecord=null;this.showHistogram();
+   this.chartFrame=null;this.histRecord=null;this.showHistogram();
 }
 change(reload=false){
    if(this.updating||this.busy)return;
@@ -12425,45 +14851,20 @@ schedulePreview(){
    if(!this.cache||this.busy||nbP.delay<0||this.host.active!==this)return;
    this.timer.interval=nbP.delay;this.timer.start();
 }
-histViewport(value){
-   let prev=this.updating;this.updating=true;
-   try{
-      let h=this.histRecord,lo=h?h.low:0,span=h?h.high-h.low:1,z=HIST_ZOOMS[nbP.histZoom];
-      if(Number.isFinite(value))nbP.histLeft=(value-lo)/span;
-      nbP.histLeft=clamp(nbP.histLeft,0,1-1/z);
-      this.histStartControl.setRange(lo,lo+span*(1-1/z));
-      this.histStartControl.setValue(lo+span*nbP.histLeft);
-      this.histStartControl.enabled=z>1;
-      this.histControl.setViewport(z,nbP.histLeft);
-   }finally{this.updating=prev;}
-}
+localHistogram(){this.chart.draw();}
 histTitle(){
-   let h=this.histRecord;
-   this.histGroup.title=tr("5 · Histogramme DATA · ","5 · DATA histogram · ")+
-      (!h?tr("RGB enrichi","Blended RGB"):this.previewDirty&&(!this.cache||h.key!==nbHistKey(this.cache,nbP))?tr("à actualiser","update pending"):
-       h.final?tr("image finale","final image"):tr("aperçu","preview"))+tr(" · avant STF"," · before STF");
+   if(this.previewDirty&&this.chart.record)this.histGroup.title=tr("Histogramme · à actualiser","Histogram · update pending")+suiteScopeTitle(this,tr);
 }
-showHistogram(){
-   let h=this.histRecord,mode=nbP.histMode,sel=mode?[mode-1]:[0,1,2],ctl=this.histControl;
-   let colors=[0xfff05656,0xff51d278,0xff5d9efa,0xffe3e3e3];
-   ctl.setScale(nbP.histScale);
-   ctl.setDomain(h?h.low:0,h?h.high:1);ctl.showZero=!!h&&h.low<0;
-   let data=h?sel.map(i=>h.hist[i]):[new Uint32Array(nbBins)],inks=sel.map(i=>colors[i]);
-   ctl.dottedCurves=0;
-   if(nbP.overlay&&h){
-      ctl.dottedCurves=data.length;
-      for(let i of sel){data.push(h.before[i]);inks.push([0xffffa4a4,0xffa4efbb,0xffa6cfff,0xfffbc26a][i]);}
-   }
-   ctl.toolTip=this.overlay.toolTip;
-   ctl.setData(data,inks,[]);
-   this.histTitle();this.histViewport();
-}
+showHistogram(){this.chart.draw();}
 previewHistogram(plan,result,mode,block){
-   if(this.histRecord&&this.histRecord.key===nbHistKey(plan.cache,plan.p))return;
+   const key=nbHistKey(plan.cache,plan.p);
+   if(this.histRecord&&this.histRecord.key===key&&this.histTransformKey===key)return;
    let data=mode===0?result:nbMerge(plan,block,0);
    let t=nbLinearMatrix(plan.p)?nbRange(plan.p,data.minimum,data.maximum):null;
-   let h=t&&!t.applied?nbHistNew(plan,false,data.minimum,data.maximum):nbHistNew(plan,false);
-   nbHistAdd(h,data.rgb,t);nbHistAdd(h,block.rgb,null,true);
+   this.chartFrame={plan,after:data.rgb,before:block.rgb,t};
+   let h={key,final:false};
+   this.histTransform=t;this.histTransformKey=key;
+   if(this.histRecord&&this.histRecord.final&&this.histRecord.key===key)return;
    this.histRecord=h;this.showHistogram();
 }
 chooseScreen(i){
@@ -12859,7 +15260,7 @@ resetNatural(){
    this.syncValues();this.change();
 }
 showWorkspace(used,ids){
-   const natural=nbNatural(nbP),standard=!nbP.linearRGB&&!natural;
+   const linear=nbP.linearRGB,natural=nbNatural(nbP),standard=!nbP.linearRGB&&!natural;
    let independent=standard&&!nbP.linkModes;
    this.recipe.visible=this.recipeLabel.visible=true;
    this.haPanel.visible=natural;this.matrix.visible=!natural;
@@ -12872,7 +15273,16 @@ showWorkspace(used,ids){
    this.gate.visible=this.levels.visible=standard;this.levelLabel.visible=!natural;
    const ha=used.includes(1),oiii=used.includes(2),sii=used.includes(0);
    const active=[ha||sii,oiii,ha||oiii];
-   for(let a of this.haModeControls)a.label.visible=a.control.visible=natural&&active[a.c];
+   for(let a of this.haModeControls){
+      a.label.visible=a.control.visible=natural&&active[a.c];
+      if(a.linear!==linear){
+         let b=a.control,prior=this.updating;this.updating=true;
+         try{
+            b.clear();for(let x of nbModes().slice(0,linear?5:6))b.addItem(x===nbModes()[5]?"MTF":x.split(" (")[0]);
+            b.currentItem=linear&&nbP.haModes[a.c]===5?0:nbP.haModes[a.c];a.linear=linear;
+         }finally{this.updating=prior;}
+      }
+   }
    for(let k of ["threshold","soft","target"])this.settings[k].visible=standard;
    let protect=!nbLinearMatrix(nbP)&&nbBlends(nbP).some((m,i)=>m===4&&(!natural||active[i]));
    this.settings.protect.visible=this.settings.protect.enabled=protect;
@@ -12886,13 +15296,30 @@ showWorkspace(used,ids){
    this.settings.haGlobal.enabled=natural&&used.length>0;
    this.settings.redGlobal.visible=this.settings.redGlobal.enabled=natural&&(ha||sii);
    this.settings.oiiiGlobal.visible=this.settings.oiiiGlobal.enabled=natural&&oiii;
+   const linked=used.filter(nbLinked);
+   ctUpdateRestoreAll(this,linked,this.continuumLabels);
+   const note=!linked.length?"":linked.some(j=>!this.continuumLabels[j].valid)?
+      tr("  Vérifier le continuum  ","  Check continuum  "):tr("  Continuum recalculé  ","  Continuum recalculated  ");
+   if(this.continuumNote.text!==note){
+      this.continuumNote.text=note;
+      this.continuumNote.visible=!!note;
+   }
    for(let j=0;j<3;j++){
       this.channelMethods[j].visible=independent;
       this.lineSmooth[j].visible=!natural&&nbP.individual;
       this.lineSmooth[j].enabled=used.includes(j)&&!!findView(ids[j+1]);
       this.checks[j].enabled=!natural||nbAssigned(j);this.checks[j].checked=used.includes(j);
       this.kinds[j].enabled=true;
-      this.lists[j+1].enabled=this.opens[j+1].enabled=!nbLinked(j);
+      if(nbLinked(j)){
+         let label=this.continuumLabels[j];
+         label.less.enabled=!lab.cfg.ct.locks[j]&&used.includes(j)&&label.canLower;
+         label.more.enabled=!lab.cfg.ct.locks[j]&&used.includes(j)&&label.canRaise;
+         const color=ctKColor(used.includes(j),label.valid,label.estimateDelta);
+         if(label.tint!==color){
+            label.tint=color;
+            label.styleSheet="QLabel {border-radius:3px;font-weight:bold;background-color:"+color+";}";
+         }
+      }
       this.clears[j+1].enabled=!!ids[j+1]||nbLinked(j)||!!nbP.ids[j+1];
       let on=natural&&used.includes(j),key=nbLineKey[j],g=this.naturalPanels[j];
       g.visible=on;
@@ -12967,7 +15394,7 @@ preset(i){
    nbP.globalNB=100;nbP.weights=lists[i];this.syncValues();this.change();
 }
 resetOptions(){
-   let p=nbDefaults();
+   let p=nbDefaults();lab.resetNB22();
    p.ids=nbP.ids;p.enabled=nbP.enabled;p.kind=nbP.kind;p.linearRGB=nbP.linearRGB;nbP=p;
    this.scope.currentItem=0;this.inspect.currentItem=0;this.syncValues();this.change(true);
 }
@@ -12981,7 +15408,7 @@ updateNB(){
    }
    this.dimensionIssue=dims.paint();
    let issue=this.sourceIssue(),ready=!issue&&!!this.cache;
-   let zero=!used.some(i=>nbNatural(nbP)?nbP[nbLineKey[i]+"Amount"]>0:nbP.weights[i].some(v=>v>0));
+   let zero=!used.some(i=>!nbP.linearRGB&&(lab.cfg.nb.light[i]||lab.cfg.nb.detail[i])?true:nbNatural(nbP)?nbP[nbLineKey[i]+"Amount"]>0:nbP.weights[i].some(v=>v>0));
    const linear=nbP.linearRGB,matrix=nbLinearMatrix(nbP),natural=nbNatural(nbP),prefs=nbDisplayPrefs(nbP);
    this.screen.visible=this.blink.shared.visible=linear;
    this.linearMode.visible=this.linearLevels.visible=this.normalize.visible=matrix;
@@ -13027,12 +15454,14 @@ updateNB(){
       tr("Écran réduit progressivement l’apport à mesure que le canal RGB approche du blanc.","Screen progressively reduces the contribution as the RGB channel approaches white."),
       tr("Garde la plus forte valeur entre le RGB et chacune des raies dosées.","Takes the maximum of RGB and each weighted line."),
       tr("Le RGB pèse 100 %. Chaque raie ajoute son poids dans la moyenne. La luminosité peut diminuer.","RGB has weight 100%. Each line adds its own weight. The image may darken."),
-      tr("Dose la compression progressive de l’ajout dans les hautes lumières. À zéro, addition directe.","Controls gradual compression of the added highlights. Zero gives direct addition.")
+      tr("Dose la compression progressive de l’ajout dans les hautes lumières. À zéro, addition directe.","Controls gradual compression of the added highlights. Zero gives direct addition."),
+      tr("MTF · Addition progressive sur image étirée. Régler la courbe, la couleur, la clarté et les détails dans Injection NB.","MTF · Progressive addition on stretched RGB. Set curve, colour, lightness and detail in NB injection.")
    ][nbP.mode];
    if(matrix)this.methodText.text=nbP.linearMean?
       tr("RGB à 100 % et raies pondérées, divisés par la somme des poids. Aucun étirement.","RGB at 100% and weighted lines, divided by the total weight. No stretch."):
       tr("Somme du RGB et des raies dosées, sans étirement. Pour doser séparément les fonds, choisir Mixage naturel.","RGB plus weighted lines without stretching. Choose Natural mix for individual sky curves.");
    this.prepareButton.enabled=!issue;this.updateButton.enabled=ready;
+   suitePreviewActions(this,tr,!issue,ready,this.hasResult&&!this.previewDirty,nbP.delay>=0);
    this.createButton.enabled=!issue&&!zero;
    let line=nbViewLine(shown);
    if(line>=0&&!used.includes(line)){this.inspect.currentItem=0;line=-1;}
@@ -13062,6 +15491,7 @@ updateNB(){
       zero&&natural?tr("Cliquer sur « Estimer le mixage » ou augmenter l’intensité d’une raie.","Click Estimate mix or increase a line’s strength."):
       zero&&matrix?tr("Cliquer sur « Estimer le mixage » ou ajuster les neuf curseurs.","Click Estimate mix or set the nine weights."):
       zero?tr("Régler la contribution des raies aux canaux RGB.","Set the contributions to the RGB channels."):
+      this.previewDirty&&nbP.delay>=0?tr("Mise à jour automatique de l’aperçu…","Updating the preview automatically…"):
       this.previewDirty?tr("Aperçu en attente. Cliquer sur Actualiser pour voir le dosage courant.","Preview pending. Click Update to see the current mix."):
       this.outputKey?tr("RGB créé. L’enregistrer dans PixInsight.","RGB created. Save the image in PixInsight."):
       matrix?tr("Comparer avec Réf. ou Blink et contrôler les valeurs hors plage avant de créer le RGB linéaire.","Compare with Ref. or Blink and check the range before creating linear RGB."):
@@ -13084,7 +15514,7 @@ updateNB(){
    this.hint.visible=true;
 }
 prepare(){
-   this.timer.stop();this.dropCache();
+   lab.resetCache();this.timer.stop();this.dropCache();
    let c=nbInputs(this);
    this.cache=nbPrepare(this,c);this.renderNB();return this.cache;
 }
@@ -13099,6 +15529,7 @@ plan(){
 }
 renderNB(){
    let plan=this.plan(),c=plan.cache,mode=this.viewModes[this.inspect.currentItem];
+   lab.phase(tr("Aperçu RGB + NB","RGB + NB preview"));
    let block=nbBlock(plan,null),result=nbDiagnostic(this,plan,block,mode);
    let display=nbResultDisplay(plan,result,mode),box=this.previewBox;
    let limit=this.whiteLevels[this.mapWhite.currentItem]||25;
@@ -13114,8 +15545,14 @@ renderNB(){
    };
    this.blink.clear();box.setBitmap(bitmap);
    this.previewDirty=false;
+   this.previewHistogram(plan,result,mode,block);
+   const transform=mode===0&&display?display.transform:this.histTransform;
    this.region.offer("NB"+c.sourceKey,c.W,c.H,c.step,(a,n)=>{
       let data=nbBlock(plan,a),out=nbDiagnostic(this,plan,data,mode,a);
+      if(this.region.collecting){
+         const enriched=mode===0?out:nbMerge(plan,data,0);
+         this.region.capture(a,[...enriched.rgb,...data.rgb],{plan,transform});
+      }
       let img=nbBitmap(a.width,a.height,out.rgb,display);
       return {images:[img],blink:shared=>[nbBitmap(a.width,a.height,data.rgb,reference(shared)),img]};
    });
@@ -13140,7 +15577,6 @@ renderNB(){
    }else this.status.toolTip="";
    if(nbViewLine(mode)>=0)this.status.text=c.ww+" × "+c.wh+" · "+this.inspect.itemText(this.inspect.currentItem)+
       (display&&display.stf?tr(" · STF de contrôle"," · diagnostic STF"):"")+tr(" · histogramme du RGB enrichi"," · histogram of blended RGB");
-   this.previewHistogram(plan,result,mode,block);
    this.hasResult=true;this.updateNB();
    return result;
 }
@@ -13154,6 +15590,446 @@ dispose(){
    this.previewBox.setBitmap(null);this.cache=null;
 }
 };
+
+function qPreviewPair(source,line,choice,rect,small){
+   let pure=source.models[1].pure[line],a,b,w,h;
+   if(rect){
+      if(rect.x0<0||rect.y0<0||rect.x1>source.W||rect.y1>source.H)throw Error(tr("Resélectionner la zone sur ce filtre.","Select a new region on this filter."));
+      w=rect.width;h=rect.height;
+      let rgb=[0,1,2].map(c=>{let v=new Float64Array(w*h);source.view.image.getSamples(v,rect,c);return v;});
+      function image(row){let rows=[row,row];return oscPixels(rgb,source.sky,{normal:rows,bright:rows},line);}
+      a=image(pure);b=image(choice.coeff);
+   }else{
+      let step=small?Math.max(1,Math.ceil(Math.max(source.w,source.h)/480)):1;
+      w=Math.ceil(source.w/step);h=Math.ceil(source.h/step);
+      a=new Float64Array(w*h);b=new Float64Array(w*h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+         let i=step*(x+y*source.w),at=x+w*y;
+         a[at]=source.sky[line]+qPixel(source,pure,i);
+         b[at]=source.sky[line]+qPixel(source,choice.coeff,i);
+      }
+   }
+   return {a,b,w,h};
+}
+function qAdvanced(panel){
+   let d=new Dialog,options=qOptions(oscP.advanced),cache={},controls=[],fields=[],filters=[],syncing=false;
+   let active=oscP.ids.map(Boolean),dual=active.every(Boolean),list=[0,1,2,3].filter(j=>active[j>>1]);
+   if(!list.length)list=[0,1,2,3];
+   let current=list.includes(oscP.line)?oscP.line:list[0];
+   let available=j=>!!(panel.items[j>>1]&&panel.items[j>>1].models[1]);
+   if(!available(current)&&list.some(available))current=list.find(available);
+   let title=j=>j%2?oscLineName(j):j===0?"Hα":"SII";
+   d.windowTitle=tr("OSC double bande · Réglages avancés","OSC dual band · Advanced settings");
+   ctStack(d);
+   function group(s,t){
+      let g=new GroupBox(d);g.title=t;ctStack(g);s.add(g);return g;
+   }
+   function row(g){let s=ctRow();g.sizer.add(s);return s;}
+   function wrap(g,t,h){
+      let l=makeLabel(g,t);l.wordWrapping=true;l.setScaledMinHeight(h);g.sizer.add(l);return l;
+   }
+   function btn(g,s,t,cb,tip){
+      let b=makeButton(g,t,()=>{try{cb();}catch(e){if(lab.testing)throw e;showError(d,errText(e));}});
+      b.setMinWidth(b.font.width(t)+b.logicalPixelsToPhysical(22));b.toolTip=tip||t;s.add(b);return b;
+   }
+   let help=wrap(d,tr("A · La matrice QE décrit le capteur.   B · Gaia mesure les originaux avec étoiles. Q = 1 applique la séparation intégrale. Q = 0 conserve le canal de référence à l’échelle de la raie.",
+      "A · QE describes the sensor.   B · Gaia measures the original stars. Q = 1 uses full separation. Q = 0 retains the reference channel scaled to the target line."),35);
+   help.styleSheet="QLabel {background:#e8e4fa;color:#44346d;padding:5px;border-radius:4px;}";
+   let cols=ctRow(),left=new VerticalSizer,right=new VerticalSizer;left.spacing=right.spacing=6;
+   cols.add(left,100);cols.add(right,100);d.sizer.add(cols,100);
+   let settings=group(left,tr("B · Séparation spectrale Gaia","B · Gaia spectral separation"));
+   settings.setScaledMinWidth(492);
+   let first=row(settings);
+   first.add(makeLabel(settings,tr("Toutes les raies","All lines")));
+   let bulk=makeCombo(settings,qModes(),0,null);first.add(bulk,100);
+   btn(settings,first,tr("Utiliser","Set all"),()=>{
+      for(let j of list)if(available(j))setMode(j,bulk.currentItem);
+      update();
+   },tr("Choisir un mode commun pour les raies calibrées. Chaque ligne reste modifiable.","Choose a mode for all calibrated lines. Each can still be adjusted."));
+   btn(settings,first,tr("Rétablir Q","Reset Q"),()=>{
+      for(let j of list)if(options.modes[j]===2)options.modes[j]=options.resets[j];update();
+   },tr("Annuler les dosages manuels et revenir aux estimations.","Restore automatic estimates for all manually adjusted lines."));
+   let guard=ctCheckBox(settings,tr("Prudence OIII et canaux proches","Guard OIII and near ties"),options.conservative,v=>{
+      options.conservative=v;update();
+   });
+   guard.toolTip=tr("Réduit Q en cas de réponses secondaires similaires. En Auto, deux canaux à cinq points ou moins sont moyennés. Décocher pour le comportement matriciel de la test8.",
+      "Reduces OIII Q for similar secondary responses. Auto averages channels within five percentage points. Uncheck for test8 matrix behaviour.");
+   let useSL=ctCheckBox(settings,tr("Optimiser sur les starless","Optimise on starless"),options.useSL,v=>{options.useSL=v;update();});
+   useSL.toolTip=tr("Auto image utilise la starless si disponible, sinon l’original. Les halos restent mesurés sur l’original. La source de sortie se règle à l’étape 2.",
+      "Auto image uses a starless copy if available, otherwise the original. Halos always use the original. Choose the output source in step 2.");
+   let flags=row(settings);flags.add(guard);flags.addStretch();flags.add(useSL);
+   function get(j){return qChoice(panel.items[j>>1],j%2,options,cache);}
+   function setMode(j,k){
+      if(k===2&&options.modes[j]!==2)options.manual[j]=Math.round(100*get(j).value)/100;
+      if(k!==2)options.resets[j]=k;options.modes[j]=k;
+   }
+   function reset(j){if(!available(j))return;options.modes[j]=options.resets[j];current=j;update();}
+   for(let slot of [0,1]){
+      if(!list.includes(slot*2))continue;
+      let it=panel.items[slot],m=it&&it.models[1],r=row(settings);
+      let label=makeLabel(settings,oscFilter(slot));r.add(label,100);
+      let cond=makeLabel(settings,"");r.add(cond);cond.setScaledMinWidth(105);
+      if(m){
+         let k=m.condition,level=k<2?0:k<5?1:2;
+         cond.text="κ "+k.toFixed(2)+" · "+[tr("Bon","Good"),tr("Prudence","Caution"),tr("Fragile","Poor")][level];
+         cond.styleSheet="QLabel {background:"+["#cef5e7","#ffedbf","#ffdfdc"][level]+";color:"+["#075845","#824d00","#a0261c"][level]+";padding:3px;font-weight:bold;}";
+         cond.toolTip=tr("Conditionnement des colonnes normalisées. Vert sous 2, orange de 2 à 5, rouge dès 5. Repères indicatifs.",
+            "Condition number of normalised columns. Green below 2, amber from 2 to 5, red from 5. Approximate indicators.");
+      }else cond.text=it?tr("Gaia indisponible","Gaia unavailable"):tr("À préparer","Prepare first");
+      r.add(makeLabel(settings,"OIII"));
+      let select=makeCombo(settings,qRefs(),options.refs[slot],idx=>{
+         if(syncing)return;
+         let last=options.refs[slot];options.refs[slot]=idx;current=2*slot+1;
+         try{get(current);update();}catch(e){options.refs[slot]=last;select.currentItem=last;showError(d,errText(e));}
+      });
+      select.toolTip=tr("Canal réintroduit quand Q diminue. La moyenne V+B utilise 50/50 et reste indépendante du mélange OIII final.",
+         "Channel restored as Q decreases. Mean G+B uses 50/50 independently of the final OIII mix.");
+      select.enabled=!!m;r.add(select);filters[slot]=select;
+      for(let j of [slot*2,slot*2+1]){
+         let s=row(settings),mode=makeCombo(settings,qModes(),options.modes[j],i=>{
+            if(syncing||!available(j))return;setMode(j,i);current=j;update();
+         });
+         mode.toolTip=tr("Matrice utilise la séparation spectrale. Image cherche un compromis entre bruit, signal parasite et creux. Manuel permet de choisir Q.",
+            "Matrix uses spectral separation. Image balances noise, leakage and dips. Manual lets you set Q.");
+         let c=new NumericControl(settings);
+         c.label.text=j%2?"OIII":title(j);c.label.setScaledFixedWidth(32);c.setReal(true);c.setRange(0,1);c.setPrecision(2);c.enableFixedPrecision(true);
+         c.slider.setRange(0,100);c.slider.stepSize=1;c.slider.pageSize=5;c.slider.setScaledMinWidth(96);
+         c.sliderValueToControl=x=>x/100;c.controlValueToSlider=v=>Math.round(100*v);
+         c.toolTip=tr("Pas de 0,01. Orange indique un écart manuel. Double-cliquer sur le curseur ou la valeur pour revenir à l’estimation de cette raie.",
+            "Step 0.01. Orange indicates a manual change. Double-click the slider or value to restore the estimate for this line.");
+         c.onValueUpdated=v=>{
+            if(syncing||!available(j))return;
+            options.modes[j]=2;options.manual[j]=clamp(Math.round(v*100),0,100)/100;current=j;update();
+         };
+         for(let dir of [-1,1]){
+            let b=new ToolButton(c);b.text=dir<0?"−":"+";b.setScaledFixedSize(20,20);b.toolTip=dir<0?"−0.01":"+0.01";
+            b.onClick=()=>{c.evaluate();c.onValueUpdated(c.value+.01*dir);};
+            c.sizer.add(b);if(dir<0)c.less=b;else c.more=b;
+         }
+         c.slider.onMouseDoubleClick=c.label.onMouseDoubleClick=()=>reset(j);
+         if(c.edit)c.edit.onMouseDoubleClick=()=>reset(j);
+         s.add(c,100);s.add(mode);
+         let restore=btn(settings,s,"↺",()=>reset(j),tr("Rétablir le Q estimé","Restore estimated Q"));
+         let look=btn(settings,s,tr("Voir","View"),()=>{current=j;update();});
+         c.enabled=mode.enabled=restore.enabled=look.enabled=!!m;
+         controls[j]={c,mode,restore,look};
+      }
+   }
+   let qe=group(left,tr("A · Réponse du capteur par filtre","A · Sensor response per filter"));
+   let bar=row(qe),custom=ctCheckBox(qe,tr("Personnaliser la matrice QE","Custom QE matrix"),options.custom,v=>{options.custom=v;enableQE();});
+   bar.add(custom);bar.addStretch();
+   let source=makeLabel(qe,"IMX"+oscSensors[oscP.sensor][0]+lab.profileName());bar.add(source);
+   btn(qe,bar,tr("Profil d’origine","Profile values"),()=>{
+      for(let i=0;i<2;i++){let v=qDefaultQE(oscP.sensor,i);fields[i].forEach((x,k)=>x.setValue(v[k]));}
+   },tr("Relire les valeurs du capteur et des courbes CSV actives.","Restore sensor and active CSV values."));
+   function enableQE(){
+      for(let i=0;i<2;i++)for(let x of fields[i])x.enabled=options.custom&&(active[i]||!active.some(Boolean));
+   }
+   let header=row(qe);
+   function cell(t,size){let l=makeLabel(qe,t);l.setScaledFixedWidth(size);return l;}
+   header.add(cell(tr("Canal","Channel"),55));
+   for(let t of ["Hα", "OIII · Ha", "SII","OIII · SII"]){let z=makeLabel(qe,t);z.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;header.add(z,100);}
+   fields[0]=[];fields[1]=[];
+   for(let c=0;c<3;c++){
+      let rowQ=row(qe);rowQ.add(cell(["R",tr("V","G"),"B"][c],55));
+      for(let k=0;k<4;k++){
+         let slot=k>>1,off=c+(k%2)*3,values=options.qe[slot]||qDefaultQE(oscP.sensor,slot);
+         let ed=new NumericEdit(qe);ed.label.visible=false;ed.setReal(true);ed.setRange(0,1);ed.setPrecision(4);ed.setValue(values[off]);
+         ed.toolTip=title(k)+" · "+tr("Réponse relative de 0 à 1. Les réglages personnalisés remplacent les valeurs du profil et des CSV pour la méthode A.",
+            "Relative response from 0 to 1. Custom values override the sensor and CSV profile for method A.");
+         fields[slot][off]=ed;rowQ.add(ed,100);
+      }
+   }
+   enableQE();
+   wrap(qe,tr("Réponse de 0 à 1. Chaque filtre a sa propre colonne OIII. Les réglages manuels remplacent le profil et les CSV pour A uniquement.",
+      "Response from 0 to 1. Each filter has its own OIII column. Manual settings override the profile and CSV for A only."),32);
+   let fusion=group(left,tr("Fusion des deux OIII","Combine the two OIII layers"));
+   let method=makeCombo(fusion,oscIntegrations(),oscP.oxygen.integration,i=>{fusionHint.text=oscIntegrationHelp(i);});
+   fusion.sizer.add(method);method.enabled=dual;
+   let fusionHint=wrap(fusion,dual?oscIntegrationHelp(method.currentItem):tr("Charger les deux filtres pour combiner leurs OIII.","Load both filters to combine their OIII layers."),34);
+   method.toolTip=tr("Pour une seule sortie, cocher Mixage OIII final à l’étape 5. Cette fusion précède le dosage QE, Gaia et canal.",
+      "For a single output, enable Final OIII mix in step 5. Integration precedes the QE, Gaia and channel blend.");
+   left.addStretch();
+   let comparison=group(right,tr("Contrôle de la méthode B · STF commune","Method B preview · shared STF"));
+   comparison.setScaledMinWidth(466);
+   let sr=row(comparison),choose=makeCombo(comparison,list.map(title),list.indexOf(current),idx=>{if(!syncing){current=list[idx];update();}});
+   sr.add(choose,100);
+   let star=ctCheckBox(comparison,tr("Voir la starless","View starless"),oscP.inspectStarless,v=>{showSL=v;update();});
+   let showSL=oscP.inspectStarless;sr.add(star);
+   let heads=row(comparison),boxes=[],frames=row(comparison);
+   let names=[makeLabel(comparison,tr("Q = 1 · intégral","Q = 1 · full")),makeLabel(comparison,"")];
+   for(let i=0;i<2;i++){
+      heads.add(names[i],100);let box=new PreviewBox(comparison);box.setScaledMinSize(202,226);boxes.push(box);frames.add(box,100);
+   }
+   let buttons=row(comparison);
+   let compare=btn(comparison,buttons,tr("Comparer","Compare"),()=>inspect(5),tr("Comparaison côte à côte, volet et Blink. La zone 1:1 du panneau principal est utilisée si elle existe.","Side by side, divider and Blink. Uses the selected 1:1 region when available."));
+   let map=btn(comparison,buttons,tr("Carte des différences","Difference map"),()=>inspect(2),tr("Q choisi moins Q = 1. Rouge pour un ajout, cyan pour un retrait.","Selected Q minus Q = 1. Red for added signal, cyan for removed signal."));
+   let place=makeLabel(comparison,"");buttons.add(place,100);
+   let detail=wrap(comparison,"",58);detail.styleSheet="QLabel {background:#e8f4fa;color:#174663;border-radius:3px;padding:4px;}";
+   let dg=group(right,tr("Diagnostic de la raie sélectionnée","Selected line diagnostics"));
+   let metrics=wrap(dg,"",109);
+   let note=wrap(dg,tr("Pour des halos noirs, réduire Q. Si l’autre raie reste trop présente, augmenter Q. L’estimation sur image est indicative. Des filaments communs peuvent être réels.",
+      "For dark halos reduce Q. If the other line leaks through, increase Q. Image optimisation is a heuristic. Shared filaments may be real."),46);
+   let diag=btn(dg,row(dg),tr("Diagnostic des filtres…","Filter diagnostics…"),diagnostics);
+   right.addStretch();
+   function diagnostics(){
+      let lines=[];
+      for(let item of panel.items)if(item){
+         let m=item.models[1];lines.push(oscFilter(item.slot)+"   ·   "+item.view.id);
+         if(!m){lines.push(item.error||tr("Gaia indisponible","Gaia unavailable"));continue;}
+         lines.push(m.release+"   ·   "+m.stars+tr(" étoiles"," stars")+"   ·   κ "+m.condition.toFixed(3)+"   ·   RMS "+(100*m.rms).toFixed(2)+" %");
+         for(let j=2*item.slot;j<=2*item.slot+1;j++){
+            let z=get(j);
+            lines.push(title(j)+"   ·   "+qModes()[z.mode]+"   ·   Q "+z.value.toFixed(3)+"   ·   "+tr("Matrice ","Matrix ")+z.prior.matrixQ.toFixed(3)+"   ·   "+z.prior.label);
+            lines.push("   R / "+tr("V","G")+" / B    "+z.coeff.map(x=>x.toFixed(5)).join("    "));
+         }
+         lines.push("");
+      }
+      new MessageBox(lines.join("\n"),tr("Diagnostic Gaia · coefficients effectifs","Gaia diagnostics · effective coefficients"),StdIcon.Information,StdButton.Ok).execute();
+   }
+   function selected(){
+      let item=panel.items[current>>1];return item&&showSL&&item.inspection?item.inspection:item;
+   }
+   function inspect(mode){
+      let source=selected(),choice=get(current),r=panel.region&&panel.region.rect||null;
+      oscVerifyPrepared(source,source.view.id);
+      let pair=qPreviewPair(source,current%2,choice,r,false);
+      lab.qCompare(source,pair,r,title(current),choice.value,mode);
+   }
+   function update(){
+      if(syncing)return;
+      syncing=true;
+      try{
+         for(let j of list){
+            let t=controls[j];t.mode.currentItem=options.modes[j];
+            if(!available(j)){t.c.setValue(options.manual[j]);continue;}
+            let z=get(j),v=Math.round(z.value*100)/100;
+            t.c.setValue(v);
+            let customQ=z.mode===2&&Math.abs(z.estimate-v)>.005;
+            let paint=customQ?"background:#ffdebc;color:#8e4007;":"background:#d7f0ff;color:#154767;";
+            t.c.styleSheet="QLineEdit {"+paint+"font-weight:bold;}";
+            t.restore.toolTip=tr("Estimation ","Estimate ")+z.estimate.toFixed(3);
+         }
+         choose.currentItem=list.indexOf(current);
+         let item=panel.items[current>>1],model=item&&item.models[1],source=selected();
+         star.enabled=!!(model&&item.inspection);star.checked=star.enabled&&showSL;
+         compare.enabled=map.enabled=!!model;diag.enabled=panel.items.some(Boolean);
+         guard.enabled=bulk.enabled=list.some(available);
+         useSL.enabled=panel.items.some(x=>x&&x.inspection&&x.models[1]);
+         place.text=panel.region&&panel.region.rect?tr("Zone 1:1","1:1 region"):tr("Champ","Field");
+         if(!model){
+            names[1].text="Q —";boxes.forEach(b=>b.setBitmap(null));
+            detail.text=item?tr("Gaia indisponible pour ce filtre. La méthode A reste accessible.","Gaia unavailable for this filter. Method A remains available."):
+               tr("Préparer les images RVB linéaires résolues avec étoiles pour régler Q.","Prepare solved linear RGB originals with stars to adjust Q.");
+            metrics.text=item?item.error:tr("Le profil A et la fusion OIII peuvent être configurés avant la préparation.","Configure A and the OIII integration before preparation.");
+            metrics.toolTip=metrics.text;return;
+         }
+         let q=get(current),pair=qPreviewPair(source,current%2,q,null,true);
+         let a=oscSummary(pair.a),b=oscSummary(pair.b),stf=oscSTF([a,b]);
+         boxes[0].setBitmap(renderMonoBitmap(pair.w,pair.h,pair.a,stf,null));
+         boxes[1].setBitmap(renderMonoBitmap(pair.w,pair.h,pair.b,stf,null));
+         names[1].text="Q = "+q.value.toFixed(2)+" · "+(source===item?tr("Original","Original"):"Starless");
+         detail.text=title(current)+" · "+qModes()[q.mode]+" · "+tr("Référence ","Reference ")+q.prior.label+"\n"+
+            tr("Séparation ","Separation ")+(100*q.value).toFixed(1)+" %   +   "+q.prior.label+" "+(100*(1-q.value)).toFixed(1)+" %\n"+
+            tr("Bruit indicatif ","Estimated noise ")+a.noise.toExponential(2)+" → "+b.noise.toExponential(2);
+         let z=q.measured,lines=[model.release+" · "+model.stars+tr(" étoiles"," stars")+" · κ "+model.condition.toFixed(2)+" · RMS "+(model.rms*100).toFixed(2)+" %",
+            tr("Q matrice ","Matrix Q ")+q.prior.matrixQ.toFixed(3)+"    ·    "+tr("Q estimé ","Estimated Q ")+q.estimate.toFixed(3),
+            tr("Sous zéro ","Below zero ")+a.negative.toFixed(3)+" % → "+b.negative.toFixed(3)+" %"];
+         if(z){
+            lines.push((z.starless?"Starless":"Original")+" · "+(z.fallback?tr("Signal faible, estimation matricielle conservée.","Weak signal, matrix estimate kept."):
+               z.points+tr(" échantillons · "," samples · ")+z.rings+tr(" profils stellaires"," stellar profiles")));
+            if(!z.fallback)lines.push(tr("Bruit relatif ","Relative noise ")+z.noiseRatio.toFixed(2)+" · "+tr("Indice de creux ","Dip score ")+z.risk.toFixed(2));
+         }
+         lines.push(tr("Sortie · ","Output · ")+(oscP.exportStarless?"Starless":"Original")+" · "+tr("Sélection A/B inchangée","A/B choice unchanged"));
+         if(q.prior.fallback)lines.push(tr("Réponse trop faible du canal choisi. Référence automatique.","Selected channel too weak. Using automatic reference."));
+         metrics.text=lines.join("\n");metrics.toolTip=metrics.text;
+      }finally{syncing=false;}
+   }
+   let footer=ctRow();d.sizer.add(footer);
+   footer.add(makeLabel(d,tr("Q agit sur B avant le mixage OIII. Sélectionner B ou donner un poids à Gaia pour l’utiliser.","Q affects B before the OIII mix. Choose B or assign a Gaia weight to use it.")),100);
+   function commit(){
+      for(let r of controls)if(r&&r.c.enabled)r.c.evaluate();
+      for(let i=0;i<2;i++)if(options.custom&&(active[i]||!active.some(Boolean))){
+         options.qe[i]=fields[i].map(ed=>{ed.evaluate();return ed.value;});
+         oscQE(oscP.sensor,i,options);
+      }
+      panel.commitEdits();
+      qRefresh(panel,options,cache);
+      oscP.advanced=options;oscP.oxygen.integration=method.currentItem;oscP.oxygen.match=method.currentItem===1;
+      oscP.inspectStarless=showSL;
+   }
+   let apply=btn(d,footer,tr("Appliquer","Apply"),()=>{commit();d.ok();});
+   btn(d,footer,tr("Annuler","Cancel"),()=>d.cancel());
+   update();d.adjustToContents();
+   if(lab.testing)d.qa={controls,options,fields,filters,choose,useSL,star,guard,custom,method,commit,update,compare,map,boxes,bulk,diag,apply,metrics,detail};
+   return d;
+}
+
+// OSC histogram is a view of linear samples, never a processing input.
+// Only small UI preferences are saved. The panel owns all data and caches.
+function oscHistogramOptions(raw){
+   const p=raw||{},index=(v,n,f=0)=>Number.isInteger(v)&&v>=0&&v<n?v:f;
+   const zoom=index(p.zoom,HIST_ZOOMS.length);
+   return {mode:index(p.mode,12),range:index(p.range,3),scale:index(p.scale,4,1),
+      zoom,left:clamp(safeNumber(p.left,0),0,1-1/HIST_ZOOMS[zoom])};
+}
+function oscHistogram(d,g){
+   const green=tr("V","G"),[red,grn,blue,white,gold,cyan]=aipColors;
+   const h=aipGraph(d,g,tr,()=>3,()=>[tr("Aperçus + RGB","Previews + RGB"),tr("Aperçus seuls","Previews only"),
+      tr("Raies · Capteur","Lines · Sensor"),tr("Raies · Gaia","Lines · Gaia"),
+      green+" / B / "+green+"+B",tr("RGB source","Source RGB"),tr("Rouge","Red"),tr("Vert","Green"),tr("Bleu","Blue"),tr("Luminance","Luminance"),tr("Q · 0 / actif / 1","Q · 0 / active / 1"),tr("OIII combiné / final","Combined / final OIII")],()=>oscP.histogram);
+   const plot=h.plot;
+   let sync=false,quick=null,roiRGB=null,tiles=null,selectMix=-1,cache=new WeakMap;
+   h.slot=0;h.frame=null;
+   h.changed=()=>{oscP.histogram=oscHistogramOptions(h.p);};
+   h.mode.toolTip=tr("Aperçus suit les deux fenêtres. Le RGB du filtre est en pointillés. Raies compare Hα ou SII et OIII pour une même méthode. V+B utilise le dosage du profil OSC. Le choix reste visuel.",
+      "Previews follows both panes. Dots show the filter RGB. Lines compares Hα or SII and OIII from the same method. G+B uses the OSC profile weights. This choice affects only the plot.");
+   h.filter=h.extra([oscFilter(0),oscFilter(1)],i=>{
+      if(sync)return;
+      if(!oscP.ids[i])return;
+      h.slot=i;
+      if(h.frame&&h.frame.mix)selectMix=i;
+      else if(h.frame){d.showLine(2*i+oscP.line%2,true);return;}
+      h.draw();
+   },108);
+   h.filter.toolTip=tr("Avec deux filtres, choisir celui à examiner. En mixage final, ce choix change uniquement le filtre de référence du graphique. L’OIII final conserve les deux contributions.",
+      "Choose the filter to inspect. During final mixing this selects only the source filter for the graph. Final OIII retains both contributions.");
+
+   function samples(view,rect,grid){
+      const size=grid.w*grid.h,a=[0,1,2].map(()=>new Float64Array(size));
+      if(grid.step===1){
+         for(let c=0;c<3;c++)view.image.getSamples(a[c],rect,c);
+      }else{
+         let buf=new Float64Array(rect.width);
+         for(let y=rect.y0,iy=0;y<rect.y1;y+=grid.step,iy+=grid.w){
+            const row=new Rect(rect.x0,y,rect.x1,y+1);
+            for(let c=0;c<3;c++){
+               view.image.getSamples(buf,row,c);
+               for(let x=0,xo=iy;x<rect.width;x+=grid.step)a[c][xo++]=buf[x];
+            }
+         }
+      }
+      return a;
+   }
+   // Capture the same native samples the two ROI viewers just computed.
+   // For large tiled rectangles use a common grid anchored to the selection.
+   h.tile=(a,data)=>{
+      let rect=d.region&&d.region.rect;
+      if(rect&&h.frame&&d.region.collecting)tiles=suiteHistogramTile(tiles,rect,a,data);
+   };
+   function rgbFor(item,rect){
+      if(!rect)return item.rgb;
+      let key=[rect.x0,rect.y0,rect.x1,rect.y1].join("/");
+      if(!roiRGB||roiRGB.key!==key||roiRGB.item!==item)
+         roiRGB={key,item,rgb:samples(item.view,rect,tiles.grid)};
+      return roiRGB.rgb;
+   }
+   h.frameFor=(source,pair,mode,plan,refIndex)=>{
+      quick=null;tiles=null;
+      let mix=plan&&plan.oxygen,items=mix?mix.inputs:[source],slot=source.slot;
+      if(mix&&items.length===2){
+         if(selectMix<0)selectMix=oscP.line>>1;
+         slot=selectMix;
+      }else selectMix=-1;
+      h.slot=slot;
+      h.frame={items,mix:!!mix,mode,refIndex,line:oscP.line,pair:pair.map((v,i)=>v?(plan&&i===1?plan.source.data:v.data):null)};
+   };
+   h.reset=()=>{
+      h.frame=null;tiles=roiRGB=quick=null;selectMix=-1;cache=new WeakMap;
+      if(!oscP.ids[h.slot])h.slot=oscP.ids[0]?0:1;
+      if(!oscP.ids.some(Boolean))h.slot=0;
+   };
+   function empty(message){h.clear(message);}
+   function render(){
+      const f=h.frame,sel=h.p.mode;
+      let rect=f&&d.region&&d.region.rect;
+      if(!rect)tiles=roiRGB=null;
+      if(rect&&(!tiles||tiles.rect!==rect))return;
+      sync=true;h.filter.currentItem=h.slot;h.filter.enabled=f?f.mix?f.items.length===2:d.items.every(Boolean):oscP.ids.every(Boolean);sync=false;
+      let item,raw,view,sl=false,caption="",curves=[],dots=0;
+      const push=(a,label,color)=>{if(a)curves.push({a,label,color});};
+      const rgb=a=>{push(a[0],"R",red);push(a[1],green,grn);push(a[2],"B",blue);};
+      if(!f){
+         const id=oscP.ids[h.slot];view=id?findView(id):null;
+         if(!view||view.isNull||!view.image.isColor){empty(tr("Choisir une image OSC","Select an OSC image"));return;}
+         if(!quick||quick.id!==id){
+            let a=new Rect(0,0,view.image.width,view.image.height);
+            quick={id,rgb:samples(view,a,suiteHistogramGrid(a,131072))};
+         }
+         raw=quick.rgb;caption=tr("RGB · échantillon","RGB · sample");
+      }else{
+         item=f.items.find(it=>it.slot===h.slot)||f.items[0];
+         view=item.view;sl=!!item.calibrationView;
+         if(!view||view.isNull){empty(tr("Préparer de nouveau","Prepare again"));return;}
+         if(sel!==1)raw=rgbFor(item,rect);
+      }
+      if(sel>=10&&!f){empty(tr("Préparer et comparer A/B","Prepare and compare A/B"));return;}
+      if(sel===10){
+         const j=f.mix?1:f.line%2,model=item.models[1];
+         if(!model||!model.pure){empty(tr("Gaia indisponible sur ce filtre","Gaia unavailable for this filter"));return;}
+         const meta=model.quality&&model.quality[j],prior=meta?meta.prior:qPrior(model,j,oscP.advanced,item.slot);
+         for(let q of [0,null,1]){
+            const row=q===null?model.normal[j]:qCoefficients(model,j,prior,q);
+            let label=q===null?(meta?"Q "+meta.value.toFixed(2):tr("Q actif","Active Q")):"Q "+q;
+            push(oscPixels(raw,item.sky,{normal:[row,row],bright:[row,row]},j),label,q===null?cyan:q===0?red:gold);
+         }
+         caption=j?"OIII":item.slot?"SII":"Hα";
+      }else if(sel===11){
+         if(!f.mix||f.items.length!==2){empty(tr("Activer le mixage avec les deux filtres","Enable mixing with both filters"));return;}
+         let data=rect?tiles.data:f.pair;
+         if(!data[0]||!data[1]){empty(tr("Choisir une référence disponible","Choose an available reference"));return;}
+         let source=["QE","Gaia",[green,"B",green+"+B"][oscP.oxygen.channel]][f.refIndex];
+         push(data[0],source,gold);push(data[1],tr("OIII final","Final OIII"),cyan);dots=1;
+         caption=tr("OIII combiné","Combined OIII");
+      }else if(!f&&sel<5||sel===5)rgb(raw);
+      else if(sel>=6){
+         if(sel===9){
+            let a=raw[0],s=cache.get(a)||{};cache.set(a,s);
+            if(!s.lum)s.lum=Float64Array.from(a,(r,i)=>.2126*r+.7152*raw[1][i]+.0722*raw[2][i]);
+            push(s.lum,"L",white);
+         }else push(raw[sel-6],["R",green,"B"][sel-6],[red,grn,blue][sel-6]);
+      }else if(sel===2||sel===3){
+         let k=sel-2,model=item.models[k];
+         if(!model){empty(tr("Gaia indisponible sur ce filtre","Gaia unavailable for this filter"));return;}
+         let layers=rect?[0,1].map(j=>oscPixels(raw,item.sky,model,j)):item.results.map(v=>v[k].data);
+         push(layers[0],item.slot?"SII":"Hα",red);push(layers[1],"OIII",cyan);
+         caption=k?"Gaia":"QE";
+      }else if(sel===4){
+         push(raw[1],green,grn);push(raw[2],"B",blue);push(rect?oxygenAverage(raw[1],raw[2]):oxygenChannelPlane(item,2).data,green+"+B",gold);
+         caption=lab.channelName();
+      }else{
+         const data=rect?tiles.data:f.pair;
+         if(sel===0){
+            if(f.mode===1)push(raw[0],"R",red);else rgb(raw);
+            dots=curves.length;
+         }
+         if(f.mode===1){
+            push(data[0],green,grn);push(data[1],"B",blue);
+            caption=tr("Vert et bleu","Green and blue");
+         }else if(f.mix){
+            const ref=["QE","Gaia",[""+green,"B",green+"+B"][oscP.oxygen.channel]][f.refIndex];
+            push(data[0],tr("Réf. ","Ref. ")+ref,gold);push(data[1],tr("OIII final","Final OIII"),cyan);
+            caption=f.items.length===2?tr("OIII combiné","Combined OIII"):"OIII";
+         }else{
+            caption=f.line%2?"OIII":item.slot?"SII":"Hα";
+            push(data[0],"A · QE",gold);push(data[1],"B · Gaia",cyan);
+         }
+      }
+      if(!curves.length){empty(tr("Aucune donnée","No data"));return;}
+      const scope=!f?"":rect?tiles.grid.step===1?"1:1":"1:1 · 1/"+tiles.grid.step:tr("Aperçu","Preview");
+      const state=sl?"Starless":tr("Original","Original");
+      const title=[tr("Histogramme · avant STF","Histogram · before STF"),caption,state,scope].filter(Boolean).join(" · ");
+      let info=view.id+" · "+curves[0].a.length+tr(" pixels par courbe"," pixels per curve")+"\n"+
+         (f?tr("Données linéaires avant STF et remise à l’échelle de sortie.","Linear data before STF and output rescaling."):
+            tr("RVB échantillonné avant préparation. Préparer A/B pour afficher les raies.","Sampled RGB before preparation. Prepare A/B to see the lines."))+
+         (dots?tr("\nPointillés · canaux du filtre choisi. Traits pleins · aperçus disponibles.","\nDots show selected filter channels. Solid curves show available previews."):"")+
+         (rect&&tiles.grid.step>1?tr("\nZone échantillonnée, pas de ","\nSampled region, stride ")+tiles.grid.step+" px":"");
+      for(let j=0;j<dots;j++)curves[j].dot=true;
+      h.show(curves,title,info,false);
+   }
+   h.provider=render;
+   return h;
+}
 
 var OscPanel=class extends Control {
 constructor(host){
@@ -13176,11 +16052,11 @@ constructor(host){
    header.add(makeButton(this,creditsTitle,()=>{
       var credits=tr(
          "<p><b>A · Réponse du capteur</b><br/>Les profils des capteurs et la pondération du vert et du bleu pour extraire l’OIII sont adaptés de DBXtract 1.7, de Raúl Hussein.</p>"+
-         "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
-         "<p>SHORGB-AIP 2.0 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
+         "<p><b>B · Photométrie Gaia</b><br/>La calibration sur les étoiles suit la méthode décrite dans NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). La méthode d’extraction NBExtract a été conçue par Franklin Marek (Seti Astro).</p>"+
+         "<p>SHORGB-AIP 2.3 est distribué sous GNU GPLv3, sans garantie. DBXtract et NBExtractPI sont sous GNU GPLv3. Les avis des projets figurent dans THIRD-PARTY-NOTICES.txt et le texte de la licence dans COPYING.</p>",
          "<p><b>A · Sensor response</b><br/>The sensor profiles and the green and blue weights used to extract OIII are adapted from DBXtract 1.7 by Raúl Hussein.</p>"+
-         "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
-         "<p>SHORGB-AIP 2.0 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
+         "<p><b>B · Gaia photometry</b><br/>Stellar calibration follows the workflow described in NBExtractPI 1.3.0 (Lighthouse Suite). Q · NBExtractPI 1.4.1 (Neven Krcmarek). Franklin Marek (Seti Astro) designed the NBExtract method.</p>"+
+         "<p>SHORGB-AIP 2.3 is distributed under GNU GPLv3, without warranty. DBXtract and NBExtractPI are licensed under GNU GPLv3. See THIRD-PARTY-NOTICES.txt for their notices and COPYING for the license text.</p>");
       new MessageBox(credits,creditsTitle,StdIcon.Information,StdButton.Ok).execute();
    }));
    this.languageCombo=makeCombo(this,["Français","English"],P.language=="en"?1:0,i=>{
@@ -13220,8 +16096,8 @@ constructor(host){
       clear.onClick=()=>d.assign(s,null);r.add(open);r.add(clear);parent.sizer.add(r);
    }
    this.starButton=makeButton(stars,tr("Générer les starless…","Generate starless images…"),()=>d.openStarGenerator());
-   this.starButton.toolTip=tr("Traiter une copie des originaux avec StarXTerminator ou StarNet2.",
-      "Process a copy of the originals with StarXTerminator or StarNet2.");
+   this.starButton.toolTip=tr("Traiter une copie des originaux avec StarXTerminator, StarNet2 ou MLStarExtraction.",
+      "Process a copy of the originals with StarXTerminator, StarNet2 or MLStarExtraction.");
    this.outputSource=makeCombo(stars,[tr("Originaux","Originals"),tr("Images starless","Starless images")],
       oscP.exportStarless?1:0,index=>{
          if(oscP.exportStarless===(index==1))return;
@@ -13234,12 +16110,39 @@ constructor(host){
    stars.sizer.add(destination);
    var qe=section(tr("3 · Extraction A (capteur) et B (Gaia/SP)","3 · Extraction A (sensor) and B (Gaia/SP)"));
    var sr=row();sr.add(makeLabel(qe,tr("A · Capteur","A · Sensor")));
-   this.sensor=makeCombo(qe,oscSensors.map(p=>"Sony IMX"+p[0]),oscP.sensor,i=>{if(i!=oscP.sensor){oscP.sensor=i;d.invalidate();}});
+   this.sensor=makeCombo(qe,oscSensors.map(p=>"Sony IMX"+p[0]),oscP.sensor,i=>{if(i!=oscP.sensor){oscP.sensor=i;oscP.advanced.custom=false;oscP.advanced.qe=[null,null];d.invalidate();}});
    this.sensor.toolTip=tr("Profil QE indicatif. Fonctionne aussi sans solution astrométrique.","Approximate QE profile. Also works on unsolved images.");
-   sr.add(this.sensor,100);qe.sizer.add(sr);
-   var info=makeLabel(qe,tr("B · Gaia/SP · Largeurs à mi-hauteur (nm)","B · Gaia/SP · Filter FWHM (nm)"));
-   info.toolTip=tr("DR4/SP si configuré, sinon DR3/SP. La calibration demande des originaux résolus avec étoiles.","DR4/SP if configured, otherwise DR3/SP. Calibration needs solved originals with stars.");
-   qe.sizer.add(info);this.bandRows=[];
+   sr.add(this.sensor,100);this.profileLab=makeLabel(qe,lab.profileName());sr.add(this.profileLab);
+   this.qButton=makeButton(qe,tr("Avancé · Q / QE…","Advanced · Q / QE…"),()=>{
+      if(d.busy)return;
+      d.blink.stop();d.redraw.stop();d.commitEdits();
+      try{
+         let dialog=qAdvanced(d);
+         if(lab.testing&&lab.dialog?lab.dialog(dialog):dialog.execute()){
+            d.display();
+            d.status.text=tr("Réglages OSC appliqués. Q agit sur Gaia. La matrice QE agit sur A.","OSC settings applied. Q affects Gaia. QE matrix changes A.");
+         }
+      }catch(e){if(lab.testing)throw e;showError(d,errText(e));}
+   });
+   this.qButton.setMinWidth(this.qButton.font.width(this.qButton.text)+this.logicalPixelsToPhysical(24));
+   this.qButton.styleSheet="QPushButton {background:#574082;color:white;border:1px solid #43316b;font-weight:bold;padding:3px;border-radius:3px;}";
+   this.qButton.toolTip=tr("Personnaliser la matrice du capteur et la fusion OIII. Après préparation, comparer Q = 1 et Q réglé sur les originaux ou les starless, sans recalibrer Gaia.",
+      "Edit the sensor matrix and OIII integration. After preparation compare Q = 1 against adjusted Q on originals or starless copies without recalibrating Gaia.");
+   sr.add(this.qButton);qe.sizer.add(sr);
+   let catalogRow=row();
+   catalogRow.add(makeLabel(qe,"B · Gaia"));
+   this.gaiaRelease=makeCombo(qe,oscGaiaReleases,oscGaiaReleases.indexOf(oscP.gaiaRelease),i=>{
+      if(d.updating||d.busy||!oscGaiaReleases[i]||oscP.gaiaRelease===oscGaiaReleases[i])return;
+      oscP.gaiaRelease=oscGaiaReleases[i];
+      d.invalidate();
+      d.status.text="Gaia · "+oscP.gaiaRelease+tr(" · Relancer « Préparer et comparer A / B » pour les filtres chargés.",
+         " · Run Prepare and compare A / B again for the loaded filters.");
+   });
+   this.gaiaRelease.toolTip=suiteHelpWrap(tr("Auto essaie DR4/SP puis DR3/SP si le catalogue est indisponible. Un choix manuel impose cette version aux deux filtres. Utiliser les originaux résolus avec étoiles. Après un changement, relancer « Préparer et comparer A / B ». Le profil A reste utilisable sans Gaia.",
+      "Auto tries DR4/SP first, then DR3/SP if the catalogue is unavailable. A manual selection requires that release for both filters. Use plate-solved originals with stars. After changing the selection, run Prepare and compare A / B again. Method A remains available without Gaia."));
+   catalogRow.add(this.gaiaRelease,100);
+   catalogRow.add(makeLabel(qe,tr("Largeurs à mi-hauteur (nm)","Filter FWHM (nm)")));
+   qe.sizer.add(catalogRow);this.bandRows=[];
    for(let s=0;s<2;s++){
       let ga=new Control(qe);this.bandRows.push(ga);
       var wr=row();
@@ -13253,7 +16156,6 @@ constructor(host){
    }
    this.prepare=makeButton(qe,tr("Préparer et comparer A / B","Prepare and compare A / B"),()=>d.run(()=>d.prepareImages()));
    this.prepare.setScaledFixedHeight(28);qe.sizer.add(this.prepare);
-   this.prepare.styleSheet="QPushButton:enabled{background-color:#185c95; color:white; border:1px solid #134f80; border-radius:3px; font-weight:bold;} QPushButton:hover{background-color:#216eaa;} QPushButton:pressed{background-color:#103d66;}";
    
    this.layerOptions=new Control(leftControl);
    this.layerOptions.sizer=stack();this.layerOptions.sizer.spacing=4;left.add(this.layerOptions);
@@ -13303,8 +16205,12 @@ constructor(host){
       oscP.line=d.items[0]?1:3;d.display();
    });
    this.oxygenHint=wrap(oxy,"",19);oxy.sizer.add(this.oxygenHint);
-   var out=this.outTitle=layerSection(tr("6 · Couches finales","6 · Output layers"));
-   this.outText=wrap(out,"",24);out.sizer.add(this.outText);left.addStretch();
+   var out=this.outTitle=group(tr("6 · Couches finales","6 · Output layers"));
+   out.sizer.margin=5;this.outText=wrap(out,"",24);out.sizer.add(this.outText);
+   let histGroup=new GroupBox(leftControl);
+   histGroup.sizer=stack();histGroup.sizer.margin=5;histGroup.sizer.spacing=3;
+   this.oscHist=oscHistogram(this,histGroup);
+   left.add(histGroup,100);
    var right=stack(),bar=row();this.current=makeLabel(d,"");this.current.useRichText=true;this.current.setScaledMinWidth(265);bar.add(this.current,100);
    this.previewStretchMode=makeCombo(d,[tr("STF indépendantes","Independent STFs"),tr("STF commune","Shared STF")],
       oscP.previewSTF[d.showingOxygen()?3:oscP.comparison].shared?1:0,index=>{
@@ -13384,12 +16290,7 @@ constructor(host){
    bal.sizer.add(this.balanceReset);
    right.add(bal);
    var estimation=this.estimateRow=new Control(d);estimation.sizer=row();
-   this.oxygenFilters=makeCombo(estimation,[tr("Moyenne simple","Simple mean"),tr("Moyenne ajustée","Matched mean")],oscP.oxygen.match?1:0,i=>{
-      if(d.updating)return;
-      oscP.oxygen.match=i==1;d.display();
-   });
-   this.oxygenFilters.toolTip=tr("Pour chaque contribution, la moyenne ajustée aligne le fond et l’amplitude du second filtre sur Ha + OIII.",
-      "For each input, the matched mean aligns the second filter's background and amplitude to Ha + OIII.");
+   this.oxygenFilters=makeCombo(estimation,oscIntegrations(),oscP.oxygen.integration,i=>oscSetIntegration(d,i));
    estimation.sizer.add(this.oxygenFilters);
    this.estimateMode=makeCombo(estimation,[tr("Bruit","Noise"),tr("Rapport signal/bruit","Signal-to-noise ratio")],
       oscP.balanceMetric,i=>{
@@ -13532,7 +16433,9 @@ constructor(host){
    right.add(this.regionBar);
    right.add(previews,100);
    this.previewHelp=wrap(d,"",32);right.add(this.previewHelp);
-   this.status=wrap(d,"",52);right.add(this.status);
+   var resultRow=row();
+   this.status=wrap(d,"",52);resultRow.add(this.status,100);
+   resultRow.add(out,100);right.add(resultRow);
    var columns=row();columns.add(leftControl);columns.add(right,100);
    var footer=row();
    var instance=new ToolButton(d);instance.icon=d.scaledResource(":/process-interface/new-instance.png");instance.setScaledFixedSize(24,24);
@@ -13564,9 +16467,8 @@ buildOscGuide(){
       label.setScaledFixedHeight(23);label.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
       bar.add(label,100);this.guideSteps.push(label);
    }
-   let next=ctRow();guide.sizer.add(next);
-   this.hint=makeLabel(guide,"");this.hint.useRichText=true;this.hint.wordWrapping=true;
-   this.hint.setScaledFixedHeight(29);next.add(this.hint,100);
+   this.hint=makeLabel(guide,"");this.hint.useRichText=true;
+   let next=lab.guideRow(this.host,guide,3,this.hint);guide.sizer.add(next);
    this.nextButton=makeButton(guide,"",()=>{
       if(!this.busy&&this.nextAction)this.nextAction();
    });
@@ -13576,8 +16478,8 @@ buildOscGuide(){
 }
 oscOutputKey(){
    let p=oscP.oxygen;
-   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,oscP.choice,p.enabled,
-      p.enabled?[p.channel,p.match,p.mode,oxygenRaw(),oscP.filterBalance]:null]);
+   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,oscP.choice,oscP.gaiaRelease,oscP.advanced,p.enabled,
+      p.enabled?[p.channel,p.integration,p.mode,oxygenRaw(),oscP.filterBalance]:null]);
 }
 sourceIssue(){
    let ids=oscP.ids.concat(oscP.starlessIds).filter(Boolean);
@@ -13626,7 +16528,10 @@ updateOscGuide(ready,valid,mixIssue,missing){
       this.bandRows[i].enabled=!!oscP.ids[i];
    }
    this.prepare.enabled=loaded&&!issue;
-   if(!ready&&!this.busy)this.prepare.toolTip=sourceHtml(issue||tr("Calcule A (QE) et tente B (Gaia) sur les originaux. Prépare aussi les starless associées.","Compute A (QE) and attempt B (Gaia) on the originals. Prepare paired starless images too."));
+   suitePreviewButton(this.prepare,!loaded||issue?"blocked":ready?"ready":missing&&!singleOxygen?"idle":"action",
+      issue||((ready?tr("Extraction à jour. ","Extraction up to date. "):"")+
+      tr("Calculer A avec le capteur et tenter B avec Gaia sur les originaux. Préparer aussi les starless associées. Relancer après modification des images ou du profil.",
+         "Compute A with the sensor and try B with Gaia on the originals. Prepare paired starless copies too. Run again after changing the images or profile.")),true);
    this.starButton.enabled=loaded&&!issue;
    this.outputSource.enabled=loaded;
    if(this.outputSource.currentItem!==(oscP.exportStarless?1:0))this.outputSource.currentItem=oscP.exportStarless?1:0;
@@ -13736,8 +16641,8 @@ commitEdits(){
 run(fn){
    if(this.busy)return;
    this.busy=true;this.enabled=false;this.blink.stop();
-   try{return fn();}
-   catch(e){this.status.text=errText(e);console.criticalln(errText(e));if(e.stack)console.writeln(e.stack);showError(this,errText(e));}
+   try{return lab.task(this,tr("OSC double bande","OSC dual band"),fn);}
+   catch(e){if(lab.stopped(e))return;this.status.text=errText(e);console.criticalln(errText(e));if(e.stack)console.writeln(e.stack);showError(this,errText(e));}
    finally{this.enabled=true;this.busy=false;this.progressStage=0;this.updateActions();}
 }
 assign(s,v){
@@ -13747,6 +16652,7 @@ assign(s,v){
    var id=v&&!v.isNull?v.id:"";
    if(s<2&&oscP.ids[s]&&oscP.ids[s]!=id)oscP.starlessIds[s]="";
    (s<2?oscP.ids:oscP.starlessIds)[s%2]=id;
+   if(s<2&&id)this.oscHist.slot=s;
    this.refreshSourceLists();this.invalidate();
 }
 refreshSourceLists(){
@@ -13769,7 +16675,12 @@ refreshSourceLists(){
       }
    }finally{this.updating=false;}
 }
+updateScope(){
+   if(this.oscHist)this.oscHist.draw();
+}
 invalidate(){
+   this.oscHist.reset();
+   if(!this.region)this.oscHist.draw();
    this.seen=[];this.checkedMix=null;this.createdKey="";this.creationMessage="";
    this.oxygenCache={};this.oxygenError="";this.balanceEstimate=null;this.mixEstimate=null;
    this.redraw.stop();this.items=[null,null];this.blink.clear();if(this.region)this.region.clear();this.boxes.forEach(b=>b.setBitmap(null));
@@ -13783,12 +16694,12 @@ notify(msg){
       this.progressMessage=msg;
       this.hint.text="<b>"+tr("Étape ","Step ")+this.progressStage+"/6</b>   "+sourceHtml(msg);
    }
-   CoreApplication.processEvents();if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));}
+   lab.events();if(console.abortRequested)throw Error(tr("Interrompu.","Aborted."));}
 openStarGenerator(){
    if(this.busy)return;
    if(!oscStarEngines().length){
-      showError(this,tr("Installer StarXTerminator ou StarNet2 pour générer une starless.",
-         "Install StarXTerminator or StarNet2 to generate a starless image."));
+      showError(this,tr("Installer StarXTerminator, StarNet2 ou MLStarExtraction pour générer une starless.",
+         "Install StarXTerminator, StarNet2 or MLStarExtraction to generate a starless image."));
       return;
    }
    try{
@@ -13817,14 +16728,17 @@ generateStarless(request){
    try{
       for(var slot of selected){
          this.notify(name+" · "+oscFilter(slot)+" · "+(created.length+1)+" / "+selected.length);
+         lab.phase(this.status.text,true);
          var original=findView(oscP.ids[slot]);
          if(!original)throw Error(tr("Original fermé.","Original closed."));
          var result=oscRemoveStars(original,name,settings[name]);
          created.push(result.id);
          if(settings.assign)oscP.starlessIds[slot]=result.id;
+         lab.checkpoint(true);
       }
    }catch(error){
       if(settings.assign&&created.length)this.invalidate();
+      if(lab.stopped(error))throw error;
       var prefix=created.length?tr("Images déjà créées : ","Images already created: ")+created.join(", ")+"\n":"";
       throw Error(prefix+errText(error));
    }finally{
@@ -13841,6 +16755,7 @@ generateStarless(request){
    return created;
 }
 prepareImages(reuseOriginals=false){
+   lab.resetCache();
    this.commitEdits();
    this.progressStage=3;this.progressMessage=tr("Préparation des couches…","Preparing layers…");
    var previous=reuseOriginals?this.items:[];
@@ -13865,7 +16780,12 @@ prepareImages(reuseOriginals=false){
       if(companion)item.inspection=oscPrepare(companion,slot,msg=>this.notify(msg),item);
       return item;
    });
-   this.items=items;
+   // Wait for the optional companion before measuring Q. Both variants
+   // then receive the same coefficients, with no second catalogue query.
+   let cacheQ={};
+   let prepared=items.map(it=>it?qMaterialize(it,oscP.advanced,cacheQ):null);
+   lab.checkpoint(true);
+   this.items=items=prepared;
    // Begin a new comparison on the first red line. The selected output
    // methods and OIII recipe are independent of this preview choice.
    if(!reuseOriginals){
@@ -13884,11 +16804,11 @@ retainPane(side){
 }
 balanceRecipeKey(){
    var p=oscP.oxygen;
-   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,oscP.balanceMetric,p.mode,p.match,p.channel,oxygenRaw()]);
+   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,oscP.balanceMetric,p.mode,p.integration,p.channel,oxygenRaw()]);
 }
 mixKey(){
    var p=oscP.oxygen,dual=!!(oscP.ids[0]&&oscP.ids[1]);
-   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,p.mode,p.channel,dual&&p.match,dual&&oscP.filterBalance]);
+   return JSON.stringify([oscP.ids,oscP.starlessIds,oscP.exportStarless,p.mode,p.channel,dual&&p.integration,dual&&oscP.filterBalance]);
 }
 outputInputs(onlyOxygen){
    var missing=this.missingStarless(onlyOxygen);
@@ -13907,6 +16827,7 @@ estimateMix(){
    var key=this.mixKey();
    try{
       var result=oxygenEstimateMix(this.outputInputs(true));
+      lab.checkpoint(true);
       var v=oxygenRaw();
       for(var i=0;i<3;i++)v[i]=result.values[i];
       var msg=(oscP.exportStarless?"Starless":tr("Originaux","Originals"))+" · "+
@@ -13917,6 +16838,7 @@ estimateMix(){
       console.writeln("OIII · "+msg+" · "+result.count+tr(" zones"," patches")+" · "+oxygenModes()[oscP.oxygen.mode]);
       return result;
    }catch(e){
+      if(lab.stopped(e))throw e;
       this.mixEstimate={key:key,failed:true,values:oxygenRaw().join(),text:tr("Coefficients conservés · ","Coefficients unchanged · ")+errText(e)};
       console.warningln(this.mixEstimate.text);this.display();return null;
    }
@@ -13933,6 +16855,7 @@ estimateBalance(){
          return it.inspection;
       });
       var result=oscEstimateNoiseBalance(items);
+      lab.checkpoint(true);
       var label=oscP.exportStarless?"Starless":tr("Originaux","Originals");
       var field=result.snr?tr("S/B","SNR"):"σ",values=result.snr||result.noise;
       var info=label+" · "+field+" Ha + OIII "+values[0].toPrecision(4)+" · "+field+" SII + OIII "+values[1].toPrecision(4)
@@ -13946,6 +16869,7 @@ estimateBalance(){
       console.writeln("OIII · "+info+" · "+result.patches+tr(" zones communes"," common patches"));
       return result;
    }catch(e){
+      if(lab.stopped(e))throw e;
       var message=tr("Balance conservée · ","Balance unchanged · ")+errText(e);
       this.balanceEstimate={key:key,text:message};
       console.warningln(message);
@@ -13986,8 +16910,11 @@ oxygenUI(ready,dual){
    this.oxygenPanel.visible=this.oxygenRef.visible=show&&ready;
    this.oxygenPanel.enabled=this.oxygenRef.enabled=ready;
    this.oxygenFilters.visible=dual;
-   this.oxygenFilters.enabled=!dual||oscOxygenSlot(oscP.ids)<0;
-   this.balanceRow.visible=this.estimateRow.visible=dual&&show&&ready;
+   this.oxygenFilters.enabled=dual;
+   this.oxygenFilters.toolTip=oscIntegrationHelp(p.integration);
+   this.estimateRow.visible=dual&&show&&ready;
+   this.balanceRow.visible=dual&&show&&ready&&p.integration<3;
+   this.estimateButton.visible=this.estimateMode.visible=p.integration<3;
    this.balanceRow.enabled=ready;
    var hasBoth=!!(this.items[0]&&this.items[1]);
    var missingPair=oscP.exportStarless&&hasBoth&&this.items.some(it=>!it.inspection);
@@ -14000,10 +16927,14 @@ oxygenUI(ready,dual){
    this.estimateMode.enabled=this.estimateButton.enabled=dual&&show&&hint=="";
    if(this.balanceEstimate&&this.balanceEstimate.key!=this.balanceRecipeKey())this.balanceEstimate=null;
    var report=this.balanceEstimate;
-   this.balanceReport.visible=!!(hint||report);
+   this.balanceReport.visible=p.integration>=3||!!(hint||report);
    this.balanceReport.toolTip=hint||(report&&report.detail?report.detail:"");
    this.balanceReport.text=hint||(report?report.text+
       (report.tick!==undefined&&report.tick!=oscP.filterBalance?tr(" · réglage manuel"," · manual override"):""):"");
+   if(p.integration>=3){
+      this.balanceReport.toolTip=oscIntegrationHelp(p.integration);
+      this.balanceReport.text=this.balanceReport.toolTip;
+   }
    this.syncBalance();
    this.compareMode.visible=!on;
    this.oxygenView.visible=on;
@@ -14016,7 +16947,7 @@ oxygenUI(ready,dual){
    this.oxygenCheck.checked=on;
    this.oxygenRef.currentItem=p.reference;
    this.oxygenMode.currentItem=p.mode;this.oxygenChannel.currentItem=p.channel;
-   this.oxygenFilters.currentItem=p.match?1:0;
+   this.oxygenFilters.currentItem=p.integration;
    var max=p.mode==2?100:300,names=oxygenNames(),v=oxygenRaw();
    for(var i=0;i<3;i++){
       var c=this.oxygenControls[i];
@@ -14043,8 +16974,8 @@ oxygenPreview(){
    var items=oscOxygenActive(this.items).map(it=>it&&inspect?it.inspection:it);
    var key=items.filter(Boolean);
    if(!this.oxygenCache.items||key.length!=this.oxygenCache.items.length||key.some((it,i)=>it!==this.oxygenCache.items[i])||
-      this.oxygenCache.match!==p.match||this.oxygenCache.channel!==p.channel||this.oxygenCache.balance!==oscP.filterBalance)
-      this.oxygenCache={items:key,match:p.match,channel:p.channel,balance:oscP.filterBalance};
+      this.oxygenCache.integration!==p.integration||this.oxygenCache.channel!==p.channel||this.oxygenCache.balance!==oscP.filterBalance)
+      this.oxygenCache={items:key,integration:p.integration,channel:p.channel,balance:oscP.filterBalance};
    var plan=oxygenPlan(items,this.oxygenCache),mix=plan.oxygen;
    var refIndex=p.reference;
    // An unusable comparison must never change or veto a valid output.
@@ -14059,7 +16990,7 @@ oxygenPreview(){
    var pair=[ref,final],prefs=oscP.previewSTF[3],source=plan.source.item;
    var stretches=[];
    var shared=prefs.shared?oscSTF([(ref||final).stats],prefs.commonTarget):null;
-   var label=key.length==2?oscRatioLabel():oscFilter(source.slot);
+   var label=key.length==2?oscIntegrationLabel():oscFilter(source.slot);
    this.panes[0].title=tr("Référence · ","Reference · ")+oxygenNames()[refIndex];
    this.panes[1].title=tr("OIII final · ","Final OIII · ")+oxygenModes()[p.mode];
    for(var i=0;i<2;i++){
@@ -14080,7 +17011,7 @@ display(){
    if(this.showingOxygen()){
       try{this.oxygenPreview();this.blink.pair(this.boxes[0],this.boxes[1],this.panes.map(g=>g.title));}
       catch(e){
-         this.oxygenError=errText(e);if(this.region)this.region.clear();
+         this.oxygenError=errText(e);this.oscHist.reset();if(this.region)this.region.clear();
          for(var i=0;i<2;++i){
             this.boxes[i].setBitmap(null);this.notes[i].text=this.oxygenError;
             this.panes[i].title=i?tr("OIII final","Final OIII"):tr("Référence","Reference");
@@ -14099,8 +17030,12 @@ display(){
    }else{
       pair=results;
       titles=[tr("A · Profil du capteur","A · Sensor profile"),tr("B · Calibration Gaia","B · Gaia calibration")];
-      footnote[0]="Sony IMX"+oscSensors[oscP.sensor][0]+" · ";
-      if(item.models[1])footnote[1]=format(tr("%d étoiles · ","%d stars · "),item.models[1].stars);
+      footnote[0]=(oscP.advanced.custom?tr("QE personnalisée","Custom QE"):"Sony IMX"+oscSensors[oscP.sensor][0])+" · ";
+      if(item.models[1]){
+         titles[1]="B · "+item.models[1].release;
+         let q=item.models[1].quality[j%2];
+         footnote[1]="Q "+q.value.toFixed(2)+" · "+q.prior.label+" · ";
+      }
    }
    var prefs=oscP.previewSTF[mode],commonSTF=null;var stretches=[];
    if(prefs.shared){
@@ -14130,6 +17065,7 @@ updateActions(){
    this.emptyFilters.visible=!oscP.ids.some(Boolean);
    for(var slot=0;slot<2;slot++)this.filterGroups[slot].visible=!!oscP.ids[slot];
    var active=this.items[oscP.line>>1];
+   this.profileLab.text=oscP.advanced.custom?tr("Manuel","Custom"):lab.profileName();
    this.compareMode.enabled=ready;
    var canInspect=show?ready&&oscOxygenActive(this.items).every(it=>!it||!!it.inspection):!!(active&&active.inspection);
    this.starlessCheck.enabled=canInspect;
@@ -14148,6 +17084,8 @@ updateActions(){
    for(var j=0;j<4;j++){
       var item=this.items[j>>1],needed=!(on&&j%2);
       var methodRow=this.methods[j];
+      let qModel=item&&item.models[1];
+      methodRow.buttons[1].text="B · Gaia"+(qModel&&qModel.quality?" · Q "+qModel.quality[j%2].value.toFixed(2):"");
       methodRow.enabled=!!item&&needed;
       for(var m=0;m<2;m++){
          var radio=methodRow.buttons[m];
@@ -14200,7 +17138,7 @@ selectedLayersSummary(){
    if(second)lines.push(layer("SII",2));
    var red=lines.join("     ");
    if(oscP.oxygen.enabled)return red+"\nOIII · "+(this.items.some(Boolean)?oxygenSummary(this.items):tr("Mixage final","Final mix"))+
-      (first&&second?"\n"+oscRatioLabel():"");
+      (first&&second?"\n"+oscIntegrationLabel():"");
    if(!first||!second)return red+"     "+layer("OIII",first?1:3);
    var firstOxygen=layer(oscLineName(1),1),secondOxygen=layer(oscLineName(3),3);
    return red+"\n"+firstOxygen+"\n"+secondOxygen;
@@ -14219,7 +17157,7 @@ create(onlyOxygen=false){
    var inputs=this.outputInputs(onlyOxygen);
    var plans=onlyOxygen?[oxygenPlan(inputs,{})]:oscPlans(inputs,oscP.choice,oscP.oxygen.enabled);
    this.progressStage=6;this.progressMessage=tr("Création des couches…","Creating layers…");this.updateActions();
-   var result=oscRender(plans,msg=>this.notify(msg));
+   var result=oscRender(plans,msg=>this.notify(msg),this);
    this.createdKey=this.oscOutputKey();
    this.creationMessage=(onlyOxygen?tr("OIII créé","OIII created"):tr("Couches créées","Layers created"))+" · "+result.map(w=>w.mainView.id).join(", ");
    this.status.text=tr("Couches créées : ","Created layers: ")+result.map(w=>w.mainView.id).join(", ");
@@ -14608,48 +17546,15 @@ constructor(host)
    this.shoDisplaySource.sizer=sourceModeRow;
    displaySizer.add(this.shoDisplaySource);displaySizer.add(this.stfCheck);displaySizer.add(this.stfTargetControl);
    var qualityRow=new HorizontalSizer;qualityRow.spacing=5;
-   qualityRow.add(makeLabel(this.displayGroup,tr("Aperçu :","Preview:")));qualityRow.add(this.qualityCombo);qualityRow.addStretch();
+   qualityRow.add(makeLabel(this.displayGroup,tr("Aperçu :","Preview:")));qualityRow.add(this.qualityCombo);
+   this.ctClip=makeLabel(this.displayGroup,"");this.ctClip.wordWrapping=true;qualityRow.add(this.ctClip,100);
    displaySizer.add(qualityRow);this.displayGroup.sizer=displaySizer;
    this.updateSTFControls();
 
    this.histGroup = new GroupBox(this); this.histGroup.title = tr("Histogramme — avant STF","Histogram — before STF");
-   this.histControl = new HistogramControl(this.histGroup);
-   this.histControl.toolTip=tr(
-      "Final : mélange remis à l'échelle, avant STF. Ha / OIII / SII : sources après correction du pied et facteur commun Screen éventuel, avant les poids et la combinaison. Les sources partagent un axe de valeurs réelles, élargi si nécessaire. Une source à poids nul est affichée brute, sans correction.",
-      "Final: range-normalized mix before STF. Ha / OIII / SII: sources after foot correction and any common Screen scale, before weights and combination. Source plots share a real-value axis, expanded if needed. A zero-weight source is shown raw without correction.");
-   this.shoHistSelector=new Control(this.histGroup);
-   this.histViewCombo=makeCombo(this.shoHistSelector,[tr("Luminance finale","Final luminance"),"Ha","OIII","SII",tr("SII + Ha + OIII superposés","SII + Ha + OIII overlay"),tr("SII + Ha + OIII + finale","SII + Ha + OIII + final")],P.histView,function(index){
-      if(self.updating)return;P.histView=index;self.updateSelectedHistogram();
-   });
-   var histViewRow=new HorizontalSizer;histViewRow.spacing=5;
-   histViewRow.add(makeLabel(this.shoHistSelector,tr("Afficher :","Show:")));histViewRow.add(this.histViewCombo,100);
-   this.histScaleCombo = makeCombo(this.histGroup,[tr("Linéaire","Linear"),tr("Logarithme","Logarithm"),tr("Racine carrée","Square root"),tr("Carré","Square")],P.histScale,function(index){
-      P.histScale=index; self.histControl.setScale(index);
-   });
-   this.histZoomCombo = makeCombo(this.histGroup,HIST_ZOOMS.map(function(z){return "×"+z;}),P.histZoomIndex,function(index){self.setHistogramViewport(index,P.histStart);});
-   this.histStartControl = new NumericEdit(this.histGroup); this.histStartControl.label.text=tr("Début :","Start:");
-   this.histStartControl.setReal(true); this.histStartControl.setPrecision(4); this.histStartControl.enableFixedPrecision(true);
-   this.histStartControl.onValueUpdated=function(value){
-      if(!self.updating)self.setHistogramViewport(P.histZoomIndex,(value-self.histogramMinimum)/(self.histogramMaximum-self.histogramMinimum));
-   };
-   this.setHistogramViewport(P.histZoomIndex,P.histStart);
-   this.clipLabel = makeLabel(this.histGroup,tr("Aucun aperçu calculé.","No preview calculated.")); this.clipLabel.wordWrapping=true;
-   var histogramSizer = new VerticalSizer; histogramSizer.margin=6; histogramSizer.spacing=5;
-   var histogramRow = new HorizontalSizer; histogramRow.spacing=3;
-   histogramRow.add(this.histScaleCombo); histogramRow.addStretch(); histogramRow.add(this.histZoomCombo); histogramRow.add(this.histStartControl);
-   this.shoHistSelector.sizer=histViewRow;
-   this.continuumRangeCombo=makeCombo(this.histGroup,[tr("0–1 étendu","Extended 0–1"),
-      tr("Mesurée","Measured")],P.continuumMeasuredRange?1:0,function(index)
-   {
-      if ( self.updating || self.busy || P.operation!=1 ) return;
-      P.continuumMeasuredRange=index==1;
-      self.updateSelectedHistogram();
-   });
-   this.continuumRangeCombo.toolTip=tr("Plage 0–1 étendue : inclut aussi les valeurs sous 0 ou au-dessus de 1. Plage mesurée : zoome sur les données et le zéro.",
-                                      "Extended 0–1 range: also includes values below 0 or above 1. Measured range: fits the data and zero.");
-   histogramSizer.add(this.shoHistSelector);histogramRow.insert(0,this.continuumRangeCombo);histogramSizer.add(histogramRow);
-   histogramSizer.add(this.histControl,100);histogramSizer.add(this.clipLabel);
-   this.histGroup.sizer=histogramSizer;
+   monoGraph(this);
+   this.monoClip=this.clipLabel=makeLabel(this.histGroup,"");this.clipLabel.wordWrapping=true;
+   this.histGroup.sizer.add(this.clipLabel);
 
    this.previewBox = new PreviewBox(this); this.previewBox.setScaledMinSize(550,420);
    this.statusLabel=makeLabel(this,tr("Sélectionner les sources puis préparer l'aperçu.","Select the sources, then prepare the preview."));
@@ -14679,7 +17584,7 @@ constructor(host)
    this.oneButton.toolTip=tr("Un pixel de l'aperçu réduit = un pixel écran.","One reduced-preview pixel = one screen pixel.");
    var previewTools=new HorizontalSizer; previewTools.spacing=5;
    previewTools.add(this.prepareButton);previewTools.add(this.updatePreviewButton);previewTools.add(this.previewUpdateCombo);
-   previewTools.add(this.fitButton);previewTools.add(this.oneButton);previewTools.addStretch();
+   previewTools.add(this.fitButton);previewTools.add(this.oneButton);ctHaloControls(this,previewTools);previewTools.addStretch();
    var right=new VerticalSizer;right.spacing=6;right.add(previewTools);right.add(this.continuumPreviewTools);
    ctBuild(this,right);right.add(this.advancedGroup);right.add(this.statusLabel);
    var left=new VerticalSizer; left.spacing=4;
@@ -14824,13 +17729,15 @@ buildContinuumControls()
          });
       let amount=new NumericControl(this.continuumGroup);
       amount.label.text=tr("Appliqué (%)","Applied (%)");
-      amount.setReal(true);amount.setRange(0,100);amount.setPrecision(1);amount.enableFixedPrecision(true);
-      amount.slider.setRange(0,1000);amount.slider.stepSize=1;amount.slider.pageSize=10;
+      amount.label.setFixedWidth(Math.ceil(amount.label.font.width(amount.label.text+" *"))+amount.logicalPixelsToPhysical(3));
+      amount.setReal(true);amount.setRange(0,100);amount.setPrecision(2);amount.enableFixedPrecision(true);
+      amount.slider.setRange(0,10000);amount.slider.stepSize=10;amount.slider.pageSize=100;
       amount.slider.setScaledMinWidth(64);
-      amount.sliderValueToControl=function(tick){return tick/10;};
-      amount.controlValueToSlider=continuumTick;
+      amount.sliderValueToControl=function(tick){return tick/100;};
+      amount.controlValueToSlider=v=>Math.round(100*v);
       amount.setValue(settings.percent);
-      amount.toolTip=tr("Soustraire ce pourcentage de la référence à la couche.","Subtract this percentage of the reference from the layer.");
+      amount.toolTip=tr("Le pourcentage indique la fraction de référence soustraite. Avec 10 %, le calcul de base retire 0,10 fois la référence. Si des filaments disparaissent, diminuer k. En mode variable, le dosage ajuste toute la surface.",
+         "The percentage is the fraction of reference subtracted. At 10%, basic subtraction removes 0.10 times the reference. Lower k if filaments disappear. With variable k this scales the whole surface.");
       amount.edit.validatingRegExp="[0-9]*[.,]?[0-9]+";
       let evaluate=amount.evaluate;
       amount.evaluate=function()
@@ -14841,22 +17748,32 @@ buildContinuumControls()
       amount.onValueUpdated=function(value)
       {
          if ( self.updating || !P.continuum[line].selected ) return;
-         var percent=continuumTick(value)/10;
+         if(lab.cfg.ct.locks[line]){amount.setValue(P.continuum[line].percent);return;}
+         var percent=ctRounded(value);
          if ( P.continuum[line].percent==percent ) return;
+         // Remember the outgoing manual value on a group switch, double-click or
+         // return to the estimate with +/- in either panel. Never save the estimate.
+         if(!self.ctError[line]&&ctEstimateValid(self,line)&&percent===ctEstimatedPercent(self,line))
+            self.ctReports[line].manualPercent=P.continuum[line].percent;
          P.continuum[line].percent=percent;P.continuum[line].needRed=P.continuum[line].needGB=false;
          self.ctError[line]="";self.ctManual[line]=ctSignature(line);
+         // RGB + NB edits the same value. Defer the hidden panel's preview until it is shown.
+         if(self.host.active!==self){
+            if(P.operation==1&&line==P.continuumView){self.previewDirty=true;self.blink.clear();}
+            return;
+         }
          if(line==P.continuumView)self.updateContinuumActions();else ctRefreshGuide(self);
          if ( line==P.continuumView ) self.schedulePreview();
       };
       for ( let direction of [-1,1] )
       {
          var button=new ToolButton(amount);button.text=direction<0?"−":"+";button.setScaledFixedSize(20,20);
-         button.toolTip=tr("Un pas de 0,1 point de pourcentage.","One step of 0.1 percentage points.");
+         lab.modKeys(button);
          button.onClick=function()
          {
-            if ( self.busy || !P.continuum[line].selected ) return;
+            if ( self.busy || lab.cfg.ct.locks[line] || !P.continuum[line].selected ) return;
             amount.evaluate();
-            var value=clamp(continuumTick(amount.value)+direction,0,1000)/10;
+            var value=ctRounded(amount.value+direction*lab.kStep(this));
             amount.setValue(value);amount.onValueUpdated(value);
          };
          amount.sizer.add(button);
@@ -14873,12 +17790,20 @@ buildContinuumControls()
       if(line==2)choices.sizer.add(reference,100);else{reference.visible=false;choices.sizer.addSpacing(8);}
       let title=makeLabel(this.continuumGroup,SOURCE_NAMES[line]);title.setScaledFixedWidth(30);
       let measured=makeLabel(this.continuumGroup,"—");measured.setScaledFixedWidth(110);
-      let restore=makeButton(this.continuumGroup,tr("Revenir à k","Restore k"),()=>{
-         if(self.busy||!ctEstimateValid(self,line))return;
-         let value=ctEstimatedPercent(self,line);
-         amount.setValue(value);amount.onValueUpdated(value);
-         self.ctManual[line]=null;self.updateContinuumActions();
-      });
+      const restoreK=()=>{
+         if(self.busy||self.updating||!amount.enabled||!P.continuum[line].selected)return;
+         const target=ctRestoreTarget(line,self,0);
+         if(target.value===undefined){
+            self.statusLabel.text=SOURCE_NAMES[line]+" · "+target.hint;
+            return;
+         }
+         ctRestoreEstimate(self,line);self.updateContinuumActions();
+      };
+      let restore=makeButton(this.continuumGroup,tr("Revenir à k","Restore k"),restoreK);
+      for(let control of [amount.edit,amount.label,amount.slider,measured])
+         control.onMouseDoubleClick=(x,y,button)=>{
+            if(button===undefined||button===MouseButton.Left)restoreK();
+         };
       row.add(title);row.add(makeLabel(this.continuumGroup,tr("Estimé","Estimate")));row.add(measured);
       row.add(amount,100);row.add(restore);row.add(estimate);
       this.continuumGroup.sizer.add(row);
@@ -14900,6 +17825,7 @@ buildContinuumControls()
    var backgroundRow=new HorizontalSizer;backgroundRow.spacing=5;
    backgroundRow.add(makeLabel(this.continuumGroup,tr("Fond de la raie affichée","Background of current line")));
    backgroundRow.add(this.continuumBackgroundCombo,100);
+   backgroundRow.add(ctCompareK(this.continuumGroup,this));
    this.continuumGroup.sizer.add(backgroundRow);
    this.continuumMatchStars=new CheckBox(this.continuumGroup);
    this.continuumMatchStars.text=tr("Harmoniser la taille des étoiles","Match star sizes");
@@ -14912,7 +17838,61 @@ buildContinuumControls()
       P.continuum[P.continuumView].matchStars=value;self.updateContinuumActions();
       self.schedulePreview();
    };
-   this.continuumGroup.sizer.add(this.continuumMatchStars);
+   var haloRow=new HorizontalSizer;haloRow.spacing=8;
+   haloRow.add(this.continuumMatchStars);
+   this.haloCheck=new CheckBox(this.continuumGroup);
+   this.haloCheck.toolTip=tr("Pour la raie affichée, repérer les étoiles sur un original et atténuer les creux circulaires accentués par la soustraction. Pour les starless, associer un original aligné avec étoiles. Cliquer sur « Comparer les halos » pour voir le signal rétabli et comparer à 1:1 avec Blink.",
+      "For the displayed line, locate stars on an original and reduce circular dips made deeper by subtraction. For starless inputs, pair an aligned original with stars. Click Compare halos to see the restored signal and compare at 1:1 with Blink.");
+   this.haloCheck.onCheck=on=>{
+      if(self.updating||self.busy)return;
+      P.continuum[P.continuumView].haloEnabled=on;
+      lab.resetCache();self.updateContinuumActions();self.schedulePreview();
+   };
+   haloRow.add(this.haloCheck);
+   this.haloEstimates=[];
+   this.haloEstimate=makeButton(this.continuumGroup,tr("Estimer","Estimate"),()=>ctHaloRunEstimate(self));
+   this.haloEstimateTip=tr("Estimer le rayon et l’intensité pour la raie affichée avec son k actuel. La recherche porte sur toute l’image, jusqu’à 200 px. Si elle est concluante, la correction est activée. Les curseurs restent modifiables. Pour les starless, associer un original aligné avec étoiles.",
+      "Estimate radius and strength for the displayed line using its current k. Search the full image up to 200 px. A reliable estimate enables correction. Both settings remain editable. For starless inputs, pair an aligned stellar original.");
+   this.haloEstimateInfo=makeLabel(this.continuumGroup,"");
+   haloRow.add(this.haloEstimate);
+   haloRow.add(this.haloEstimateInfo,100);
+   this.continuumGroup.sizer.add(haloRow);
+   const haloSettings=new HorizontalSizer;
+   haloSettings.spacing=14;
+   function haloControl(key,label,lo,hi,initial,tip){
+      const c=new NumericControl(self.continuumGroup);
+      c.label.text=label;
+      c.setReal(false);c.setRange(lo,hi);c.slider.setRange(lo,hi);
+      c.slider.stepSize=1;c.slider.pageSize=5;
+      c.toolTip=c.slider.toolTip=tip;
+      c.onValueUpdated=value=>{
+         if(self.updating||self.busy||!c.enabled)return;
+         const s=P.continuum[P.continuumView],v=Math.round(clamp(value,lo,hi));
+         if(s[key]===v)return;
+         s[key]=v;lab.resetCache();ctRefreshGuide(self);self.schedulePreview();
+      };
+      suiteSliderReset(c,initial,tr);
+      for(let delta of [-1,1]){
+         const b=new ToolButton(c);b.text=delta<0?"−":"+";b.setScaledFixedSize(20,20);
+         b.toolTip=tip;
+         b.onClick=()=>{
+            if(!c.enabled||self.busy||self.updating)return;
+            c.evaluate();const v=clamp(c.value+delta,lo,hi);
+            c.setValue(v);c.onValueUpdated(v);
+         };
+         c.sizer.add(b);
+         if(delta<0)c.decreaseButton=b;else c.increaseButton=b;
+      }
+      haloSettings.add(c,100);
+      return c;
+   }
+   this.haloAmount=haloControl("haloStrength",tr("Intensité (%)","Strength (%)"),0,100,50,
+      tr("À 0 %, conserver la soustraction initiale. À 100 %, restituer au maximum le déficit local attribuable au continuum retiré. Contrôler la carte « Correction des halos » avant protection du fond et normalisation.",
+         "0% preserves the original subtraction. At 100%, restore at most the deficit attributable to the removed continuum. Check the Halo correction map before background processing and normalization."));
+   this.haloRadius=haloControl("haloRadius",tr("Rayon max. (px)","Max radius (px)"),5,200,20,
+      tr("Rayon de détection de la raie affichée, de 5 à 200 pixels natifs. À 1:1, mesurer du centre de l’étoile jusqu’un peu au-delà du bord du halo. Seuls les creux détectés sont corrigés. Un grand rayon peut ralentir la détection. La recherche est réduite près des bords.",
+         "Detection radius for this line in native pixels, from 5 to 200. At 1:1, measure from the star centre to just beyond the halo. Only detected dips are corrected. Larger radii may slow detection. The search is reduced near image edges."));
+   this.continuumGroup.sizer.add(haloSettings);
    this.continuumPreserve=new NumericControl(this.continuumGroup);
    this.continuumPreserve.label.text=tr("Signal conservé min. (%)","Minimum retained signal (%)");
    this.continuumPreserve.setReal(false);
@@ -14967,42 +17947,62 @@ buildContinuumControls()
 
 estimateContinuumAmount(line){this.ctEstimate([line]);}
 ctEstimate(lines,method,guided=false){
+ lines=lines.filter(i=>!lab.cfg.ct.locks[i]);
  if(this.busy)return;
  if(!lines.length){this.statusLabel.text=tr("Cocher une raie attribuée.","Check an assigned line.");return;}
- var errors=[],count=0;
+ var errors=[],count=0,serial=this.host.stopSerial;
  this.runBusy(()=>{
     this.commitEdits();
+    const settings=P.continuum.map(s=>({...s})),reports=this.ctReports.slice(),
+       manual=this.ctManual.slice(),issues=this.ctError.slice(),selected=P.continuumView;
+    lab.onStop(()=>{
+       P.continuum.forEach((s,i)=>Object.assign(s,settings[i]));
+       this.ctReports=reports;this.ctManual=manual;this.ctError=issues;P.continuumView=selected;
+    });
+    const gaiaCache={};
     for(let line of lines){
        var old=P.ct.method;
        try{
           this.statusLabel.text=SOURCE_NAMES[line]+" · "+tr("Mesure des étoiles…","Measuring stars…");
-          CoreApplication.processEvents();
+          lab.phase(this.statusLabel.text,true);
+          lab.events();
           if(method!==undefined)P.ct.method=method;
           this.ctError[line]="";
           var result=ctMeasure(line,(n,total)=>{
              let msg=SOURCE_NAMES[line]+tr(" · Toute l’image · zone "," · Whole image · tile ")+n+" / "+total;
              this.statusLabel.text=msg;
              if(this.ctRunning){this.ctProgress=msg;this.ctGuide.hint.text=msg;}
-          }),s=P.continuum[line],best=result.best;
-          var percent=continuumTick(100*best.k)/10;
+             lab.progress(this,n,total,SOURCE_NAMES[line]+tr(" · Détection des étoiles"," · Detecting stars"));
+          },gaiaCache),s=P.continuum[line],best=result.best;
+          lab.checkpoint(true);
+          if(result.gaia){
+             let g=result.gaia;
+             console.writeln(SOURCE_NAMES[line]+" · "+(g.release||"Gaia "+g.requested)+" · "+g.matches+"/"+result.usable+" · "+g.message);
+          }
+          var percent=ctMeasureTick(100*best.k)/10;
           if(percent*ctFluxCoefficient(s)>90)throw Error(tr("Réduire c.","Reduce c."));
+          const previous=this.ctReports[line],priorK=s.percent;
           s.percent=percent;s.w=best.w;s.reference=best.ref;s.needRed=s.needGB=false;
           P.ct.method=old;
-          result.key=ctSignature(line);this.ctReports[line]=result;this.ctManual[line]=null;
+          result.key=ctSignature(line);
+          if(previous&&previous.key===result.key)
+             result.manualPercent=priorK===ctEstimatedPercent(this,line)?previous.manualPercent:priorK;
+          this.ctReports[line]=result;this.ctManual[line]=null;
           if(P.ct.variable&&best.spatial){
              let model=best.spatial;
              console.writeln(SOURCE_NAMES[line]+" · "+ctModelMode(P.ct.kModel)+" → "+
-                (model.reason?ctModelName(0)+" · "+ctSpatialReason(model.reason):ctSpatialLabel(ctScaleSurface(model,percent)))+
-                (model.fallback?" · "+ctSpatialReason(model.fallback):""));
+                (model.reason?ctModelName(0)+" · "+ctSpatialReason(model):ctSpatialLabel(ctScaleSurface(model,percent))+" · "+ctErrorChange(model.improvement)+" · "+ctThreshold())+
+                (model.fallback?" · "+ctSpatialReason(model.fallbackDetail||model.fallback):""));
           }
           console.writeln(SOURCE_NAMES[line]+" · "+ctMethods()[best.m]+" · "+percent+" % · "+best.kept+" stars · "+best.w.join(" / "));
           count++;
-       }catch(e){this.ctError[line]=errText(e);errors.push(SOURCE_NAMES[line]+" · "+errText(e));if(console.abortRequested)break;}
+       }catch(e){if(lab.stopped(e))throw e;this.ctError[line]=errText(e);errors.push(SOURCE_NAMES[line]+" · "+errText(e));if(console.abortRequested)break;}
        finally{P.ct.method=old;}
     }
     if(lines.length==1)P.continuumView=lines[0];
     this.updateContinuumActions();
  });
+ if(serial!==this.host.stopSerial)return false;
  if(count&&!guided)this.schedulePreview();
  if(errors.length){this.statusLabel.text=errors.join(" / ");showError(this,errors.join("\n"));}
  return !errors.length&&count===lines.length;
@@ -15047,6 +18047,13 @@ updateContinuumActions()
       ctSync(this);this.continuumMatchStars.visible=ctMode()==0;
       this.continuumMatchStars.enabled=ctMode()==0&&canDisplay;
       this.continuumMatchStars.checked=setting.matchStars;
+      this.haloCheck.text=tr("Corriger les halos noirs · ","Correct dark halos · ")+SOURCE_NAMES[P.continuumView];
+      this.haloCheck.checked=!!setting.haloEnabled;
+      this.haloCheck.enabled=canDisplay;
+      this.haloAmount.enabled=canDisplay&&!!setting.haloEnabled;
+      this.haloAmount.setValue(setting.haloStrength);
+      this.haloRadius.enabled=this.haloAmount.enabled;
+      this.haloRadius.setValue(ctRadius(setting.haloRadius));
       this.continuumBackgroundCombo.currentItem=setting.background;
       this.continuumPreserve.visible=setting.background==CONTINUUM_PROTECT;
       this.continuumPreserve.enabled=setting.background==CONTINUUM_PROTECT&&canDisplay;
@@ -15069,7 +18076,7 @@ updateContinuumActions()
             this.continuumBatchButton.toolTip=waiting.map(i=>SOURCE_NAMES[i]).join(", ")+tr(" · Tout estimer"," · Estimate all");
          }else this.continuumBatchButton.toolTip="";
       }else this.continuumBatchButton.toolTip="";
-      let layoutKey=[ctMode(),P.ct.dual,P.ct.shared,P.continuumStarless,setting.background==CONTINUUM_PROTECT,
+      let layoutKey=[ctMode(),this.ctHaloInspect,P.ct.dual,P.ct.shared,P.continuumStarless,setting.background==CONTINUUM_PROTECT,
                      P.continuumView==2&&setting.reference>=3].join("/");
       if(this.ctLayoutKey!==layoutKey){
          this.ctLayoutKey=layoutKey;
@@ -15090,16 +18097,16 @@ updateOperation()
    this.rgbGroup.visible=this.continuumGroup.visible=this.continuumPreviewTools.visible=continuum;
    this.sourceInfoLabel.text=this.sourceCountText();
    this.continuumBatchButton.visible=continuum;
-   this.weightsGroup.visible=this.shoHistSelector.visible=!continuum;
-   this.continuumRangeCombo.visible=continuum;
-   this.clipLabel.setScaledMinHeight(continuum?29:0);
+   this.weightsGroup.visible=!continuum;this.chart.select();
+   this.ctClip.visible=continuum;this.monoClip.visible=!continuum;
+   this.clipLabel=continuum?this.ctClip:this.monoClip;
    this.continuumInputRow.visible=continuum;if(!continuum)ctSync(this);
    var updating=this.updating;this.updating=true;
-   this.continuumRangeCombo.currentItem=P.continuumMeasuredRange?1:0;
+
    this.continuumSTFCombo.currentItem=P.continuumFixedSTF?1:P.continuumOpenShadows?2:0;
    this.continuumInputCombo.currentItem=P.continuumStarless?0:1;
    this.updating=updating;
-   this.histControl.showZero=continuum;
+
    if(this.blink.lastOperation!==P.operation){
       if(this.blink.lastOperation!==undefined)this.blink.stfChoice[this.blink.lastOperation]=this.blink.shared.checked;
       else this.blink.stfChoice=[true,false];
@@ -15110,7 +18117,6 @@ updateOperation()
    this.mixGuide.visible=!continuum;
    this.sourcesGroup.title=continuum?tr("Sources SHO","SHO sources"):tr("1 · Sources SHO","1 · SHO sources");
    this.prepareButton.text=continuum?tr("Préparer / rafraîchir","Prepare / refresh"):tr("4 · Préparer / rafraîchir","4 · Prepare / refresh");
-   suiteMixerButton(this.prepareButton,!continuum);
    this.ctGuide.visible=this.ctSummary.visible=continuum;this.ctLayoutKey="";this.monoSpacer.visible=!continuum;
    if(continuum!=this.ctDisplayMoved){
       if(continuum){this.leftStack.remove(this.displayGroup);this.ctDisplaySlot.add(this.displayGroup);}
@@ -15401,8 +18407,12 @@ runSourceImport( paths, targetIndex )
    this.loadingSources = true;
    this.busy = true;
    this.enabled = false;
+   const importSerial=this.host.stopSerial;
    try
    {
+      lab.task(this,tr("Chargement des sources","Loading sources"),()=>{
+         const ids=P.ids.slice(),rgb=P.rgbIds&&P.rgbIds.slice(),links=P.ct&&P.ct.links&&P.ct.links.slice();
+         lab.onStop(()=>{P.ids=ids;if(rgb)P.rgbIds=rgb;if(links)P.ct.links=links;});
       if ( paths == null )
       {
          for ( var window of ImageWindow.windows ) assigned += this.assignSourceCandidate(window,lines);
@@ -15411,6 +18421,7 @@ runSourceImport( paths, targetIndex )
       {
          try
          {
+            lab.phase(tr("Ouverture ","Opening ")+(paths.indexOf(path)+1)+" / "+paths.length+" · "+File.extractName(path),true);
             var opened = sourceWindowsForPath(path);
             SOURCE_IO.directory = File.extractDirectory(path) + "/";
             if ( opened.reused ) lines.push(path + tr(" : fichier déjà ouvert, réutilisé."," : already open, reused."));
@@ -15435,9 +18446,11 @@ runSourceImport( paths, targetIndex )
                lines.push(sourceWindowLabel(eligible[0])+" -> "+name+tr(" (choix manuel)"," (manual selection)"));
             }
          }
-         catch ( e ) { lines.push(path + " : " + errText(e)); }
+         catch ( e ) { if(lab.stopped(e))throw e;lines.push(path + " : " + errText(e)); }
       }
+      });
    }
+   catch(e){if(lab.stopped(e))return;throw e;}
    finally
    {
       this.loadingSources = false;
@@ -15502,12 +18515,13 @@ commitEdits()
    {
       for ( var row of this.continuumControls ) { if ( row.amount.enabled ) row.amount.evaluate(); }
       if ( this.continuumPreserve.enabled ) this.continuumPreserve.evaluate();
+      if ( this.haloAmount.enabled ) this.haloAmount.evaluate();
+      if ( this.haloRadius.enabled ) this.haloRadius.evaluate();
       if(this.ctRight.visible)this.ctRight.evaluate();
    }
    else this.commitSHOEdits();
    this.stfTargetControl.evaluate();P.stfTargetMedian=stfTargetValue(this.stfTargetControl.value);
-   this.histStartControl.evaluate();
-   this.setHistogramViewport(P.histZoomIndex,(this.histStartControl.value-this.histogramMinimum)/(this.histogramMaximum-this.histogramMinimum));
+   // The chart handles Start on edit completion. Processing never commits this display-only field.
 }
 
 commitSHOEdits()
@@ -15539,8 +18553,8 @@ runBusy( callback )
    var wasScheduled=this.timer.isRunning;
    this.timer.stop();this.previewPending=false; this.busy=true; this.enabled=false;this.blink.stop();
    var completed=false;
-   try { callback();completed=true; }
-   catch(e) { this.statusLabel.text=errText(e); showError(this,errText(e)); }
+   try { lab.task(this,P.operation?tr("Retrait du continuum","Continuum subtraction"):tr("Mixage mono","Mono mix"),callback);completed=true; }
+   catch(e) { if(lab.stopped(e))return;this.statusLabel.text=errText(e); showError(this,errText(e)); }
    finally
    {
       this.enabled=true;this.busy=false;
@@ -15554,16 +18568,12 @@ invalidatePreview()
 {
    if(this.timer)this.timer.stop(); CACHE=null; this.lastMix=null;this.previewPending=false;
    this.previewDirty=true;
-   this.continuumCache={};this.blink.clear();if(this.region)this.region.clear();this.continuumPSFCache={};this.continuumPrepared=false;this.lastContinuum=null;
+   this.continuumCache={};this.ctHaloCache=[];this.blink.clear();if(this.region)this.region.clear();this.continuumPSFCache={};this.continuumPrepared=false;this.lastContinuum=null;
    this.ctDone="";
    if(P.operation==1)ctRefreshGuide(this);else{this.mixGuide.edit();this.updateMixGuide();}
    if(this.previewBox)this.previewBox.setBitmap(null);if(this.ctSecond)this.ctSecond.setBitmap(null);
-   if(this.histControl)this.histControl.setData([new Uint32Array(HIST_BINS)]);
-   if(this.histControl)
-   {
-      this.histogramMinimum=0;this.histogramMaximum=1;this.histControl.setDomain(0,1);
-      this.setHistogramViewport(P.histZoomIndex,P.histStart);
-   }
+   if(this.ctSignal)this.ctSignal.setBitmap(null);this.haloPoint=null;
+   if(this.chart){this.chart.select();this.chart.clear();}
    if(this.clipLabel)this.clipLabel.text=tr("Aucun aperçu à jour.","No current preview.");
    if(this.statusLabel)this.statusLabel.text=P.operation==0&&this.monoMixError?this.monoMixError:P.previewAuto ?
       tr("Sources ou résolution modifiées : préparer / rafraîchir.","Sources or resolution changed: prepare / refresh.") :
@@ -15572,6 +18582,7 @@ invalidatePreview()
 
 preparePreview(force)
 {
+   lab.resetCache();
    var self=this;
    this.runBusy(function()
    {
@@ -15586,12 +18597,14 @@ preparePreview(force)
          }
          self.renderPreview();
       }
-      catch ( e ) { self.clearPreviewResult();if(!P.operation)self.mixGuide.error=errText(e);throw e; }
+      catch ( e ) { if(lab.stopped(e)){self.previewDirty=true;throw e;} self.clearPreviewResult();if(!P.operation)self.mixGuide.error=errText(e);throw e; }
    });
 }
 
 manualPreviewMessage()
 {
+   if(P.operation==1&&this.ctGo&&this.ctGo.previewCue==="action")return tr("Estimer et préparer l’aperçu ou régler k à la main.","Estimate and prepare the preview or set k manually.");
+   if(!this.previewPrepared())return tr("Cliquer sur « Préparer / rafraîchir » pour lire les images.","Click Prepare / refresh to read the images.");
    return tr("Aperçu en attente. Cliquer sur Actualiser.","Preview pending. Click Update.");
 }
 
@@ -15620,7 +18633,8 @@ schedulePreview()
    }
    if ( !this.previewPrepared() )
    {
-      this.statusLabel.text=tr("Préparer l'aperçu pour activer le réglage interactif.","Prepare the preview to enable interactive adjustments.");
+      this.statusLabel.text=P.operation==1&&this.ctGo.previewCue==="action"?this.manualPreviewMessage():
+         tr("Cliquer sur « Préparer / rafraîchir » pour activer le réglage interactif.","Click Prepare / refresh to enable interactive adjustments.");
       return;
    }
    this.timer.start();
@@ -15628,6 +18642,7 @@ schedulePreview()
 
 renderPreview()
 {
+   lab.phase(P.operation?tr("Aperçu du continuum","Continuum preview"):tr("Aperçu de luminance","Luminance preview"));
    if ( P.operation==1 )
    {
       if ( !this.continuumPrepared ) return;
@@ -15640,7 +18655,7 @@ renderPreview()
       return;
    }
    if(CACHE==null)return;
-   var start=Date.now(),key=luminanceDataKey(),mix=this.lastMix;
+   var start=Date.now(),key=luminanceDataKey()+lab.monoKey(),mix=this.lastMix;
    if(mix==null||mix.cacheReference!==CACHE||mix.dataKey!==key)
    {
       mix=mixReduced(CACHE);mix.cacheReference=CACHE;mix.dataKey=key;
@@ -15668,10 +18683,10 @@ renderPreview()
 clearPreviewResult()
 {
    this.previewDirty=true;
-   this.previewBox.setBitmap(null);this.blink.clear();this.ctSecond.setBitmap(null);if(this.region)this.region.clear();this.lastMix=null;this.lastContinuum=null;
+   this.previewBox.setBitmap(null);this.blink.clear();this.ctSecond.setBitmap(null);this.ctSignal.setBitmap(null);this.haloPoint=null;if(this.region)this.region.clear();this.lastMix=null;this.lastContinuum=null;
    if(P.operation==1)ctRefreshGuide(this);
    if ( P.operation==1 ) this.updateSelectedHistogram();
-   else this.histControl.setData([new Uint32Array(HIST_BINS)]);
+   else this.chart.clear();
    this.clipLabel.text=tr("Aperçu non valide.","Invalid preview.");
 }
 
@@ -15679,9 +18694,10 @@ refreshPreview()
 {
    if(this.busy || !this.previewPrepared())return;
    this.busy=true;this.previewPending=false;this.timer.stop();
-   try { this.renderPreview(); }
+   try { lab.task(this,tr("Aperçu","Preview"),()=>this.renderPreview()); }
    catch(e)
    {
+      if(lab.stopped(e)){this.previewDirty=true;return;}
       // A previous bitmap must not be presented as the result of invalid weights.
       this.clearPreviewResult();
       this.statusLabel.text=errText(e);if(!P.operation){this.mixGuide.error=errText(e);this.updateMixGuide();}
@@ -15757,8 +18773,8 @@ updateCombinationControls()
       var screen=P.combination==2, limit=screen?100:300, values=activeWeights();
       var present=monoAvailability(), count=present.filter(Boolean).length;
       this.weightsGroup.title=tr("3 · Mixage ","3 · Mix ")+count+" → 1";
-      if(P.operation==0 && P.histView>0 && P.histView<=3 && !present[[1,2,0][P.histView-1]])
-         this.histViewCombo.currentItem=P.histView=0;
+      if(P.operation==0&&this.chart&&this.chart.tab===1&&this.chart.p.mode>0&&this.chart.p.mode<=3&&!present[[1,2,0][this.chart.p.mode-1]])
+         this.chart.mode.currentItem=this.chart.p.mode=0;
       this.combinationCombo.currentItem=P.combination;
       for(var s=0;s<3;++s)
       {
@@ -15806,64 +18822,7 @@ updateCombinationControls()
    this.updateFormula();
 }
 
-setHistogramViewport( index, start )
-{
-   P.histZoomIndex=clamp(Math.round(index),0,HIST_ZOOMS.length-1);
-   P.histStart=clamp(safeNumber(start,0),0,1-1/HIST_ZOOMS[P.histZoomIndex]);
-   this.histZoomCombo.currentItem=P.histZoomIndex;
-   var minimum=this.histogramMinimum,span=this.histogramMaximum-minimum;
-   this.histStartControl.setRange(minimum,minimum+(1-1/HIST_ZOOMS[P.histZoomIndex])*span);
-   this.histStartControl.setValue(minimum+P.histStart*span);
-   this.histStartControl.enabled=P.histZoomIndex>0;
-   this.histControl.setViewport(HIST_ZOOMS[P.histZoomIndex],P.histStart);
-}
-
-updateSelectedHistogram()
-{
-   if ( P.operation==1 )
-   {
-      var preview=this.lastContinuum;
-      var histogram=preview?continuumHistogram(preview):null;
-      ctHistogramHeading(this);
-      this.histogramMinimum=histogram?histogram.minimum:0;
-      this.histogramMaximum=histogram?histogram.maximum:1;
-      this.histControl.setDomain(this.histogramMinimum,this.histogramMaximum);
-      this.histControl.setData(histogram?histogram.hist:[new Uint32Array(HIST_BINS)],[0xffc7c7c7,0xff69c8ff],
-         preview?(preview.enabled?[tr("Original","Original"),tr("Corrigé","Corrected")]:[tr("Original","Original")]):[]);
-      this.setHistogramViewport(P.histZoomIndex,P.histStart);
-      this.clipLabel.text=preview ? (!preview.enabled?tr("Soustraction désactivée pour cette raie.","Subtraction disabled for this line."):
-         format(tr("Corrigé sous zéro : %.2f %% de l’aperçu%s","Corrected below zero: %.2f%% of the preview%s"),
-                100*preview.negative/preview.corrected.length,preview.step>1?tr(" réduit"," (reduced)"):"")) :
-         tr("Préparer l’aperçu pour afficher l’histogramme.","Prepare the preview to display the histogram.");
-      if ( preview && preview.background.mode )
-         this.clipLabel.text+="\n"+continuumBackgroundLabel(preview.background)+
-            format(tr(" · brut sous zéro %.2f %%"," · raw below zero %.2f%%"),100*preview.rawNegative/preview.corrected.length);
-      return;
-   }
-   var labels=[tr("Luminance finale","Final luminance"),"Ha","OIII","SII","SII + Ha + OIII",tr("SHO + finale","SHO + final")];
-   this.histGroup.title=tr("5 · Histogramme — ","5 · Histogram — ")+labels[P.histView]+tr(" (avant STF)"," (before STF)");
-   var histogram=selectedHistogram(CACHE,this.lastMix,P.histView);
-   this.histogramMinimum=histogram.minimum;this.histogramMaximum=histogram.maximum;
-   this.histControl.setDomain(histogram.minimum,histogram.maximum);this.histControl.setData(histogram.hist,histogram.colors,histogram.labels);
-   this.setHistogramViewport(P.histZoomIndex,P.histStart);
-   if(!histogram.available)
-   {
-      this.clipLabel.text=CACHE==null?tr("Préparer l'aperçu pour afficher l'histogramme.","Prepare the preview to display the histogram."):
-         labels[P.histView]+tr(" : source non disponible pour cet aperçu.",": source unavailable in this preview.");
-      return;
-   }
-   if(histogram.overlay)
-   {
-      this.clipLabel.text=tr("Sources avant poids","Sources before weights")+
-         (histogram.includeFinal?tr(" ; finale après remise à l'échelle","; final after range normalization"):"");
-      if(histogram.missing.length)this.clipLabel.text+=tr(" — absentes : "," — missing: ")+histogram.missing.join(", ");
-      if(histogram.inactiveSources.length)this.clipLabel.text+=tr(" — poids nul, brutes : "," — zero weight, raw: ")+histogram.inactiveSources.join(", ");
-      return;
-   }
-   var prefix=P.histView==0?tr("Mélange avant remise à l'échelle","Mix before range normalization"):
-      labels[P.histView]+(histogram.inactive?tr(" — poids nul, source brute"," — zero weight, raw source"):tr(" — avant poids"," — before weights"));
-   this.clipLabel.text=prefix+format(" : < 0 : %.4f %% | > 1 : %.4f %%",100*histogram.low/histogram.n,100*histogram.high/histogram.n);
-}
+updateSelectedHistogram(){this.chart.draw();}
 
 updateFootControls()
 {
@@ -15909,11 +18868,10 @@ refreshControls()
       for(var s=0;s<3;++s)this.sourceFloorControls[s].setValue(P.footTargets[s]);
       this.updateFootControls();
       this.stfTargetControl.setValue(P.stfTargetMedian);this.updateSTFControls();
-      this.qualityCombo.currentItem=P.previewSizeIndex; this.histScaleCombo.currentItem=P.histScale;
+      this.qualityCombo.currentItem=P.previewSizeIndex;
       this.previewUpdateCombo.currentItem=previewUpdateItem();
       this.timer.interval=P.previewDelay;
-      this.histControl.setScale(P.histScale); this.setHistogramViewport(P.histZoomIndex,P.histStart);
-      this.histViewCombo.currentItem=P.histView;this.updateOperation();
+      this.updateOperation();this.chart.draw();
    }
    finally { this.updating=false; }
    this.updateFormula();
@@ -15979,6 +18937,11 @@ return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:I
                return child;
             }finally{P.ct.extracted=saved;}
          },
+         lab:{average:blockAverageView,cache:()=>CACHE,build:buildPreviewCache,mix:mixReduced,weights:weightsForCalculation,collect:collectSources,native:nativeMonoSamples,
+            checked:ctCheckedPair,spatial:ctSpatialFit,spatialReason:ctSpatialReason,report:ctReport,gaiaSettings:ctGaiaSettings,pair:continuumPair,preview:continuumPreview,read:ctNative,field:ctFieldValue,scale:ctScaleSurface,models:ctCandidates,
+            target:ctRestoreTarget,apply:ctApplyK,signature:ctSignature,haloStamp:ctHaloStamp,valid:ctEstimateValid,local:ctLocalK,
+            nbPlan:nbPlan,block:nbBlock,merge:nbMerge,nbData:nbInputs,prepare:nbPrepare,bitmap:nbBitmap,nbScreen,transferMonoSTF,zooms:HIST_ZOOMS,lines:nbLinesUsed,source:nbLinked,
+            signal22:(x,t)=>t.natural?nbHaSignal(x,t):nbSignal(x-t.sky,t)*nbGate(x-t.sky,t),measure:continuumStarMeasurement,ctPlane,plane:nbPlane,box:owner=>new PreviewBox(owner),unique:validId,widths:continuumStarWidths,oscPlans:oscPlans,oscStarSettings,oscStarEngines,OscStarDialog,oscConfigureStarProcess,oscRemoveStars,ctGenerate,oscBlock:oscBlock,qSensor,qOptions,qAdvanced,qRefresh,qChoice,qMaterialize,qPreviewPair,oscFit,oscPrepare,oscRender,oscSetIntegration,oscPlanes:oxygenPlanes,oxygen:oxygenPlan,planBlock:oscPlanBlock,qe:oscQE,sensors:oscSensors},
          capture:captureMono,restore:restoreMono,render:fullRender,estimate:estimateContinuum,layers:renderContinuumLayers,
          nb:{panel:host=>new NBPanel(host),load:nbLoad,save:nbSave,state:()=>nbP,
             export:()=>Parameters.set(nbKey,JSON.stringify(nbP))},
@@ -15987,6 +18950,7 @@ return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:I
 })();
 
 function suiteExport(section) {
+   Parameters.set("labAIP21",JSON.stringify(lab.options()));
    Parameters.set(suiteSectionKey,String(section));
    suiteMono.osc.export();suiteMono.nb.export();
    for(var m of [suiteRGB,suiteMono]) Parameters.set(m.key,JSON.stringify(m.state()));
@@ -15997,7 +18961,7 @@ function suiteInitialSection() {
       instance&&Parameters.has(suiteRGB.key)?"0":
       instance&&Parameters.has(suiteMono.key)?String(1+suiteMono.state().operation):
       suiteRead("section");
-   return saved==="4"?4:saved==="3"?3:saved==="1"?1:saved==="2"?2:0;
+   return saved==="5"?5:saved==="4"?4:saved==="3"?3:saved==="1"?1:saved==="2"?2:0;
 }
 // Seed empty groups on first crossing only. Never replace an assigned group,
 // and never send a color SHO composite to the RGB mixer's monochrome slots.
@@ -16026,14 +18990,16 @@ constructor(section,visited,restore) {
    this.mono=suiteMono.panel(this);
    this.osc=suiteMono.osc.panel(this);
    this.nb=suiteMono.nb.panel(this);
+   this.bb=lab.bbPanel(this);
    let tr=(fr,en)=>suiteRGB.state().language=="en"?en:fr;
    suiteBindResets(this,tr);
    suiteRegion(this.rgb,[this.rgb.previewBox],tr);
-   suiteRegion(this.mono,[this.mono.previewBox,this.mono.ctSecond],tr);
+   suiteRegion(this.mono,[this.mono.previewBox,this.mono.ctSecond,this.mono.ctSignal],tr);
    suiteRegion(this.osc,this.osc.boxes,tr);
    suiteRegion(this.nb,[this.nb.previewBox],tr);
+   suiteRegion(this.bb,[this.bb.previewBox],tr);
    suiteExplain(this,tr);
-   this.active=section==4?this.nb:section==3?this.osc:section==0?this.rgb:this.mono;
+   this.active=section==5?this.bb:section==4?this.nb:section==3?this.osc:section==0?this.rgb:this.mono;
    this.sizer=new VerticalSizer;
    this.sizer.margin=this.sizer.spacing=0;
    this.sizer.add(this.rgb,100);
@@ -16043,8 +19009,10 @@ constructor(section,visited,restore) {
    this.mono.visible=section==1||section==2;
    this.osc.visible=section==3;
    this.sizer.add(this.nb,100);this.nb.visible=section==4;
+   this.sizer.add(this.bb,100);this.bb.visible=section==5;
+   lab.bar(this);
    this.setScaledMinSize(1320,900);
-   for(let panel of [this.rgb,this.mono,this.osc,this.nb]){
+   for(let panel of [this.rgb,this.mono,this.osc,this.nb,this.bb]){
       if(panel.nextButton)panel.nextButton.setScaledMaxWidth(270);
       if(panel.mixGuide)panel.mixGuide.button.setScaledMaxWidth(270);
    }
@@ -16053,14 +19021,20 @@ constructor(section,visited,restore) {
    this.resize(this.logicalPixelsToPhysical(1320),this.logicalPixelsToPhysical(984));
    if(restore) {
       this.resize(restore.width,restore.height);
+      // Changing languages recreates the window. Keep this session's photometry
+      // even if the user was on RGB + NB (or another tab) at the time.
+      if(restore.photometry){
+         Object.assign(this.mono,restore.photometry);
+         if(section===4)this.nb.refreshSourceLists();
+      }
       if(section==0)this.rgb.restoreInterfaceState(restore.state);
       else if(section==3){
          this.osc.items=restore.state;
          if(this.osc.items.some(Boolean)){this.osc.display();this.osc.status.text=suiteMono.state().language=="en"?"Comparison ready.":"Comparaison prête.";}
-      } else if(section!=4)suiteMono.restore(this.mono,restore.state);
+      } else if(section<4)suiteMono.restore(this.mono,restore.state);
    }
    this.rgb.compactSize={width:this.width,height:this.height};
-   this.onClose=function(){return !self.switching&&!self.active.sourceIOBusy();};
+   this.onClose=function(){return !self.workBusy&&!self.switching&&!self.active.sourceIOBusy();};
    this.switching=false;
 }
 commitActive() {
@@ -16069,13 +19043,13 @@ commitActive() {
    if(this.active.timer)this.active.timer.stop();
 }
 selectSection(index) {
-   if(this.switching||index==this.section||index<0||index>4||this.active.updating||this.active.sourceIOBusy())return;
+   if(this.workBusy||this.switching||index==this.section||index<0||index>5||this.active.updating||this.active.sourceIOBusy())return;
    this.switching=true;
    try {
-      this.active.blink.stop();
+      this.active.blink.stop();lab.resetCache();
       if(this.active.region.drag)this.active.region.cancel();
       this.commitActive();
-      var side=index==4?3:index==3?2:index==0?0:1, next=[this.rgb,this.mono,this.osc,this.nb][side];
+      var side=index==5?4:index==4?3:index==3?2:index==0?0:1, next=[this.rgb,this.mono,this.osc,this.nb,this.bb][side];
       if(!this.visited[side]){if(side<2)suiteSeed(!side);this.visited[side]=true;}
       if(side==1 && suiteMono.state().operation!=index-1) {
          suiteMono.state().operation=index-1;
@@ -16092,25 +19066,29 @@ selectSection(index) {
       }
       next.sectionTabs.selectTab(index);
       this.section=index;
+      lab.tab(this);
       if(next.previewDirty && (side==3?suiteMono.nb.state().delay>=0:(side?suiteMono:suiteRGB).state().previewAuto))next.schedulePreview();
    } finally { this.switching=false; }
 }
 releasePanels() {
-   for(let panel of [this.rgb,this.mono,this.osc,this.nb]){if(panel.region)panel.region.clear();panel.blink.dispose();panel.initialRGB=null;}
-   this.nb.dispose();
+   lab.detach(this);
+   if(this.labClock)this.labClock.stop();
+   for(let panel of [this.rgb,this.mono,this.osc,this.nb,this.bb]){if(panel.region)panel.region.clear();panel.blink.dispose();panel.initialRGB=null;}
+   this.bb.dispose();this.nb.dispose();
    this.osc.oxygenCache={};this.osc.redraw.stop();this.osc.redraw.onTimeout=null;this.osc.sectionTabs.onPageSelected=null;this.osc.items=[];this.osc.boxes.forEach(b=>b.setBitmap(null));
    for(var pane of [this.rgb,this.mono]){
       pane.timer.stop();pane.timer.onTimeout=null;
-      pane.previewBox.setBitmap(null);if(pane.ctSecond)pane.ctSecond.setBitmap(null);pane.lastMix=null;
+      pane.previewBox.setBitmap(null);if(pane.ctSecond)pane.ctSecond.setBitmap(null);if(pane.ctSignal)pane.ctSignal.setBitmap(null);pane.lastMix=null;
       pane.sectionTabs.onPageSelected=null;
    }
-   this.mono.continuumCache={};this.mono.continuumPSFCache={};this.mono.lastContinuum=null;
+   this.mono.ctHaloCache=[];this.mono.continuumCache={};this.mono.continuumPSFCache={};this.mono.lastContinuum=null;
 }
 };
 function suiteMain() {
+   lab.preferences();
    suiteRGB.load();suiteMono.load();suiteMono.osc.load();suiteMono.nb.load();
    var projectOptions=null;
-   var section=suiteInitialSection(),visited=[section==0,section==1||section==2,section==3,section==4],restore=null;
+   var section=suiteInitialSection(),visited=[section==0,section==1||section==2,section==3,section==4,section==5],restore=null;
    var lang=(section==0?suiteRGB:suiteMono).state().language;
    try {
       for(;;) {
@@ -16123,26 +19101,2891 @@ function suiteMain() {
          }
          restore=null;
          try {
+            lab.watch(host);
             host.execute();
             host.commitActive();
             section=host.section;
             if(host.projectPending){
                let project=host.projectPending;
                projectOptions={width:host.width,height:host.height,data:project};
-               suiteProjectApply(project);section=project.section;visited=[true,true,true,true];
+               suiteProjectApply(project);section=project.section;visited=[true,true,true,true,true];
                continue;
             }
             if(!host.active.relaunch)break;
             lang=(section==0?suiteRGB:suiteMono).state().language;
-            restore={width:host.width,height:host.height,state:section==4?null:section==3?host.osc.items:section==0?host.rgb.relaunchState:suiteMono.capture(host.mono)};
+            restore={width:host.width,height:host.height,state:section>=4?null:section==3?host.osc.items:section==0?host.rgb.relaunchState:suiteMono.capture(host.mono)};
+            if(section!==1&&section!==2){
+               const mono=host.mono;
+               restore.photometry={ctReports:mono.ctReports,ctManual:mono.ctManual,ctError:mono.ctError,ctExplicitRef:mono.ctExplicitRef};
+            }
             (section==0?suiteMono:suiteRGB).clear();
          } finally { host.releasePanels(); }
       }
       if(visited[0])suiteRGB.save();
       if(visited[1]||visited[2]||visited[3])suiteMono.save();
       if(visited[2])suiteMono.osc.save();
-      if(visited[3])suiteMono.nb.save();
+      if(visited[3]){suiteMono.nb.save();Settings.write(suiteRoot+"nb22",DataType.String,JSON.stringify(lab.cfg.nb));}
+      if(visited[4])Settings.write(suiteRoot+"bb22",DataType.String,JSON.stringify({...lab.cfg.bb,roi:false}));
+      Settings.write(suiteRoot+"charts",DataType.String,JSON.stringify(lab.cfg.charts));
       Settings.write(suiteRoot+"section",DataType.String,String(section));
    } finally {suiteRGB.clear();suiteMono.clear();}
 }
+
+// Shared workbench. Configuration contains only serializable parameters.
+// Pixel arrays and view objects stay in the current dialog or bounded comparison cache.
+var lab=(function(){
+const M=suiteMono.lab,R=suiteRGB.lab,monoState=suiteMono.state,nbState=suiteMono.nb.state,oscState=suiteMono.osc.state,rgbState=suiteRGB.state;
+const txt=(fr,en)=>rgbState()&&rgbState().language==="en"?en:fr;
+const copy=o=>JSON.parse(JSON.stringify(o)),clip=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const names=["SII","Hα","OIII"],zeros=n=>new Float32Array(n),fixed=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):"—";
+function defaults(){return {
+ charts:Array(6).fill(null),
+ bb:bbDefaults(),rgb:{lock:false,luma:0,anchor:"",green:0,sat:[100,100,100,100,100]},
+ mono:{l:"",amount:0,weak:0},
+ ct:{locks:[false,false,false],step:1,mask:""},
+ nb:{chroma:[100,100,100],light:[0,0,0],detail:[0,0,0],radius:3,mtf:990,stars:0,high:0,luma:0,auto:[0,0,0],bands:[[100,100,100],[100,100,100],[100,100,100]],local:0},
+ osc:{qe:[],filters:[],green:50,profile:""},budget:128
+};}
+let cfg=defaults(),marks=[null,null,null],slots={},library={},undo=[],redo=[],watching=null,cache=[],live=null;
+const view=id=>{if(!id)return null;let v=View.viewById(id);return v&&!v.isNull?v:null;};
+function requireOK(ok,fr,en){if(!ok)throw Error(txt(fr,en));}
+function plain(v){return v&&typeof v==="object"&&!Array.isArray(v);}
+function validate(template,x){
+   if(Array.isArray(template))return template.map((v,i)=>validate(v,Array.isArray(x)?x[i]:null));
+   if(plain(template)){let a={};for(let k of Object.keys(template))a[k]=validate(template[k],plain(x)?x[k]:null);return a;}
+   if(typeof template==="number")return Number.isFinite(x)?clip(x,0,300):template;
+   return typeof x===typeof template?x:template;
+}
+function clean(x){
+   let a=validate(defaults(),x);
+   a.budget=[32,64,128,256,512].includes(a.budget)?a.budget:128;
+   a.ct.step=[0,1,2].includes(a.ct.step)?a.ct.step:1;
+   for(let p of [a.rgb,a.mono,a.nb,a.osc])for(let k of Object.keys(p))if(typeof p[k]==="number")p[k]=clip(p[k],0,100);
+   for(let i=0;i<3;i++){a.nb.auto[i]=clip(a.nb.auto[i],0,100);a.nb.bands[i]=a.nb.bands[i].map(x=>clip(x,0,200));}
+   bbClean(a,x);
+   a.charts=Array.from({length:6},(_,i)=>x&&Array.isArray(x.charts)&&x.charts[i]?aipGraphOptions(x.charts[i]):null);
+   a.rgb.sat=a.rgb.sat.map(x=>clip(x,0,200));
+   for(let id of ["qe","filters"])if(x&&x.osc&&Array.isArray(x.osc[id])&&x.osc[id].length)
+      a.osc[id]=checkCurve(x.osc[id],id==="qe"?4:3);
+   return a;
+}
+function options(){return copy(cfg);}
+function stamp(id){let v=view(id);return v?[id,v.historyIndex,v.image.width,v.image.height]:[id,null];}
+function monoKey(){return JSON.stringify([cfg.mono,stamp(cfg.mono.l)]);}
+function maskKey(){return cfg.ct.mask?stamp(cfg.ct.mask):null;}
+function kStep(b){
+   let flags=b&&b.labFlags||0;if(b)b.labFlags=0;
+   if(flags&KeyModifier.Shift)return .01;
+   if(flags&KeyModifier.Alt)return 1;
+   return [.01,.1,1][cfg.ct.step];
+}
+function modKeys(b){
+   b.onMousePress=(x,y,button,buttons,flags)=>{b.labFlags=flags;};
+   b.toolTip=txt("Maj = 0,01 pt · Alt/Option = 1 pt · pas normal réglable dans l’atelier.","Shift = 0.01 pp · Alt/Option = 1 pp · choose the default step in the workbench.");
+}
+function quant(a,p){
+   if(!a.length)return 0;
+   return a[Math.floor(clip(p)*(a.length-1))];
+}
+function sorted(a){return Array.from(a).sort((a,b)=>a-b);}
+function median(a){return quant(sorted(a),.5);}
+function sigma(a){let m=median(a);return 1.4826*median(a.map(x=>Math.abs(x-m)));}
+function stats(a,w,box){
+   let h=Math.floor(a.length/w),b=box||[0,0,w,h];
+   let x0=clip(b[0],0,w-1),y0=clip(b[1],0,h-1),x1=clip(b[2],x0+1,w),y1=clip(b[3],y0+1,h);
+   let count=(x1-x0)*(y1-y0),step=Math.max(1,Math.ceil(count/40000)),sample=[],edges=[],neg=0,over=0;
+   for(let j=0;j<count;j+=step){
+      let x=x0+j%(x1-x0),i=(y0+Math.floor(j/(x1-x0)))*w+x,v=a[i];
+      if(!Number.isFinite(v))continue;
+      if(v<0)neg++;if(v>1)over++;
+      sample.push(v);if(x+1<x1)edges.push(a[i+1]-v);
+   }
+   sample.sort((x,y)=>x-y);
+   let m=quant(sample,.5),noise=sigma(edges)/Math.SQRT2,q=quant(sample,.98),q99=quant(sample,.998);
+   return {median:m,noise:noise,q:q,high:q99,low:quant(sample,.002),neg:100*neg/Math.max(1,sample.length),over:100*over/Math.max(1,sample.length),
+      snr:(q-m)/Math.max(noise,1e-10),sharp:quant(sorted(edges.map(Math.abs)),.99)/Math.max(1e-10,q99-m)};
+}
+function luminance(p){
+   if(p.length===1)return p[0];
+   let a=zeros(p[0].length);for(let i=0;i<a.length;i++)a[i]=.2126*p[0][i]+.7152*p[1][i]+.0722*p[2][i];return a;
+}
+function read(v,r,c=0){
+   let a=zeros(r.width*r.height);v.image.getSamples(a,r,c);return a;
+}
+function checkMono(id,W,H){
+   let v=view(id);requireOK(v&&!v.image.isColor&&v.image.width===W&&v.image.height===H,
+      "Vérifier la vue monochrome et les dimensions · "+id,"Check monochrome view and size · "+id);return v;
+}
+function stars(list,im){
+   if(!cfg.ct.mask)return list;
+   const mask=checkMono(cfg.ct.mask,im.width,im.height).image;
+   return list.filter(r=>mask.sample(clip(Math.round(r.x),0,im.width-1),clip(Math.round(r.y),0,im.height-1),0)<.5);
+}
+// Redistribute an edit in exact hundredths, with a stable residual order and bounds.
+function lockRow(d,o,s,value){
+   if(!cfg.rgb.lock)return value;
+   let a=rgbState().weights[o],ids=a.map((_,i)=>i).filter(i=>d.rgbPresent[i]&&i!==s);
+   if(!ids.length)return value;
+   let sum=ids.reduce((n,i)=>n+Math.round(100*a[i]),Math.round(100*a[s]));
+   let me=clip(Math.round(100*value),Math.max(0,sum-300*ids.length),Math.min(300,sum)),rest=sum-me;
+   let other=ids.map(i=>100*a[i]),left=ids.slice();
+   let remaining=rest;
+   while(left.length){
+      let old=left.reduce((t,i)=>t+a[i],0),next=[];
+      for(let i of left){
+         let v=old>0?remaining*a[i]/old:remaining/left.length;
+         if(v>=300){other[ids.indexOf(i)]=300;rest-=300;}else{other[ids.indexOf(i)]=v;next.push(i);}
+      }
+      if(next.length===left.length)break;
+      remaining=rest;left=next;
+   }
+   let ticks=other.map(Math.floor),res=sum-me-ticks.reduce((x,y)=>x+y,0);
+   let order=ids.map((_,i)=>i).sort((i,j)=>(other[j]-ticks[j])-(other[i]-ticks[i]));
+   for(let i of order)if(res>0&&ticks[i]<300){ticks[i]++;res--;}
+   ids.forEach((i,j)=>{a[i]=ticks[j]/100;d.weightControls[o][i].setValue(a[i]);});
+   return me/100;
+}
+function colour(rgb,p=cfg.rgb,src=null,rect=null){
+   if(!p.green&&!p.luma&&p.sat.every(v=>v===100))return;
+   let anchor=null;
+   if(p.luma&&p.anchor&&src){
+      let v=checkMono(p.anchor,src.width,src.height);
+      if(rect)anchor=read(v,rect);
+      else{
+         let key=JSON.stringify(stamp(p.anchor));
+         if(!src.labY||src.labY.key!==key)src.labY={key,data:M.average(v,0,src.step,src.ww,src.wh,{})};
+         anchor=src.labY.data;
+      }
+   }
+   const [r,g,b]=rgb,pos=[0,60,120,180,240,360];
+   for(let i=0;i<r.length;i++){
+      let a=r[i],v=g[i],c=b[i],y=anchor?anchor[i]:.2126*a+.7152*v+.0722*c;
+      v-=Math.max(0,v-Math.max(a,c))*p.green/100;
+      let hi=Math.max(a,v,c),z=hi-Math.min(a,v,c);
+      let hue=!z?0:60*(hi===a?(v-c)/z:hi===v?2+(c-a)/z:4+(a-v)/z);
+      if(hue<0)hue+=360;
+      let j=0;while(j<4&&hue>pos[j+1])j++;
+      let f=(hue-pos[j])/(pos[j+1]-pos[j]);
+      let s=((1-f)*p.sat[j]+f*p.sat[(j+1)%5])/100;
+      let mean=(a+v+c)/3;
+      a=mean+s*(a-mean);v=mean+s*(v-mean);c=mean+s*(c-mean);
+      let lum=.2126*a+.7152*v+.0722*c,ref=clip(lum+(y-lum)*p.luma/100);
+      let scale=Math.min(1,ref/Math.max(1e-12,lum-Math.min(a,v,c)),(1-ref)/Math.max(1e-12,Math.max(a,v,c)-lum));
+      r[i]=clip(ref+(a-lum)*scale);g[i]=clip(ref+(v-lum)*scale);b[i]=clip(ref+(c-lum)*scale);
+   }
+}
+function mono(a,src,rect,weights,correction){
+   const p=cfg.mono;
+   if(p.weak){
+      let k=p.weak/100,c=correction||{scale:1,shifts:[0,0,0]},peak=new Float32Array(a.length);peak.fill(-Infinity);
+      for(let j=0;j<3;j++)if(weights[j]>0){
+         let q=rect?read(src.views[j],rect,src.views[j].image.isColor?j:0):src.data[j];
+         for(let i=0;i<a.length;i++)peak[i]=Math.max(peak[i],(q[i]+c.shifts[j])*c.scale);
+      }
+      for(let i=0;i<a.length;i++)if(peak[i]>a[i]&&peak[i]>0)
+         a[i]+=k*(peak[i]-a[i])*clip(1-Math.max(0,a[i])/peak[i]);
+   }
+   if(p.amount){
+      let v=checkMono(p.l,src.width,src.height),q;
+      if(rect)q=read(v,rect);
+      else{
+         let key=monoKey()+"/"+src.step;
+         if(!src.labL||src.labL.key!==key)src.labL={key:key,data:M.average(v,0,src.step,src.ww,src.wh,{})};
+         q=src.labL.data;
+      }
+      let f=p.amount/100;for(let i=0;i<a.length;i++)a[i]+=(q[i]-a[i])*f;
+   }
+   return a;
+}
+// Two nested, separable box averages. Padding is taken from original source
+// samples even at the edges of a native ROI and at output strip boundaries.
+function blur(a,w,h,r){
+   let tmp=zeros(w*h),out=zeros(w*h);
+   function pass(src,dst,n,m,dx,dy){
+      for(let y=0;y<m;y++){
+         let base=y*dy,sum=0;
+         for(let x=-r;x<=r;x++)sum+=src[base+clip(x,0,n-1)*dx];
+         for(let x=0;x<n;x++){
+            dst[base+x*dx]=sum/(2*r+1);
+            sum+=src[base+Math.min(n-1,x+r+1)*dx]-src[base+Math.max(0,x-r)*dx];
+         }
+      }
+   }
+   pass(a,tmp,w,h,1,w);pass(tmp,out,h,w,w,1);return out;
+}
+function nbOn(){
+   if(detailOn(nbState()))return true;
+   let p=cfg.nb;return !!(p.high||p.luma||p.local||p.stars||p.auto.some(Boolean)||p.bands.some(b=>b.some(x=>x!==100)));
+}
+function nbBlock(plan,rect,raw){
+   if(!nbOn())return raw(plan,rect);
+   let p=cfg.nb,c=plan.cache,s=rect?1:c.step,rf=Math.max(1,Math.round(2/s)),rb=Math.max(1,Math.round(12/s));
+   let halo=p.bands.some(b=>b.some(x=>x!==100))?rb:p.stars?rf:0;
+   let extra=detailOn(plan.p)?guidedMaps(plan,rect,raw):null;
+   let pad=rect?new Rect(Math.max(0,rect.x0-halo),Math.max(0,rect.y0-halo),Math.min(c.W,rect.x1+halo),Math.min(c.H,rect.y1+halo)):null;
+   let block=raw(plan,pad),w=rect?pad.width:c.ww,h=rect?pad.height:c.wh;
+   let x=rect?rect.x0-pad.x0:0,y=rect?rect.y0-pad.y0:0,W=rect?rect.width:w,H=rect?rect.height:h;
+   function crop(a){
+      if(!a||w===W&&h===H)return a;
+      let b=zeros(W*H);
+      for(let j=0;j<H;j++)b.set(a.subarray((y+j)*w+x,(y+j)*w+x+W),j*W);
+      return b;
+   }
+   let guard=null;
+   if(p.stars||p.high){
+      let Y=luminance(block.rgb),low=p.stars?blur(Y,w,h,rf):null;
+      let edge=Math.max(1e-9,...c.channels.map(q=>q.stats.white)),noise=Math.max(1e-9,...c.channels.map(q=>q.stats.sigma));
+      guard=zeros(Y.length);
+      for(let i=0;i<Y.length;i++){
+         const compact=low?clip((Y[i]-low[i]-2*noise)/Math.max(4*noise,.12*Math.abs(Y[i]))):0;
+         const high=clip((Y[i]/edge-.6)/.4);
+         guard[i]=(1-compact*p.stars/100)*(1-high*p.high/100);
+      }
+   }
+   let factors=[],sn=[],reds=[];
+   let planes=block.planes.map((src,j)=>{
+      let t=plan.parts[j].src,line=t.line,b=p.bands[line],q=src,sky=t.stats.median,n=Math.max(t.stats.sigma,1e-10);
+      if(b.some(v=>v!==100)){
+         let a=blur(src,w,h,rf),wide=blur(src,w,h,rb);
+         q=zeros(src.length);
+         for(let i=0;i<src.length;i++)q[i]=sky+((src[i]-a[i])*b[0]+(a[i]-wide[i])*b[1]+(wide[i]-sky)*b[2])/100;
+      }
+      let f=zeros(W*H),r=crop(q),mask=p.auto[line]/100;
+      for(let i=0;i<r.length;i++)f[i]=1-mask+mask*clip(((r[i]-sky)/n-1)/4);
+      factors.push(f);
+      if(p.local&&line<2){sn[line]=r;reds[line]={j:j,m:sky,n:n};}
+      return r;
+   });
+   if(reds[0]&&reds[1])for(let i=0;i<W*H;i++){
+      let a=Math.max(0,(sn[0][i]-reds[0].m)/reds[0].n),b=Math.max(0,(sn[1][i]-reds[1].m)/reds[1].n);
+      let ratio=p.local/100*(a-b)/(a+b+4);
+      factors[reds[0].j][i]*=1+ratio;factors[reds[1].j][i]*=1-ratio;
+   }
+   return {rgb:block.rgb.map(crop),alpha:crop(block.alpha),planes:planes,factors:factors,guard:crop(guard),extra};
+}
+function nbFinish(plan,block,result,mode){
+   let c=result.rgb,a=block.rgb,lo=Infinity,hi=-Infinity,n=0;
+   if(block.extra)applyLight(plan,block,c);
+   for(let i=0;i<c[0].length;i++){
+      let f=block.guard?block.guard[i]:1;
+      let dr=c[0][i]-a[0][i],dg=c[1][i]-a[1][i],db=c[2][i]-a[2][i];
+      let offset=(.2126*dr+.7152*dg+.0722*db)*cfg.nb.luma/100;
+      let l=Infinity,h=-Infinity;
+      for(let j=0;j<3;j++){
+         let v=a[j][i]+f*(c[j][i]-a[j][i]-offset);
+         if(!plan.p.linearRGB||plan.p.natural)v=clip(v);
+         if(!Number.isFinite(v))throw Error("RGB + NB · non-finite pixel");
+         let z=c[j][i]=v;l=Math.min(l,z);h=Math.max(h,z);
+         if(mode===5)c[j][i]=Math.abs(z-a[j][i]);
+      }
+      lo=Math.min(lo,l);hi=Math.max(hi,h);
+      if(h>1||l<0||((!plan.p.linearRGB||plan.p.natural)&&h>=1))n++;
+      if(mode===6){c[0][i]=h>=1?1:0;c[1][i]=c[2][i]=l<0?1:0;}
+   }
+   result.minimum=lo;result.maximum=hi;result.clipped=n;return result;
+}
+function checkCurve(rows,n){
+   requireOK(rows.length>1&&rows.length<=25000&&rows.every((r,i)=>Array.isArray(r)&&r.length===n&&r.every(Number.isFinite)&&r[0]>0&&(!i||r[0]>rows[i-1][0])&&r.slice(1).every(x=>x>=0&&x<=100)),
+     "Courbe invalide. Vérifier les colonnes, l’ordre croissant des nm et les valeurs de 0 à 1 ou 100.","Invalid curve. Use increasing nm and values from 0 to 1 or 100.");
+   let scale=rows.some(r=>r.slice(1).some(x=>x>1))?100:1;
+   return rows.map(r=>r.map((v,i)=>i?v/scale:v));
+}
+function parseCurve(text,n){
+   let rows=[];
+   for(let l of text.split(/\r?\n/)){
+      l=l.trim();if(!l||l.startsWith("#"))continue;
+      if(!rows.length&&/^[a-zA-Zλ]/.test(l))continue;
+      let parts=l.includes(";")?l.replace(/,/g,".").split(";"):l.split(/[\s,]+/);
+      rows.push(parts.map(v=>v.trim()?Number(v):NaN));
+   }
+   return checkCurve(rows,n);
+}
+function interp(rows,x,j){
+   let i=1;while(i<rows.length-1&&rows[i][0]<x)i++;
+   let a=rows[i-1],b=rows[i];
+   requireOK(x>=a[0]&&x<=b[0],"Courbe incomplète à "+x+" nm.","Missing curve coverage at "+x+" nm.");
+   return a[j]+(b[j]-a[j])*(x-a[0])/(b[0]-a[0]);
+}
+function sensor(data,slot){
+   let a=data.slice(),p=cfg.osc;
+   for(let red of [true,false]){
+      let nm=red?(slot?672.4:656.28):500.7,off=red?1+slot*3:7;
+      let t=p.filters.length?interp(p.filters,nm,slot+1):1;
+      for(let j=0;j<3;j++)a[off+j]=t*(p.qe.length?100*interp(p.qe,nm,j+1):data[off+j]);
+   }
+   return a;
+}
+function channelName(){return cfg.osc.green===50?txt("Moyenne (V+B)/2","Mean (G+B)/2"):txt("V ","G ")+cfg.osc.green+" % + B "+(100-cfg.osc.green)+" %";}
+
+
+
+// History keeps small parameter records. No Image, ImageWindow or pixel buffers.
+function state(){return {rgb:rgbState(),mono:monoState(),osc:oscState(),nb:nbState()};}
+function ids(h){
+   let s=state();
+   return (h.section===0?s.rgb.ids:h.section===1?s.mono.ids:h.section===2?s.mono.ids.concat(s.mono.rgbIds):
+      h.section===3?s.osc.ids.concat(s.osc.starlessIds):h.section===5?bbIds():h.nb.viewIds()).filter(Boolean);
+}
+function reportData(h){
+   return [0,1,2].map(i=>{
+      let r=h.mono.ctReports[i];if(!r||!M.valid(h.mono,i)||h.mono.ctError[i])return null;
+      let p={...r,method:r.best.m};delete p.best;return p;
+   });
+}
+function project(h){return copy({cfg,marks,slots,library,reports:reportData(h)});}
+function preferences(){
+   try{let charts=JSON.parse(suiteRead("charts")||"null");if(Array.isArray(charts))cfg.charts=clean({charts}).charts;}catch(e){}
+   try{let s=JSON.parse(suiteRead("nb22")||"null");if(s)cfg.nb=clean({nb:s}).nb;}catch(e){}
+   try{let a=JSON.parse(suiteRead("bb22")||"null");if(a)cfg.bb=clean({bb:a}).bb;}catch(e){}
+   try{let a=JSON.parse(suiteRead("library")||"{}");if(plain(a))library=a;}catch(e){}
+   try{if(Parameters.has("labAIP21"))cfg=clean(JSON.parse(Parameters.getString("labAIP21")));}catch(e){console.warningln(String(e));}
+}
+function saveLibrary(){
+   if(!api.testing)Settings.write(suiteRoot+"library",DataType.String,JSON.stringify(library));
+}
+function profileName(){return cfg.osc.qe.length||cfg.osc.filters.length?" · CSV "+cfg.osc.qe.length+"/"+cfg.osc.filters.length:"";}
+function resolve(p,resolveId){
+   if(!p.lab)return;delete p.lab.internal;
+   let a=clean(p.lab.cfg);
+   for(let [b,k] of [[a.mono,"l"],[a.ct,"mask"],[a.rgb,"anchor"]])if(b[k]){
+      let found=resolveId(b[k]);
+      if(found)b[k]=found;
+      else if(k==="l")b.amount=0;
+      else if(k==="anchor")b.luma=0;
+   }
+   a.bb.ids=a.bb.ids.map(resolveId);p.lab.cfg=a;
+}
+function load(data){
+   let p=data||{};cfg=clean(p.cfg);marks=[null,null,null].map((_,i)=>{
+      let z=p.marks&&p.marks[i];
+      return Array.isArray(z)&&z.length===6&&z.every(Number.isInteger)&&z[0]>=0&&z[1]>=0&&z[2]>z[0]&&z[3]>z[1]&&z[2]<=z[4]&&z[3]<=z[5]?z.slice():null;
+   });
+   slots=plain(p.slots)?copy(p.slots):{};library=plain(p.library)?{...library,...copy(p.library)}:library;cache=[];live=null;
+   if(!p.internal){undo=[];redo=[];watching=null;}
+}
+function restore(h,data){
+   const d=h.mono;
+   if(data&&Array.isArray(data.reports)){
+      d.ctReports=data.reports.slice(0,3).map((src,i)=>{
+         if(!src||src.key!==M.signature(i)||!Array.isArray(src.options))return null;
+         let a=copy(src);a.best=a.options.find(o=>o.m===a.method);
+         if(!a.best||!a.options.every(o=>o.k>0&&o.k<=1&&Number.isFinite(o.k)&&Array.isArray(o.points)&&
+            o.points.every(p=>[p.x,p.y,p.k].every(Number.isFinite))&&Array.isArray(o.w)&&Array.isArray(o.widths)))return null;
+         if(!Number.isFinite(a.manualPercent)||a.manualPercent<0||a.manualPercent>100)delete a.manualPercent;
+         if(a.field)for(let f of a.options){delete f.models;f.spatial=M.spatial(f);}
+         return a;
+      });
+      if(h.section===2)d.updateContinuumActions();if(h.section===4)h.nb.refreshSourceLists();
+   }
+   tab(h);
+}
+function take(h){
+   let v=state(),raw=JSON.stringify(v),key=JSON.stringify({...v,osc:{...v.osc,histogram:undefined}})+JSON.stringify({...cfg,charts:undefined})+JSON.stringify(h.mono.ctReports.map(r=>r?[r.key,r.manualPercent,r.best.k]:null));
+   return {key,raw,cfg:copy(cfg),reports:reportData(h),section:h.section};
+}
+function observe(h,force=false){
+   if(h.switching||!h.active||h.active.sourceIOBusy()||h.active.updating||h.projectPending)return;
+   let t=take(h),now=Date.now();
+   if(watching&&watching.key!==t.key){
+      if(force||now-(h.lastChange||0)>650||!undo.length)undo.push(watching);
+      h.lastChange=now;redo=[];
+      if(undo.length>24)undo.shift();
+   }
+   watching=t;
+   h.undoLab.enabled=!!undo.length;h.redoLab.enabled=!!redo.length;
+}
+function recall(h,t,section){
+   let v=JSON.parse(t.raw);
+   v.section=section;v.lab={cfg:t.cfg,slots,library,marks,reports:t.reports,internal:true};
+   h.projectPending=v;watching=null;h.ok();
+}
+function travel(h,reverse){
+   observe(h);let a=reverse?undo:redo,b=reverse?redo:undo;
+   if(!a.length)return;
+   let t=a.pop();b.push(watching);recall(h,t,t.section);
+}
+function watch(h){
+   watching=take(h);h.undoLab.enabled=!!undo.length;h.redoLab.enabled=!!redo.length;h.labClock=new Timer;h.labClock.interval=.32;h.labClock.periodic=true;
+   h.labClock.onTimeout=()=>{if(!h.workBusy&&!h.labBusy)observe(h);};h.labClock.start();
+}
+function storeSlot(h,key){
+   let a=take(h);delete a.key;
+   a.reports=copy(a.reports);a.signature=ids(h).map(stamp);
+   slots[key]=a;
+}
+function getSlot(h,key){
+   let a=slots[key];
+   requireOK(a&&typeof a.raw==="string"&&a.section===h.section&&JSON.stringify(a.signature)===JSON.stringify(ids(h).map(stamp)),
+      "Mémoire vide ou sources modifiées.","Empty slot or changed inputs.");
+   let liveState=copy(state()),b=JSON.parse(a.raw),sec=h.section;
+   if(sec===0)liveState.rgb=b.rgb;
+   if(sec===1||sec===2){
+      let m=liveState.mono;
+      for(let k of Object.keys(b.mono)){
+         let continuum=/^(ct|continuum|rgbIds)/.test(k);
+         if(continuum===(sec===2)&&k!=="operation"&&k!=="ids")m[k]=b.mono[k];
+      }
+   }
+   if(sec===3)liveState.osc=b.osc;
+   if(sec===5&&a.cfg.bb.link.some(Boolean)){
+      liveState.mono.ct=b.mono.ct;liveState.mono.continuum=b.mono.continuum;
+      liveState.mono.continuumStarless=b.mono.continuumStarless;
+   }
+   if(sec===4){
+      liveState.nb=b.nb;
+      if(b.nb.kind.includes(2)){
+         requireOK(JSON.stringify([b.mono.ids,b.mono.rgbIds])===JSON.stringify([liveState.mono.ids,liveState.mono.rgbIds]),"Sources du continuum différentes.","Different continuum inputs.");
+         liveState.mono.continuum=b.mono.continuum;liveState.mono.ct=b.mono.ct;
+      }
+   }
+   let next=options(),tabKey=["rgb","mono","ct","osc","nb","bb"][sec];next[tabKey]=a.cfg[tabKey];
+   if(sec===4&&b.nb.kind.includes(2))next.ct=a.cfg.ct;
+   undo.push(take(h));redo=[];
+   recall(h,{raw:JSON.stringify(liveState),cfg:next,reports:sec===2||sec===5||sec===4&&b.nb.kind.includes(2)?a.reports:reportData(h)},sec);
+}
+function remember(h,i){
+   let r=h.active.region,a=r.rect;
+   requireOK(a&&r.job,"Tracer d’abord un rectangle dans l’aperçu.","Draw a rectangle in the preview first.");
+   marks[i]=[a.x0,a.y0,a.x1,a.y1,r.job.w,r.job.h];
+}
+function choose(h,i){
+   const r=h.active.region,m=marks[i];
+   requireOK(m&&r.job&&!h.active.previewDirty&&m[4]===r.job.w&&m[5]===r.job.h,
+      "Préparer l’aperçu de mêmes dimensions et vérifier la zone.","Prepare the preview with matching dimensions and check the region.");
+   r.choose(new Rect(m[0],m[1],m[2],m[3]));
+}
+let syncIndex=-1;
+function follow(h,r){
+   if(syncIndex<0||h.active.region!==r||!marks[syncIndex]||r.drag||!r.job)return;
+   let a=marks[syncIndex];
+   if(a[4]===r.job.w&&a[5]===r.job.h&&!r.rect)r.rect=new Rect(...a.slice(0,4));
+}
+// One status strip outside the disabled page. Counts always describe the named
+// pass. Opaque native processes deliberately have no percentage or ETA.
+let displayHost=null, running=null;
+function duration(ms){
+   if(ms<1000)return (Math.max(0,ms)/1000).toFixed(1).replace(".",txt(",","."))+" s";
+   let sec=Math.max(0,Math.floor(ms/1000));
+   return sec<60?sec+" s":Math.floor(sec/60)+" min "+("0"+sec%60).slice(-2)+" s";
+}
+function progressStrip(parent,s){
+   const c=new Control(parent);
+   c.setScaledFixedHeight(22);c.setScaledMinWidth(130);s.add(c,100);
+   addPause(c,parent,s);
+   addStop(c,parent,s);
+   c.toolTip=txt("Progression de l’étape en cours et durée totale. Le temps restant estimé concerne seulement cette étape. Le pourcentage repart de zéro à chaque nouvelle passe. Les points indiquent qu’un processus ne communique pas son avancement. Les réglages redeviennent disponibles à la fin du calcul.",
+      "Current pass progress and total elapsed time. The estimated remaining time only applies to this pass. Each new pass starts at zero. Dots indicate a process that does not report its progress. Controls become available again when processing ends.");
+   c.state=null;c.idle="";
+   c.onPaint=function(){
+      const g=new Graphics(c);
+      try{
+         const m=c.state,w=c.width,h=c.height,px=n=>c.logicalPixelsToPhysical(n),pad=px(7);
+         if(w<2*pad||h<5)return;
+         const font=c.font;
+         g.font=font;
+         const y=Math.round((h-font.height)/2+font.ascent)-px(m&&m.ratio===null?2:1);
+         if(!m){
+            g.pen=new Pen(0xff465a6a);
+            const idle=c.idle||txt("Prêt","Ready");
+            if(font.width(idle)<=w-2*pad)g.drawText(pad,y+px(1),idle);
+            return;
+         }
+         const measured=m.ratio!==null,bar=h-px(measured?3:5);
+         g.fillRect(0,0,w,h,new Brush(measured?0xffe6eef7:0xffc7ffdb));
+         g.fillRect(0,bar,w,h,new Brush(measured?0xffbed1e2:0xff125935));
+         if(measured){
+            const stop=Math.round(w*m.ratio);
+            if(stop>0){
+               g.fillRect(0,0,stop,bar,new Brush(m.paused?0xffffda79:0xff43f582));
+               g.fillRect(0,bar,stop,h,new Brush(m.paused?0xffb77902:0xff079048));
+            }
+         }else{
+            for(let x=0;x<w;x+=px(16))g.fillRect(x,bar,Math.min(w,x+px(8)),h,new Brush(0xff18ed63));
+         }
+         const pct=measured?(m.ratio===1?100:Math.floor(100*m.ratio))+" %":"…";
+         let tail=m.elapsed<100?pct:pct+"    "+duration(m.elapsed);
+         if(m.remaining>0){
+            let extended=tail+"    "+txt("Reste ≈ ","Left ≈ ")+duration(m.remaining);
+            if(font.width(extended)<w*.5)tail=extended;
+         }
+         if(font.width(tail)>w*.55)tail=pct;
+         const right=w-pad-font.width(tail),space=right-2*pad;
+         let title=m.title;
+         if(font.width(title)>space){
+            let i=title.length;
+            while(i>0&&font.width(title.slice(0,i)+"…")>space)--i;
+            title=i>0?title.slice(0,i)+"…":"";
+         }
+         g.pen=new Pen(0xff092c26);
+         if(title)g.drawText(pad,y,title);
+         g.drawText(right,y,tail);
+      }finally{g.end();}
+   };
+   return c;
+}
+function drawProgress(title,ratio,force=false){
+   const j=running;
+   if(!j||j.drawing)return;
+   checkStop();
+   let now=Date.now();
+   // Estimate only within one measured pass, never from earlier passes or
+   // time spent waiting for a native process. The first sample is our baseline.
+   if(ratio===null)j.pass=null;
+   else{
+      if(!j.pass||title!==j.pass.title||ratio<j.pass.previous)
+         j.pass={title,t:now,initial:ratio};
+      j.pass.previous=ratio;
+   }
+   const endOfLongPass=ratio===1&&now-j.pass.t>=300;
+   if(!force&&!endOfLongPass&&now-j.last<110&&!(ratio!==null&&!j.numeric))return;
+   if(ratio!==null)j.numeric=true;
+   j.drawing=true;j.last=now;
+   try{
+      const data={title,ratio,elapsed:now-j.start};
+      if(j.pass&&now-j.pass.t>=2000&&ratio-j.pass.initial>=.03&&ratio<1)
+         data.remaining=1000*Math.ceil((now-j.pass.t)*(1-ratio)/(ratio-j.pass.initial)/1000);
+      for(let c of j.strips){
+         c.state=data;
+         if(typeof c.repaint==="function")c.repaint();else c.update();
+      }
+      checkpoint(force);
+      if(api.testing&&api.onProgress)api.onProgress(data);
+      checkStop();
+   }finally{j.drawing=false;}
+}
+function phase(title,force=false){
+   if(!running)return;
+   running.title=title;
+   drawProgress(title,null,force);
+}
+function progress(d,n,N,title){
+   if(!running)return;
+   let pct=Number.isFinite(n)&&Number.isFinite(N)&&N>0?clip(n/N):null;
+   drawProgress(title||running.title,pct);
+}
+// A button click only requests cancellation. Only the worker throws, at a
+// safe point inside the original image/transaction cleanup scope.
+const STOP=new Error("SHORGB-AIP: stop requested");
+const stopped=e=>e===STOP;
+const stoppedText=()=>txt("Calcul arrêté · Réglages conservés","Stopped · Settings kept");
+// UI handlers only request a change. The active loop waits between blocks
+// while keeping its stack, images, estimators and current write transaction.
+function addPause(c,parent,s){
+   const b=c.pauseButton=new PushButton(parent);
+   const idle=txt("Pause","Pause"),resume=txt("Reprendre","Resume");
+   b.setFixedWidth(Math.max(b.logicalPixelsToPhysical(88),Math.ceil(b.font.width(resume))+b.logicalPixelsToPhysical(28)));
+   b.setScaledFixedHeight(22);b.defaultButton=false;
+   b.toolTip=txt("Suspendre au prochain point de contrôle. Reprendre continue le même calcul. Les images et la mémoire restent réservées. Si un processus externe occupe PixInsight, attendre qu’il rende la main. Arrêter reste disponible pendant la pause.",
+      "Pause at the next checkpoint. Resume continues the same calculation. Images and memory stay in use. A native process may need to return first. Stop remains available while paused.");
+   b.setPaused=paused=>{
+      b.text=paused?resume:idle;
+      b.styleSheet="QPushButton {background-color:"+(paused?"#0b754f":"#fed264")+";color:"+(paused?"white":"#472f00")+";border:1px solid "+(paused?"#085737":"#be870e")+";border-radius:4px;font-weight:bold;}"+
+        "QPushButton:hover {background-color:"+(paused?"#0a9362":"#ffdf84")+";}"+
+        "QPushButton:disabled {background-color:#e7e8eb;color:#737b84;border:1px solid #b2b7c0;}";
+   };
+   b.setPaused(false);b.enabled=false;
+   b.onClick=()=>{
+      const j=running;
+      if(!j||!b.enabled||j.stop||!j.strips.includes(c))return;
+      j.pause=!j.pause;
+      b.setPaused(j.pause);
+   };
+   s.add(b);
+}
+function waitWhilePaused(j){
+   if(!j.pause||j.stop||j.waiting)return;
+   const since=Date.now(),saved=j.strips.map(c=>c.state);
+   j.waiting=true;
+   try{
+      for(const c of j.strips){
+         let v=c.state||{title:j.title,ratio:null};
+         c.state={title:txt("En pause · ","Paused · ")+v.title,ratio:v.ratio,elapsed:since-j.start,paused:true};
+         c.repaint();
+      }
+      while(j.pause&&!j.stop){
+         if(console.abortRequested){j.stop=true;break;}
+         System.msleep(25);
+         CoreApplication.processEvents();
+      }
+   }finally{
+      const now=Date.now(),delay=now-since;
+      j.start+=delay;j.last+=delay;j.pumped=now;
+      if(j.pass)j.pass.t+=delay;
+      j.pause=false;j.waiting=false;
+      if(!j.stop)j.strips.forEach((c,i)=>{c.state=saved[i];c.update();});
+   }
+}
+
+function addStop(c,parent,s){
+   const b=c.stopButton=new PushButton(parent);
+   b.text=txt("Arrêter","Stop");
+   b.setFixedWidth(Math.max(b.logicalPixelsToPhysical(88),Math.ceil(b.font.width(b.text))+b.logicalPixelsToPhysical(26)));
+   b.setScaledFixedHeight(22);b.defaultButton=false;b.enabled=false;
+   b.toolTip=txt("Interrompre le calcul en conservant les réglages. L’arrêt se fait entre deux blocs. Si un processus externe occupe PixInsight, attendre qu’il rende la main. Les résultats déjà terminés restent ouverts.",
+      "Stop processing and keep the settings. Stops between blocks. When an external process controls PixInsight, wait for it to return. Completed results stay open.");
+   b.styleSheet="QPushButton {background-color:#c52231;color:white;border:1px solid #981728;border-radius:4px;font-weight:bold;}"+
+      "QPushButton:hover {background-color:#e6293d;}QPushButton:pressed {background-color:#971222;}"+
+      "QPushButton:disabled {background-color:#e7e8eb;color:#737b84;border:1px solid #b2b7c0;}";
+   b.onClick=()=>{
+      const j=running;
+      if(!j||j.stop||!b.enabled||!j.strips.includes(c))return;
+      j.stop=true;
+      for(const strip of j.strips){
+         strip.pauseButton.enabled=false;
+         strip.stopButton.enabled=false;
+         strip.state={title:txt("Arrêt demandé…","Stopping…"),ratio:null,elapsed:Date.now()-j.start};
+         strip.update();
+      }
+   };
+   s.add(b);
+}
+function checkStop(){
+   if(running&&running.stop)throw STOP;
+}
+function events(){
+   const j=running;
+   if(!j){CoreApplication.processEvents();return;}
+   checkStop();
+   if(j.pumping)return;
+   // Interactive previews can start with an enabled page. Do not deliver a
+   // nested edit halfway through a long preview. Restore the page in task().
+   if(j.panel.enabled){
+      if(Date.now()-j.start<110)return;
+      j.panel.enabled=false;j.locked=true;
+   }
+   j.pumping=true;
+   try{j.pumped=Date.now();CoreApplication.processEvents();waitWhilePaused(j);}
+   finally{j.pumping=false;}
+   checkStop();
+}
+function checkpoint(force=false){
+   const j=running;if(!j)return;
+   checkStop();
+   if(j.pause||force||Date.now()-j.pumped>=100)events();
+}
+function onStop(restore){if(running)running.restore.push(restore);}
+function task(panel,title,fn,extra=null){
+   const h=displayHost;
+   if(!panel||!h||!h.workStrip)return fn();
+   if(running){
+      const previous=running.title;
+      try{phase(title);return fn();}finally{running.title=previous;}
+   }
+   const start=Date.now(),strips=extra?[h.workStrip,extra]:[h.workStrip];
+   const j=running={panel,strips,title,start,last:0,pumped:start,drawing:false,pumping:false,stop:false,pause:false,waiting:false,locked:false,restore:[]};
+   let ok=false,cancelled=false;
+   h.workBusy=true;
+   try{
+      (extra||h.workStrip).pauseButton.enabled=true;
+      (extra||h.workStrip).stopButton.enabled=true;
+      drawProgress(title,null,true);
+      const result=fn();ok=true;return result;
+   }catch(e){
+      if(stopped(e)){
+         cancelled=true;h.stopSerial++;
+         for(let i=j.restore.length-1;i>=0;--i)j.restore[i]();
+         if(panel.timer)panel.timer.stop();
+         if(panel.previewPending)panel.previewPending=false;
+         let status=panel.statusLabel||panel.status;
+         if(status)status.text=stoppedText();
+      }
+      throw e;
+   }finally{
+      running=null;
+      try{
+         const elapsed=Date.now()-j.start;
+         for(let c of strips){
+            c.pauseButton.enabled=false;
+            if(c.pauseButton.text!=="Pause")c.pauseButton.setPaused(false);
+            c.stopButton.enabled=false;
+            c.state=null;
+            c.idle=cancelled?stoppedText():elapsed>=1000?(ok?txt("Prêt","Ready"):txt("Interrompu","Interrupted"))+" · "+duration(elapsed):"";
+            c.update();
+         }
+      }finally{
+         if(j.locked)panel.enabled=true;
+         h.workBusy=false;
+      }
+   }
+}
+function detach(h){if(displayHost===h)displayHost=null;}
+function message(s){new MessageBox(String(s),"SHORGB-AIP · "+suiteVersion,StdIcon.Information,StdButton.Ok).execute();}
+function guard(f){return ()=>{try{return f();}catch(e){if(stopped(e))return;if(api.testing)throw e;message(e.message||e);}};}
+function row(parent){let s=new HorizontalSizer;s.spacing=5;if(parent)parent.sizer.add(s);return s;}
+function label(d,s,text,stretch=0){
+   let l=new Label(d);l.text=text;s.add(l,stretch);return l;
+}
+function button(d,s,t,cb,tip=""){
+   let b=new PushButton(d);b.text=t;b.defaultButton=false;b.onClick=guard(cb);b.toolTip=tip||t;
+   b.setMinWidth(Math.ceil(b.font.width(t))+b.logicalPixelsToPhysical(20));s.add(b);return b;
+}
+function combo(d,s,items,val=0,cb=null){
+   let b=new ComboBox(d);for(let t of items)b.addItem(t);b.currentItem=Math.max(0,val);s.add(b,100);
+   if(cb)b.onItemSelected=i=>guard(()=>cb(i))();return b;
+}
+function check(d,s,t,val,cb){let b=new CheckBox(d);b.text=t;b.checked=!!val;s.add(b);b.onCheck=x=>guard(()=>cb(x))();return b;}
+function edit(d,s,t){let a=new Edit(d);a.text=t;s.add(a,100);return a;}
+function spin(d,s,t,obj,key,lo=0,hi=100,prec=0){
+   let b=new NumericControl(d);b.label.text=t;b.setReal(prec>0);b.setRange(lo,hi);b.setPrecision(prec);if(prec)b.enableFixedPrecision(true);b.setValue(obj[key]);
+   let mul=Math.pow(10,prec);b.slider.setRange(0,Math.round((hi-lo)*mul));b.slider.stepSize=1;b.slider.setScaledMinWidth(55);
+   b.sliderValueToControl=v=>lo+v/mul;b.controlValueToSlider=v=>Math.round((v-lo)*mul);
+   b.setValue(obj[key]);b.slider.value=b.controlValueToSlider(obj[key]);b.onValueUpdated=v=>{obj[key]=v;};s.add(b,100);
+   b.bbArrows=[];for(let dir of [-1,1]){
+      let q=new ToolButton(d);b.bbArrows.push(q);q.text=dir<0?"−":"+";q.setScaledFixedSize(18,19);
+      q.onClick=()=>{let x=clip(Math.round(b.value*mul+dir)/mul,lo,hi);b.setValue(x);b.onValueUpdated(x);};s.add(q);
+   }
+   suiteSliderReset(b,obj[key],txt);return b;
+}
+function dialog(title,hint,width=620){
+   let d=new Dialog;d.windowTitle="SHORGB-AIP · "+title;
+   d.sizer=new VerticalSizer;d.sizer.margin=10;d.sizer.spacing=7;d.setScaledMinWidth(width);
+   if(hint)banner(d,hint);
+   return d;
+}
+function banner(d,t){
+   let a=label(d,row(d),t,100);a.wordWrapping=true;a.toolTip=suiteHelpWrap(t);
+   a.setScaledMinHeight(34);a.styleSheet="QLabel {background-color:#deebf8;color:#194566;border-radius:4px;padding:5px;}";return a;
+}
+function heading(d,t){
+   let b=label(d,row(d),t,100);b.styleSheet="QLabel {font-weight:bold;color:#125b85;}";return b;
+}
+function finish(d,apply=false){
+   let r=row(d);r.addStretch();
+   if(apply)button(d,r,txt("Appliquer","Apply"),()=>d.ok());
+   button(d,r,apply?txt("Annuler","Cancel"):txt("Fermer","Close"),()=>{if(!d.workBusy)d.cancel();});
+   d.adjustToContents();return api.testing&&api.dialog?api.dialog(d):d.execute();
+}
+function inputList(d,s,id){
+   let list=new ViewList(d);list.getMainViews();list.currentView=view(id);s.add(list,100);return ()=>list.currentView&&!list.currentView.isNull?list.currentView.id:"";
+}
+function zoneDialog(h){
+   let d=dialog(txt("Zones 1:1","1:1 regions"),txt("Tracer un rectangle dans l’aperçu, puis mémoriser sa position. Le suivi suppose des images alignées de mêmes dimensions.","Draw a rectangle, then save its position. Tracking requires registered images with matching dimensions."));
+   for(let i=0;i<3;i++){
+      let r=row(d),m=marks[i];
+      label(d,r,[txt("Fond de ciel","Sky"),txt("Nébuleuse","Nebula"),txt("Étoiles","Stars")][i]+"   "+(m?m.slice(0,4).join(" · "):"—"),100);
+      button(d,r,txt("Mémoriser","Store"),()=>{remember(h,i);d.ok();});
+      button(d,r,txt("Revoir","Recall"),()=>{choose(h,i);syncIndex=-1;d.ok();}).enabled=!!m;
+      button(d,r,txt("Suivre","Track"),()=>{choose(h,i);syncIndex=i;d.ok();}).enabled=!!m;
+      button(d,r,"×",()=>{marks[i]=null;if(syncIndex===i)syncIndex=-1;d.ok();});
+   }
+   button(d,row(d),txt("Arrêter le suivi","Stop tracking"),()=>{syncIndex=-1;d.ok();});finish(d);
+}
+function memoryDialog(h){
+   let d=dialog(txt("Mémoires du projet","Project slots"),txt("Les mémoires A, B et C sont propres à cet onglet. Dans les deux onglets du continuum, les jeux de k sont aussi partagés.","A, B and C belong to this tab. The two continuum tabs also share the saved k sets."));
+   let todo=null;
+   for(let i of ["A","B","C"]){
+      let key=h.section+i,r=row(d);label(d,r,i+"   "+(slots[key]?"✓":"—"),100);
+      button(d,r,txt("Mémoriser","Store"),()=>{storeSlot(h,key);d.ok();});
+      button(d,r,txt("Rappeler","Recall"),()=>{todo=()=>getSlot(h,key);d.ok();}).enabled=!!slots[key];
+      button(d,r,txt("Effacer","Clear"),()=>{delete slots[key];d.ok();});
+   }
+   if(h.section===2||h.section===4){
+      heading(d,txt("Jeux de k partagés","Shared k sets"));
+      for(let i=1;i<=4;i++){
+         let key="k"+i,r=row(d),a=slots[key];
+         label(d,r,"k"+i+"  "+(a?a.v.map(x=>fixed(x)+" %").join("  ·  "):"—"),100);
+         button(d,r,txt("Mémoriser","Store"),()=>{slots[key]={v:percentages(),sig:names.map((_,j)=>M.signature(j))};d.ok();});
+         button(d,r,txt("Rappeler","Recall"),()=>{let k=percentages();for(let j of kLines(h))if(a.sig[j]===M.signature(j))k[j]=a.v[j];applyK(h,k);d.ok();}).enabled=!!a;
+      }
+   }
+   finish(d);if(todo)todo();
+}
+function tab(h){
+   if(h.active&&h.active.region&&syncIndex>=0&&marks[syncIndex]&&h.active.region.job&&!h.active.previewDirty){
+      let m=marks[syncIndex],j=h.active.region.job;if(j.w===m[4]&&j.h===m[5])choose(h,syncIndex);
+   }
+}
+// Each guide owns its actions, including the two guides on the shared mono panel.
+// The header and footer use the same edit, history and preview lifecycle.
+function runAction(h,fn){
+   if(h.workBusy||h.switching||h.active.sourceIOBusy()||h.labBusy)return;
+   h.active.blink.stop();h.commitActive();observe(h);h.labBusy=true;
+   const serial=h.stopSerial;
+   try{fn(h);}
+   finally{
+      h.labBusy=false;
+      if(!h.projectPending){
+         observe(h,true);tab(h);
+         if(serial===h.stopSerial&&h.active.previewDirty&&h.active.schedulePreview)h.active.schedulePreview();
+      }
+   }
+}
+function guideRow(h,parent,index,hint){
+   const line=new HorizontalSizer;line.spacing=8;
+   // Keep all three columns stable when a tab or a child dialog is closed.
+   function guideButton(title,fn,tip,width,primary=false){
+      const slot=new Control(parent);
+      slot.sizer=new HorizontalSizer;slot.sizer.margin=slot.sizer.spacing=0;
+      line.add(slot);
+      const b=button(slot,slot.sizer,title,()=>{
+         if(h.section===index)runAction(h,fn);
+      },tip);
+      if(primary)parent.labSlot=slot;
+      b.styleSheet="QPushButton {background-color:"+(primary?"#105c98":"#e6f1fb")+
+         ";color:"+(primary?"white":"#124c7c")+";border:1px solid "+(primary?"#104d7b":"#78a5cc")+
+         ";border-radius:4px;font-weight:bold;padding:2px 8px;}"+
+         "QPushButton:hover {background-color:"+(primary?"#0875b9":"#cfe6fa")+";}"+
+         "QPushButton:pressed {background-color:#0a406a;color:white;}"+
+         "QPushButton:disabled {background-color:#dbe4ed;color:#637488;border-color:#bac8d6;}";
+      slot.setFixedWidth(Math.max(b.logicalPixelsToPhysical(width),Math.ceil(b.font.width(title))+b.logicalPixelsToPhysical(32)));
+      b.setScaledFixedHeight(27);
+      return b;
+   }
+   const title=[txt("Palettes et couleurs","Palettes and color"),txt("Luminance","Luminance"),
+      txt("Photométrie et k","Photometry and k"),txt("Profils OSC","OSC profiles"),txt("Injection NB","NB injection"),txt("Raies et filtres","Lines and filters")][index];
+   parent.labTools=guideButton(title,tools,txt("Ouvrir les réglages de cet onglet · ","Open this tab’s settings · ")+title,212,true);
+   parent.labCompare=guideButton(txt("Comparer","Compare"),compare,
+      txt("Comparer les deux vues par séparation, Blink ou différence.","Compare both views with a split, blink or difference display."),102);
+   parent.labZones=guideButton(txt("Zones 1:1","1:1 regions"),zoneDialog,
+      txt("Mémoriser, revoir ou suivre une zone entre les onglets.","Save, recall or track a region across tabs."),102);
+   hint.wordWrapping=true;hint.setScaledFixedHeight(29);line.add(hint,100);
+   return line;
+}
+function bar(h){
+   let d=new Control(h);d.sizer=new HorizontalSizer;let s=d.sizer;s.spacing=4;s.margin=4;h.sizer.add(d);
+   function action(t,fn,tip=""){
+      return button(d,s,t,()=>runAction(h,fn),tip);
+   }
+   h.undoLab=action(txt("Annuler","Undo"),h=>travel(h,true));h.undoLab.enabled=false;
+   h.redoLab=action(txt("Rétablir","Redo"),h=>travel(h,false));h.redoLab.enabled=false;
+   h.secondary=[action(txt("Mémoires","Slots"),memoryDialog),action(txt("Alignement","Alignment"),alignment),action(txt("Cache","Cache"),budgetDialog)];
+   displayHost=h;h.workBusy=false;h.stopSerial=0;h.workStrip=progressStrip(d,s);
+   h.labReview=action(txt("Contrôle et export","Review and export"),review);
+   tab(h);
+}
+
+
+
+// The two compared frames are calculated before opening the viewer.
+// Blink and the divider only redraw. Both frames share a display transform.
+const percentages=()=>monoState().continuum.map(s=>s.percent);
+function kLines(h,locked=false){
+   let a=h.section===4?M.lines().filter(M.source):h.mono.checkedContinuumLines();
+   return a.filter(i=>locked||!cfg.ct.locks[i]);
+}
+function kPair(h){
+   let a=percentages(),b=a.slice(),n=0;
+   for(let i of kLines(h)){
+      let t=h.section===4?M.target(i,h.mono):M.target(i,h.mono,0);
+      if(t.value===undefined)continue;
+      a[i]=t.value;
+      if(a[i]===b[i]&&Number.isFinite(h.mono.ctReports[i].manualPercent))b[i]=h.mono.ctReports[i].manualPercent;
+      if(h.section===4&&b[i]===0)b[i]=a[i];
+      if(a[i]!==b[i])n++;
+   }
+   return {a,b,n};
+}
+function applyK(h,values){
+   let lines=kLines(h),d=h.mono;
+   for(let i of lines){
+      let x=values[i];
+      requireOK(Number.isFinite(x)&&x>=0&&x<=100&&(h.section!==4||x>0),"Dosage hors plage.","Amount outside the valid range.");
+      if(x!==percentages()[i]&&x>0)M.checked(i,d,x,h.section===4?undefined:0);
+   }
+   for(let i of lines)if(percentages()[i]!==values[i]){
+      M.apply(d,i,values[i]);if(M.valid(d,i)&&values[i]===M.target(i,d,0).value)d.ctManual[i]=null;
+   }
+   if(h.section===4){h.nb.refreshSourceLists();h.nb.estimateRecord=null;h.nb.change();}
+   else d.updateContinuumActions();
+}
+function temporaryK(h,v,fn){
+   let p=monoState(),a=percentages(),prev=h.mono.lastContinuum;
+   try{for(let i of kLines(h))p.continuum[i].percent=v[i];return fn();}
+   finally{p.continuum.forEach((s,i)=>s.percent=a[i]);h.mono.lastContinuum=prev;}
+}
+function pairOutput(h){
+   const d=h.active,enabled=d.enabled;
+   d.enabled=false;
+   try{return task(d,txt("Création des deux versions de k","Creating both k versions"),()=>pairRender(h));}
+   finally{d.enabled=enabled;}
+}
+function pairRender(h){
+   let k=kPair(h);requireOK(k.n,"Modifier d’abord un k estimé.","Change an estimated k first.");
+   let result=[];
+   for(let [v,suffix] of [[k.a,"kEst"],[k.b,"kMan"]]){
+      temporaryK(h,v,()=>{
+         let windows;
+         if(h.section===2)windows=suiteMono.layers(h.mono,kLines(h,true));
+         else{
+            let d=h.nb,cache=d.cache,prev=d.outputKey;
+            try{windows=[d.create()];}finally{d.cache=cache;d.outputKey=prev;d.updateNB();}
+         }
+         for(let w of windows){
+            let base=w.mainView.id+"_"+suffix,id=base,j=1;while(view(id))id=base+"_"+(j++);
+            w.mainView.id=id;result.push(w);
+         }
+      });
+   }
+   return result;
+}
+function frame(w,h,arr,W=w,H=h,step=1,x=0,y=0){
+   return {w,h,p:Array.isArray(arr)?arr:[arr],W,H,step,x,y};
+}
+function areaFrame(c,a,p){
+   let W=c.W||c.width,H=c.H||c.height;
+   return a?frame(a.width,a.height,p,W,H,1,a.x0,a.y0):frame(c.ww||c.w,c.wh||c.h,p,W,H,c.step||Math.ceil(W/c.w));
+}
+function small(f,maxW,maxH){
+   let n=Math.max(1,Math.ceil(Math.max(f.w/maxW,f.h/maxH)));
+   if(n===1)return f;
+   let w=Math.ceil(f.w/n),h=Math.ceil(f.h/n);
+   return frame(w,h,f.p.map(a=>{
+      let b=zeros(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)b[y*w+x]=a[y*n*f.w+x*n];return b;
+   }),f.W,f.H,n*f.step,f.x,f.y);
+}
+function monoMix(h,r,mode){
+   let s=monoState(),o=s.combination;
+   try{
+      if(mode!==undefined)s.combination=mode;
+      let c=M.build(h.mono,false),mix=M.mix(c);
+      return areaFrame(c,r,r?M.native(M.collect(mix.weights),mix,r,r.width*r.height):mix.out);
+   }finally{s.combination=o;}
+}
+function rgbMix(h,r,preset){
+   let p=rgbState(),old=p.weights,pal=p.dynamicPalette;
+   try{
+      if(preset!==undefined){p.dynamicPalette=typeof preset==="string"?preset:"";if(!p.dynamicPalette)p.weights=R.matrices[preset];}
+      let c=R.build(h.rgb,false),mix=R.mix(c,h.rgb);
+      return areaFrame(c,r,r?R.native(mix)(r,r.width*r.height):mix.out);
+   }finally{p.weights=old;p.dynamicPalette=pal;}
+}
+function ctFrame(h,r,base=false){
+   let i=monoState().continuumView,pair=M.pair(i),prev=h.mono.lastContinuum;
+   try{
+      let p=M.preview(h.mono,pair),block=r?M.read(p,r,r.width*r.height):null;
+      let result=areaFrame({width:pair.width,height:pair.height,ww:p.ww,wh:p.wh,step:p.step},r,
+         base?(block?block.original:p.source.data):(block?block.corrected:p.corrected));
+      result.field=pair.field;result.percent=pair.percent;return result;
+   }finally{h.mono.lastContinuum=prev;}
+}
+function nbData(h,r){
+   let d=h.nb,old=d.cache;
+   try{
+      let p=d.plan(),block=M.block(p,r);
+      return {p,block,frame:q=>areaFrame(p.cache,r,q)};
+   }finally{d.cache=old;}
+}
+function nbFrame(h,r,base=false){
+   let {p,block,frame}=nbData(h,r);
+   return frame(base?block.rgb:M.merge(p,block,0).rgb);
+}
+function oscItems(h){
+   let p=oscState();return h.osc.items.map(it=>it&&p.inspectStarless&&it.inspection?it.inspection:it);
+}
+function oscFrame(h,r,index,method){
+   let item=oscItems(h)[index>>1],e=item&&item.results[index%2][method];
+   requireOK(e,"Préparer le filtre et vérifier la disponibilité de Gaia.","Prepare the filter and check Gaia availability.");
+   return areaFrame(item,r,r?M.oscBlock(e,r,r.width*r.height):e.data);
+}
+function pairFrames(h,r,kind="primary"){
+   let sec=h.section,k=sec===2||sec===4?kPair(h):null;
+   const fresh=()=>[txt("Source","Input"),txt("Résultat","Output")];
+   if(sec===0){
+      let a=rgbMix(h,r),c=R.cache(),orig=h.rgb.initialRGB;
+      let b=orig&&orig.out&&orig.out[0].length===c.ww*c.wh&&(!r||orig.local)?
+         areaFrame(c,r,r?orig.local(r,r.width*r.height):orig.out):null;
+      if(!b){
+         let j=c.present.findIndex(Boolean),v=view(rgbState().ids[j]);
+         b=areaFrame(c,r,r?read(v,r,v.image.isColor?j%3:0):c.data[j]);
+      }
+      return {a:b,b:a,t:[txt("Référence","Reference"),"RGB"]};
+   }
+   if(sec===1){
+      let b=monoMix(h,r),c=M.cache(),j=c.present.findIndex(Boolean),v=view(monoState().ids[j]);
+      return {a:areaFrame(c,r,r?read(v,r,v.image.isColor?j:0):c.data[j]),b,t:[names[j],txt("Luminance","Luminance")]};
+   }
+   if(sec===3){
+      let j=oscState().line,item=oscItems(h)[j>>1];
+      requireOK(item,"Préparer le filtre.","Prepare the filter.");
+      if(!item.results[j%2][1]){
+         let ch=i=>areaFrame(item,r,r?read(item.view,r,i+1):item.channels[i].data);
+         return {a:ch(0),b:ch(1),t:[txt("Vert","Green"),txt("Bleu","Blue")]};
+      }
+      return {a:oscFrame(h,r,j,0),b:oscFrame(h,r,j,1),t:["QE","Gaia"]};
+   }
+   if(sec===5)return bbPair(h.bb,r);
+   const fn=sec===2?ctFrame:nbFrame;
+   if(kind==="primary"&&k.n&&(sec!==2||k.a[monoState().continuumView]!==k.b[monoState().continuumView]))
+      return {a:temporaryK(h,k.a,()=>fn(h,r)),b:temporaryK(h,k.b,()=>fn(h,r)),t:[txt("k estimés","Estimated k"),txt("Mes k","My k")]};
+   return {a:fn(h,r,true),b:fn(h,r),t:fresh()};
+}
+function cachedFrames(h,kind,full=false){
+   let r=full?null:h.active.region.rect,section=h.section,st=state(),sources=ids(h).concat(cfg.rgb.anchor,st.mono.ids,st.mono.rgbIds,st.mono.ct.links.flatMap(a=>a?[a.orig,a.sl]:[]),cfg.mono.l,cfg.ct.mask);
+   let key=JSON.stringify([section,kind,{...st,osc:{...st.osc,histogram:undefined}},{...cfg,charts:undefined},sources.map(stamp),section===2||section===4?kPair(h):null,
+      h.mono.ctReports.map(x=>x?[x.best.k,x.best.spatial]:null),r?[r.x0,r.y0,r.x1,r.y1]:null]);
+   let found=cache.find(a=>a.key===key);
+   if(found)return found.values;
+   let values=pairFrames(h,r,kind),bytes=[values.a,values.b].reduce((n,f)=>n+f.p.reduce((s,p)=>s+p.byteLength,0),0);
+   if(bytes<=cfg.budget*1048576){
+      cache.unshift({key,values,bytes});
+      let total=0;cache=cache.filter(x=>(total+=x.bytes)<=cfg.budget*1048576).slice(0,12);
+   }
+   return values;
+}
+function showStats(p){
+   let rows=[],z=["Image",txt("Fond","Sky"),txt("Nébuleuse","Nebula"),txt("Étoiles","Stars")];
+   let pp=[p.a,p.b],data=pp.map(f=>luminance(f.p));
+   for(let j=0;j<4;j++){
+      let m=j?marks[j-1]:null,f=p.a;
+      if(j&&(!m||m[4]!==f.W||m[5]!==f.H))continue;
+      let box=m&&m.slice(0,4).map((v,i)=>Math.floor((v-(i%2?f.y:f.x))/f.step));
+      if(box&&(box[0]>=f.w||box[1]>=f.h||box[2]<=0||box[3]<=0))continue;
+      let s=data.map(a=>stats(a,f.w,box));
+      rows.push(z[j]+"   "+s.map((v,i)=>p.t[i]+"   "+fixed(v.median,6)+"   σ "+fixed(v.noise,6)+"   <0 "+fixed(v.neg,2)+" %").join("    |    "));
+      if(pp.every(v=>v.p.length===3)){
+         let c=pp.map(v=>v.p.map(a=>stats(a,v.w,box).median)),ratios=c.map(x=>x.map(v=>v/Math.max(1e-10,x.reduce((a,b)=>a+b,0))));
+         rows.push("   Δ RGB · "+ratios[1].map((x,i)=>fixed(100*(x-ratios[0][i]),2)).join(" / ")+" pt");
+      }
+   }
+   return rows.join("\n");
+}
+function pixels(f,i){return f.p.map(a=>fixed(a[i],7)).join(" / ");}
+function displayRange(f){
+   let s=stats(luminance(f.p),f.w),lo=s.median-3*Math.max(s.noise,(s.high-s.low)*.007,1e-9);
+   return [lo,Math.max(1e-8,3*(s.median-lo),.17*(s.high-lo)),s.median];
+}
+function commonRange(ranges){
+   let lo=Math.min(...ranges.map(r=>r[0])),hi=Math.max(...ranges.map(r=>r[2]));
+   let extra=Math.max(0,hi-lo)*.25;
+   return [lo-extra,Math.max(...ranges.map(r=>r[1]),hi-lo)];
+}
+function stretch(f,range){
+   if(f.map)return f.p;
+   let [lo,q]=range;
+   return f.p.map(a=>Float32Array.from(a,x=>{let v=Math.max(0,x-lo);return v/(q+v);}));
+}
+function bitmap(w,h,rgb){return M.bitmap(w,h,rgb.length===1?[rgb[0],rgb[0],rgb[0]]:rgb);}
+function diff(a,b){
+   let q=luminance(a.p),t=luminance(b.p),v=zeros(q.length),max=0;
+   for(let i=0;i<q.length;i++){v[i]=t[i]-q[i];max=Math.max(max,Math.abs(v[i]));}
+   let z=Math.max(1e-12,quant(sorted(Array.from(v,Math.abs)),.997));
+   return {rgb:[Float32Array.from(v,x=>clip(x/z)),Float32Array.from(v,x=>clip(-x/z)*.8),Float32Array.from(v,x=>clip(-x/z))],max};
+}
+function viewer(pair,mode=0){
+   let {a,b,t}=pair;
+   requireOK(a.w===b.w&&a.h===b.h,"Dimensions différentes.","Different sizes.");
+   const d=dialog(t.join("  ↔  "),txt("Même étirement pour les deux vues. Déplacer la séparation à la souris. Différence de luminance B − A en rouge si positive, cyan si négative.","One stretch for both views. Drag the divider. Positive B − A luminance is red, negative is cyan."),850);
+   let bar=row(d),which=combo(d,bar,[txt("Séparation","Divider"),"Blink",txt("Différence signée","Signed difference"),"A · "+t[0],"B · "+t[1],txt("Côte à côte","Side by side")],mode);
+   let speed=combo(d,bar,["0.25 s","0.5 s","1 s","2 s"],1);
+   let pos=label(d,row(d),"",100);pos.setScaledFixedHeight(22);
+   let c=new Control(d);c.setScaledMinSize(800,414);d.sizer.add(c,100);
+   let A=small(a,1040,620),B=small(b,1040,620),w=A.w,h=A.h;
+   let ranges=[displayRange(A),displayRange(B)],range=B.map?ranges[0]:commonRange(ranges);
+   let difference=diff(A,B),pics=[null,null,bitmap(w,h,difference.rgb)];
+   function rebuild(center){
+      let scale=Math.max(ranges[0][1],ranges[1][1]);
+      [A,B].forEach((f,j)=>{pics[j]=bitmap(w,h,stretch(f,center?[ranges[j][2]-scale/3,scale]:range));});
+      c.update();
+   }
+   rebuild(false);
+   if(!B.map)check(d,bar,txt("Centrer les fonds","Center skies"),false,rebuild).toolTip=txt(
+      "Recentrer les deux médianes pour l’affichage seul. La différence et les mesures utilisent toujours les données brutes.",
+      "Match medians for display only. Differences and measurements always use the source data.");
+   let frameId=0,timer=new Timer,split=.5,geom=null,drag=false;
+   timer.periodic=true;timer.onTimeout=()=>{frameId=1-frameId;c.update();};
+   function reset(){
+      timer.stop();timer.interval=[.25,.5,1,2][speed.currentItem];
+      if(which.currentItem===1)timer.start();
+      pos.text=t[0]+"  |  "+t[1]+"    ·    max |ΔY| "+fixed(difference.max,7);c.update();
+   }
+   which.onItemSelected=reset;speed.onItemSelected=reset;
+   c.onPaint=function(){
+      let g=new Graphics(c);
+      try{
+         let m=which.currentItem,cols=m===5?2:1,scale=Math.min(c.width/(w*cols),c.height/h),W=Math.floor(w*scale),H=Math.floor(h*scale);
+         let l=Math.floor((c.width-cols*W)/2),top=Math.floor((c.height-H)/2),mid=l+Math.round(split*W);
+         geom={l,top,W,H,cols};g.fillRect(c.boundsRect,new Brush(0xff081623));
+         function draw(k,offset=0){g.drawScaledBitmap(new Rect(l+offset,top,l+offset+W,top+H),pics[k]);}
+         draw([0,frameId,2,0,1,0][m]);
+         if(m===0){
+            g.clipRect=new Rect(mid,top,l+W,top+H);g.clipping=true;draw(1);g.clipping=false;
+            g.pen=new Pen(0xfffecc57,2);g.drawLine(mid,top,mid,top+H);
+         }
+         if(m===5)draw(1,W);
+         if(m===1){g.pen=new Pen(0xffffd66b);g.drawText(12,21,t[frameId]);}
+      }finally{g.end();}
+   };
+   function move(u,v){
+      if(!geom)return;
+      let p=geom,xx=clip((u-p.l)/p.W,0,p.cols-1e-6),yy=clip((v-p.top)/p.H,0,.999999);
+      if(drag&&which.currentItem===0){split=clip(xx,.001,.999);c.update();}
+      let X=Math.floor((xx%1)*w),Y=Math.floor(yy*h),i=Y*w+X;
+      let k=f=>f.field?100*M.field(f.field,(f.x+X*f.step+.5)/f.W-.5,(f.y+Y*f.step+.5)/f.H-.5):f.percent;
+      let local=a.percent!=null?"   k "+fixed(k(A),3)+" / "+fixed(k(B),3)+" %":"";
+      pos.text="X "+(A.x+X*A.step)+"  Y "+(A.y+Y*A.step)+"    A  "+pixels(A,i)+"    B  "+pixels(B,i)+local;
+   }
+   A.field=a.field;B.field=b.field;A.percent=a.percent;B.percent=b.percent;
+   c.onMousePress=(u,v)=>{drag=true;move(u,v);};c.onMouseRelease=()=>{drag=false;};c.onMouseMove=move;
+   let report=label(d,row(d),pair.legend||(txt("Médiane et bruit estimé · ","Median and estimated noise · ")+t.join(" → ")+"\n"+showStats(pair)),100);
+   report.setScaledMinHeight(50);report.wordWrapping=true;
+   reset();try{finish(d);}finally{timer.stop();timer.onTimeout=null;}
+}
+function compare(h){viewer(cachedFrames(h,"primary"));}
+function heat(f,p){
+   let a=frame(f.w,f.h,p,f.W,f.H,f.step,f.x,f.y);a.map=true;return a;
+}
+function compareMap(f,m,title){
+   viewer({a:f,b:heat(f,m),t:[txt("Source","Input"),title]},5);
+}
+function mosaic(list){
+   requireOK(list.length>0,"Aucun choix compatible.","No compatible choices.");
+   let d=dialog(txt("Sélection visuelle","Visual selection"),txt("Les vignettes partagent le même étirement. Cliquer sur le nom pour appliquer le rendu.","Thumbnails share the same stretch. Click a name to apply the result."),720);
+   let selected=null,range=commonRange(list.map(entry=>displayRange(entry.f))),s;
+   list.forEach((e,i)=>{
+      if(i%3===0)s=row(d);
+      let box=new VerticalSizer;s.add(box,100);
+      let c=new Control(d);c.setScaledFixedSize(224,142);box.add(c);
+      let f=small(e.f,320,220),bmp=bitmap(f.w,f.h,stretch(f,range));
+      c.onPaint=()=>{let g=new Graphics(c);try{
+         g.fillRect(c.boundsRect,new Brush(0xff081623));let k=Math.min(c.width/f.w,c.height/f.h),w=Math.ceil(f.w*k),h=Math.ceil(f.h*k),x=Math.floor((c.width-w)/2),y=Math.floor((c.height-h)/2);
+         g.drawScaledBitmap(new Rect(x,y,x+w,y+h),bmp);
+      }finally{g.end();}};
+      let go=()=>{selected=e;d.ok();};c.onMousePress=go;button(d,box,e.title,go).setScaledFixedWidth(224);
+   });
+   for(let j=list.length%3;j>0&&j<3;j++)s.addStretch(100);
+   finish(d);if(selected)selected.apply();
+}
+
+
+
+// Per-panel tools
+function nativeRect(h){return h.active.region.rect||null;}
+function toolSheet(title,hint){
+   let d=dialog(title,hint,700);
+   d.action=(s,t,f,tip)=>button(d,s,t,()=>{d.next=f;d.ok();},tip);
+   d.end=commit=>{if(finish(d,true)){commit();cache=[];if(d.next)d.next();}};
+   return d;
+}
+function compareModes(h){
+   let r=nativeRect(h),list=[],m=monoState(),titles=[txt("Moyenne / Somme","Mean / Sum"),"Lighten","Screen",txt("Puissance","Power"),txt("Multiscalaire","Multiscale")];
+   for(let j=0;j<5;j++)try{
+      list.push({title:titles[j],f:small(monoMix(h,r,j),320,230),apply:()=>{m.combination=j;h.mono.refreshControls();h.mono.schedulePreview();}});
+   }catch(e){console.warningln(titles[j]+" · "+String(e));}
+   return list;
+}
+function palettes(h){
+   const list=[],titles=["SHO","HOO","RGB","SHORGB 80/20","HOORGB 80/20","0","Hα RGB","Hα OIII RGB","HOO direct","HSO","HOS","SII + Hα","SII + OIII"];
+   for(let j of [0,1,19,20,9,10,8,2,3,4,6,7,11,12]){
+      if(!h.rgb.rgbPresetIds.includes(j)||(j>=19&&rgbState().mode===0))continue;
+      let dynamic=R.palettes[j-19],title=dynamic?dynamic.english:titles[j];
+      try{list.push({title,f:small(rgbMix(h,nativeRect(h),dynamic?dynamic.id:j),320,230),apply:()=>h.rgb.applyPreset(j)});}
+      catch(e){console.warningln(title+" · "+String(e));}
+      if(list.length===9)break;
+   }
+   return list;
+}
+function contribution(h){
+   let rgb=h.section===0,p=rgb?rgbState():monoState(),r=nativeRect(h);
+   let ref=rgb?rgbMix(h,r):monoMix(h,r),c=rgb?R.cache():M.cache(),n=ref.w*ref.h;
+   let sums=[],peaks=zeros(n),total=zeros(n),color=[zeros(n),zeros(n),zeros(n)],current=rgb?R.mix(c,h.rgb):M.mix(c);
+   let inks=[[1,.5,0],[1,.04,.05],[0,.75,1],[1,.1,.4],[0,1,.1],[.5,.4,1]],w=rgb?p.weights:M.weights();
+   for(let j=0;j<c.data.length;j++)if(c.present[j]){
+      let sum=0;
+      // Replace one plane with zero but retain the normalization, weights,
+      // gamma and other inputs. Compare before the display stretch.
+      let missing;
+      if(rgb){
+         if(p.dynamicPalette&&!R.palettes.find(q=>q.id===p.dynamicPalette).used[j])continue;
+         missing=R.native(current,j,r?null:c)(r||new Rect(0,0,c.ww,c.wh),n);
+      }else{
+         let mix=current;
+         if(!w[j])continue;
+         if(r){
+            let src=M.collect(mix.weights);
+            src.views=src.views.slice();
+            src.views[j]={image:{isColor:false,getSamples:a=>a.fill(0)}};
+            missing=[M.native(src,mix,r,n)];
+         }else{
+            let data=c.data.slice();data[j]=zeros(n);
+            missing=[M.mix({...c,data}).out];
+         }
+      }
+      for(let i=0;i<n;i++){
+         let q=Math.abs(ref.p[0][i]-missing[0][i]);
+         if(rgb)q+=Math.abs(ref.p[1][i]-missing[1][i])+Math.abs(ref.p[2][i]-missing[2][i]);
+         total[i]+=q;sum+=q;
+         if(q>peaks[i]){peaks[i]=q;for(let t=0;t<3;t++)color[t][i]=inks[j][t];}
+      }
+      sums.push({v:sum,name:names.concat(["R","G","B"])[j]});
+   }
+   for(let i=0;i<n;i++)for(let q of color)q[i]*=peaks[i]/Math.max(1e-14,total[i]);
+   let sum=sums.reduce((a,s)=>a+s.v,0);
+   let map=heat(ref,color);
+   let text=txt("Impact relatif · ","Relative impact · ")+sums.map(q=>q.name+" "+fixed(100*q.v/Math.max(sum,1e-12),1)+"%").join("  ");
+   viewer({a:ref,b:map,t:[txt("Résultat","Result"),text],legend:txt("Source dominante · SII orange, Hα rouge, OIII cyan, R rose, V vert, B violet. Écart absolu en annulant chaque entrée à réglages constants.",
+      "Dominant source · SII orange, Hα red, OIII cyan, R pink, G green, B purple. Absolute change with each input zeroed in turn.")},5);
+}
+function rgbTools(h){
+   let d=toolSheet(txt("Palettes et couleurs","Palettes and color"),txt("La somme se verrouille par canal. Les réglages de couleur s’appliquent après le gamma. La protection conserve la luminance du mélange avant ces retouches.","Lock the sum in each channel. Color settings follow gamma. Protection preserves luminance before these adjustments."));
+   let p=copy(cfg.rgb),s=row(d);check(d,s,txt("Verrouiller les sommes","Lock row sums"),p.lock,v=>p.lock=v);
+   spin(d,s,txt("Préserver Y (%)","Preserve Y (%)"),p,"luma");
+   s=row(d);label(d,s,txt("Y de référence · L facultative","Target Y · optional L"));let getY=inputList(d,s,p.anchor);
+   banner(d,txt("Choisir une L alignée pour garder la même luminance entre les palettes. À 100 %, elle sert de cible. Sans L, la cible est la luminance avant les retouches de couleur.","Select a registered L to retain luminance across palettes. At 100% L is the target. Without L, the target is luminance before color adjustments."));
+   spin(d,row(d),txt("Atténuer le vert dominant (%)","Reduce excess green (%)"),p,"green");
+   heading(d,txt("Saturation par famille · 100 % = inchangé","Family saturation · 100% = unchanged"));
+   let labels=txt(["Rouge","Jaune","Vert","Cyan","Bleu"],["Red","Yellow","Green","Cyan","Blue"]);
+   for(let j=0;j<5;j++){if(j%2===0)s=row(d);spin(d,s,labels[j],p.sat,j,0,200);}
+   let choices=h.rgb.rgbPresetIds.filter(i=>i<13&&i!==5),titles=choices.map(i=>h.rgb.presetCombo.itemText(h.rgb.rgbPresetIds.indexOf(i)));
+   heading(d,txt("Transition entre deux matrices","Blend two matrices"));
+   if(choices.length){
+      let t=row(d),a=combo(d,t,titles),b=combo(d,t,titles,Math.min(1,titles.length-1)),ratio={value:50};
+      spin(d,row(d),txt("Part de la seconde (%)","Second matrix (%)"),ratio,"value");
+      d.action(row(d),txt("Appliquer la transition","Apply blend"),()=>{
+         let x=R.matrices[choices[a.currentItem]],y=R.matrices[choices[b.currentItem]],f=ratio.value/100;
+         rgbState().dynamicPalette="";h.rgb.setMatrix(x.map((r,j)=>r.map((v,k)=>(1-f)*v+f*y[j][k])),true);h.rgb.updatePaletteControls();
+      });
+   }
+   s=row(d);d.action(s,txt("Mosaïque des palettes","Palette mosaic"),()=>mosaic(palettes(h)));
+   d.action(s,txt("Contribution par source","Source contribution"),()=>contribution(h));
+   d.end(()=>{p.anchor=getY();if(p.anchor&&p.luma){let v=rgbState().ids.map(view).find(Boolean);requireOK(v,"Charger les sources.","Load inputs.");checkMono(p.anchor,v.image.width,v.image.height);}
+      cfg.rgb=p;h.rgb.schedulePreview();});
+}
+function monoEstimate(h,detail){
+   let c=M.build(h.mono,false),rect=nativeRect(h);
+   let q=c.data.map((a,i)=>{
+      if(!c.present[i])return null;
+      let v=view(monoState().ids[i]);return stats(rect?read(v,rect,v.image.isColor?i:0):a,rect?rect.width:c.ww);
+   });
+   if(detail){
+      let planes=monoState().ids.map((id,j)=>{let v=view(id);return v?{image:v.image,view:v,id,channel:v.image.isColor?j:0,index:j}:null;}).filter(Boolean);
+      try{
+         let widths=M.widths(planes).widths;
+         if(widths.every(x=>Number.isFinite(x)&&x>0))planes.forEach((v,i)=>{q[v.index].sharp=1/widths[i];q[v.index].fwhm=widths[i];});
+      }catch(e){if(lab.stopped(e)||console.abortRequested)throw e;}
+   }
+   function relative(sharp){
+      let a=q.map(s=>s?Math.min(s.snr,500)**2*(sharp?Math.max(.001,s.sharp)**2:1):0),max=Math.max(...a);
+      requireOK(max>0,"Signal insuffisant.","Insufficient signal.");return a.map(x=>Math.round(x/max*100)/100);
+   }
+   let p=monoState();p.combination=detail?4:0;
+   if(detail){p.detailWeights=relative(true);p.broadWeights=relative(false);}
+   else{p.weights=relative(false);p.normalizeWeights=true;}
+   h.mono.refreshControls();h.mono.schedulePreview();
+   h.mono.statusLabel.text=q.map((v,i)=>!v?"":names[i]+" · S/B "+fixed(v.snr,1)+(detail?(v.fwhm?" · FWHM "+fixed(v.fwhm)+" px":txt(" · gradients"," · gradients")):"")).filter(Boolean).join("   ");
+   return q;
+}
+function monoTools(h){
+   let d=toolSheet(txt("Luminance","Luminance"),txt("L doit être monochrome, alignée, à la même échelle que le mélange. L’estimation utilise le contraste du percentile 98 et le bruit des différences voisines. Les gradients fins servent d’indice de netteté.","Use a registered monochrome L on the same scale. Estimation uses 98th percentile contrast and neighbor differences. Fine gradients estimate sharpness."));
+   let p=copy(cfg.mono),s=row(d);label(d,s,"L");let get=inputList(d,s,p.l);
+   spin(d,row(d),txt("Injection L (%)","L contribution (%)"),p,"amount");
+   spin(d,row(d),txt("Conserver les structures dominées par une raie (%)","Protect single-line features (%)"),p,"weak");
+   heading(d,txt("Estimer sur la sélection ou sur l’aperçu","Estimate on selection or preview"));
+   s=row(d);d.action(s,txt("Poids selon le signal/bruit","SNR weights"),()=>monoEstimate(h,false));
+   d.action(s,txt("Détails et résolution","Detail and sharpness"),()=>monoEstimate(h,true));
+   s=row(d);d.action(s,txt("Comparer les cinq méthodes","Compare all five modes"),()=>mosaic(compareModes(h)));
+   d.action(s,txt("Carte des contributions","Contribution map"),()=>contribution(h));
+   d.end(()=>{p.l=get();if(p.amount){let v=monoState().ids.map(view).find(Boolean);requireOK(v,"Charger les raies.","Load the lines.");checkMono(p.l,v.image.width,v.image.height);}
+      cfg.mono=p;h.mono.schedulePreview();});
+}
+function modelFrames(h){
+   let i=monoState().continuumView,rep=h.mono.ctReports[i];
+   requireOK(rep&&M.valid(h.mono,i)&&rep.field,"Estimer la raie sur toute l’image.","Estimate the line across the full image.");
+   let fit=rep.best,m=fit.models||M.models(fit),w=480,ht=clip(Math.round(w*rep.height/rep.width),120,380);
+   let density=zeros(w*ht),k=fit.k*100,models=[null,m.plane,m.quad],out=[];
+   for(let p of fit.points)if(p.ok){
+      let x=Math.floor(p.x*w),y=Math.floor(p.y*ht);
+      for(let j=Math.max(0,y-34);j<Math.min(ht,y+35);j++)for(let u=Math.max(0,x-34);u<Math.min(w,x+35);u++)
+         density[j*w+u]+=Math.exp(-((x-u)**2+(y-j)**2)/240);
+   }
+   for(let j=0;j<3;j++){
+      let m=models[j];if(m&&m.reason)continue;
+      let a=zeros(w*ht),field=m?M.scale(m,k):null;
+      for(let q=0;q<a.length;q++)a[q]=field?M.field(field,(q%w+.5)/w-.5,(Math.floor(q/w)+.5)/ht-.5):fit.k;
+      let f=frame(w,ht,a);f.percent=k;f.field=field;out.push({f,title:["Constant",txt("Plan","Plane"),txt("Degré 2","Degree 2")][j],id:j});
+   }
+   let high=Math.max(.01,quant(sorted(density),.9)),green=Float32Array.from(density,x=>clip(x/high));
+   return {out,fit,rep,m,confidence:[Float32Array.from(green,x=>1-x),green,Float32Array.from(green,x=>.2+.4*x)]};
+}
+function modelGraph(h){
+   let a=modelFrames(h),f=a.fit,s=a.m.errors||[],d=dialog(txt("Modèles de k","k models"),txt("Coupe horizontale de la surface au centre du champ. Les écarts de validation sont en points de pourcentage. Un modèle rejeté est omis.","Horizontal profile across the center. Validation errors are percentage points. Rejected models are omitted."));
+   let profiles=a.out.map(({f})=>f.p[0].subarray(f.w*Math.floor(f.h/2),f.w*(Math.floor(f.h/2)+1)));
+   let data=profiles.reduce((r,b)=>r.concat(Array.from(b)),[]),lo=Math.min(...data),hi=Math.max(...data),cols=[0xfff8be5e,0xff64dfb2,0xff6baaff];
+   let c=new Control(d);c.setScaledMinSize(650,240);d.sizer.add(c);
+   c.onPaint=()=>{let g=new Graphics(c);try{
+      g.fillRect(c.boundsRect,new Brush(0xff081623));
+      g.pen=new Pen(0xffdddddd);g.drawText(6,19,fixed(hi*100,3)+" %");g.drawText(6,c.height-10,fixed(lo*100,3)+" %");
+      profiles.forEach((v,j)=>{let idx=a.out[j].id;g.pen=new Pen(cols[idx],2);
+         let y=i=>c.height-27-(v[i]-lo)*(c.height-64)/Math.max(hi-lo,1e-10);
+         g.drawText(86+j*174,18,a.out[j].title+"  "+fixed(100*s[idx],3));
+         for(let i=1;i<v.length;i++)g.drawLine(78+(i-1)*(c.width-84)/v.length,y(i-1),78+i*(c.width-84)/v.length,y(i));
+      });
+   }finally{g.end();}};
+   let r=row(d);
+   for(let e of a.out)button(d,r,e.title,()=>viewer({a:a.out[0].f,b:e.f,t:["Constant",e.title]},5));
+   finish(d);
+}
+// Compare the local sky-subtracted aperture in the original and the
+// corrected native image. Do not mix this with the scatter of the fitted k.
+function stellarResidual(preview,fit){
+   if(preview.math.mode===1)return null;
+   let a=fit.points.filter(p=>p.ok),r=clip(Math.ceil(1.45*(fit.widths[0]||3)),3,15),half=2*r+1;
+   let vals=[],w=preview.math.width,h=preview.math.height;
+   for(let j=0;j<a.length;j+=Math.max(1,Math.ceil(a.length/80))){
+      let x=Math.round(a[j].x*w),y=Math.round(a[j].y*h);
+      if(x<half||x+half>=w||y<half||y+half>=h)continue;
+      let box=new Rect(x-half,y-half,x+half+1,y+half+1),n=box.width*box.height;
+      let p=M.read(preview,box,n);
+      function flux(buf){
+         let sum=0,count=0,sky=[];
+         for(let u=-half;u<=half;u++)for(let v=-half;v<=half;v++){
+            let d=u*u+v*v,t=buf[(u+half)*box.width+v+half];
+            if(d<=r*r){sum+=t;count++;}else if(d>=2.25*r*r&&d<=4*r*r)sky.push(t);
+         }
+         return sum-count*median(sky);
+      }
+      let original=flux(p.original);if(original>1e-10)vals.push(100*flux(p.corrected)/original);
+   }
+   return vals.length>=5?{count:vals.length,median:median(vals),absolute:median(vals.map(Math.abs))}:null;
+}
+function reportText(h){
+   let p=monoState(),d=h.mono,rows=[];
+   for(let i of kLines(h,true)){
+      let s=p.continuum[i],r=d.ctReports[i],q=M.preview(d,M.pair(i)),a=stats(q.corrected,q.ww);
+      let before=stats(q.source.data,q.ww),loss=0;
+      for(let j=0;j<q.corrected.length;j++)if(q.corrected[j]<a.median-4*a.noise&&q.source.data[j]>=before.median-2*before.noise)loss++;
+      let text=names[i]+"    k "+fixed(s.percent)+" %   <0 "+fixed(a.neg,3)+" %   "+txt("creux nouveaux ","new dips ")+fixed(100*loss/q.corrected.length,3)+" %";
+      if(r&&M.valid(d,i)){
+         let f=r.best,residual=stellarResidual(q,f);text+="\n"+weightedReport(f);
+         text+="\n"+txt("Étoiles retenues ","Retained stars ")+f.kept+"  ·  k "+fixed(100*f.k)+" ± "+fixed(100*1.253*f.spread/Math.sqrt(Math.max(f.kept,1)),3)+
+            " pt (≈1σ)";
+         if(residual)text+="\n"+txt("Résidu stellaire médian ","Median stellar residual ")+fixed(residual.median)+" %   ·   |Δ| "+fixed(residual.absolute)+" %   ·   n = "+residual.count;
+      }
+      rows.push(text);
+   }
+   return rows.join("\n\n")+"\n\n"+txt("Creux mesurés sur l’aperçu. Incertitude indicative de la médiane, hors erreurs systématiques. Résidu mesuré à pleine résolution sur les images avec étoiles uniquement.",
+      "Dips measured on preview. Approximate median uncertainty excludes systematic errors. Stellar residuals use full resolution on images with stars only.");
+}
+function report(h){
+   let old=h.mono.lastContinuum;
+   try{message(reportText(h));}finally{h.mono.lastContinuum=old;}
+}
+function haloHelp(){
+   message(txt("Halos noirs après soustraction\n\n1. Comparer à 1:1, avec la même STF. Vérifier l’alignement et repérer la première étape où le halo apparaît.\n\n2. Dans Retrait du continuum, mesurer k sur les originaux avec étoiles. Essayer « Sur les starless » pour la raie et sa référence, ou « Harmoniser la taille des étoiles » en mode « Avec étoiles ». Vérifier le dosage de la raie.\n\n3. Dans « Dosage par raie et fond », cocher « Corriger les halos noirs » pour la raie affichée. Cliquer sur « Estimer » à côté de la case pour obtenir un rayon et une intensité, ou commencer à 50 % et 20 px. Pour une grande étoile, augmenter le rayon au-delà du bord externe du halo. Cliquer sur « Comparer les halos » puis « Zoom sur le halo ». Blink alterne au centre à STF commune. La carte turquoise montre le signal rétabli.\n\n4. Pour un résidu compact dans une vue _CS, ouvrir « Photométrie et k » puis « Réparer les trous stellaires… ». Contrôler chaque cercle avant de créer une copie. Si le halo persiste, vérifier les sources et le dosage.\n\n5. Si le creux apparaît seulement dans RGB continuum, regarder « Nouveaux creux » et réduire le coefficient a en cause ou le retrait global.",
+      "Dark halos after subtraction\n\n1. Compare at 1:1 with the same STF. Check registration and locate the first stage where the halo appears.\n\n2. In Continuum subtraction, estimate k on the originals with stars. Try starless versions of both the line and its reference, or use Match star sizes in With stars mode. Check the line amount.\n\n3. In the line settings, enable Correct dark halos for the displayed line. Click Estimate beside the checkbox for a suggested strength and radius, or start at 50% and 20 px. For large stars, increase the radius beyond the outer edge of the halo. Click Compare halos, then Zoom to halo. Blink alternates in the middle pane with a shared STF. The turquoise map shows restored signal.\n\n4. For a compact residual in a _CS view, open Photometry and k, then Repair star holes. Review each circle before creating a copy. If a halo remains, check the sources and amount.\n\n5. If the dip appears only in RGB continuum, inspect New dips and reduce the relevant a coefficient or overall removal."));
+}
+function ctTools(h){
+   let d=toolSheet(txt("Photométrie et k","Photometry and k"),txt("Les verrous protègent les raies lors des ajustements et des estimations. Le facteur global part des valeurs actives à l’ouverture. Blanc dans le masque = étoiles exclues des mesures.","Locks protect individual values from changes and estimation. The multiplier uses the current values at opening. White mask pixels exclude stars from measurements."));
+   let p=copy(cfg.ct),s=row(d),k=percentages(),factor={x:100},a=kLines(h,true);
+   label(d,s,txt("Pas des boutons ±","± step"));combo(d,s,["0.01","0.1","1"],p.step,i=>p.step=i);
+   heading(d,txt("Verrous et dosage de référence (%)","Locks and reference amount (%)"));
+   let rows=[];
+   for(let i=0;i<3;i++){
+      s=row(d);let b=check(d,s,names[i]+"  ▣",p.locks[i],on=>{p.locks[i]=on;rows[i].enabled=!on&&a.includes(i);});
+      rows[i]=spin(d,s,"k",k,i,0,100,2);rows[i].enabled=a.includes(i)&&!p.locks[i];
+   }
+   spin(d,row(d),txt("Intensité globale (%)","Global amount (%)"),factor,"x",0,200);
+   s=row(d);label(d,s,txt("Masque d’exclusion","Exclusion mask"));let get=inputList(d,s,p.mask);
+   s=row(d);d.action(s,txt("Bilan par raie","Line report"),()=>report(h));
+   d.action(s,txt("Comparer les modèles","Compare models"),()=>modelGraph(h));
+   d.action(s,txt("Couverture stellaire","Star coverage"),()=>{
+      let m=modelFrames(h);compareMap(m.out[m.out.length-1].f,m.confidence,txt("Rouge · peu d’étoiles  /  Vert · dense","Red · sparse  /  Green · dense"));
+   });
+   function compareK(mode){
+      let k=kPair(h),i=monoState().continuumView;
+      requireOK(k.n&&(h.section===4||k.a[i]!==k.b[i]),"Modifier d’abord le k de la raie affichée et vérifier son verrou.","Adjust the displayed line's k and check its lock.");
+      viewer(cachedFrames(h,"primary"),mode);
+   }
+   s=row(d);
+   button(d,s,txt("Halos ?","Halos?"),haloHelp,txt("Diagnostiquer les résidus sombres.","Diagnose dark residuals."));
+   d.action(s,txt("Réparer les trous stellaires…","Repair star holes…"),()=>repairUI(h),txt("Détecter sur une couche corrigée, contrôler sur les étoiles et créer une copie avec son masque.","Detect on a corrected layer, verify against stars and create a copy with its repair mask."));
+   d.action(s,txt("Contrôle des ouvertures…","Aperture checks…"),()=>photoUI(h),txt("Comparer les flux des mêmes étoiles avec plusieurs rayons et contrôler leur isolement.","Compare the same stars at several radii and check isolation."));
+   s=row(d);d.action(s,txt("Blink des k","Blink k"),()=>compareK(1));
+   d.action(s,txt("Différence signée","Signed difference"),()=>compareK(2));
+   d.action(s,txt("Créer les deux versions","Create both versions"),()=>pairOutput(h));
+   d.end(()=>{
+      p.mask=get();if(p.mask){let v=monoState().ids.map(view).find(Boolean);requireOK(v,"Charger les sources.","Load inputs.");checkMono(p.mask,v.image.width,v.image.height);}
+      let old=cfg.ct;cfg.ct=p;
+      try{applyK(h,k.map(x=>Math.round(x*factor.x)/100));}
+      catch(e){cfg.ct=old;throw e;}
+      h.mono.updateContinuumActions();if(h.section===4)h.nb.refreshSourceLists();
+      if(old.mask!==p.mask){if(h.section===2)h.mono.schedulePreview();message(txt("Masque modifié. Réestimer k.","Mask changed. Estimate k again."));}
+   });
+}
+
+
+function nbMethods(h,first,last){
+   let p=nbState(),saved=copy(p),r=nativeRect(h);
+   function render(mode){
+      p.natural=mode===2;
+      if(p.natural)p.naturalEnabled=(saved.natural?saved.naturalEnabled||saved.enabled:saved.enabled).slice();
+      else{p.enabled=(saved.natural?saved.naturalEnabled||saved.enabled:saved.enabled).slice();p.linkModes=true;p.mode=mode===1?3:mode===0?0:mode===5?5:mode-2;p.linearMean=mode===1;}
+      return nbFrame(h,r);
+   }
+   try{return {a:render(first),b:render(last),t:[nbTitles()[first],nbTitles()[last]]};}
+   finally{Object.assign(p,saved);}
+}
+function nbTitles(){return [txt("Addition","Add"),txt("Moyenne","Mean"),txt("Naturel","Natural"),"Screen","Lighten","MTF"];}
+function nbLineMap(h,j){
+   let {p,block,frame}=nbData(h,nativeRect(h)),index=p.parts.findIndex(q=>q.src.line===j);
+   requireOK(index>=0,"Activer cette raie.","Enable this line.");
+   let whole=M.merge(p,block,0).rgb,rest=M.merge({...p,parts:p.parts.filter((_,k)=>k!==index)},
+      {...block,extra:block.extra&&block.extra.filter((_,k)=>k!==index),planes:block.planes.filter((_,k)=>k!==index),factors:block.factors&&block.factors.filter((_,k)=>k!==index)},0).rgb;
+   let a=zeros(whole[0].length),avg=0,peak=0;
+   for(let i=0;i<a.length;i++){
+      let v=0,b=0;for(let c=0;c<3;c++){v+=Math.abs(whole[c][i]-rest[c][i]);b+=Math.abs(whole[c][i]);}
+      a[i]=v/Math.max(1e-10,b);avg+=a[i];peak=Math.max(peak,a[i]);
+   }
+   let m=frame(a);m.map=true;
+   return {a:frame(whole),b:m,t:["RGB",names[j]+" · |Δ| / RGB · μ "+fixed(100*avg/a.length)+" %  max "+fixed(100*peak)+" %"]};
+}
+function nbRecipes(h){
+   let d=dialog(txt("Recettes RGB + NB","RGB + NB recipes"),txt("Les sources, le masque et les coefficients k du projet sont conservés. Les recettes sont mémorisées dans cette version de test.","Sources, mask and k values stay unchanged. Recipes are saved within this test version."));
+   let keys=Object.keys(library).filter(k=>k.startsWith("nb/")),r=row(d),a=combo(d,r,keys.length?keys.map(x=>x.slice(3)):["—"]),name=edit(d,r,"");
+   let s=row(d);
+   button(d,s,txt("Enregistrer sous","Save as"),()=>{
+      let key=name.text.trim();requireOK(key&&key.length<60,"Saisir un nom court.","Enter a short name.");
+      let p=copy(nbState());for(let k of ["ids","enabled","naturalEnabled","kind","linearRGB","invert","frozen","stfMode","haDisplay"])delete p[k];
+      library["nb/"+key]={options:copy(cfg.nb),p};saveLibrary();d.ok();
+   });
+   button(d,s,txt("Appliquer","Apply"),()=>{
+      let t=library[keys[a.currentItem]],old=nbState(),p=copy(old);
+      let keep=["ids","enabled","naturalEnabled","kind","linearRGB","invert","frozen","stfMode","haDisplay"];
+      for(let k of Object.keys(p))if(!keep.includes(k)&&k in t.p)p[k]=t.p[k];
+      suiteMono.nb.load(p);cfg.nb=clean({nb:t.options}).nb;h.nb.refreshSourceLists();h.nb.change(true);d.ok();
+   }).enabled=!!keys.length;
+   button(d,s,txt("Supprimer","Delete"),()=>{delete library[keys[a.currentItem]];saveLibrary();d.ok();}).enabled=!!keys.length;
+   finish(d);
+}
+function nbTools(h){
+   let d=toolSheet(txt("Injection RGB + NB","RGB + NB injection"),txt("La protection des étoiles utilise le contraste local des petits objets. Le masque automatique augmente entre 1 et 5 σ au-dessus du fond. Les réglages s’appliquent aussi à l’image finale.","Star protection uses local contrast of small features. Automatic masking ramps up from 1 to 5 σ above the sky. Settings also affect output."));
+   let p=copy(cfg.nb),s=row(d);
+   spin(d,s,txt("Étoiles (%)","Stars (%)"),p,"stars");spin(d,s,txt("Hautes lumières (%)","Highlights (%)"),p,"high");
+   s=row(d);spin(d,s,txt("Préserver Y (%)","Preserve Y (%)"),p,"luma");spin(d,s,txt("Balance locale Hα/SII (%)","Local Hα/SII (%)"),p,"local");
+   heading(d,txt("Masques automatiques (%)","Automatic masks (%)"));s=row(d);
+   for(let i=0;i<3;i++)spin(d,s,names[i],p.auto,i);
+   heading(d,txt("Échelles en pixels natifs · 100 % = inchangé","Scales in source pixels · 100% = unchanged"));
+   for(let j=0;j<3;j++){
+      s=row(d);label(d,s,names[j]).setScaledFixedWidth(35);
+      for(let k=0;k<3;k++)spin(d,s,[txt("Fin","Fine"),txt("Moyen","Medium"),txt("Large","Broad")][k],p.bands[j],k,0,200);
+   }
+   heading(d,txt("Comparaisons et cartes","Comparison and maps"));
+   let modes=nbTitles().slice(0,nbState().linearRGB?3:6);s=row(d);let a=combo(d,s,modes),b=combo(d,s,modes,2);
+   d.action(s,txt("Comparer les méthodes","Compare methods"),()=>viewer(nbMethods(h,a.currentItem,b.currentItem),5));
+   s=row(d);for(let i=0;i<3;i++)d.action(s,"Δ "+names[i],()=>viewer(nbLineMap(h,i),5)).enabled=M.lines().includes(i);
+   d.action(s,txt("Dérive RGB","RGB shift"),()=>viewer(cachedFrames(h,"base",true),5));
+   d.action(s,txt("Recettes","Recipes"),()=>nbRecipes(h));
+   s=row(d);
+   d.action(s,txt("Couleur, clarté et détails…","Colour, lightness and detail…"),()=>lightUI(h),txt("Sur RGB étiré, doser les raies et régler la MTF. Vérifier le transfert à 1:1.","On stretched RGB, adjust each line and MTF. Inspect transfer at 1:1."));
+   d.action(s,txt("Remplacer les raies…","Replace lines…"),()=>replacement(h),txt("Séparation et réinjection sur le RGB linéaire.","Separate and reinject on linear RGB."));
+   s=row(d);d.action(s,txt("Réglages k","k settings"),()=>ctTools(h));
+   d.action(s,txt("Créer les deux versions de k","Create both k versions"),()=>pairOutput(h));
+   d.end(()=>{cfg.nb=p;h.nb.outputKey="";h.nb.change();});
+}
+function importCurve(n){
+   let f=new OpenFileDialog;f.multipleSelections=false;f.filters=[["CSV / TSV","*.csv","*.txt","*.tsv"]];
+   if(f.execute())return parseCurve(File.readTextFile(f.fileName||f.filePath),n);return null;
+}
+function covariance(g,b,w){
+   let dx=[],dy=[],skip=Math.max(1,Math.floor(g.length/40000));
+   for(let i=0;i<g.length-1;i+=skip)if(i%w<w-1){dx.push(g[i+1]-g[i]);dy.push(b[i+1]-b[i]);}
+   let x=median(dx),y=median(dy),a=4*sigma(dx),c=4*sigma(dy),xx=0,yy=0,xy=0;
+   for(let i=0;i<dx.length;i++){
+      let u=dx[i]-x,v=dy[i]-y;if(Math.abs(u)>a||Math.abs(v)>c)continue;
+      xx+=u*u;yy+=v*v;xy+=u*v;
+   }
+   const den=xx+yy-2*xy;requireOK(den>1e-18,"Bruit indéterminé.","Indeterminate noise.");
+   return {weight:Math.round(100*clip((yy-xy)/den)),rho:xy/Math.sqrt(Math.max(1e-30,xx*yy))};
+}
+function zoneBalance(h){
+   const items=oscItems(h);
+   requireOK(items.length>=2&&items[0]&&items[1]&&items[0].W===items[1].W&&items[0].H===items[1].H,"Préparer deux filtres alignés.","Prepare two registered filters.");
+   let slot=items[0],boxes=marks.filter(m=>m&&m[4]===slot.W&&m[5]===slot.H),weights=[];
+   if(boxes.length<2){
+      boxes=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++)boxes.push([x*slot.W/3,y*slot.H/3,(x+1)*slot.W/3,(y+1)*slot.H/3]);
+   }
+   for(let b of boxes){
+      let r=new Rect(...b.slice(0,4).map(Math.floor));if(r.width<6||r.height<6)continue;
+      let s=items.map((it,j)=>{
+         let index=oscState().choice[2*j+1],src=it.results[1][index]||it.results[1][0],step=Math.ceil(it.W/it.w);
+         let q=stats(src.data,it.w,b.map(x=>Math.floor(x/step)));return q.noise>0?q.snr**2:0;
+      });
+      if(s[0]+s[1]>0)weights.push(s[1]/(s[0]+s[1]));
+   }
+   requireOK(weights.length,"Signal insuffisant dans les zones.","Insufficient signal in regions.");
+   let tick=Math.round(median(weights)*1000);h.osc.setBalance(tick);return {tick,n:weights.length};
+}
+function qCompare(source,pair,r,title,value,mode){
+   let a=areaFrame(source,r,pair.a),b=areaFrame(source,r,pair.b);
+   viewer({a,b,t:[title+" · Q = 1",title+" · Q = "+value.toFixed(3)],
+      legend:source.view.id+" · "+(r?txt("Zone 1:1","1:1 region"):txt("Aperçu du champ","Field preview"))+" · "+
+      txt("Rouge pour le signal ajouté, cyan pour le signal retiré.","Red shows added signal, cyan shows removed signal.")},mode);
+}
+function oscDiagnostic(h){
+   let j=oscState().line|1,a=oscFrame(h,nativeRect(h),j-1,0),b=oscFrame(h,nativeRect(h),j,0);
+   let x=a.p[0],y=b.p[0],p=stats(x,a.w),q=stats(y,b.w),xy=0,xx=0,yy=0,n=0;
+   for(let i=0;i<x.length;i++){
+      let u=x[i]-p.median,v=y[i]-q.median;
+      if(u<=3*p.noise||x[i]>=p.high||y[i]>=q.high)continue;
+      xx+=u*u;xy+=u*v;yy+=v*v;n++;
+   }
+   requireOK(n>=10&&xx*yy>0,"Signal trop faible pour cette mesure.","Insufficient signal for this measurement.");
+   let slot=j>>1,item=oscItems(h)[slot],sensorRow=M.qSensor(oscState().sensor,slot),coeff=item.models[0].normal[1];
+   let response=offset=>coeff.reduce((s,v,i)=>s+v*sensorRow[offset+i],0);
+   let leakage=response(1+slot*3)/response(7);
+   return {a,b,t:[j===1?"Hα":"SII","OIII  ·  ρ "+fixed(xy/Math.sqrt(xx*yy),3)+"   ·   ΔOIII / ΔR "+fixed(xy/xx,3)],
+      legend:txt("Couplage théorique rouge → OIII (QE, flux incident égal)  ","Predicted red → OIII coupling (QE, equal incident flux)  ")+fixed(100*leakage,3)+
+      " %\n"+txt("Une corrélation spatiale peut aussi provenir du signal réel. Le modèle ne mesure pas directement la fuite du filtre.","Shared emission can also explain spatial correlation. This is a model estimate of leakage.")};
+}
+function oscTools(h){
+   let d=toolSheet(txt("Instrument et OIII","Instrument and OIII"),txt("CSV croissant en nm. QE = nm,R,V,B. Filtres = nm,OH,OS. Réponse 0–1 ou 0–100. Échantillonnage aux raies 500,7 / 656,28 / 672,4 nm pour la méthode A. Gaia garde ses largeurs de bande.","Increasing nm. QE columns nm,R,G,B. Filters nm,OH,OS. Supply 0–1 or 0–100. Method A samples 500.7, 656.28 and 672.4 nm. Gaia retains its bandwidths."));
+   let p=copy(cfg.osc),o=oscState(),s=row(d),cam=o.sensor,widths=o.widths.slice();
+   let description=label(d,s,"",100);
+   function sync(){description.text=txt("Points QE / filtres  ","QE / filter samples  ")+p.qe.length+" / "+p.filters.length+"    ·    "+M.sensors[cam][0];}
+   sync();for(let key of ["qe","filters"])button(d,s,key==="qe"?"CSV QE…":txt("CSV filtres…","Filters CSV…"),()=>{let a=importCurve(key==="qe"?4:3);if(a)p[key]=a;sync();});
+   button(d,s,txt("Origine","Default"),()=>{p.qe=[];p.filters=[];p.profile="";sync();});
+   s=row(d);let keys=Object.keys(library).filter(k=>k.startsWith("osc/")),comboProfiles=combo(d,s,keys.length?keys.map(q=>q.slice(4)):["—"]),name=edit(d,s,p.profile);
+   button(d,s,txt("Mémoriser","Store"),()=>{
+      let n=name.text.trim();requireOK(n&&n.length<70,"Nommer le profil.","Name the profile.");
+      p.profile=n;library["osc/"+n]={p:copy(p),cam,widths};if(!keys.includes("osc/"+n)){if(!keys.length)comboProfiles.clear();keys.push("osc/"+n);comboProfiles.addItem(n);}
+      comboProfiles.currentItem=keys.indexOf("osc/"+n);saveLibrary();
+   });
+   let green=spin(d,row(d),txt("Vert dans la moyenne V+B (%)","Green in G+B mean (%)"),p,"green");
+   button(d,s,txt("Charger","Load"),()=>{
+      let v=library[keys[comboProfiles.currentItem]];if(!v)return;
+      Object.assign(p,clean({osc:v.p}).osc);name.text=p.profile;cam=clip(Math.round(v.cam),0,M.sensors.length-1);widths=v.widths.map(x=>clip(x,1,50));green.setValue(p.green);sync();
+   });
+   heading(d,txt("Mesures sur les images préparées","Measurements on prepared images"));
+   s=row(d);let readout=label(d,row(d),"",100);readout.setScaledMinHeight(26);
+   button(d,s,txt("Bruit corrélé V/B","G/B noise covariance"),()=>{
+      let item=oscItems(h)[o.line>>1];requireOK(item,"Préparer le filtre.","Prepare filter.");
+      let v=covariance(item.channels[0].data,item.channels[1].data,item.w);
+      p.green=v.weight;green.setValue(v.weight);readout.text="ρ "+fixed(v.rho,3)+" · "+channelCaption(v.weight);
+   });
+   d.action(s,txt("Balance OH/OS par zones","OH/OS by region"),()=>{
+      let z=zoneBalance(h);message(z.n+" zones · OH "+fixed(100-z.tick/10,1)+" %   OS "+fixed(z.tick/10,1)+" %");
+   });
+   d.action(s,txt("Carte QE / Gaia","QE / Gaia map"),()=>{
+      let j=o.line|1;viewer({a:oscFrame(h,nativeRect(h),j,0),b:oscFrame(h,nativeRect(h),j,1),t:["QE","Gaia"]},2);
+   });
+   d.action(s,txt("Signal commun","Shared signal"),()=>viewer(oscDiagnostic(h),5));
+   banner(d,txt("Un signal commun peut être astrophysique. La corrélation seule ne prouve pas une fuite du filtre. La pondération V/B minimise la variance des différences pour des canaux à la même échelle.","Shared detail can be real emission. Correlation alone cannot establish leakage. G/B weighting minimizes difference variance for equally scaled channels."));
+   d.end(()=>{
+      let old=cfg.osc,changed=cam!==o.sensor||JSON.stringify([p.qe,p.filters,widths])!==JSON.stringify([old.qe,old.filters,o.widths]);cfg.osc=p;
+      try{for(let i=0;i<2;i++)if(o.ids[i])M.qe(cam,i,changed?{custom:false}:o.advanced);}catch(e){cfg.osc=old;throw e;}
+      let a=h.osc; o.sensor=cam;o.widths=widths;a.sensor.currentItem=cam;a.widthEdits.forEach((v,i)=>v.setValue(widths[i]));
+      a.profileLab.text=profileName();
+      if(changed){o.advanced.custom=false;o.advanced.qe=[null,null];a.invalidate();}
+      if(p.green!==old.green){
+         o.oxygen.channel=2;a.oxygenChannel.clear();for(let t of [txt("Vert","Green"),txt("Bleu","Blue"),channelName()])a.oxygenChannel.addItem(t);
+         a.oxygenChannel.currentItem=2;a.oxygenCache={};for(let q of a.items)if(q){q.greenBlue=null;if(q.inspection)q.inspection.greenBlue=null;}
+         if(!changed&&a.items.some(Boolean))a.display();
+      }
+   });
+}
+function channelCaption(g){return txt("V ","G ")+g+" % · B "+(100-g)+" %";}
+function tools(h){[rgbTools,monoTools,ctTools,oscTools,nbTools,bbTools][h.section](h);}
+
+
+// High-pass normalized cross-correlation on several native center/quarter patches.
+// This reports a translation only, never modifies or registers the input images.
+function displacement(first,next){
+   const W=first.image.width,H=first.image.height,r=Math.min(60,Math.floor(Math.min(W,H)/5)),D=Math.min(6,Math.floor(r/3));
+   requireOK(W===next.image.width&&H===next.image.height&&D>0,"Dimensions incompatibles.","Incompatible dimensions.");
+   let pairs=[];
+   for(let f of [.25,.5,.75]){
+      let x=Math.floor(f*W),y=Math.floor((1-f)*H),area=new Rect(x-r,y-r,x+r,y+r);
+      let samples=[first,next].map(v=>{let a=read(v,area,v.image.isColor?1:0),smooth=blur(a,2*r,2*r,2);return a.map((q,i)=>q-smooth[i]);});
+      let best={score:-2};
+      for(let dy=-D;dy<=D;dy++)for(let dx=-D;dx<=D;dx++){
+         let aa=0,bb=0,ab=0;
+         for(let j=D;j<2*r-D;j++)for(let i=D;i<2*r-D;i++){
+            let a=samples[0][j*2*r+i],b=samples[1][(j+dy)*2*r+i+dx];aa+=a*a;bb+=b*b;ab+=a*b;
+         }
+         let score=aa*bb>0?ab/Math.sqrt(aa*bb):0;if(score>best.score)best={score,dx,dy};
+      }
+      if(best.score>.32)pairs.push(best);
+   }
+   if(!pairs.length)return null;
+   let dx=median(pairs.map(p=>p.dx)),dy=median(pairs.map(p=>p.dy));
+   if(pairs.filter(p=>p.dx===dx&&p.dy===dy).length<2)return null;
+   return {dx,dy,score:median(pairs.map(p=>p.score))};
+}
+function alignment(h){
+   let a=[...new Set(ids(h))].map(view).filter(Boolean);requireOK(a.length>=2,"Charger deux vues.","Load two views.");
+   message(a[0].id+"   ·   "+txt("Décalage entier estimé (±6 px)","Estimated integer shift (±6 px)")+"\n"+
+      a.slice(1).map(v=>{
+         let m=displacement(a[0],v);return v.id+"   "+(m?("ΔX "+m.dx+"  ΔY "+m.dy+" px · ρ "+fixed(m.score,2)):txt("Indéterminé","Indeterminate"));
+      }).join("\n"));
+}
+function budgetDialog(h){
+   let d=dialog(txt("Cache de comparaison","Comparison cache"),txt("Limite des images conservées pour les comparaisons. La mémoire des images ouvertes et celle du calcul en cours sont gérées séparément.","Limits retained comparison frames. Open images and working buffers are separate.")),r=row(d),sizes=[32,64,128,256,512];
+   label(d,r,fixed(cache.reduce((n,x)=>n+x.bytes,0)/1048576,1)+" MiB");
+   let b=combo(d,r,sizes.map(x=>x+" MiB"),sizes.indexOf(cfg.budget));button(d,r,txt("Vider","Clear"),()=>{cache=[];d.cancel();});
+   if(finish(d,true)){cfg.budget=sizes[b.currentItem];cache=[];}
+}
+function reviewText(h){
+   let title=["SHORGB",txt("Luminance","Luminance"),txt("Continuum","Continuum"),"OSC","RGB + NB","RGB continuum"][h.section];
+   let lines=["SHORGB-AIP "+suiteVersion+" · "+title,txt("Vues  ","Views  ")+ids(h).join(" / ")];
+   if(h.section===2||h.section===4){
+      for(let i of kLines(h,true)){
+         let q=M.target(i,h.mono,0);lines.push(names[i]+"  k "+fixed(percentages()[i])+" %  ·  "+txt("estimation ","estimate ")+fixed(q.value)+" %"+(cfg.ct.locks[i]?"  ▣":""));
+      }
+   }
+   if(h.section===0)lines.push(rgbState().dynamicPalette||rgbState().weights.map(a=>a.join(" ")).join(" / "));
+   if(h.section===1)lines.push(txt("Poids  ","Weights  ")+M.weights().map(v=>fixed(v)).join(" / ")+" · L "+cfg.mono.amount+" %");
+   if(h.section===3)lines.push("OS "+fixed(oscState().filterBalance/10)+" % · "+channelName());
+   if(h.section===5)lines.push(h.bb.status.text,bbReport(h.bb));
+   if(h.section===4)lines.push(nbState().natural?txt("Naturel","Natural"):txt("Mixage libre","Free mix"));
+   try{
+      function add(channel,data,w){
+         let z=stats(data,w);
+         lines.push((z.over||z.neg?"⚠ ":"")+channel+"   "+txt("Médiane ","Median ")+fixed(z.median,6)+" · σ "+fixed(z.noise,6)+" · < 0  "+fixed(z.neg,3)+" %   > 1  "+fixed(z.over,3)+" %");
+      }
+      if(h.section===3){
+         let p=oscState(),plans=M.oscPlans(h.osc.outputInputs(false),p.choice,p.oxygen.enabled);
+         for(let q of plans)add(q.id,q.source.data,q.source.item.w);
+      }else if(h.section===2){
+         let d=h.mono,prev=d.lastContinuum;
+         try{for(let i of kLines(h,true)){let q=M.preview(d,M.pair(i));add(names[i],q.corrected,q.ww);}}finally{d.lastContinuum=prev;}
+      }else{
+         let f=cachedFrames(h,"base",true).b;
+         for(let i=0;i<f.p.length;i++)add(f.p.length===1?"L":"RGB"[i],f.p[i],f.w);
+      }
+   }catch(e){lines.push("⚠ "+String(e.message||e));}
+   return lines.join("\n");
+}
+function review(h){
+   let d=dialog(txt("Contrôle avant création","Preflight"),txt("Statistiques échantillonnées sur l’aperçu. Vérifier les extrêmes dans l’histogramme et contrôler l’alignement avant de créer.","Statistics sample the preview. Check extremes in the histogram and registration before creating."),740);
+   let text=reviewText(h),out=label(d,row(d),text,100);out.wordWrapping=true;out.setScaledMinHeight(190);
+   let r=row(d);
+   button(d,r,txt("Exporter la fiche…","Export settings…"),()=>{
+      let f=new SaveFileDialog;f.filters=[["Text","*.txt"]];if(!f.execute())return;
+      File.writeTextFile(f.filePath||f.fileName,text+"\n\n"+JSON.stringify({...state(),atelier:options(),zones:marks},null,2));
+   });
+   button(d,r,txt("Vérifier l’alignement","Check alignment"),()=>alignment(h));finish(d);
+}
+
+// RGB continuum. Slot order: RGB, R,G,B, Ha,SII,OIII,Hb. Route order is
+// independent of the historical S,H,O ordering of the other workspaces.
+function bbDefaults(){
+   return {ids:Array(8).fill(""),split:false,link:[false,false,false],beta:false,sim:.28,
+      active:[true,true,true,true,true],method:0,roi:false,amount:[0,0,0,0,0],remove:100,add:0,
+      color:[100,100,100,100,100],times:[0,0,0,0,0,0,0],factors:[1,1,.5,1,1],
+      useTime:[false,false,false,false,false,false,false],zero:[0,0,0,0],manualZero:[false,false,false,false],
+      preset:1,display:1,output:0,stf:true,stfMedian:.30,stfLink:100,adaptive:false,
+      histMode:0,histScale:1,histRange:0,histZoom:0,histLeft:0,overlay:true};
+}
+function bbClean(a,x){
+   let p=a.bb,z=x&&x.bb||{};
+   p.stfMedian=clip(p.stfMedian,.05,.50);p.stfLink=clip(Math.round(p.stfLink),0,100);
+   for(let [k,n] of [["histMode",4],["histScale",3],["histRange",2],["histZoom",M.zooms.length-1]])
+      p[k]=clip(Math.round(p[k]),0,n);
+   p.histLeft=clip(p.histLeft,0,1-1/M.zooms[p.histZoom]);
+   p.method=clip(Math.round(p.method),0,4);p.preset=clip(Math.round(p.preset),0,8);
+   p.display=clip(Math.round(p.display),0,10);p.output=clip(Math.round(p.output),0,5);
+   p.remove=clip(p.remove,0,100);p.sim=clip(p.sim,0,1);
+   p.factors=p.factors.map(v=>clip(v,0,10));p.amount=p.amount.map(v=>clip(v,0,5));
+   p.zero=p.zero.map((v,i)=>clip(Number.isFinite((z.zero||[])[i])?z.zero[i]:v,-1,1));
+   p.times=p.times.map((v,i)=>clip(Number.isFinite((z.times||[])[i])?z.times[i]:v,0,99999));
+   p.ids=p.ids.map(id=>/^[A-Za-z_][A-Za-z0-9_]*$/.test(id)?id:"");
+   let n=a.nb,b=x&&x.nb||{};
+   n.radius=clip(Math.round(n.radius),1,12);
+   n.mtf=clip(Number.isFinite(b.mtf)?b.mtf:990,500,999);
+   n.detail=n.detail.map(x=>clip(x,0,100));n.light=n.light.map(x=>clip(x,0,200));
+   n.chroma=n.chroma.map(x=>clip(x,0,200));
+}
+const bbNames=["Hα","SII","OIII","Hβ"],bbIndex=[1,0,2],bbChan=[0,0,1,2,2];
+const bbGreen=()=>txt("V","G");
+function bbRoutes(){return ["R ← Hα","R ← SII",bbGreen()+" ← OIII","B ← OIII",cfg.bb.beta?txt("B ← Hβ simulé","B ← Hβ proxy"):"B ← Hβ"];}
+function bbSource(j,p){return [0,1,2,2,p.beta?0:3][j];}
+function bbIds(){
+   const p=cfg.bb,m=monoState(),a=p.split?p.ids.slice(1,4):[p.ids[0]];
+   for(let j=0;j<4;j++)if(p.link[j])a.push(m.ids[bbIndex[j]],...m.rgbIds,...m.ct.links.flatMap(q=>q?[q.orig,q.sl]:[]));
+      else if(j!==3||!p.beta)a.push(p.ids[j+4]);
+   return [...new Set(a.filter(Boolean))];
+}
+function bbMeta(v){
+   let t=0,r=null,k=null;
+   if(v)try{
+      for(let a of v.window.keywords){
+         if(["EXPTIME","EXPOSURE"].includes(a.name.trim())&&!t)t=Number(String(a.value).replace(/'/g,""))||0;
+         if(a.name.trim()==="HISTORY"){
+            let m=/\bk=([0-9.]+)\s+c=([0-9.]+)/.exec(String(a.comment)+" "+a.value);
+            if(m)k={k:+m[1],c:+m[2],origin:"HISTORY"};
+         }
+      }
+   }catch(e){}
+   if(v)try{
+      const data=JSON.parse(String(v.propertyValue("SHORGBAIP:Recipe")));
+      if(data.script==="SHORGB-AIP"&&data.module==="Continuum"&&data.recipe)r=data.recipe;
+   }catch(e){}
+   return {t:t>0?t:0,recipe:r||k};
+}
+function bbCheck(d,n,N,title){
+   progress(d,n,N,title);
+   lab.events();
+   if(console.abortRequested)throw Error(txt("Opération interrompue.","Operation aborted."));
+}
+function bbConfig(d){
+   let p=cfg.bb,m=monoState(),v=view(p.ids[p.split?1:0]);
+   requireOK(v, "Choisir le RGB linéaire ou R, V et B.","Select linear RGB or R, G and B.");
+   const W=v.image.width,H=v.image.height;
+   function plane(id,col){
+      let u=view(id);
+      requireOK(u&&!!u.image.isColor===col&&u.image.width===W&&u.image.height===H,
+         "Vérifier le type et les dimensions de "+(id||"la couche manquante"),"Check type and dimensions of "+(id||"missing layer"));
+      return u;
+   }
+   let rgb=[0,1,2].map(c=>({view:plane(p.ids[p.split?c+1:0],!p.split),channel:p.split?0:c}));
+   let lines=[0,1,2,3].map(j=>{
+      if(j===3&&p.beta)return null;
+      if(p.link[j]){
+         const l=bbIndex[j],q=M.checked(l,d.host.mono);
+         requireOK(q.percent>0&&q.width===W&&q.height===H,bbNames[j]+" · Vérifier k et les dimensions.",bbNames[j]+" · Check k and dimensions.");
+         return {line:l,view:q.planes[0].view,linked:true,channel:0,stellar:M.haloStamp(q)};
+      }
+      if(!p.ids[4+j])return null;
+      let u=plane(p.ids[4+j],false),meta=bbMeta(u);
+      requireOK(!rgb.some(a=>a.view.id===u.id), "La référence et la raie doivent être distinctes.","The target and the line must be distinct.");
+      let name=meta.recipe&&meta.recipe.line;
+      if(name)requireOK(name.replace("α","a").replace("β","b")===(["Ha","SII","OIII","Hb"][j]),u.id+" · raie AIP incompatible.",u.id+" · mismatched AIP line.");
+      return {view:u,channel:0,meta};
+   });
+   let ids=lines.filter(Boolean).map(l=>l.view.id);
+   requireOK(new Set(ids).size===ids.length,"Une vue est attribuée à deux raies.","A view is assigned to two lines.");
+   let routes=bbChan.map((c,j)=>p.active[j]&&lines[bbSource(j,p)]?j:-1).filter(j=>j>=0);
+   requireOK(routes.length,"Activer au moins une raie corrigée du continuum.","Enable at least one continuum-subtracted line.");
+   let key=JSON.stringify([p.split,p.link,p.ids,p.beta,lines.map(l=>l&&l.stellar),bbIds().map(stamp),p.link.some(Boolean)?[m.ct,m.continuum,m.continuumStarless,d.host.mono.ctReports.map(q=>q?[q.key,q.best.k,q.best.spatial]:null)]:null]);
+   let step=Math.max(1,Math.ceil(Math.max(W,H)/1450));
+   return {rgb,lines,routes,W,H,key,step,w:Math.ceil(W/step),h:Math.ceil(H/step)};
+}
+function bbRead(c,r){
+   if(!r)return c.reduced;
+   return {rgb:c.rgb.map(q=>read(q.view,r,q.channel)),lines:c.lines.map(q=>q?M.plane(q,r):null),w:r.width,h:r.height};
+}
+function bbDown(c,s){
+   if(!s.stage)return M.average(s.view,s.channel,c.step,c.w,c.h,{});
+   let a=new Float64Array(c.w*c.h);
+   for(let y=0;y<c.H;y+=64){
+      const r=new Rect(0,y,c.W,Math.min(c.H,y+64)),v=M.plane(s,r);
+      for(let j=0;j<r.height;j++){
+         let b=Math.floor((j+y)/c.step)*c.w;
+         for(let x=0;x<c.W;x++)a[b+Math.floor(x/c.step)]+=v[j*c.W+x];
+      }
+      bbCheck(null,r.y1,c.H,txt("Lecture du continuum · ","Reading continuum · ")+s.view.id);
+   }
+   return Float32Array.from(a,(v,i)=>v/(Math.min(c.step,c.W-i%c.w*c.step)*Math.min(c.step,c.H-Math.floor(i/c.w)*c.step)));
+}
+function bbPrepare(d,force=false){
+   let c=bbConfig(d),p=cfg.bb;
+   if(!force&&d.data&&c.key===d.data.key){d.data.routes=c.routes;return d.data;}
+   let linked=c.lines.filter(s=>s&&s.linked);
+   if(linked.length){
+      let stages=suiteMono.layers(d.host.mono,linked.map(s=>s.line),true);
+      linked.forEach((s,i)=>{
+         s.stage=stages[i];let b=stages[i],q=b.pair;
+         s.meta={t:bbMeta(s.view).t,recipe:{line:names[s.line],ids:q.planes.map(v=>v.id),k:q.percent/100,c:q.c,spatialK:q.field,
+            weights:q.w,channels:q.ids.map(j=>"RGB"[j]),background:b.background,mode:q.mode,transform:b.transform}};
+      });
+   }
+   c.reduced={w:c.w,h:c.h,rgb:c.rgb.map(s=>bbDown(c,s)),lines:c.lines.map(s=>s?bbDown(c,s):null)};
+   c.zero=c.reduced.lines.map(a=>{
+      if(!a)return 0;
+      let b=[],f=Math.max(1,Math.round(9/c.step));
+      for(let y=0;y<c.h;y+=f)for(let x=0;x<c.w;x+=f){
+         let v=[];
+         for(let t=y;t<Math.min(y+f,c.h);t++)for(let u=x;u<Math.min(x+f,c.w);u++)v.push(a[t*c.w+u]);
+         b.push(median(v));
+      }
+      return quant(sorted(b),.01);
+   });
+   c.times=c.rgb.map(q=>bbMeta(q.view).t).concat(c.lines.map(s=>s?s.meta.t:0));
+   c.noise=c.reduced.rgb.map(a=>stats(a,c.w));
+
+   d.data=c;d.fit=null;return c;
+}
+// Physical estimate: undo the actual scale used at CS export once. The
+// attenuation of a composite OIII proxy depends on BOTH passbands.
+function bbPhysical(c,p,j){
+   const line=bbSource(j,p),s=c.lines[line],q=s.meta.recipe||{};
+   function time(i){return p.useTime[i]?p.times[i]:c.times[i];}
+   let coef=n=>time(bbChan[n])/time(line+3)*p.factors[n];
+   let raw=coef(j),ref=coef(line===0?0:j);
+   if(line===2&&q.channels&&q.weights){
+      ref=0;
+      q.channels.forEach((k,i)=>{if(q.weights[i]>0)ref+=q.weights[i]*coef(k==="G"?2:3);});
+   }
+   const k=Number(q.k||0),gainC=Number(q.c||0),scale=q.transform?Number(q.transform.scale):1;
+   if(!(raw>=0&&ref>=0&&time(bbChan[j])>0&&time(line+3)>0&&scale>0&&1-k*ref>.1&&1-k*gainC>.09)||!Number.isFinite(raw+ref))return null;
+   let a=raw*(1-k*gainC)/((1-k*ref)*scale);
+   if(j===4&&p.beta)a*=p.sim;
+   return a>=0&&a<=5?a:null;
+}
+function bbZero(c,p,l){return p.manualZero[l]?p.zero[l]:c.zero[l];}
+// Fit one or two route columns in a channel. Nonnegative least squares
+// solved on each feasible face with robust weights and a spatial holdout.
+function bbFit(rows,dual){
+   let w=new Float64Array(rows.length).fill(1),a=0,b=0,corr=0;
+   if(rows.length<32)return null;
+   for(let pass=0;pass<6;pass++){
+      checkpoint();
+      let xx=0,zz=0,xz=0,xy=0,zy=0;
+      for(let i=0;i<rows.length;i++){
+         let [x,z,y]=rows[i],u=w[i];xx+=u*x*x;zz+=u*z*z;xz+=u*x*z;xy+=u*x*y;zy+=u*z*y;
+      }
+      if(xx<1e-18||dual&&zz<1e-18)return null;
+      corr=dual?xz/Math.sqrt(xx*zz):0;
+      if(Math.abs(corr)>.985)return null;
+      a=Math.max(0,xy/xx);b=0;
+      if(dual){
+         const den=xx*zz-xz*xz,A=(xy*zz-xz*zy)/den,B=(zy*xx-xz*xy)/den;
+         if(A>=0&&B>=0){a=A;b=B;}
+         else if(zy>0&&zy*zy/zz>a*a*xx){a=0;b=zy/zz;}
+      }
+      let residual=rows.map(([x,z,y])=>Math.abs(y-x*a-z*b));
+      let cut=Math.max(1e-10,2.4*median(residual));
+      for(let i=0;i<w.length;i++)w[i]=Math.min(1,cut/Math.max(1e-12,residual[i]));
+   }
+   return a<=5&&b<=5?{a,b,corr}:null;
+}
+function bbScale(b,chan,cols,radius,full){
+   const w=b.w,h=b.h;
+   function band(q){let small=blur(q,w,h,Math.max(1,Math.round(radius/4))),big=blur(q,w,h,radius);
+      for(let i=0;i<small.length;i++)small[i]-=big[i];return small;}
+   let x=band(cols[0]),z=cols[1]?band(cols[1]):null,y=band(b.rgb[chan]),use=[],test=[];
+   const stride=Math.max(1,Math.ceil(w*h/45000)),tile=Math.max(7,Math.floor(Math.min(w,h)/11));
+   for(let i=0;i<x.length;i+=stride){
+      let u=i%w,v=Math.floor(i/w),t=Math.floor(u/tile)+3*Math.floor(v/tile);
+      if(!Number.isFinite(x[i]+y[i]+(z?z[i]:0))||b.rgb[chan][i]>=.98||b.rgb[chan][i]<=0)continue;
+      let s=[x[i],z?z[i]:0,y[i]];
+      (t%5===1?test:use).push(s);
+   }
+   if(test.length<8)return null;
+   let fit=bbFit(use,!!z);
+   if(!fit)return null;
+   let base=0,err=0,signal=0;
+   for(let [a,b,t] of test){
+      let pred=a*fit.a+b*fit.b;
+      base+=Math.abs(t);err+=Math.abs(t-pred);signal+=Math.abs(pred);
+   }
+   let quality=clip(1-err/Math.max(1e-12,base));
+   return {...fit,radius,quality,score:err/Math.max(1e-12,base),power:signal/test.length,train:use.length,check:test.length,test};
+}
+function bbReducedRegion(c,r,step){
+   let w=Math.ceil(r.width/step),h=Math.ceil(r.height/step),acc=[...c.rgb,...c.lines].map(s=>s?new Float64Array(w*h):null);
+   for(let y=r.y0;y<r.y1;y+=64){
+      const rect=new Rect(r.x0,y,r.x1,Math.min(r.y1,y+64)),block=bbRead(c,rect);
+      [...block.rgb,...block.lines].forEach((a,i)=>{
+         if(!a)return;
+         for(let u=0;u<rect.height;u++){
+            let base=Math.floor((u+y-r.y0)/step)*w;
+            for(let x=0;x<r.width;x++)acc[i][base+Math.floor(x/step)]+=a[u*r.width+x];
+         }
+      });
+      bbCheck(null,rect.y1-r.y0,r.height,txt("Analyse de la zone 1:1","Reading 1:1 region"));
+   }
+   let planes=acc.map(a=>a?Float32Array.from(a,(v,i)=>v/(Math.min(step,r.width-i%w*step)*Math.min(step,r.height-Math.floor(i/w)*step))):null);
+   return {w,h,rgb:planes.slice(0,3),lines:planes.slice(3)};
+}
+function bbEstimate(d){
+   let c=bbPrepare(d),p=cfg.bb,r=p.roi?d.region.rect:null;
+   requireOK(!p.roi||r,"Tracer une zone 1:1 pour la mesure.","Draw a 1:1 region to measure.");
+   let step=r?Math.max(1,Math.ceil(Math.max(r.width,r.height)/1450)):c.step;
+   let b=!r?c.reduced:step===1?bbRead(c,r):bbReducedRegion(c,r,step);
+   requireOK(b.w>=16&&b.h>=16,"Zone trop petite pour une mesure fiable.","Area too small for a reliable fit.");
+   let proposed=p.amount.slice(),checks=[],warnings=[],confidence=[null,null,null];
+   for(let channel=0;channel<3;channel++){
+      let js=c.routes.filter(j=>bbChan[j]===channel);
+      if(!js.length)continue;
+      const fitting=txt("Estimation · ","Estimating · ")+["R",bbGreen(),"B"][channel];phase(fitting,true);
+      if(p.method===2&&js.length===2){
+         let cols=js.map(j=>b.lines[bbSource(j,p)]),success=true;
+         for(let ix=0;ix<2;ix++){
+            const l=1-ix;
+            let source=b.rgb.slice();
+            source[channel]=source[channel].map((x,i)=>x-p.amount[js[l]]*(cols[l][i]-bbZero(c,p,bbSource(js[l],p))));
+            let fit=bbScale({...b,rgb:source},channel,[cols[ix]],Math.max(2,Math.round(22/step)));
+            if(fit){proposed[js[ix]]=fit.a;checks.push(bbRoutes()[js[ix]]+" · "+fixed(fit.a,4));confidence[channel]=Math.min(confidence[channel]===null?1:confidence[channel],fit.quality);}
+            else success=false;
+         }
+         warnings.push(txt("Mesures séparées · la seconde raie est fixée au dosage précédent. Préférer Multivariée en cas de recouvrement.","Separate fits hold the other line at its previous value. Use Multivariate when they overlap."));
+         if(!success)warnings.push(txt("Signal insuffisant pour une raie.","Insufficient signal for one line."));
+         continue;
+      }
+      let cols=js.map(j=>b.lines[bbSource(j,p)]),phys=js.map(j=>bbPhysical(c,p,j));
+      let msg=js.map(j=>bbRoutes()[j]).join(" + ");
+      if(p.method===1){
+         if(phys.some(a=>a===null)){warnings.push(msg+txt(" · temps, échelle ou gain invalide"," · invalid time, scale or gain"));continue;}
+         js.forEach((j,i)=>proposed[j]=phys[i]);checks.push(msg+" · "+txt("poses","exposures"));continue;
+      }
+      const radii=[...new Set(([0,3].includes(p.method)?[8,22,55]:[22]).map(v=>clip(Math.round(v/step),2,Math.max(2,Math.floor(Math.min(b.w,b.h)/4)))))];
+      const fits=radii.map((n,k)=>{
+         const fit=bbScale(b,channel,cols,n);
+         progress(d,k+1,radii.length,fitting+txt(" · Échelles"," · Scales"));
+         return fit;
+      }).filter(Boolean);
+      if(!fits.length){warnings.push(msg+txt(" · peu de signal ou raies confondues. Dosages conservés."," · low signal or indistinguishable lines. Amounts retained."));continue;}
+      let f=fits.slice().sort((u,v)=>u.score-v.score)[0];
+      let values=js.map((j,i)=>fits.map(o=>i?o.b:o.a));
+      let multi=values.map(median),v=js.map((j,i)=>i?f.b:f.a);
+      function cost(weights){
+         return fits.reduce((sum,g)=>{
+            let err=0,ref=0;
+            for(let [x,z,y] of g.test){err+=Math.abs(y-x*weights[0]-z*(weights[1]||0));ref+=Math.abs(y);}
+            return sum+err/Math.max(1e-10,ref);
+         },0)/fits.length;
+      }
+      let choices=[[v,txt("Robuste","Robust")],[multi,txt("Multi-échelle","Multiscale")]];
+      if(phys.every(a=>a!==null))choices.push([phys,txt("Poses","Exposures")]);
+      let pick=p.method===0?choices.sort((a,b)=>cost(a[0])-cost(b[0]))[0]:choices[p.method===3?1:0];
+      let err=cost(pick[0]),scatter=Math.max(...values.map((list,i)=>(Math.max(...list)-Math.min(...list))/Math.max(.02,multi[i])));
+      let quality=clip(1-err)*(1-.6*Math.abs(f.corr))*(1-clip(scatter,0,1)*.5);
+      confidence[channel]=quality;
+      let reason=f.power<1e-9||quality<.06;
+      if(reason&&p.method===0){warnings.push(msg+txt(" · estimation incertaine, valeurs conservées"," · weak evidence, values retained"));continue;}
+      js.forEach((j,i)=>proposed[j]=pick[0][i]);
+      checks.push(msg+" · "+(js.length===2?txt("conjointe · ","joint · "):"")+pick[1]+" · "+txt("indice ","score ")+fixed(quality*100,0)+"/100 · n "+f.train+" + "+f.check+" · ρ "+fixed(f.corr,2)+" · Δ "+fixed(100*scatter,0)+" %");
+      if(scatter>.35||quality<.3||Math.abs(f.corr)>.85||phys.some((x,i)=>x!==null&&Math.abs(x-pick[0][i])>.35*Math.max(.02,x)))
+         warnings.push(msg+txt(" · vérifier les structures communes et les poses"," · check shared structures and exposures"));
+   }
+   checkpoint(true);
+   d.fit={confidence,warnings:[...new Set(warnings)],checks,fromROI:r?[r.x0,r.y0,r.x1,r.y1]:null};
+   proposed.forEach((v,j)=>p.amount[j]=Math.round(10000*v)/10000);
+   if(!checks.length){d.previewDirty=true;d.blink.clear();throw Error([...new Set(warnings)].join("\n"));}
+   return d.fit;
+}
+
+
+// Display transforms are fitted on the reduced full image, including while
+// panning a native 1:1 region. No screen values enter the subtraction or bins.
+const bbMap=i=>i>=7&&i<=9;
+function bbDisplay(p,planes){
+   if(!p.stf)return null;
+   let t={addition:0,scale:1};
+   return {transform:t,stf:M.nbScreen({linearRGB:true,stf:true,stfMedian:p.stfMedian,stfLink:p.stfLink,guardFlatSky:true},planes,t)};
+}
+function bbScreen(d){
+   const f=d.screenFrame,p=cfg.bb;
+   if(!f||d.data!==f.c||f.mode!==p.display)return;
+   const {c,mode,shown}=f,b=c.reduced,box=d.previewBox;
+   const map=bbMap(mode),own=(mode>=2&&mode<=6)||p.adaptive;
+   const original=bbDisplay(p,b.rgb),current=map?null:own?bbDisplay(p,shown):original;
+   const image=(data,w,h)=>M.bitmap(w,h,data,current);
+   const ref=block=>M.bitmap(block.w,block.h,block.rgb,original);
+   const pic=image(shown,b.w,b.h);
+   d.blink.clear();box.setBitmap(pic);d.previewDirty=false;
+   d.region.offer(c.key,c.W,c.H,c.step,r=>{
+      let piece=bbRead(c,r),v=bbProcess(c,p,piece,d.fit,mode);
+      d.region.capture(r,bbMap(mode)||v.shown===piece.rgb?v.shown:[...v.shown,...piece.rgb],{mode});
+      let im=image(v.shown,piece.w,piece.h);
+      return {images:[im],blink:()=>[ref(piece),im]};
+   });
+   d.blink.bind(box,[bbViews()[0],bbViews()[mode]],()=>[ref(b),pic],!map&&p.stf);
+}
+function bbScreenControls(d,s,parent,p,tip){
+   d.stfRef=tip(combo(parent,s,[txt("STF du RGB initial","Input RGB STF"),txt("STF par vue","Per-view STF")],p.adaptive?1:0,i=>{
+      p.adaptive=i===1;d.changeScreen();
+   }),"STF du RGB initial garde le même étirement pour le RGB, le continuum et le RGB recomposé. Par vue recalcule la STF sur chaque image. Les émissions ont leur propre STF et les cartes gardent une échelle fixe.",
+      "Input RGB STF uses one stretch for the input, continuum and recomposed RGB. Per-view STF adapts to each image. Emission views use their own STF and diagnostic maps keep a fixed scale.");
+   d.stfRef.setScaledFixedWidth(151);
+   d.target=bbSpin(parent,s,txt("Médiane cible STF","STF target median"),p,"stfMedian",.05,.50,2,
+      txt("Augmenter pour éclaircir le fond à l’écran, par pas de 0,01. Double-clic pour revenir à 0,30. La STF ne change ni les pixels linéaires ni l’histogramme.",
+          "Increase to brighten the display in 0.01 steps. Double-click to return to 0.30. The STF leaves the linear pixels and histogram unchanged."),()=>d.changeScreen());
+   d.link=bbSpin(parent,s,txt("Liaison STF (%)","STF link (%)"),p,"stfLink",0,100,0,
+      txt("100 % applique la même STF au rouge, au vert et au bleu. 0 % ajuste chaque canal séparément. Double-clic pour revenir à 100 %.",
+          "100% applies the same STF to red, green and blue. 0% sets each channel independently. Double-click to return to 100%."),()=>d.changeScreen());
+   suiteSliderReset(d.target,.30,txt);suiteSliderReset(d.link,100,txt);
+   d.screenControls=()=>{
+      let map=bbMap(p.display);
+      d.screen.enabled=!map;d.stfRef.enabled=p.stf&&!map&&(p.display===0||p.display===1||p.display===10);
+      for(let b of [d.target,d.link]){
+         b.enabled=p.stf&&!map;
+         for(let a of b.bbArrows)a.enabled=p.stf&&!map;
+      }
+   };
+   d.changeScreen=()=>{
+      if(d.updating||d.busy||d.committing)return;
+      d.screenControls();
+      if(!d.data||!d.screenFrame||d.previewDirty)return;
+      d.blink.stop();d.screenTimer.stop();d.screenTimer.start();
+   };
+   d.screenTimer=new Timer;d.screenTimer.periodic=false;d.screenTimer.interval=.12;
+   d.screenTimer.onTimeout=()=>{
+      if(d.host.active===d&&!d.busy&&!d.previewDirty&&d.screenFrame)d.run(()=>bbScreen(d));
+   };
+
+}
+
+
+function bbProcess(c,p,b,fit,mode=1){
+   const n=b.w*b.h,make=()=>[zeros(n),zeros(n),zeros(n)];
+   const removed=make(),clean=make(),result=make(),risk=zeros(n),map=mode>=3&&mode<7?make():null;
+   const rates=c.routes.map(j=>{
+      let l=bbSource(j,p);
+      return {k:bbChan[j],line:j===4?3:l,src:b.lines[l],floor:bbZero(c,p,l),
+         remove:p.amount[j]*p.remove/100,add:p.amount[j]*p.add*p.color[j]/10000};
+   });
+   let worst=0,neg=0,over=0,dips=0;
+   for(let i=0;i<n;i++){
+      if((i&65535)===0)lab.checkpoint();
+      for(let t of rates){
+         let v=t.src[i]-t.floor,loss=v*t.remove;
+         removed[t.k][i]+=loss;result[t.k][i]+=v*t.add;
+         if(map&&mode===3+t.line)map[t.k][i]+=loss;
+      }
+      let low=false,high=false,dip=false;
+      for(let k=0;k<3;k++){
+         let v=b.rgb[k][i],lost=removed[k][i],remaining=clean[k][i]=Math.fround(v-lost);
+         let r=result[k][i]=Math.fround(v-lost+result[k][i]),z=c.noise[k];
+         if(!Number.isFinite(r+v+lost))throw Error("RGB · NaN / ∞");
+         worst=Math.max(worst,Math.abs(remaining+lost-v));
+         if(remaining<0)low=true;
+         if(r>1||r<0)high=true;
+         let limit=z.median-4*Math.max(z.noise,1e-8);
+         if(v>=limit&&remaining<limit&&lost>3*z.noise)dip=true;
+      }
+      if(low)neg++;if(dip)dips++;if(high)over++;
+      risk[i]=low?1:dip?.67:high?.33:0;
+   }
+   let shown=mode===0?b.rgb:mode===1?clean:mode===2?removed:mode===10?result:map;
+   if(mode>=7&&mode<=9){
+      let a=zeros(n);
+      for(let i=0;i<n;i++){
+         if(mode===7)a[i]=risk[i]>=.65?1:0;
+         if(mode===8)a[i]=risk[i]===1?1:0;
+         if(mode===9){
+            let evidence=0,conf=0;
+            for(let k=0;k<3;k++){
+               let v=Math.abs(removed[k][i])/Math.max(1e-9,c.noise[k].noise);
+               evidence+=v;conf+=v*(fit&&fit.confidence[k]||0);
+            }
+            a[i]=conf/(evidence+4);
+         }
+      }
+      shown=[a,a,a];
+   }
+   return {clean,removed,result,shown,risk,worst,neg,over,dips};
+}
+function bbPair(d,r){
+   const c=bbPrepare(d),b=bbRead(c,r),p=cfg.bb,mode=p.display===0?(p.add?10:1):p.display;
+   const out=bbProcess(c,p,b,d.fit,mode),wrap=a=>frame(b.w,b.h,a,c.W,c.H,r?1:c.step,r?r.x0:0,r?r.y0:0);
+   let after=wrap(out.shown);after.map=mode>=7&&mode<=9;
+   return {a:wrap(b.rgb),b:after,t:[txt("RGB initial","Input RGB"),bbViews()[mode]]};
+}
+function bbReport(d){
+   let c=d.data,p=cfg.bb;
+   if(!c)return txt("Préparer une première fois.","Prepare inputs first.");
+   let lines=[c.W+" × "+c.H+" · "+bbMethods()[p.method],txt("Retrait ","Removal ")+p.remove+" % · "+txt("Réinjection ","Reinjection ")+p.add+" %"];
+   for(let j of c.routes){
+      let a=bbPhysical(c,p,j);
+      lines.push(bbRoutes()[j]+"   a = "+fixed(p.amount[j],4)+"    "+txt("poses ","exposures ")+(a===null?"—":fixed(a,4)));
+   }
+   c.lines.forEach((s,j)=>{
+      if(!s)return;
+      let r=s.meta.recipe;
+      lines.push(bbNames[j]+" · "+s.view.id+" · "+txt("fond ","floor ")+fixed(bbZero(c,p,j),7)+
+         (r?" · k "+fixed(100*r.k,3)+" %"+(r.spatialK?" (x,y)":"")+" · c "+fixed(r.c,4)+" · ×"+fixed(r.transform?r.transform.scale:1,5):
+            txt(" · recette absente, poses approximatives"," · no recipe, exposure estimate approximate")));
+      if(r&&(r.spatialK||r.background&&[1,3].includes(r.background.mode)))lines.push(txt("   Correction locale · le dosage par poses reste approximatif.","   Local correction · exposure scaling is approximate."));
+      if(r&&r.mode!==undefined&&r.mode!==1)lines.push(txt("   Étoiles présentes · contrôler les résidus.","   Stars present · check residuals."));
+   });
+   if(d.fit)lines.push(d.fit.fromROI?"ROI "+d.fit.fromROI.join(" / "):txt("Image entière","Whole image"),...d.fit.checks,...d.fit.warnings);
+   return lines.join("\n");
+}
+function bbPreset(p,i){
+   let t=[[0,0],[100,0],[0,100],[50,100],[100,100],[80,10],[55,155],[100,110]][i];
+   p.preset=i;p.remove=t[0];p.add=t[1];
+   p.color=([null,null,null,null,null,null,[130,65,70,65,70],[100,75,90,110,85]][i]||[100,100,100,100,100]).slice();
+   p.display=i===0?0:i===1?1:10;p.output=i===1?0:5;
+}
+function bbNew(title,w,h,ch){
+   const win=new ImageWindow(w,h,ch,32,true,ch===3,M.unique(title));
+   if(!win||win.isNull)throw Error(title);return win;
+}
+function bbExport(d,which=cfg.bb.output){
+   let c=bbPrepare(d),p=copy(cfg.bb),jobs=[],max=0,neg=0,outside=0,count=0,success=false;
+   requireOK(p.preset===0&&which===5||c.routes.some(j=>p.amount[j]>0),
+      "Estimer les dosages ou saisir un coefficient a avant de créer.","Estimate amounts or enter an a coefficient before creating.");
+   const add=(id,key,k=-1)=>jobs.push({id,key,k,ch:k<0&&key!=="risk"?3:1});
+   if(which===0||which===2)add("RGB_continuum","clean");
+   if(which===1||which===2)add("RGB_emission","removed");
+   if(which===3)for(let k=0;k<3;k++)add("RGB"[k]+"_continuum","clean",k);
+   if(which===4)add("RGB_controle","risk");
+   if(which===5)add("RGB_recompose","result");
+   try{
+      for(let j of jobs){j.win=bbNew(j.id,c.W,c.H,j.ch);j.view=j.win.mainView;j.view.beginProcess(UndoFlag.NoSwapFile);j.begun=true;}
+      for(let y=0;y<c.H;y+=48){
+         const r=new Rect(0,y,c.W,Math.min(c.H,y+48)),b=bbRead(c,r),out=bbProcess(c,p,b,d.fit);
+         max=Math.max(max,out.worst);neg+=out.neg;outside+=out.over;
+         if(max>2e-6)throw Error(txt("Erreur de reconstruction ","Reconstruction error ")+max);
+         for(let j of jobs)for(let i=0;i<j.ch;i++){
+            const a=j.key==="risk"?out.risk:out[j.key][j.k>=0?j.k:i];
+            j.view.image.setSamples(a,r,i);
+         }
+         count+=r.width*r.height;bbCheck(d,r.y1,c.H,txt("Création · ","Creating · ")+["RGB continuum",txt("Émissions","Emission"),txt("Continuum + émissions","Continuum + emission"),txt("R, V, B nettoyés","Cleaned RGB"),txt("Masque de contrôle","Review mask"),txt("RGB recomposé","Recomposed RGB")][which]);
+      }
+      const outputScreens={},inputScreen=bbDisplay(p,c.reduced.rgb);
+      for(let j of jobs){
+         const win=j.win,v=j.view,src=c.rgb[Math.max(0,j.k)].view.window;
+         v.endProcess();j.begun=false;
+         win.keywords=src.keywords;if(src.hasAstrometricSolution)win.copyAstrometricSolution(src);
+         if(p.stf&&j.key!=="risk"){
+            const own=j.key==="removed"||p.adaptive;
+            let source=c.reduced.rgb;
+            if(own){
+               const m=j.key==="removed"?2:j.key==="result"?10:1;
+               if(!outputScreens[m])outputScreens[m]=bbDisplay(p,bbProcess(c,p,c.reduced,d.fit,m).shown);
+            }
+            const screen=own?outputScreens[j.key==="removed"?2:j.key==="result"?10:1]:inputScreen;
+            if(j.k>=0)M.transferMonoSTF(v,screen.stf[j.k]);
+            else suiteRGB.transferDisplaySTF(v,screen.stf);
+         }
+         suiteRecipe(v,"RGB continuum",{settings:p,output:j.id,lines:c.lines.map(s=>s?{source:s.view.id,recipe:s.meta.recipe}:null),
+            levels:c.zero,fit:d.fit,negative:neg,outside,reconstruction:max});
+      }
+      lab.checkpoint(true);
+      for(let j of jobs){j.win.show();j.win.zoomToFit();}
+      success=true;d.completed=true;d.updateGuide();
+      d.status.text=jobs.map(j=>j.win.mainView.id).join(" · ")+txt(" · erreur max. "," · max error ")+max.toExponential(2)+
+        txt(" · continuum négatif "," · negative continuum ")+fixed(100*neg/count,3)+" % · "+txt("recomposé hors plage ","recomposed out of range ")+fixed(100*outside/count,3)+" %";
+      console.writeln(d.status.text);return jobs.map(j=>j.win);
+   }finally{
+      if(!success)for(let j of jobs)if(j.win&&!j.win.isNull){if(j.begun)j.view.endProcess();j.win.forceClose();}
+   }
+}
+
+
+
+function bbMethods(){return [txt("Automatique","Automatic"),txt("Poses et filtres","Exposures and filters"),txt("Robuste par raie","Robust per line"),txt("Multi-échelle","Multiscale"),txt("Multivariée","Multivariate")];}
+function bbViews(){return [txt("RGB initial","Input RGB"),"RGB continuum",txt("Émissions retirées","Removed emission"),...bbNames.map(t=>t+" · Δ"),txt("Nouveaux creux","New dips"),txt("Négatifs","Negatives"),txt("Confiance locale","Local confidence"),txt("RGB recomposé","Recomposed RGB")];}
+function bbPresets(){return [txt("RGB original","Original RGB"),txt("Continuum seul","Continuum only"),txt("RGB enrichi","Enhanced RGB"),txt("Remplacement partiel","Partial replacement"),txt("Remplacement complet","Full replacement"),txt("Poussières","Dust"),txt("Régions HII","HII regions"),txt("Naturel après séparation","Natural after separation"),txt("Personnalisé","Custom")];}
+function bbSpin(d,s,title,obj,key,lo,hi,digits,tip,change){
+   const b=spin(d,s,title,obj,key,lo,hi,digits);
+   for(let a of [b,b.label,b.slider,b.edit])a.toolTip=suiteHelpWrap(tip);
+   if(change){let old=b.onValueUpdated;b.onValueUpdated=v=>{old(v);change(v);};}
+   return b;
+}
+function bbTools(h){
+   let a=h.bb,p=copy(cfg.bb),d=dialog(txt("Raies et filtres","Lines and filters"),
+      txt("Les poses et transmissions donnent un point de départ. Après calibration ou normalisation des masters, vérifier sur l’image. Une recette AIP corrige le gain déjà appliqué.",
+          "Exposures and transmissions give a starting point. Check the image after master calibration or normalization. An AIP recipe accounts for gain already applied."),680);
+   let c=a.data,q=0;
+   heading(d,txt("Poses unitaires en secondes · cocher pour remplacer EXPTIME","Single exposures in seconds · check to override EXPTIME"));
+   let cells=["R",bbGreen(),"B",...bbNames],v=[];
+   for(let i=0;i<7;i++){
+      if(i%2===0)q=row(d);
+      let text=cells[i],t=c?c.times[i]:0;
+      let box=check(d,q,text,p.useTime[i],on=>{p.useTime[i]=on;v[i].enabled=on;});
+      box.setScaledFixedWidth(59);box.toolTip=txt("Décoché, lire la durée dans les mots-clés du master. Utiliser une pose unitaire.","Unchecked reads the master keyword. Use the duration of a single exposure.");
+      v[i]=new NumericEdit(d);let b=v[i];b.label.text="s";b.setReal(true);b.setRange(0,99999);b.setPrecision(2);b.setValue(p.useTime[i]?p.times[i]:t);
+      b.toolTip=box.toolTip;b.enabled=p.useTime[i];q.add(b,100);
+      label(d,q,txt("Auto ","Auto ")+(t||"—")).setScaledFixedWidth(90);
+   }
+   heading(d,txt("Transmission relative F · NB vers large bande","Relative response F · NB to broadband"));
+   for(let j=0;j<5;j++){
+      if(j%2===0)q=row(d);
+      bbSpin(d,q,bbRoutes()[j],p.factors,j,0,10,3,txt("Réponse relative pour cette raie sur les échelles réelles des masters. Vérifier la courbe du filtre et le gain du capteur.","Relative line response on the actual master scales. Check filter transmission and sensor gain."));
+   }
+   bbSpin(d,q,"Hβ / Hα",p,"sim",0,1,3,txt("Rapport hypothétique pour le modèle par poses. L’extinction peut le faire varier. La mesure sur image ajuste directement le coefficient du bleu.","Assumed ratio for the exposure model. Extinction can change it. Image fitting estimates the blue coefficient directly."));
+   heading(d,txt("Niveau zéro de chaque raie · cocher pour remplacer le fond mesuré","Line zero levels · check to override measured sky"));
+   let z=[];
+   for(let i=0;i<4;i++){
+      if(i%2===0)q=row(d);
+      const b=check(d,q,bbNames[i],p.manualZero[i],on=>{p.manualZero[i]=on;z[i].enabled=on;});
+      b.toolTip=txt("Par défaut, premier centile des médianes de zones. Si la nébuleuse remplit le champ, saisir un fond mesuré indépendamment.","Default is the first percentile of patch medians. Supply an independent sky level for extended emission filling the field.");
+      let e=z[i]=new NumericEdit(d);e.label.text="";e.setReal(true);e.setRange(-1,1);e.setPrecision(7);e.setValue(p.manualZero[i]?p.zero[i]:c?c.zero[i]:0);e.enabled=p.manualZero[i];q.add(e,100);e.toolTip=b.toolTip;
+   }
+   heading(d,txt("Réinjection par contribution · 100 % restitue le signal de référence","Reinjection by route · 100% restores the reference signal"));
+   for(let i=0;i<5;i++){
+      if(i%2===0)q=row(d);
+      bbSpin(d,q,bbRoutes()[i],p.color,i,0,300,0,txt("Multiplie le coefficient a et la réinjection globale. Le retrait est indépendant.","Multiplies coefficient a and global reinjection. Removal is independent."));
+   }
+   if(finish(d,true)){
+      p.times=v.map(b=>b.value);p.zero=z.map(b=>b.value);
+      let amounts=cfg.bb.amount;if(p.color.some((x,i)=>cfg.bb.color[i]!==x))p.preset=8;Object.assign(cfg.bb,p);a.sync();cfg.bb.amount=amounts;a.fit=null;a.changed();
+   }
+}
+function bbHistogram(d,group,p,tip){
+   const h=aipGraph(d,group,txt,()=>5,()=>["RGB","R",bbGreen(),"B","L",
+      txt("Résidu","Residual"),...([0,1,2,10].map(i=>bbViews()[i]))],
+      ()=>({mode:p.histMode,scale:p.histScale,range:p.histRange,zoom:p.histZoom,left:p.histLeft,before:p.overlay}));
+   d.plot=h.plot;d.histScale=h.scale;d.histChannel=h.mode;d.histRange=h.range;
+   d.histPan=h.pan;d.histStart=h.start;d.histZoom=h.zoom;d.before=h.before;
+   const info=txt("RGB, R, V, B et L suivent la vue choisie. Résidu = continuum + émissions retirées − RGB initial. Les autres choix imposent une vue au graphique seul.",
+         "RGB, R, G, B and L follow the selected image. Residual = continuum + removed emission − input RGB. Other choices override the plot only.");
+   h.mode.toolTip=info;
+   h.changed=m=>{
+      if(m){let split=m.counts.length%2?m.counts.length:m.counts.length/2;
+         m.hist=m.counts.slice(0,split);m.before=m.counts.slice(split);}
+      if(d.region&&d.region.hist)d.localBins=m;
+      else{d.localBins=null;d.histRecord=m;}
+   };
+   d.localHistogram=()=>h.draw();d.showHistogram=()=>h.draw();
+   h.provider=opt=>{
+      let area=d.region&&d.region.hist,f=d.screenFrame;
+      if(!f){h.clear();return;}
+      let mode=opt.mode>=6?[0,1,2,10][opt.mode-6]:f.mode;
+      let shown=area?area.data.slice(0,3):f.shown,ref=area?area.data.slice(3):f.c.reduced.rgb;
+      if(opt.mode===5||mode!==f.mode){
+         const data=aipArea(d,r=>{
+            let b=r?bbRead(f.c,r):f.c.reduced,calc=bbProcess(f.c,f.settings,b,d.fit,opt.mode===5?1:mode);
+            if(opt.mode===5)return calc.clean.map((a,i)=>Float64Array.from(a,(x,j)=>x+calc.removed[i][j]-b.rgb[i][j]));
+            return [...calc.shown,...b.rgb];
+         });
+         shown=data.slice(0,3);ref=data.slice(3);
+      }
+      let before=opt.mode!==5&&mode!==0&&!bbMap(mode)&&ref.length===3,index=opt.mode<5?opt.mode:0;
+      let list=aipRGB(shown,index,txt);
+      if(opt.before&&before)list.push(...aipRGB(ref,index,txt,true));
+      h.show(list,txt("5 · Histogramme · ","5 · Histogram · ")+(opt.mode===5?h.mode.itemText(5):bbViews()[mode])+suiteScopeTitle(d,txt),info,before);
+   };
+}
+
+function bbRender(d){
+   let c=bbPrepare(d),p=cfg.bb,mode=p.display,b=c.reduced,box=d.previewBox;
+   phase(txt("Aperçu · ","Preview · ")+bbViews()[mode]);
+   const out=bbProcess(c,p,b,d.fit,mode);
+   d.screenFrame={c,mode,shown:out.shown,settings:copy(p)};
+   d.showHistogram();bbScreen(d);
+   let n=b.w*b.h;
+   d.status.text=txt("Aperçu · négatifs ","Preview · negatives ")+fixed(out.neg*100/n,3)+" % · "+txt("creux ","dips ")+fixed(out.dips*100/n,3)+" % · "+txt("hors plage après injection ","outside after reinjection ")+fixed(out.over*100/n,3)+" % · Δ max "+out.worst.toExponential(2);
+   d.note.text=mode===9&&(!d.fit||!d.fit.confidence.some(a=>a!==null))?txt("Confiance indisponible. Lancer une estimation sur image.","No confidence data. Run an image-based estimate."):d.fit&&d.fit.warnings.length?d.fit.warnings.join(" · "):d.fit?d.fit.checks.join("  /  "):
+      txt("Mesure manuelle · comparer à STF commune. Les coefficients a restent indépendants des k stellaires.","Manual · compare with a shared stretch. The a coefficients are independent of stellar k.");
+   d.note.toolTip=bbReport(d);d.updateGuide();
+   if(!p.remove&&!p.add&&(mode===1||mode===10))
+      d.note.text=txt("Retrait et réinjection à 0 %. Vous voyez le RGB initial. Pour isoler le continuum, choisir « Continuum seul ».","Removal and reinjection are both 0%. You are seeing the input RGB. Choose “Continuum only” to isolate the continuum.");
+   else if(mode===10&&p.remove===p.add&&p.color.every(v=>v===100))
+      d.note.text=txt("Les émissions retirées sont réinjectées à l’identique. Afficher « RGB continuum » pour inspecter le retrait.","The removed emission is added back unchanged. Select “RGB continuum” to inspect the removal.");
+}
+function bbPanel(h){
+   let d=new Control(h),p=cfg.bb;d.host=h;d.previewDirty=true;d.busy=d.updating=d.completed=d.relaunch=false;
+   function stack(a,gap=5){a.sizer=new VerticalSizer;a.sizer.spacing=gap;return a.sizer;}
+   let main=stack(d);main.margin=8;
+   let head=row(d);head.add(suiteTabs(d,5,monoState().language));head.addSpacing(6);head.add(suiteHeading(d));head.addStretch();
+   suiteBlink(d,txt,head);d.blink.shared.visible=false;
+   d.languageCombo=combo(d,head,["Français","English"],monoState().language==="en"?1:0,i=>{
+      if(!d.busy&&i>=0){monoState().language=i?"en":"fr";d.relaunch=true;h.ok();}
+   });
+   d.languageCombo.setScaledFixedWidth(86);head.add(suiteHelpButton(d));
+   const stages=[txt("Sources","Inputs"),txt("Raies","Lines"),txt("Estimation","Estimation"),txt("Dosage","Amounts"),txt("Contrôle","Review"),txt("Création","Output")];
+   const tips=[txt("Choisir un RGB linéaire ou trois canaux mono alignés de même taille.","Choose linear RGB or three matching, registered monochrome channels."),
+      txt("Utiliser des raies linéaires déjà corrigées, de préférence sans étoiles. AIP recalcule les raies cochées.","Use continuum-subtracted linear lines, preferably starless. AIP recalculates checked lines."),
+      txt("Cliquer sur « Préparer / rafraîchir » pour voir les réglages actuels ou sur « Estimer les dosages » pour les recalculer.","Click Prepare / refresh to see the current settings or Estimate amounts to recalculate them."),
+      txt("Doser le retrait puis la réinjection. Une poussière corrélée à l’émission peut disparaître.","Set removal and reinjection. Dust correlated with emission can disappear."),
+      txt("Vérifier les creux à 1:1, la carte des négatifs et le résidu de reconstruction.","Check dips at 1:1, the negative map and the reconstruction residual."),
+      txt("Créer des images linéaires distinctes. Les valeurs négatives sont conservées en flottant.","Create separate linear images. Floating-point samples retain negative values.")];
+   let s=row(d);d.steps=stages.map((t,i)=>{
+      let a=label(d,s,"",100);a.setScaledFixedHeight(23);a.toolTip=tips[i];
+      a.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
+      a.onMousePress=()=>{d.hint.text=tips[i];};return a;
+   });
+   d.hint=new Label(d);main.add(guideRow(h,d,5,d.hint));
+   let info=label(d,row(d),txt("Le RGB continuum estime ce qui reste du RGB après retrait des raies. Sélectionner « Continuum seul » pour examiner les poussières et les étoiles avant réinjection.",
+      "RGB continuum estimates the RGB remaining after removing emission lines. Choose “Continuum only” to inspect dust and stars before reinjection."),100);
+   info.toolTip=txt("Les coefficients a règlent la part de chaque raie dans le RGB. Un dosage trop fort peut effacer les poussières. Comparer à STF identique et contrôler les nouveaux creux à 1:1.",
+      "The a coefficients set the contribution of each line to the RGB. Excess removal can erase dust. Compare with a shared stretch and inspect new dips at 1:1.");
+   info.styleSheet="QLabel {background-color:#fff1cf;color:#694908;padding:3px;border-radius:4px;}";
+   let body=new HorizontalSizer;body.spacing=6;main.add(body,100);let left=new Control(d),right=new Control(d);stack(left,4);stack(right,5);left.setScaledFixedWidth(461);
+   body.add(left);body.add(right,100);
+   function group(parent,t){
+      let a=new GroupBox(parent);a.title=t;stack(a,3).margin=5;parent.sizer.add(a);return a;
+   }
+   function tip(a,fr,en){a.toolTip=suiteHelpWrap(txt(fr,en));return a;}
+   d.sourceIOBusy=()=>d.busy;d.commitEdits=()=>{
+      if(d.busy||d.updating||d.committing)return;
+      d.committing=true;
+      try{for(let v of [...d.rates.map(t=>t.bar),d.remove,d.add,d.target,d.link])if(v.enabled)v.evaluate();}
+      finally{d.committing=false;}
+   };
+   d.run=fn=>{
+      if(d.busy)return;
+      d.commitEdits();d.busy=true;d.enabled=false;d.timer.stop();d.blink.stop();
+      try{return task(d,"RGB continuum",fn);}catch(e){if(stopped(e)){d.note.text=stoppedText();return;}d.status.text=String(e.message||e);d.note.text=d.status.text;if(api.testing)throw e;console.warningln(String(e));}
+      finally{d.enabled=true;d.busy=false;tab(h);}
+   };
+   d.timer=new Timer;d.timer.periodic=false;d.timer.interval=.3;
+   d.timer.onTimeout=()=>{if(d.data&&h.active===d&&!d.busy)d.run(()=>bbRender(d));};
+   d.schedulePreview=()=>{if(d.data&&!d.busy){d.timer.stop();d.timer.start();}};
+   d.changed=(invalidate=false)=>{
+      if(d.updating||d.busy)return;
+      d.screenTimer.stop();d.timer.stop();d.completed=false;d.previewDirty=true;d.blink.clear();cache=[];
+      if(invalidate){
+         d.data=d.fit=null;d.screenFrame=d.histRecord=null;d.showHistogram();d.previewBox.setBitmap(null);
+         if(d.region)d.region.clear();
+         d.status.text=txt("Préparer ou estimer les coefficients.","Prepare or estimate the coefficients.");
+         d.note.text="";
+      }else d.schedulePreview();
+      d.updateGuide();
+   };
+   const src=group(left,txt("1 · Large bande linéaire","1 · Linear broadband"));
+   s=row(src);
+   d.type=tip(combo(src,s,["RGB",txt("R, V, B séparés","Separate R, G, B")],p.split?1:0,i=>{p.split=i===1;d.assignDone();}),"Choisir une image couleur ou trois canaux monochromes alignés.","Select a colour image or three registered mono views.");
+   button(src,s,txt("Actualiser les vues","Reload views"),()=>d.refreshSourceLists(),txt("Actualiser les listes et vérifier les révisions des images.","Reload the lists and check view revisions."));
+   button(src,s,txt("Vider","Clear"),()=>{let old=p.amount;Object.assign(p,bbDefaults());p.amount=old;old.fill(0);d.assignDone();},txt("Effacer les attributions et les réglages de cet onglet uniquement.","Clear this tab’s assignments and settings only."));
+   const nb=new GroupBox(left);nb.title=txt("2 · Raies sans continuum","2 · Continuum-subtracted lines");stack(nb,3).margin=5;
+   d.inputs=[];
+   for(let i=0;i<8;i++){
+      if(i===4)left.sizer.add(nb);
+      let a=new Control(i<4?src:nb);(i<4?src:nb).sizer.add(a);
+      let r=a.sizer=new HorizontalSizer;r.spacing=4;
+      label(a,r,["RGB","R",bbGreen(),"B",...bbNames][i]).setScaledFixedWidth(40);
+      let list=new ViewList(a);list.setScaledMinWidth(105);r.add(list,100);
+      tip(list,i<4?"Master linéaire. Les étoiles du RGB peuvent rester.":"Vue linéaire corrigée (_CS). Une image étirée invalide la mesure.",i<4?"Linear master. RGB stars may remain.":"Linear corrected view (_CS). A stretched input invalidates the fit.");
+      list.onViewSelected=v=>{if(!d.updating&&!d.busy){p.ids[i]=v&&!v.isNull?v.id:"";d.assignDone();}};
+      let caption=label(a,r,"",100);caption.visible=false;
+      const dim=label(a,r,"");dim.setScaledFixedWidth(96);
+      let open=new ToolButton(a);open.icon=a.scaledResource(":/icons/select-file.png");open.setScaledFixedSize(21,21);r.add(open);
+      tip(open,"Ouvrir une nouvelle image alignée.","Open a new registered image.");
+      open.onClick=guard(()=>{
+         let f=new OpenFileDialog;f.loadImageFilters();f.multipleSelections=false;if(!f.execute())return;
+         let wins=suiteMono.openProjectImage(f.filePath||f.fileName).windows.filter(x=>!!x.mainView.image.isColor===(i===0));
+         requireOK(wins.length===1,"Choisir la vue dans la liste.","Select the view in the list.");p.ids[i]=wins[0].mainView.id;d.assignDone();
+      });
+      let option=i>=4?check(a,r,i===7?txt("Sim.","Sim."):"AIP",false,on=>{
+         if(i===7){p.beta=on;p.amount[4]=0;}else p.link[i-4]=on;
+         d.assignDone();
+      }):null;
+      if(option)tip(option,i===7?"Simuler Hβ à partir de Hα dans le bleu. Décocher pour fournir une vraie couche Hβ.":"Recalculer cette raie avec les réglages courants de Retrait du continuum. Décocher pour choisir un fichier _CS.",i===7?"Model Hβ from Hα in blue. Clear to supply a real Hβ image.":"Recalculate with the current Continuum subtraction settings. Clear to select an existing _CS view.");
+      d.inputs.push({a,list,caption,dim,option,open});
+   }
+   s=row(nb);
+   button(nb,s,txt("Retrait du continuum…","Continuum subtraction…"),()=>h.selectSection(2),tips[1]);
+   button(nb,s,txt("Lier les raies cochées","Link checked lines"),()=>{
+      p.link=bbIndex.map(i=>monoState().continuum[i].selected&&!!monoState().ids[i]);d.assignDone();
+   },txt("Remplacer les liens AIP par les raies sélectionnées dans Retrait du continuum.","Set AIP links from the lines checked under Continuum subtraction."));
+   const fit=group(left,txt("3 · Mesure sur les structures","3 · Fit on image structures"));
+   s=row(fit);
+   d.method=tip(combo(fit,s,bbMethods(),p.method,i=>{p.method=i;d.fit=null;d.changed();}),
+      "Auto compare plusieurs échelles et les poses sur des zones réservées. Robuste par raie ajuste le résidu des autres raies fixées. Multivariée ajuste simultanément les raies du même canal.",
+      "Auto compares scales and exposures on held-out patches. Per-line fitting uses the residual with other amounts fixed. Multivariate fits overlapping lines together.");
+   d.scope=tip(check(fit,s,txt("Zone 1:1","1:1 region"),p.roi,on=>{p.roi=on;d.fit=null;d.changed();}),
+      "Préparer puis tracer un rectangle. Le résultat final couvre toute l’image.","Prepare, then draw a rectangle. Final output always covers the entire image.");
+   s=row(fit);
+   d.estimate=button(fit,s,txt("Estimer les dosages","Estimate amounts"),()=>d.run(()=>{
+      const previous=cfg.bb.amount.slice(),fit=d.fit;
+      onStop(()=>{cfg.bb.amount.splice(0,previous.length,...previous);d.fit=fit;d.sync();d.previewDirty=true;});
+      bbEstimate(d);d.sync();bbRender(d);
+   }),tips[2]);suiteMixerButton(d.estimate,true);
+   button(fit,s,txt("Bilan…","Report…"),()=>message(bbReport(d)),txt("Voir les échelles, la validation indépendante, les recettes et alertes.","Inspect scales, holdout checks, recipes and warnings."));
+   button(fit,s,txt("Poses et filtres…","Filters…"),()=>bbTools(h),txt("Régler les poses, les réponses, les fonds et la réinjection.","Adjust exposures, responses, floors and reinjection."));
+   let dose=group(left,txt("4 · Coefficients a par canal","4 · Per-channel coefficients a"));
+   d.rates=[];
+   for(let j=0;j<5;j++){
+      let container=new Control(dose);dose.sizer.add(container);
+      let r=container.sizer=new HorizontalSizer;r.spacing=3;
+      let tick=check(container,r,bbRoutes()[j],p.active[j],v=>{p.active[j]=v;d.fit=null;d.changed(true);d.sync();});
+      tick.setScaledFixedWidth(110);tick.toolTip=tips[3];
+      let bar=bbSpin(container,r,"",p.amount,j,0,5,4,txt("Quantité de raie au-dessus de son fond, soustraite à ce canal. Le bouton ± change la valeur de 0,0001.","Line amount above its floor removed from this channel. The ± buttons change it by 0.0001."),()=>{d.fit=null;d.changed();});
+      d.rates.push({container,tick,bar});
+   }
+   let preset=group(left,txt("Remplacement des raies","Line replacement"));
+   d.preset=tip(combo(preset,row(preset),bbPresets(),p.preset,i=>{if(i===8)p.preset=i;else bbPreset(p,i);d.sync();d.changed();}),
+      "Les préréglages ajustent les deux dosages et les couleurs. À 100 % partout, le remplacement complet reconstitue le RGB initial.","Presets set both amounts and colours. With every weight at 100%, full replacement reconstructs the original RGB.");
+   d.remove=bbSpin(preset,row(preset),txt("Retrait (%)","Removal (%)"),p,"remove",0,100,1,tips[3],()=>{p.preset=8;d.preset.currentItem=8;d.changed();});
+   d.add=bbSpin(preset,row(preset),txt("Réinjection (%)","Reinjection (%)"),p,"add",0,300,1,
+      txt("Apport de chaque raie au dosage a, multiplié par la couleur choisie dans Raies et filtres. Créer le RGB recomposé pour le conserver.","Each line uses amount a times its weight in Lines and filters. Create recomposed RGB to keep it."),()=>{p.preset=8;p.display=10;p.output=5;d.sync();d.changed();});
+   const histogram=new GroupBox(left);
+   stack(histogram,3).margin=5;left.sizer.add(histogram,100);
+   bbHistogram(d,histogram,p,tip);
+   s=row(right);
+   d.prepareButton=button(right,s,txt("Préparer / rafraîchir","Prepare / refresh"),()=>d.run(()=>{bbPrepare(d,true);bbRender(d);}),tips[1]);
+   d.showCombo=tip(combo(right,s,bbViews(),p.display,i=>{p.display=i;d.screenControls();d.changed();}),"Les cartes sont des diagnostics. La confiance pondère l’indice du canal par le signal local. Le noir peut aussi indiquer une mesure absente. La sortie se choisit en bas.","Maps are diagnostics. Confidence weights channel fit quality by local signal. Black can also mean no estimate. Choose output separately below.");
+   d.screen=tip(check(right,s,"STF",p.stf,on=>{p.stf=on;d.changeScreen();}),
+      "Étirement d’affichage de l’aperçu et des images créées. Les pixels restent linéaires.",
+      "Screen stretch for the preview and output windows. The pixels remain linear.");
+   button(right,s,txt("Halos ?","Halos?"),haloHelp,txt("Repérer et traiter les résidus sombres.","Find and address dark residuals."));
+   button(right,s,txt("Ajuster","Fit"),()=>d.previewBox.zoomFit(),txt("Adapter la vue au cadre.","Fit the preview to the frame."));
+   button(right,s,"100 %",()=>d.previewBox.zoomOne(),txt("Un pixel d’aperçu à l’écran. Tracer une zone pour voir les pixels natifs.","One preview pixel on screen. Select a region to see native pixels."));
+   right.sizer.add(d.regionBar);
+   bbScreenControls(d,row(right),right,p,tip);
+   d.previewBox=M.box(right);d.previewBox.setScaledMinSize(510,290);right.sizer.add(d.previewBox,100);
+   d.note=banner(right,"");d.note.setScaledFixedHeight(44);
+
+   d.status=label(right,row(right),"",100);d.status.wordWrapping=true;d.status.setScaledFixedHeight(34);
+   s=row(d);
+   let inst=new ToolButton(d);inst.icon=d.scaledResource(":/process-interface/new-instance.png");inst.setScaledFixedSize(22,22);s.add(inst);
+   inst.onMousePress=()=>{if(!d.busy){suiteExport(5);h.newInstance();}};inst.toolTip=txt("Nouvelle instance","New instance");
+   button(d,s,txt("Alignement…","Alignment…"),()=>alignment(h),txt("Estimer le décalage sur trois zones sans modifier les vues.","Estimate shifts in three patches without editing inputs."));
+   button(d,s,txt("Vers RGB + NB","To RGB + NB"),()=>h.selectSection(4),txt("Ouvrir le mixeur. Choisir le continuum créé comme base pour une injection indépendante.","Open the mixer and select the created continuum as the base for independent injection."));
+   label(d,s,txt("6 · Sortie","6 · Output"));
+   d.outputs=tip(combo(d,s,["RGB continuum",txt("Émissions retirées","Removed emission"),txt("Continuum + émissions (2 vues)","Continuum + emission (2 views)"),txt("R, V, B nettoyés","Cleaned R, G, B"),txt("Masque de contrôle","Review mask"),txt("RGB recomposé","Recomposed RGB")],p.output,i=>p.output=i),tips[5],tips[5]);
+   d.create=button(d,s,txt("Créer","Create"),()=>d.run(()=>bbExport(d)),tips[5]);
+   button(d,s,txt("Fermer","Close"),()=>h.ok());
+
+
+   d.renderBroadband=()=>bbRender(d);
+   d.updateGuide=()=>{
+      let valid=false;
+      try{bbConfig(d);valid=true;}catch(e){if(!d.data)d.status.text=String(e.message||e);}
+      let stage=d.completed?6:!view(p.ids[p.split?1:0])?1:!valid?2:!d.data?3:!d.data.routes.some(j=>p.amount[j]>0)?4:5;
+      d.hint.text=txt("Étape ","Step ")+stage+"/6 · "+tips[stage-1];
+      d.steps.forEach((v,i)=>{
+         const active=i+1===stage,done=i+1<stage||d.completed;
+         v.text=(done?"✓ ":"")+(i+1)+" · "+stages[i];
+         v.styleSheet="QLabel {font-weight:bold;border-radius:4px;background-color:"+(done?"#daf3ed":active?"#0c609a":"#e7ebef")+";color:"+(done?"#005847":active?"white":"#465361")+";}";
+      });
+      d.estimate.enabled=valid;d.create.enabled=valid;
+      d.prepareButton.enabled=valid;
+      suitePreviewActions(d,txt,valid,!!d.data,!d.previewDirty&&!!d.previewBox.bitmap,true);
+      if(d.data&&!d.data.routes.some(j=>p.amount[j]>0))d.hint.text=txt("Étape 4/6 · Dosages nuls. Estimer ou saisir au moins un coefficient a.","Step 4/6 · Zero amounts. Estimate or enter a coefficient a.");
+      d.screenControls();
+   };
+   d.sync=()=>{
+      d.updating=true;
+      try{
+         d.method.currentItem=p.method;d.scope.checked=p.roi;d.showCombo.currentItem=p.display;d.screen.checked=p.stf;d.preset.currentItem=p.preset;
+         d.remove.setValue(p.remove);d.add.setValue(p.add);d.outputs.currentItem=p.output;
+         d.target.setValue(p.stfMedian);d.link.setValue(p.stfLink);d.stfRef.currentItem=p.adaptive?1:0;
+         d.chart.select();d.showHistogram();d.screenControls();
+         d.rates.forEach(({container,tick,bar},j)=>{
+            let k=bbSource(j,p),ok=p.link[k]||!!view(p.ids[4+k]);
+            tick.checked=p.active[j];tick.text=bbRoutes()[j];tick.enabled=ok;bar.setValue(p.amount[j]);
+            bar.enabled=ok&&tick.checked;
+            for(let u of bar.bbArrows||[])u.enabled=bar.enabled;
+         });
+      }finally{d.updating=false;}
+   };
+   d.refreshSourceLists=()=>{
+      d.updating=true;
+      try{
+         d.type.currentItem=p.split?1:0;
+         let ref=view(p.ids[p.split?1:0]);
+         d.inputs.forEach(({a,list,caption,dim,option,open},i)=>{
+            a.visible=i>=4||(i===0?!p.split:p.split);
+            let linked=i===7?p.beta:!!p.link[i-4];
+            let j=i===7?0:i-4;
+            let id=linked?(p.link[j]?monoState().ids[bbIndex[j]]:p.ids[4]):p.ids[i];
+            let u=view(id);
+            if(option)option.checked=linked;
+            list.getMainViews();list.currentView=u;list.visible=open.enabled=!linked;
+            caption.visible=linked;
+            if(linked){
+               let v=monoState().continuum[bbIndex[j]];
+               caption.text=i===7?txt("Hβ simulé depuis Hα","Hβ from Hα"):txt("Recalcul AIP · k ","Recompute AIP · k ")+fixed(v.percent,2)+" %";
+               caption.toolTip=(id||"—")+" · "+option.toolTip;
+               caption.styleSheet="QLabel {background-color:#deebf8;color:#194566;font-weight:bold;padding:3px;}";
+            }
+            let ok=u&&(!ref||u.image.width===ref.image.width&&u.image.height===ref.image.height)&&!!u.image.isColor===(i===0);
+            dim.text=u?u.image.width+" × "+u.image.height:"";
+            dim.styleSheet="QLabel {padding:2px;color:"+(ok?"#135950":"#951e1e")+";background-color:"+(ok?"#cef4e6":u?"#ffd1ce":"transparent")+";}";
+            dim.toolTip=u?id+" · "+dim.text:txt("Aucune vue","No view");
+         });
+      }finally{d.updating=false;}
+      if(d.data)try{if(bbConfig(d).key!==d.data.key)d.changed(true);}catch(e){d.changed(true);}
+      d.sync();d.updateGuide();
+   };
+   d.assignDone=()=>{d.changed(true);d.refreshSourceLists();};
+   d.dispose=()=>{d.timer.stop();d.timer.onTimeout=null;d.sectionTabs.onPageSelected=null;d.previewBox.setBitmap(null);d.screenTimer.stop();d.screenTimer.onTimeout=null;d.screenFrame=d.data=d.histRecord=null;};
+   d.refreshSourceLists();return d;
+}
+function replacement(h){
+   let p=cfg.bb,n=nbState();
+   if(n.ids[0]&&n.linearRGB){
+      let selected=n.natural&&n.naturalEnabled?n.naturalEnabled:n.enabled;
+      let ids=p.ids.slice(),link=p.link.slice();ids[0]=n.ids[0];
+      for(let j=0;j<3;j++){
+         let l=bbIndex[j];link[j]=selected[l]&&n.kind[l]===2;ids[4+j]=selected[l]&&n.kind[l]===0?n.ids[l+1]:"";
+      }
+      if(p.split||p.ids[0]!==ids[0]){
+         p.amount.fill(0);ids[7]="";p.beta=false;
+      }
+      p.split=false;p.ids=ids;p.link=link;
+      bbPreset(p,4);h.bb.assignDone();
+   }
+   h.selectSection(5);
+   if(!n.linearRGB)h.bb.status.text=txt("Charger un RGB linéaire pour séparer les raies. Le RGB étiré reste dans RGB + NB.","Load linear RGB to separate lines. The stretched RGB remains in RGB + NB.");
+}
+
+
+function help22(host){
+   let i=host?host.section:5,lines=guide22[i],d=dialog(txt("Aide · ","Help · ")+txt(...lines[0]),txt(...lines[1]),720);
+   let pages=[];
+   for(let j=2;j<lines.length;j+=4)pages.push(lines.slice(j,j+4));
+   let page=combo(d,row(d),pages.map((q,j)=>txt("Page ","Page ")+(j+1)+" / "+pages.length+"   ·   "+txt(...q[0]).slice(0,55)+"…"),0);
+   let content=label(d,row(d),"",100);content.wordWrapping=true;content.setScaledFixedHeight(345);
+   page.onItemSelected=n=>{if(pages[n])content.text=pages[n].map(line=>txt(...line)).join("\n\n");};
+   page.onItemSelected(0);page.visible=pages.length>1;
+   finish(d);
+}
+
+
+// Stretched RGB only. A single MTF inversion after accumulation makes
+// the colour result invariant to the order in which the lines were loaded.
+function mtfx(x,inverse=false){
+   let m=cfg.nb.mtf/1000;
+   if(inverse)m=1-m;
+   let t=clip(x);
+   return t*(1-m)/(m+(1-2*m)*t);
+}
+function detailOn(p){return !p.linearRGB&&(cfg.nb.light.some(Boolean)||cfg.nb.detail.some(Boolean));}
+function lightUI(h){
+   let p=copy(cfg.nb),linear=nbState().linearRGB;
+   let d=dialog(txt("Couleur, clarté et détails","Colour, lightness and detail"),linear?
+      txt("RGB linéaire · réglages mémorisés pour un RGB étiré. Les pixels linéaires restent inchangés.","Linear RGB · settings are saved for stretched RGB. Linear samples are unaffected."):
+      txt("La couleur multiplie les poids RGB. La clarté ajoute du signal dans L*. Les détails utilisent la raie comme guide local. Comparer à 1:1 avant de créer.","Colour scales RGB weights. Lightness adds signal to L*. Detail uses the line for local guidance. Compare at 1:1 before creating."),735);
+   let used=M.lines();
+   for(let j of [1,0,2]){
+      let r=row(d);label(d,r,names[j]).setScaledFixedWidth(40);
+      for(let [key,t,hint] of [
+         ["chroma",txt("Couleur %","Colour %"),txt("100 % conserve les poids. 0 % permet de travailler uniquement sur la clarté.","100% keeps the weights. Set to 0% for lightness only.")],
+         ["light",txt("Clarté %","Lightness %"),txt("Ajout MTF dans CIE L*. Les poids colorés restent indépendants. Vérifier les hautes lumières.","MTF addition to CIE L*. Colour weights stay independent. Check highlights.")],
+         ["detail",txt("Détails %","Detail %"),txt("Filtre guidé limité aux écarts compatibles avec le bruit et atténué pour une raie bruitée. Éviter les sources mal alignées.","Noise-limited guided filtering with attenuation for noisy lines. Avoid misregistered inputs.")]]){
+         let b=bbSpin(d,r,t,p[key],j,0,key==="detail"?100:200,0,hint);
+         b.enabled=used.includes(j);for(let u of b.bbArrows||[])u.enabled=b.enabled;
+      }
+   }
+   heading(d,txt("Addition douce MTF et filtre guidé","Soft MTF addition and guided filter"));
+   let u={m:p.mtf/1000};
+   bbSpin(d,row(d),txt("Paramètre m","MTF parameter m"),u,"m",.5,.999,3,txt("0,500 donne une somme directe. Les valeurs proches de 1 compriment les zones brillantes. Choisir Addition douce MTF pour la couleur.","0.500 is direct addition. Values near 1 compress highlights. Select Soft MTF add for colour."));
+   bbSpin(d,row(d),txt("Rayon natif (px)","Native radius (px)"),p,"radius",1,12,0,txt("Rayon de voisinage de la régression locale. Commencer à 3 pixels et contrôler sur une étoile et un filament.","Local regression radius. Start at 3 pixels, check a star and a filament."));
+   banner(d,txt("La clarté et les détails suivent l’injection globale, le masque et les protections. Préserver Y peut en réduire l’effet. Sur une raie bruitée, laisser Détails à zéro.","Lightness and detail follow global strength, the mask and protections. Preserve Y can reduce their effect. Keep Detail at zero on noisy data."));
+   if(finish(d,true)){
+      p.mtf=Math.round(1000*u.m);cfg.nb=p;cache=[];h.nb.outputKey="";h.nb.change();
+   }
+}
+function useLstar(rgb,w,fn){
+   let n=rgb[0].length;
+   if(!w||n%w!==0)w=n;
+   const h=n/w,img=new Image(w,h,3,ColorSpace.RGB,32,PixelSampleType.Float),L=new Image;
+   try{
+      let r=new Rect(0,0,w,h);
+      for(let j=0;j<3;j++)img.setSamples(rgb[j],r,j);
+      img.getLightness(L);
+      let a=zeros(n);L.getSamples(a,r,0);
+      if(!fn)return a;
+      let changed=fn(a);
+      L.setSamples(a,r,0);img.setLightness(L);
+      for(let j=0;j<3;j++){
+         img.getSamples(a,r,j);
+         for(let i=0;i<n;i++)if(changed[i])rgb[j][i]=clip(a[i]);
+      }
+   }finally{L.free();img.free();}
+}
+function guidedMaps(plan,rect,raw){
+   const c=plan.cache,s=rect?1:c.step,p=cfg.nb;
+   let r=Math.max(1,Math.round(p.radius/s)),halo=2*r+1;
+   let pad=rect?new Rect(Math.max(0,rect.x0-halo),Math.max(0,rect.y0-halo),Math.min(c.W,rect.x1+halo),Math.min(c.H,rect.y1+halo)):null;
+   const src=raw(plan,pad),w=pad?pad.width:c.ww,h=pad?pad.height:c.wh,W=rect?rect.width:w,H=rect?rect.height:h;
+   const X=rect?rect.x0-pad.x0:0,Y=rect?rect.y0-pad.y0:0;
+   let L=null,ml=null;
+   const smooth=a=>blur(a,w,h,r);
+   return plan.parts.map((t,j)=>{
+      const line=t.src.line;
+      if(!p.light[line]&&!p.detail[line])return null;
+      let d=zeros(W*H),n=src.planes[j],sn=Math.max(1e-8,t.src.stats.sigma/s);
+      if(p.detail[line]){
+         if(!L){L=useLstar(src.rgb,w);ml=smooth(L);}
+         let mn=smooth(n),cross=smooth(n.map((a,i)=>a*L[i])),power=smooth(n.map(a=>a*a));
+         for(let i=0;i<n.length;i++){
+            const variance=Math.max(0,power[i]-mn[i]*mn[i]);
+            const gain=clip((cross[i]-mn[i]*ml[i])/(variance+6*sn*sn),0,20);
+            power[i]=gain;cross[i]=ml[i]-gain*mn[i];
+         }
+         const slope=smooth(power),off=smooth(cross);
+         const noise=Math.max(1e-7,...c.channels.map(a=>a.stats.sigma/s));
+         const strength=clip(noise/sn,0,1);
+         for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+            const i=(y+Y)*w+x+X,v=slope[i]*n[i]+off[i]-L[i];
+            const protect=clip((5-Math.abs(v)/noise)/3);
+            d[y*W+x]=v*strength*protect*clip((mn[i]-t.src.stats.median)/(6*sn))*clip(slope[i]*8);
+         }
+      }
+      return {d,w:W};
+   });
+}
+function applyLight(plan,block,rgb){
+   const extra=block.extra,p=cfg.nb,first=extra.find(Boolean);
+   if(!first)return;
+   let global=(plan.p.natural?plan.p.haGlobal:plan.p.globalNB)/100;
+   if(!global)return;
+   useLstar(rgb,first.w,a=>{
+      let changed=new Uint8Array(a.length);
+      for(let i=0;i<a.length;i++){
+         let lum=0,delta=0,alpha=block.alpha?clip(block.alpha[i]):1;
+         if(block.alpha&&plan.p.invert)alpha=1-alpha;
+         if(!alpha)continue;
+         for(let j=0;j<extra.length;j++){
+            let q=extra[j];if(!q)continue;
+            let t=plan.parts[j],k=t.src.line;
+            let f=global*(block.factors?block.factors[j][i]:1);
+            if(plan.p.natural)f*=(k===2?plan.p.oiiiGlobal:plan.p.redGlobal)/100;
+            const x=M.signal22(block.planes[j][i],t.transfer);
+            lum+=f*p.light[k]/100*mtfx(x);delta+=f*p.detail[k]/100*q.d[i];
+         }
+         if(!lum&&!delta)continue;
+         let value=clip((lum?mtfx(mtfx(a[i])+lum,true):a[i])+delta);
+         if(value!==a[i]){changed[i]=1;a[i]+=alpha*(value-a[i]);}
+      }
+      return changed;
+   });
+}
+
+
+function weightedReport(f){
+   const a=f.points.filter(q=>q.ok&&q.a>0).sort((a,b)=>a.k-b.k),m=Math.floor(a.length/10),v=a.slice(m,a.length-m);
+   if(!v.length)return "—";
+   const k=v.reduce((s,q)=>s+q.b,0)/v.reduce((s,q)=>s+q.a,0),mid=median(a.map(q=>q.k));
+   return txt("Médiane ","Median ")+fixed(mid*100,3)+" % · "+txt("flux pondéré (80 % centraux) ","flux weighted (central 80%) ")+fixed(k*100,3)+" % · Δ "+fixed((k-mid)*100,3)+" pt";
+}
+
+function photoCheck(h,i){
+   let a=h.mono.ctReports[i];
+   requireOK(a&&M.valid(h.mono,i),txt("Estimer k sur les originaux.","Estimate k using the originals."),"Estimate k using the originals.");
+   let f=a.best,planes=[M.ctPlane(i,false),...a.ids.map(j=>M.ctPlane(j+3,false))];
+   let w=a.width,H=a.height,src=f.points.filter(q=>q.ok),rows=[names[i]+" · "+weightedReport(f)];
+   const r0=clip(Math.round(1.55*Math.max(2,...f.widths)),4,18);
+   for(let rad of [Math.floor(.75*r0),r0,Math.ceil(1.35*r0)]){
+      checkpoint();
+      let nearest=2*rad+7,ratios=[],skipped=0;
+      for(let j=0;j<src.length;j+=Math.max(1,Math.ceil(src.length/180))){
+         let z=src[j],x=z.x*w,y=z.y*H;
+         if(x<rad+9||y<rad+9||w-x<rad+9||H-y<rad+9)continue;
+         if(f.points.some(q=>q!==z&&Math.hypot((q.x-z.x)*w,(q.y-z.y)*H)<nearest)){skipped++;continue;}
+         let u=planes.map(plane=>M.measure(plane,x,y,rad,false));
+         if(u.some(v=>!v))continue;
+         let ref=a.ids.reduce((s,n,j)=>s+f.w[n]*u[j+1].flux,0);
+         if(ref>0)ratios.push(u[0].flux/ref);
+      }
+      rows.push("r "+rad+" px · k "+(ratios.length?fixed(100*median(ratios),3)+" %":"—")+" · n "+ratios.length+" · "+txt("voisins exclus ","crowded rejected ")+skipped+" (< "+nearest+" px)");
+   }
+   return rows.join("\n");
+}
+function photoUI(h){
+   let d=dialog(txt("Contrôle des ouvertures","Aperture checks"),txt("Jusqu’à 180 étoiles par rayon sur les originaux. Les voisins proviennent du catalogue mesuré. Un écart important peut signaler une PSF différente ou un fond structuré. Ce contrôle ne modifie pas k.","Up to 180 stars per radius on original inputs. Neighbours are from the measured sample. Differences may indicate PSF mismatch or structured sky. This check leaves k unchanged."),710);
+   let count=0;
+   for(let i=0;i<3;i++)if(h.mono.ctReports[i]&&M.valid(h.mono,i)){
+      label(d,row(d),task(h.mono,txt("Ouvertures · ","Apertures · ")+names[i],()=>photoCheck(h,i)),100);count++;
+   }
+   requireOK(count,"Mesurer k avec les originaux étoilés.","Measure k from the original star fields.");
+   finish(d);
+}
+// Candidate detection in overlapping native strips. Collapse duplicate minima
+// and use an outer annulus to discriminate dips from extended dust.
+function repairFind(s,p){
+   const {w,h,target,ref}=s,R=p.radius,margin=2*R+6,side=2*R+1;
+   let list=[],examined=0;
+   let scan=s.area||new Rect(0,0,w,h);
+   for(let yy=scan.y0;yy<scan.y1;yy+=128){
+      let end=Math.min(scan.y1,yy+128),a=new Rect(Math.max(0,scan.x0-margin),Math.max(0,yy-margin),Math.min(w,scan.x1+margin),Math.min(h,end+margin));
+      let b=read(target,a),W=a.width,H=a.height,low=blur(b,W,H,R),sn=Math.max(stats(b,W).noise,1e-8);
+      let star=ref?read(ref,a,ref.image.isColor?1:0):null,sig=star?Math.max(stats(star,W).noise,1e-8):0;
+      for(let sy=Math.max(yy,margin);sy<Math.min(end,h-margin);sy++)for(let sx=Math.max(scan.x0,margin);sx<Math.min(scan.x1,w-margin);sx++){
+         let x=sx,y=sy,i=(y-a.y0)*W+x-a.x0,v=b[i];
+         if(low[i]-v<Math.max(sn*p.limit,Math.abs(low[i])*p.depth/100)||v>=b[i-1]||v>b[i+1]||v>=b[i-W]||v>b[i+W]||v>b[i-W-1]||v>b[i+W+1]||v>b[i+W-1]||v>b[i-W+1])continue;
+         if(++examined>80000||list.length>=12000)throw Error(txt("Trop de candidats. Augmenter le seuil ou choisir une zone.","Too many candidates. Increase the threshold or use a region."));
+         // Recenter flat-bottomed or noisy holes before radial tests. In a
+         // saturated footprint the first minimum can be on the very edge.
+         for(let step=0;step<2;step++){
+            let dx=0,dy=0,n=0,threshold=v+.48*(low[i]-v);
+            for(let u=-R;u<=R;u++)for(let t=-R;t<=R;t++)if(t*t+u*u<=R*R&&b[i+u*W+t]<threshold){dx+=t;dy+=u;n++;}
+            if(n<5)break;
+            let tx=x+Math.round(dx/n),ty=y+Math.round(dy/n);
+            if(tx<a.x0+R+4||ty<a.y0+R+4||tx>=a.x1-R-4||ty>=a.y1-R-4)break;
+            x=tx;y=ty;i=(y-a.y0)*W+x-a.x0;v=b[i];
+         }
+         if(x<scan.x0||x>=scan.x1||y<scan.y0||y>=scan.y1)continue;
+         let samples=[],sky=[];
+         for(let j=0;j<20;j++){
+            let u=Math.cos(Math.PI*j/10),z=Math.sin(Math.PI*j/10),ix=i+Math.round(u*(R+3))+Math.round(z*(R+3))*W;
+            samples.push(b[ix]);if(star)sky.push(star[ix]);
+         }
+         let bg=median(samples),drop=bg-v;
+         if(drop<Math.max(p.limit*sn,p.depth/100*Math.abs(bg))||drop<2*sigma(samples))continue;
+         let rays=[];
+         for(let j=0;j<12;j++){
+            let u=Math.cos(j*Math.PI/6),z=Math.sin(j*Math.PI/6),r=1;
+            while(r<=R&&b[i+Math.round(u*r)+W*Math.round(z*r)]<bg-.38*drop)r++;
+            rays.push(r);
+         }
+         rays.sort((a,b)=>a-b);
+         if(rays[6]<2||rays[9]>R||rays[9]>2.5*rays[2])continue;
+         let rad=Math.ceil(rays[9]*1.18)+1,dist=Math.max(2,Math.floor(.45*rays[6])),peak=-Infinity;
+         if(star)for(let dy=-dist;dy<=dist;dy++)for(let dx=-dist;dx<=dist;dx++)peak=Math.max(peak,star[i+dy*W+dx]);
+         let strength=star?(peak-median(sky))/sig:0;
+         let ok=!p.requireStar||!!star&&strength>Math.max(8,.8*rad*rad);
+         let q={x,y,rad,drop,ok,star:strength};
+         let old=list.findIndex(t=>Math.abs(t.y-y)<2*R&&Math.hypot(t.x-x,t.y-y)<Math.max(t.rad,rad));
+         if(old<0)list.push(q);else if(list[old].drop<drop)list[old]=q;
+      }
+      bbCheck(null,end,h,txt("Détection des trous stellaires","Detecting star holes"));
+   }
+   return list;
+}
+function repairPatch(s,t,p){
+   let R=t.rad+2,r=R+4,x=t.x,y=t.y;
+   let box=new Rect(Math.max(0,x-r),Math.max(0,y-r),Math.min(s.w,x+r+1),Math.min(s.h,y+r+1)),w=box.width,h=box.height;
+   let a=read(s.target,box),guide=s.guide?blur(read(s.guide,box),w,h,1):null,samples=[],xx=0,xy=0,sw=0,xm=0,ym=0;
+   for(let i=0;i<a.length;i++){
+      let d=Math.hypot(i%w+box.x0-x,Math.floor(i/w)+box.y0-y);
+      if(d>=R&&d<r){
+         let u=guide?guide[i]:0,v=a[i];samples.push(i);
+         xx+=u*u;xy+=u*v;xm+=u;ym+=v;sw++;
+      }
+   }
+   let gain=guide?clip((xy-xm*ym/sw)/Math.max(1e-12,xx-xm*xm/sw),0,4):0;
+   let base=median(samples.map(i=>a[i]-gain*(guide?guide[i]:0)));
+   let z=Float64Array.from(a,(v,i)=>v-base-gain*(guide?guide[i]:0)),center=[],weights=zeros(a.length);
+   for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+      let d=Math.hypot(i+box.x0-x,j+box.y0-y),k=j*w+i;
+      if(d<R){center.push(k);weights[k]=clip((R-d)/2);z[k]=0;}
+   }
+   for(let iter=0;iter<Math.min(160,20+3*R);iter++)
+      for(let i of center)z[i]+=.375*(z[i-1]+z[i+1]+z[i-w]+z[i+w]-4*z[i]);
+   let residual=samples.map(i=>a[i]-(a[i-1]||a[i]));
+   for(let i of center){
+      const texture=p.texture?.5*residual[(i*7919+x+y)%residual.length]:0;
+      a[i]+=weights[i]*(base+gain*(guide?guide[i]:0)+z[i]+texture-a[i]);
+   }
+   return {box,a,weights};
+}
+function repairBlit(s,rect,data,mask){
+   for(let q of s.found)if(q.ok&&q.y+q.rad+6>=rect.y0&&q.y-q.rad-6<rect.y1&&q.x+q.rad+6>=rect.x0&&q.x-q.rad-6<rect.x1){
+      let t=q.patch||(q.patch=repairPatch(s,q,s.params)),b=t.box;
+      for(let y=Math.max(b.y0,rect.y0);y<Math.min(b.y1,rect.y1);y++)for(let x=Math.max(b.x0,rect.x0);x<Math.min(b.x1,rect.x1);x++){
+         let k=(y-b.y0)*b.width+x-b.x0,j=(y-rect.y0)*rect.width+x-rect.x0;
+         if(t.weights[k]>0){data[j]=t.a[k];if(mask)mask[j]=Math.max(mask[j],t.weights[k]);}
+      }
+   }
+}
+function repairWrite(s){
+   requireOK(s.found.some(t=>t.ok),"Aucun trou sélectionné.","No selected holes.");
+   let wins=[],open=[],done=false;
+   try{
+      wins.push(bbNew(s.target.id+"_repaired",s.w,s.h,1));
+      if(s.params.mask)wins.push(bbNew(s.target.id+"_repairMask",s.w,s.h,1));
+      for(let w of wins){const v=w.mainView;v.beginProcess(UndoFlag.NoSwapFile);open.push(v);}
+      for(let y=0;y<s.h;y+=96){
+         let r=new Rect(0,y,s.w,Math.min(s.h,y+96)),a=read(s.target,r),mask=zeros(a.length);
+         repairBlit(s,r,a,mask);open[0].image.setSamples(a,r,0);
+         if(wins.length>1)open[1].image.setSamples(mask,r,0);
+         bbCheck(null,r.y1,s.h,txt("Création de la copie réparée","Creating repaired copy"));
+      }
+      lab.checkpoint(true);
+      while(open.length)open.pop().endProcess();
+      for(let w of wins){
+         w.keywords=s.target.window.keywords;
+         if(s.target.window.hasAstrometricSolution)w.copyAstrometricSolution(s.target.window);
+         suiteRecipe(w.mainView,"Repair",{target:s.target.id,reference:s.ref?s.ref.id:"",guide:s.guide?s.guide.id:"",settings:s.params,count:s.found.filter(q=>q.ok).length});
+         w.show();w.zoomToFit();
+      }
+      done=true;return wins;
+   }finally{
+      if(!done){while(open.length)open.pop().endProcess();for(let w of wins)if(!w.isNull)w.forceClose();}
+   }
+}
+
+
+function repairUI(h){
+   let shell=dialog(txt("Réparer les trous stellaires","Repair star holes"),
+      txt("Choisir une couche _CS mono déjà créée, puis l’original avec étoiles. La starless NB avant soustraction peut guider le remplissage. Cliquer sur un cercle pour l’accepter ou le refuser.",
+      "Choose an existing mono _CS output and its original with stars. The NB starless before subtraction can guide the fill. Click a circle to include or exclude it."),870);
+   const d=new Control(shell);
+   d.sizer=new VerticalSizer;d.sizer.spacing=7;shell.sizer.add(d,100);
+   shell.workBusy=false;shell.onClose=()=>!shell.workBusy;
+   let m=monoState(),line=m.continuumView,state=null,page=null,draw=null,p={radius:14,limit:7,depth:25,requireStar:true,texture:false,mask:true};
+   let setters=[];function source(title,id,tip){
+      let r=row(d);label(d,r,title).setScaledFixedWidth(185);
+      let b=new ViewList(d);setters.push(b);b.getMainViews();b.currentView=view(id);r.add(b,100);b.toolTip=tip;
+      b.onViewSelected=()=>invalidate();return ()=>b.currentView&&!b.currentView.isNull?b.currentView:null;
+   }
+   const target=source(txt("Cible corrigée","Corrected target"),"",txt("Couche monochrome après retrait. L’original restera ouvert et intact.","Mono layer after subtraction. The source stays open and unchanged."));
+   const original=source(txt("Référence avec étoiles","Star reference"),m.continuumStarless?m.ct.links[line]&&m.ct.links[line].orig:m.ids[line],txt("Une étoile brillante près du centre confirme le candidat. Vérifier l’alignement.","A bright star near the centre confirms the candidate. Verify alignment."));
+   const guide=source(txt("Guide NB starless","Starless NB guide"),m.continuumStarless?m.ids[line]:m.ct.links[line]&&m.ct.links[line].sl,txt("Facultatif. Ajuste localement les structures du guide dans un anneau autour du trou.","Optional. Fits the guide in a ring around the hole to recover local structure."));
+   let r=row(d);
+   bbSpin(d,r,txt("Rayon max. (px)","Max radius (px)"),p,"radius",3,50,0,txt("Limiter aux résidus compacts. Les bords sans contexte sont ignorés.","Use for compact artefacts. Edges without enough context are skipped."),()=>invalidate());
+   bbSpin(d,r,txt("Seuil σ","Threshold σ"),p,"limit",3,25,0,txt("Augmenter pour rejeter les creux faibles.","Increase to reject shallow dips."),()=>invalidate());
+   bbSpin(d,r,txt("Profondeur (%)","Depth (%)"),p,"depth",5,90,0,txt("Baisse minimale par rapport à l’environnement.","Minimum drop relative to local surroundings."),()=>invalidate());
+   r=row(d);
+   for(let [key,t,help] of [
+      ["requireStar",txt("Exiger une étoile","Require a star"),txt("Recommandé pour protéger les globules sombres. Décoché, valider visuellement tous les cercles.","Recommended to protect dark knots. If off, inspect all candidates.")],
+      ["texture",txt("Texture locale","Local texture"),txt("Réutilise de faibles variations du contour. Retouche esthétique, désactivée par défaut.","Borrows small rim variations. Cosmetic, off by default.")],
+      ["mask",txt("Créer le masque","Create mask"),txt("Blanc aux endroits retouchés, noir ailleurs.","White on repaired pixels, black elsewhere.")]]){
+      check(d,r,t,p[key],v=>{p[key]=v;if(key==="mask"){if(state)state.params.mask=v;}else invalidate();}).toolTip=help;
+   }
+   let roi=check(d,r,txt("Zone 1:1","1:1 region"),false,()=>invalidate());roi.enabled=!!h.mono.region.rect;
+   roi.toolTip=txt("Limiter la détection aux centres dans la sélection de l’onglet continuum.","Restrict detected centres to the selection in the continuum tab.");
+   let c=new Control(d);c.setScaledMinSize(800,370);d.sizer.add(c,100);
+   let msg=label(d,row(d),"",100),show=false,circles=true,focus=-1;
+   const strip=progressStrip(shell,row(shell));
+   function repairTask(title,fn){
+      const enabled=d.enabled;
+      d.enabled=false;shell.workBusy=true;
+      try{return task(d,title,fn,strip);}
+      catch(e){if(stopped(e))msg.text=stoppedText();throw e;}
+      finally{d.enabled=enabled;shell.workBusy=false;}
+   }
+   function invalidate(){state=page=draw=null;msg.text=txt("Lancer Détecter.","Run Detect.");c.update();}
+   function render(){
+      if(!state)return;
+      const s=state,q=s.found[focus],w=s.w,H=s.h;
+      let img;
+      if(q){
+         let u=Math.min(w,Math.max(145,q.rad*6)),v=Math.min(H,u);
+         let x=clip(q.x-Math.floor(u/2),0,w-u),y=clip(q.y-Math.floor(v/2),0,H-v);
+         let rect=new Rect(x,y,x+u,y+v),a=read(s.target,rect);
+         if(show)repairBlit(s,rect,a,null);
+         img=frame(u,v,a,w,H,1,x,y);
+      }else{
+         let a=Float32Array.from(s.base);
+         if(show)for(let q of s.found)if(q.ok){
+            let t=q.patch||(q.patch=repairPatch(s,q,s.params)),b=t.box;
+            for(let i=0;i<t.a.length;i++)if(t.weights[i]){
+               let x=b.x0+i%b.width,y=b.y0+Math.floor(i/b.width),index=Math.floor(y/s.step)*s.ww+Math.floor(x/s.step);
+               let n=Math.min(s.step,w-Math.floor(x/s.step)*s.step)*Math.min(s.step,H-Math.floor(y/s.step)*s.step);
+               a[index]+=(t.a[i]-s.target.image.sample(x,y,0))/n;
+            }
+         }
+         img=frame(s.ww,s.hh,a,w,H,s.step);
+      }
+      page={img,pic:bitmap(img.w,img.h,stretch(img,s.range))};c.update();
+      msg.text=txt("Vert · retenus ","Green · selected ")+s.found.filter(x=>x.ok).length+" / "+s.found.length+txt("   Orange · exclus","   Orange · rejected")+(q?"    X "+q.x+"   Y "+q.y:"")+(show?txt("    Après","    After"):txt("    Avant","    Before"));
+   }
+   function detect(){return repairTask(txt("Recherche des trous stellaires","Finding star holes"),scan);}
+   function scan(){
+      let v=target(),ref=original(),g=guide();
+      requireOK(v&&!v.image.isColor,"Choisir la couche _CS monochrome.","Select a mono _CS view.");
+      requireOK(!p.requireStar||ref,"Sélectionner un original avec étoiles.","Select an original star field.");
+      let w=v.image.width,H=v.image.height,step=Math.max(1,Math.ceil(w/1500),Math.ceil(H/900));
+      for(let u of [ref,g])if(u)requireOK(u.id!==v.id&&u.image.width===w&&u.image.height===H,"Vérifier les dimensions et les vues.","Check sizes and views.");
+      if(g)checkMono(g.id,w,H);
+      let area=roi.checked?h.mono.region.rect:null;
+      requireOK(!area||h.mono.region.job.w===w&&h.mono.region.job.h===H,"Zone de dimensions incompatibles.","Incompatible region dimensions.");
+      let s={target:v,ref,guide:g,w,h:H,step,ww:Math.ceil(w/step),hh:Math.ceil(H/step),area,params:copy(p)};
+      s.found=repairFind(s,p);s.base=M.average(v,0,step,s.ww,s.hh,{});s.range=displayRange(frame(s.ww,s.hh,s.base));
+      state=s;focus=-1;show=false;render();
+   }
+   c.onPaint=()=>{
+      let g=new Graphics(c);
+      try{
+         g.fillRect(0,0,c.width,c.height,new Brush(0xff111820));if(!page)return;
+         let a=page.img,k=Math.min(c.width/a.w,c.height/a.h),W=Math.round(a.w*k),H=Math.round(a.h*k),x=Math.floor((c.width-W)/2),y=Math.floor((c.height-H)/2);
+         g.drawScaledBitmap(new Rect(x,y,x+W,y+H),page.pic);draw=[];
+         for(let q of state.found){
+            let u=Math.round(x+(q.x+.5-a.x)*k/a.step),v=Math.round(y+(q.y+.5-a.y)*k/a.step),r=Math.max(6,Math.ceil((q.rad+3)*k/a.step));
+            if(u<x||u>x+W||v<y||v>y+H)continue;
+            draw.push({u,v,r,q});
+            if(circles){g.pen=new Pen(q.ok?0xff54f9ac:0xffff9855,2);g.drawEllipse(new Rect(u-r,v-r,u+r,v+r));}
+         }
+      }finally{g.end();}
+   };
+   c.onMousePress=(x,y)=>{
+      if(!state||!draw||!circles)return;
+      let item=draw.filter(t=>Math.hypot(t.u-x,t.v-y)<=t.r+3).sort((a,b)=>Math.hypot(a.u-x,a.v-y)-Math.hypot(b.u-x,b.v-y))[0];
+      if(item){item.q.ok=!item.q.ok;render();}
+   };
+   r=row(d);
+   button(d,r,txt("Détecter","Detect"),detect,txt("Analyser à pleine résolution. Relancer efface les choix individuels.","Analyse native pixels. Redetecting resets individual choices."));
+   check(d,r,txt("Cercles","Circles"),true,on=>{circles=on;c.update();});
+   button(d,r,txt("Suivant","Next"),()=>{if(state&&state.found.length){focus=(focus+1)%state.found.length;render();}},txt("Agrandir le prochain candidat.","Zoom to the next candidate."));
+   button(d,r,txt("Vue entière","Full view"),()=>{focus=-1;render();});
+   button(d,r,txt("Avant / après","Before / after"),()=>{if(!state)detect();show=!show;render();},txt("Basculer entre l’original et l’aperçu réparé à STF identique.","Toggle input and repaired preview with the same stretch."));
+   button(d,r,txt("Créer la copie réparée","Create repaired copy"),()=>{
+      requireOK(state,"Lancer Détecter puis contrôler les cercles.","Run Detect and inspect circles.");repairTask(txt("Réparation","Repair"),()=>repairWrite(state));shell.ok();
+   },txt("Créer une nouvelle vue. Les pixels reconstruits sont réservés au rendu esthétique.","Create a new view. Reconstructed pixels are for cosmetic use only."));
+   if(api.testing)shell.qa={detect,render,canvas:c,strip,setup:(v,ref,g)=>{setters.forEach((b,j)=>b.currentView=[v,ref,g][j]);},snapshot:()=>state};
+   invalidate();finish(shell);
+}
+
+
+const guide22={"0": [["SHORGB", "SHORGB"], ["Attribuer les couches alignées, préciser leur état linéaire ou étiré et choisir une palette. Les curseurs grisés correspondent aux sources absentes ou aux réglages suspendus par la palette.", "Assign registered channels, specify linear or stretched data and select a palette. Grey controls indicate missing sources or settings suspended by the palette."], ["Avec Hα et OIII, Auto HOO répartit ces deux signaux dans le vert synthétique. Avec SII, Auto SHO calcule un point de départ. Sur des couches déjà étirées, tester FORAXX et ajuster la finition.", "With Hα and OIII, Auto HOO mixes the two lines into synthetic green. With SII, Auto SHO calculates starting values. Try FORAXX and its finishing controls on stretched layers."], ["Palettes et couleurs ouvre la mosaïque, les réglages de saturation et la conservation de luminance. Comparer les couleurs avec la même STF et contrôler les extrêmes dans l’histogramme avant la création.", "Palettes and color opens the mosaic, saturation controls and luminance preservation. Compare colours at the same screen stretch and check histogram limits before creating the image."], ["Histogramme local · Tracer un rectangle dans l’aperçu pour compter les valeurs avant STF dans la zone 1:1. Au-delà de 524 288 pixels, le titre indique le pas d’échantillonnage dans les deux axes. « Vue entière » ou un clic droit rétablit le graphique global. La création utilise toute l’image.", "Local histogram · Drag a rectangle in the preview to count data before STF in the 1:1 region. Above 524,288 pixels, the title gives the sampling step along both axes. Full view or a right-click restores the global plot. Output uses the entire image."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["Avant superpose le premier mélange. Normalisation compare les trois canaux avant et après mise à l’échelle commune, avant gamma.", "Before overlays the initial mix. Normalization compares all channels before and after common scaling, before gamma."]], "1": [["Mixage mono", "Mono mixing"], ["Cocher les raies disponibles et choisir une combinaison. La moyenne normalise les poids actifs. Le maximum conserve la source la plus forte. Écran convient surtout aux données étirées.", "Enable the available lines and choose a blend. A mean normalizes active weights, maximum keeps the strongest input, and Screen is mainly useful on stretched data."], ["En fusion multiscalaire, attribuer séparément les détails fins et les grandes structures. Vérifier la transition sur une zone à 1:1 avant de créer la luminance.", "For multiscale blending, weight fine details and broad structures separately. Check the transition at 1:1 before creating luminance."], ["Le bouton Luminance propose une référence L facultative et le contrôle des signaux faibles. Comparer le bruit entre les méthodes sur le même fond de ciel.", "Luminance provides an optional L reference and control over faint signals. Compare noise on the same sky patch across methods."], ["Histogramme local · Tracer un rectangle dans l’aperçu pour compter les valeurs avant STF dans la zone 1:1. Au-delà de 524 288 pixels, le titre indique le pas d’échantillonnage dans les deux axes. « Vue entière » ou un clic droit rétablit le graphique global. La création utilise toute l’image.", "Local histogram · Drag a rectangle in the preview to count data before STF in the 1:1 region. Above 524,288 pixels, the title gives the sampling step along both axes. Full view or a right-click restores the global plot. Output uses the entire image."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["Comparer la luminance finale aux sources SHO, aux termes pondérés ou aux pieds de chaque couche.", "Compare final luminance with SHO inputs, weighted terms or channel floors."]], "2": [["Retrait du continuum", "Continuum subtraction"], ["Charger les originaux linéaires alignés, puis cocher les raies. Hα et SII utilisent R. OIII utilise V, B, leur moyenne ou le composite optimisé. Estimer k sur les étoiles des originaux.", "Load registered linear originals and enable the lines. Hα and SII use R. OIII uses G, B, their mean or an optimized mix. Estimate k on stars in the originals."], ["Gaia/SP dans l’étape 3", "Gaia/SP in step 3"], ["Gaia est facultatif. Estimer k sur des originaux linéaires alignés avec étoiles. Au moins une des couches utilisées par la raie doit avoir une solution astrométrique. On peut ensuite traiter les versions starless.", "Gaia is optional. Estimate k on aligned linear originals with stars. At least one layer in each line and reference set must be plate solved. Processing may then use the starless versions."], ["Cocher Gaia/SP, choisir le catalogue, puis cliquer sur Tout estimer. Auto essaie DR4/SP puis DR3/SP. Le choix forcé interdit la substitution. Si Gaia est indisponible ou les correspondances insuffisantes, le calcul classique reste actif. Le choix est indépendant de l’onglet OSC.", "Enable Gaia/SP, choose the catalogue and click Estimate all. Auto tries DR4/SP then DR3/SP. A forced release cannot be substituted. Without usable data or enough matches the classical fit remains active. This choice is independent of the OSC tab."], ["Dans Paramètres Gaia, Diagnostic seul conserve la méthode classique. Auto par raie utilise les mêmes étoiles de contrôle pour comparer les candidats à la méthode classique retenue. Il exige un score inférieur et une erreur médiane du k appliqué au plus égale. La sélection définitive est réajustée sur toutes les étoiles disponibles.", "In Gaia settings, Diagnostics only preserves the classical fit. Auto per line compares each candidate with the chosen classical fit using the same validation stars. It requires a lower score and no increase in median applied k error. The final model is refitted on all available stars."], ["Choix de la méthode Gaia", "Choosing a Gaia method"], ["Sélection utilise les étoiles appariées sans ambiguïté. Régler le rayon en pixels et la magnitude G maximale. La sélection stricte écarte davantage de voisins et les spectres inexploitables lorsque le calcul spectral est actif.", "Selection uses unambiguous matches. Set a radius in pixels and a limiting G magnitude. Strict selection removes additional close neighbours and unusable spectra when synthetic photometry is active."], ["Couleur ramène les rapports stellaires à un BP−RP médian ou choisi dans la plage mesurée. Toute l’image permet de séparer la couleur et la position. Activer k variable pour appliquer une variation spatiale si elle passe le contrôle habituel. La couleur réelle du continuum diffus reste inconnue.", "Colour corrects the stellar ratios to a median or custom BP−RP within the observed range. Whole image allows colour and position to be fitted together. Enable Variable k to apply a spatial trend if it passes the usual checks. The diffuse continuum colour remains unknown."], ["Spectres intègre les spectres BP/RP avec les réponses des filtres et du capteur. Les étoiles mesurées calent les niveaux de chaque image. La résolution spectrale limite la précision pour les filtres étroits. Pour OIII, choisir V+B optimisé et le calcul automatique ou composite pour optimiser le mélange spectral.", "Spectra integrates BP/RP spectra with filter and sensor responses. Measured stars calibrate each image scale. Spectral resolution limits accuracy for narrow filters. For OIII, choose optimised G+B with the automatic or composite estimator to optimise the spectral mix."], ["Réponses et bilan Gaia", "Response curves and Gaia results"], ["Les valeurs de départ sont indicatives. Régler le centre, la largeur à mi-hauteur, le pic et le décalage. Un CSV par filtre remplace la gaussienne et conserve le décalage. La QE est uniforme sans fichier. Deux colonnes sont attendues, longueur d’onde croissante en nm et réponse de 0 à 1 ou de 0 à 100 %. Le projet conserve les courbes importées.", "Defaults are approximate. Set centre, FWHM, peak and shift. A CSV for each filter replaces its Gaussian while retaining the shift. QE is flat unless imported. Provide increasing wavelength in nm and response from 0 to 1 or 0 to 100% in two columns. Projects store the imported curves."], ["Dans Bilan, Comparatif affiche le k final et la dispersion. Les erreurs sont mesurées sur les étoiles tenues à l’écart de l’ajustement. Étoiles tient compte de la couleur propre à chaque étoile. Appliqué teste le k arrondi et son éventuelle variation spatiale. Le score combine ces deux erreurs, leur dispersion et une pénalité pour les modèles plus complexes.", "In Results, Comparison shows final k and scatter. Errors use stars held out from fitting. Stars includes individual stellar colour. Applied tests the rounded k and any spatial model. The score combines these errors with scatter and a small complexity penalty."], ["Choisir la raie puis la méthode Gaia pour lire les graphiques. Comparer les cartes avant et après correction chromatique, la relation avec BP−RP et l’accord avec les spectres XP. Dans Résidus, les valeurs positives indiquent un retrait excessif. Rejets localise les étoiles écartées. Vérifier visuellement les nébulosités et les halos à 1:1 avant de créer les couches.", "Select the line and Gaia model to inspect the plots. Compare the maps before and after colour correction, the BP−RP trend and agreement with XP spectra. Positive residuals indicate excessive subtraction. Rejections locates discarded stars. Inspect nebulosity and halos at 1:1 before creating layers."], ["Choisir le traitement sur les starless pour limiter les résidus. Générer ou associer les versions sans étoiles. Garder les étoiles NB soustrait uniquement la référence sans étoiles. Laisser c désactivé sans mesure indépendante.", "Work on starless images to limit residuals. Generate or assign starless counterparts. Keep NB stars subtracts only a starless broadband reference. Leave c off without an independent measurement."], ["Mesurer sur toute l’image pour proposer un k spatial. Le mode automatique compare la constante, le plan et la surface quadratique. Examiner la couverture et les résidus avant de créer les couches _CS.", "Measure the whole field to enable spatial k. Automatic mode compares a constant, plane and quadratic surface. Inspect coverage and residuals before creating _CS images."], ["Photométrie et k → Contrôle des ouvertures compare trois rayons sur les originaux et exclut les voisins du catalogue de mesure. Le bilan compare aussi la médiane des rapports au rapport des sommes de flux des 80 % centraux. Δ est exprimé en points de pourcentage. Si les valeurs divergent, vérifier les étoiles saturées, l’alignement et la PSF.", "Photometry and k → Aperture checks compares three radii on the originals, excluding neighbours from the measured sample. The report compares the median ratio to the summed flux ratio of the central 80%. Δ is in percentage points. If they differ, check saturation, registration and PSF."], ["Photométrie et k → Réparer les trous stellaires ouvre un traitement séparé. Sélectionner la vue _CS monochrome déjà créée, son original avec étoiles et, si possible, la même raie starless avant soustraction. Pour une large zone sombre, revoir d’abord k et la protection des creux.", "Photometry and k → Repair star holes opens a separate tool. Select the existing mono _CS output, its original star field and, when available, the same starless line before subtraction. For broad dark areas, revisit k and shadow protection first."], ["Détecter analyse les pixels natifs. La zone 1:1 limite les centres recherchés. Vert indique un candidat retenu et orange un candidat écarté. Cliquer sur un cercle change la sélection. Suivant agrandit chaque candidat. Relancer la détection réinitialise ces choix.", "Detect works on native pixels. The 1:1 region limits the candidate centres. Green marks accepted candidates and orange marks rejected ones. Click a circle to toggle it. Next enlarges each candidate. Detecting again resets these choices."], ["Garder Exiger une étoile activé pour protéger les globules sombres. Une référence ne garantit pas la nature du défaut. Comparer avant et après. La copie réparée et son masque permettent une vérification indépendante. La texture locale est facultative. Réserver les pixels reconstruits au rendu esthétique.", "Keep Require a star on to protect dark knots. A reference cannot prove that a dip is an artefact. Compare before and after. Inspect the repaired copy and its mask separately. Local texture is optional. Reconstructed pixels are for cosmetic use only."], ["Halos sombres · comparer à 1:1 à STF identique. Vérifier l’alignement et la taille des étoiles. Mesurer k sur les originaux, puis soustraire sur les deux starless. Un creux apparu uniquement dans RGB continuum invite à vérifier le dosage a et le retrait. Le bouton « Halos ? » détaille les contrôles.", "Dark halos · compare at 1:1 with the same STF. Check registration and star sizes. Estimate k on originals, then subtract on both starless images. If a dip only appears in RGB continuum, inspect the a coefficient and removal amount. See Halos? for details."], ["Pause suspend le travail au prochain point de contrôle. Reprendre continue au même endroit et Arrêter reste disponible. La mémoire reste réservée. Le temps affiché exclut la pause. Un processus externe peut devoir finir avant de rendre la main.", "Pause suspends processing at the next checkpoint. Resume continues from the same point. Stop stays available and memory remains allocated. The displayed time excludes pauses. A native process may need to finish before it returns control."], ["Corriger les halos noirs · Activer la case pour la raie affichée. Hα, SII et OIII ont chacun leur intensité et leur rayon. À 0 %, la soustraction reste inchangée. À 100 %, le relèvement reste limité au déficit local et au signal retiré.", "Correct dark halos · Enable the checkbox for the displayed line. Hα, SII and OIII each have their own strength and radius. At 0% the subtraction stays unchanged. Even at 100%, the lift is limited by the local deficit and the removed signal."], ["Rayon max. · De 5 à 200 pixels de l’original. À 1:1, viser un peu au-delà du bord externe du halo, en partant du centre de l’étoile. Double-cliquer sur les curseurs pour rétablir 20 px et 50 %. Un changement de rayon relance la détection.", "Max radius · 5 to 200 native pixels. At 1:1, measure from the centre of the star to just beyond the outer edge of the halo. Double-click the sliders to reset to 20 px and 50%. Changing the radius reruns detection."], ["À 1:1, choisir « Double », « Halos avant / après » et « STF commune ». En vue simple, « Correction des halos » montre les zones éclaircies avant protection du fond. Les réglages s’appliquent à la création et aux raies liées par AIP.", "At 1:1, select Dual, Halos before / after and a shared STF. In single view, Halo correction shows where pixels are lifted before background protection. The result also applies to exported layers and AIP-linked lines."], ["Pour les starless, associer un original aligné avec étoiles de la référence ou de la raie. Les grands rayons prennent plus de temps. La recherche est réduite près des bords pour pouvoir mesurer le fond. Vérifier les structures réelles, notamment en champ dense.", "With starless inputs, pair an aligned stellar original for the reference or the line. Large radii take longer. Near image edges the search is reduced to allow background measurement. Check real structures, especially in crowded fields."], ["Estimer les halos · Cocher la raie, régler ou estimer k, puis afficher la raie. Cliquer sur « Estimer » à côté de « Corriger les halos noirs ». Chaque clic traite seulement la raie affichée et conserve son k.", "Estimate halos · Select the line, set or estimate k and display the line. Click Estimate next to Correct dark halos. Each click works only on the displayed line and preserves its k."], ["Le script mesure les creux circulaires sur toute l’image en pixels natifs jusqu’à 200 px, même en vue 1:1. Il retient le bord externe des anneaux fiables avec une marge, puis vérifie la détection à ce rayon. Ce calcul peut prendre du temps.", "The script measures circular dips across the full image up to 200 native pixels, even in a 1:1 view. It adds a margin to the outermost reliable ring and checks the result at that radius. This can take time."], ["L’intensité suggérée est la médiane des dosages par étoile. Les anneaux peu profonds, irréguliers ou incomplets reçoivent un dosage plus prudent. Sans mesure fiable, les réglages sont conservés.", "The suggested strength is the median of per-star values. Shallow, uneven or incomplete rings lead to more conservative suggestions. When evidence is insufficient, the settings are preserved."], ["Une mesure fiable active la correction. Affiner les deux curseurs en comparant « Halos avant / après » à STF commune. En mode manuel, cliquer sur « Actualiser ». Après un changement des sources ou de k, relancer « Estimer ».", "A reliable estimate enables correction. Adjust both sliders while comparing Halos before / after with a shared STF. In manual mode, click Update. Estimate again after changing the sources or k."], ["k variable · Le pourcentage indique la baisse de l’erreur médiane de k sur des étoiles de contrôle, par rapport au k uniforme. Une hausse signifie que le modèle ferait moins bien. Si les deux modèles échouent au seuil de 10 %, le panneau affiche le meilleur essai et conserve k uniforme. Survoler le résultat pour lire les deux mesures.", "Variable k · The percentage measures the reduction in median k error on validation stars relative to uniform k. An increase means a worse fit. If both fits miss the 10 % threshold, the panel shows the better trial and keeps uniform k. Hover over the result to see both measurements."], ["En automatique, une surface de degré 2 doit aussi réduire l’erreur d’un plan valide d’au moins 10 % et faire mieux dans au moins trois groupes sur cinq. Le seuil concerne le modèle de k. La correction des halos se règle séparément.", "In Auto, a quadratic surface must also reduce the error of a valid plane by at least 10 % and do better in at least three of five folds. The threshold applies to the k model. Halo correction is a separate setting."], ["Histogramme local · Tracer un rectangle dans l’aperçu pour compter les valeurs avant STF dans la zone 1:1. Au-delà de 524 288 pixels, le titre indique le pas d’échantillonnage dans les deux axes. « Vue entière » ou un clic droit rétablit le graphique global. La création utilise toute l’image.", "Local histogram · Drag a rectangle in the preview to count data before STF in the 1:1 region. Above 524,288 pixels, the title gives the sampling step along both axes. Full view or a right-click restores the global plot. Output uses the entire image."], ["Générer les starless · Choisir MLStarExtraction si le module est installé. Vérifier le fichier .xmlm ou importer une icône. Ajuster le recouvrement, la précision, le bruit, le cache, les sessions GPU et les messages de la console. L’image des étoiles est facultative. Seules les copies sans étoiles sont attribuées.", "Generate starless images · Select MLStarExtraction if installed. Check the .xmlm file or import a process icon. Adjust overlap, precision, noise, caching, GPU sessions and console detail. The separate stars image is optional. Only starless copies are assigned."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["Comparer deux k après une estimation et un réglage manuel. Les courbes de protection et de halos isolent chaque effet sur la raie active.", "Compare two k values after estimating and adjusting manually. Protection and halo plots isolate each effect on the active line."]], "3": [["OSC double bande", "Dual-band OSC"], ["Charger un original Hα + OIII, un original SII + OIII, ou les deux. Utiliser des images couleur linéaires et alignées. Conserver les originaux avec étoiles pour la photométrie Gaia et choisir les starless pour contrôler la nébuleuse.", "Load Hα + OIII, SII + OIII or both. Use registered linear colour images. Keep original star fields for Gaia photometry and use starless pairs to inspect nebulosity."], ["Préparer puis comparer la réponse du capteur et Gaia pour chaque raie disponible. Comparer séparément les canaux vert et bleu. Le mixage final de l’OIII combine les contributions des filtres puis les méthodes d’extraction et le canal choisi.", "Prepare and compare sensor response and Gaia for each available line. Inspect green and blue separately. Final OIII mixing combines filter contributions, extraction methods and the chosen colour channel."], ["Vérifier la source des couches finales avant de lancer la création. Une STF indépendante facilite la lecture des filaments faibles. Une STF commune facilite la comparaison des niveaux.", "Check the source of the final layers before creating them. Independent screen stretches reveal weak filaments. Shared stretches help compare levels."], ["Réglages avancés · À l’étape 3, préparez les images linéaires dématricées, résolues et avec étoiles, puis ouvrez « Avancé · Q / QE… ». La méthode A utilise la réponse du capteur. La méthode B mesure les étoiles des originaux avec Gaia/SP. Ses contrôles Q restent grisés en l’absence de calibration valide. Le diagnostic donne la raison pour chaque filtre.", "Advanced settings · In step 3 prepare the linear, debayered, plate-solved images with stars, then open “Advanced · Q / QE…”. Method A uses the sensor response. Method B measures stars on the originals with Gaia/SP. Q controls stay disabled when calibration is unavailable. The filter diagnostics explain why."], ["Q règle la séparation de la méthode B avant le mixage OIII. Un filtre donne deux réglages, un pour sa raie rouge et un pour son OIII. Q = 1 utilise toute la séparation matricielle. Q = 0 utilise le canal de référence ramené à la réponse de la raie. À 0,70, le calcul associe 70 % de la séparation et 30 % de la référence après soustraction des fonds. L’ajustement réutilise la calibration. Pour en voir l’effet en sortie, retenir B ou donner un poids à Gaia dans le mixage final.", "Q controls method B separation before OIII mixing. Each filter has a red-line Q and its own OIII Q. Q = 1 uses full matrix separation. Q = 0 uses a reference channel scaled to the target line response. At 0.70, the background-subtracted signal combines 70% full separation with 30% reference. Adjustments reuse the calibration. To see the effect in the output, select B or include Gaia in the final mix."], ["Auto · matrice tient compte du conditionnement κ. Une valeur élevée signale un risque accru d’amplification du bruit. Les repères de couleur changent à 2 et à 5. La prudence OIII réduit Q lorsque les deux réponses secondaires se ressemblent. En référence Auto, les deux canaux dominants sont alors associés si leurs réponses sont à cinq points ou moins sur une somme de 100 %. Pour chaque OIII, on peut aussi choisir le vert, le bleu ou leur moyenne. Une réponse nulle ou trop faible déclenche le retour automatique au canal dominant.", "Auto · matrix uses the condition number κ. Higher numbers indicate greater risk of noise amplification. Colour indicators change at 2 and 5. The OIII guard reduces Q when the two secondary responses are similar. With the guard enabled, Auto averages the two leading channels if their responses differ by at most five points on a 100% total. For each OIII, green, blue or their mean can also be selected. A negligible response triggers a fallback to the dominant channel."], ["Auto · image compare les Q de 0,20 à 0,90 par pas de 0,01 sur l’aperçu linéaire du champ. Il cherche un compromis entre bruit, traces de l’autre raie, creux et halos. La mesure revient au Q matriciel si le signal est insuffisant. Les structures communes peuvent être réelles. En Manuel, régler de 0 à 1 par pas de 0,01. Une valeur orange indique un écart manuel. Double-cliquer sur la valeur ou le curseur pour revenir à l’estimation de la raie.", "Auto · image compares Q from 0.20 to 0.90 in 0.01 steps on the linear field preview. It balances noise, leakage, dips and halos and falls back to matrix Q for weak signals. Shared structures may be real. Manual allows 0 to 1 in steps of 0.01. Orange indicates a manual change. Double-click the value or slider to restore that line's estimate."], ["« Optimiser sur les starless » utilise les versions sans étoiles disponibles pour l’analyse de l’image, sinon les originaux. Les profils stellaires sont toujours mesurés sur les originaux. « Voir la starless » change l’aperçu. Le choix de la source finale reste à l’étape 2. Comparez Q = 1 au Q choisi à STF commune. Pour inspecter à 1:1, tracer une zone dans l’onglet puis utiliser « Comparer » ou « Carte des différences ». Le rouge indique un ajout, le cyan un retrait par rapport à Q = 1.", "Optimise on starless uses starless companions for image analysis where available, otherwise the originals. Stellar profiles always use the originals. View starless changes the preview. The final source is selected in step 2. Compare Q = 1 with the selected Q using a shared STF. To inspect at 1:1, draw a region in the tab first and open Compare or Difference map. Red shows added signal, cyan shows removed signal relative to Q = 1."], ["Matrice QE · Saisir les réponses relatives R, V et B de 0 à 1 pour chaque raie et chaque filtre. Les colonnes OIII sont indépendantes. Les valeurs personnalisées remplacent le profil et les courbes CSV de la méthode A. « Profil d’origine » les recharge. Un changement de capteur ou de courbe rétablit le profil.", "QE matrix · Enter relative R, G and B responses from 0 to 1 per line and filter. The OIII columns are independent. Custom values override the profile and CSV curves for method A. Profile values reloads them. Changing the sensor or curves resets the profile."], ["Fusion OIII · Avec deux filtres alignés, cocher « Mixage OIII final » à l’étape 5. Les moyennes simple et ajustée et la fusion adaptative permettent de régler la balance. La pondération S/B utilise le carré du rapport contraste sur bruit estimé pour chaque composante. Minimum et Maximum prennent les extrêmes pixel par pixel. Ces trois derniers modes remplacent la balance manuelle. La fusion des filtres précède le dosage QE, Gaia et canal.", "OIII integration · With two registered filters, enable Final OIII mix in step 5. Simple mean, matched mean and adaptive scaling support manual balance. SNR weighting uses the squared estimated contrast-to-noise ratio for each component. Minimum and Maximum take the pixel-wise extremes. These last three replace manual balance. Filter integration precedes the QE, Gaia and channel blend."], ["Histogramme OSC · Avant préparation, le graphique échantillonne le RGB du filtre sélectionné. Ensuite, « Aperçus + RGB » superpose les canaux du filtre en pointillés aux valeurs linéaires des aperçus en traits pleins. La STF et la remise à l’échelle de sortie sont exclues. Une courbe absente indique une méthode indisponible.", "OSC histogram · Before preparation the graph samples RGB for the selected filter. Previews + RGB overlays dotted filter channels and solid linear preview curves. STF and output rescaling are excluded. Unavailable methods have no curve."], ["Le canal rouge peut contenir Hα ou SII, le vert et le bleu de l’OIII. Les canaux du capteur contiennent aussi d’autres contributions. Pour isoler les raies extraites du même filtre, choisir « Raies · Capteur » ou « Raies · Gaia ». V / B / V+B compare les deux canaux au mélange défini dans Profils OSC.", "The red channel can contain Hα or SII and the green and blue channels can contain OIII. Sensor channels also contain other contributions. Select Lines · Sensor or Lines · Gaia to inspect both extracted lines from the same filter. G / B / G+B compares the channels with the blend defined in OSC profiles."], ["En mixage OIII, les courbes des aperçus suivent la référence et le résultat. Si deux filtres contribuent, le sélecteur du graphique choisit le RGB à superposer. La balance et les coefficients de sortie restent inchangés. Pour examiner les images sans étoiles, cocher « Contrôler sur la starless ».", "In OIII mixing, preview curves follow the reference and result. With two active filters the graph's filter selector chooses the RGB to overlay. Output balance and coefficients stay unchanged. Enable Inspect starless image to examine the starless data."], ["Tracer une zone 1:1 pour afficher les données de cette zone. Au-delà de 524 288 pixels, un échantillonnage commun limite la mémoire utilisée. « Vue entière » rétablit l’aperçu réduit. « Fond » resserre la plage autour des centiles 0,2 et 99,8. Pour voir les valeurs négatives et les hautes lumières, choisir « Plage mesurée » et ×1.", "Draw a 1:1 region to see the local distribution. Above 524,288 pixels a shared sampling grid bounds memory use. Full view restores the reduced preview. Background focuses on the 0.2–99.8 percentile range. Select Full range and ×1 to display negative values and highlights."], ["Générer les starless · Choisir MLStarExtraction si le module est installé. Vérifier le fichier .xmlm ou importer une icône. Ajuster le recouvrement, la précision, le bruit, le cache, les sessions GPU et les messages de la console. L’image des étoiles est facultative. Seules les copies sans étoiles sont attribuées.", "Generate starless images · Select MLStarExtraction if installed. Check the .xmlm file or import a process icon. Adjust overlap, precision, noise, caching, GPU sessions and console detail. The separate stars image is optional. Only starless copies are assigned."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["Avec Gaia, comparer Q égal à 0, au réglage actif et à 1. Avec deux filtres, comparer la référence combinée à l’OIII final.", "With Gaia, compare Q at zero, its current setting and one. With two filters, compare the combined reference with final OIII."]], "5": [["RGB continuum", "RGB continuum"], ["Le but est d’estimer les émissions présentes dans le RGB avant de les remplacer. Conserver les originaux et travailler sur des images linéaires alignées. Utiliser des raies déjà corrigées du continuum, de préférence sans étoiles.", "Estimate the emission already present in RGB before replacing it. Keep the originals and work on registered linear data. Use continuum-subtracted lines, preferably starless."], ["1 · Charger un RGB ou les trois canaux R, V, B. Un cadre rouge signale une incompatibilité. Alignement estime un déplacement entier sur trois zones sans modifier les sources.", "1 · Load RGB or three separate R, G, B masters. A red badge signals a mismatch. Alignment estimates integer shifts on three patches without changing inputs."], ["2 · Choisir les vues Hα, SII, OIII et Hβ disponibles. Pour un fichier _CS existant, laisser AIP décoché. AIP recalcule la raie avec les réglages de Retrait du continuum. Sim. utilise Hα comme hypothèse pour Hβ dans le bleu. Une véritable Hβ est préférable si les structures diffèrent.", "2 · Select available Hα, SII, OIII and Hβ views. Leave AIP clear for an existing _CS file. AIP recalculates the line with Continuum subtraction settings. Sim. models Hβ from Hα in blue. Prefer a measured Hβ if structures differ."], ["3 · Commencer par Automatique puis Estimer les dosages. Pour limiter la mesure, préparer, tracer une zone à 1:1 puis cocher Zone 1:1. L’estimation utilise une représentation réduite si la zone dépasse 1 450 pixels sur son grand côté. La création traite toujours tout le champ.", "3 · Start with Automatic and Estimate amounts. To measure a selection, prepare, draw a region and check 1:1 region. Estimation uses a reduced sample for areas wider or taller than 1,450 pixels. Output always covers the entire image."], ["Automatique compare les ajustements sur des zones réservées et utilise les poses si elles sont disponibles. Multi-échelle combine des mesures à plusieurs rayons. Multivariée ajuste Hα et SII ensemble dans R, OIII et Hβ ensemble dans B. Robuste par raie maintient l’autre coefficient à sa valeur précédente pour chaque mesure.", "Automatic compares fits on held-out patches and includes exposures if available. Multiscale combines estimates at different radii. Multivariate fits Hα and SII together in R, OIII and Hβ together in B. Robust per line holds the other coefficient at its previous value for each measurement."], ["Poses et filtres utilise les durées unitaires EXPTIME ou EXPOSURE et la réponse relative F. Dans Raies et filtres, cocher une durée pour la remplacer. Le rapport Hβ/Hα intervient seulement pour Hβ simulé avec cette méthode. Les durées et F doivent correspondre aux échelles réelles des masters.", "Exposures and filters uses single exposures from EXPTIME or EXPOSURE and relative response F. Check a time under Lines and filters to override it. The Hβ/Hα ratio applies only to simulated Hβ with this method. Exposure and F must match the actual master scales."], ["Le bilan lit la recette XISF SHORGBAIP:Recipe. L’estimation par poses tient compte de k, de c, du facteur de sortie et des poids V/B disponibles. Le k spatial et les protections locales rendent le coefficient global approximatif. Une couche externe sans recette reste exploitable par mesure sur image.", "The report reads the SHORGBAIP:Recipe XISF property. The exposure estimate accounts for k, c, output scale and available G/B weights. Spatial k and local protection make a single coefficient approximate. External layers without recipes can still be fitted from the image."], ["4 · Le coefficient a dose une raie dans un canal large bande. Le coefficient k dose le continuum dans une raie étroite. Le fond de chaque raie est estimé sur les zones sombres. Si le signal remplit le champ, saisir un niveau indépendant dans Raies et filtres.", "4 · Coefficient a sets a line’s contribution to a broadband channel. Coefficient k sets continuum removal from a narrowband line. Each floor is estimated on dark patches. Supply an independent floor under Lines and filters if emission fills the field."], ["Retrait de 0 à 100 % et réinjection de 0 à 300 % agissent indépendamment. Continuum seul utilise 100 % et 0 %. Remplacement complet utilise 100 % partout et restitue le RGB de départ. Pour changer le rendu, ajuster la réinjection globale ou les cinq poids de couleur.", "Removal from 0 to 100% and reinjection from 0 to 300% are independent. Continuum only uses 100% and 0%. Full replacement uses 100% throughout, restoring the input RGB. Adjust global reinjection or the five colour weights to change the result."], ["Poussières et Régions HII sont des points de départ esthétiques. Naturel après séparation redistribue les émissions avec des poids fixes. Le mixage naturel détaillé reste accessible dans RGB + NB en utilisant le continuum créé comme base.", "Dust and HII regions are visual starting points. Natural after separation redistributes emission with fixed weights. Use the resulting continuum as a base in RGB + NB for the full natural mixer."], ["5 · Dans Bilan, n sépare apprentissage et contrôle. ρ mesure la ressemblance entre les deux raies et Δ leur variation entre échelles. Une valeur de ρ proche de ±1 fragilise la séparation. L’indice et la carte de confiance combinent qualité de l’ajustement et signal local. Ils ne représentent pas une probabilité.", "5 · In Report, n separates training and validation. ρ measures similarity between line templates and Δ measures variation across scales. Separation becomes unstable near ±1. The score and confidence map combine fit quality and local signal. They are not probabilities."], ["Une poussière qui suit les filaments peut être retirée avec eux, même si l’indice est élevé. Comparer plusieurs zones avec la même STF. Si les valeurs restent inchangées après un avertissement, essayer un filament plus distinct ou régler manuellement les coefficients.", "Dust following a filament may be removed along with it even at a high score. Compare multiple regions with a shared stretch. If values remain unchanged after a warning, try a more distinct filament or adjust manually."], ["6 · Choisir la sortie en bas. Le masque marque les négatifs en blanc, les nouveaux creux en gris clair et les pixels recomposés hors plage en gris foncé. Les sorties flottantes conservent les valeurs signées. Δ max vérifie la somme du continuum et des émissions avant tout écrêtage. Ce contrôle vérifie l’arithmétique, pas la justesse physique du dosage.", "6 · Select the output below. The mask shows negatives in white, new dips in light grey and out-of-range recomposed pixels in dark grey. Floating-point outputs retain signed values. Maximum error checks the sum of continuum and removed emission before clipping. It tests arithmetic only, not the physical fit."], ["STF du RGB initial permet de comparer le retrait à luminosité de référence constante. STF par vue ajuste le fond de chaque image séparément. Régler la médiane cible de 0,05 à 0,50. Laisser la liaison à 100 % pour conserver une courbe commune aux trois canaux. Seul l’affichage change.", "Input RGB STF compares the removal using the same display curve. Per-view STF adapts to the background of each image. Set the target median from 0.05 to 0.50. Keep the link at 100% to share a curve across channels. Only the screen display changes."], ["En bas à gauche, le graphique compte les valeurs de la vue choisie avant STF sur l’aperçu réduit. Avant superpose le RGB initial en pointillés. Plage mesurée conserve les valeurs signées. Fond zoome entre les centiles 0,2 et 99,8. Après un zoom, déplacer le curseur ou saisir le début de la plage.", "The lower-left graph counts samples in the selected reduced view before STF. Before overlays the input RGB as dotted curves. Full range includes signed samples. Background zooms to the 0.2–99.8 percentile range. After zooming, pan with the slider or enter a start value."], ["Halos sombres · comparer à 1:1 à STF identique. Vérifier l’alignement et la taille des étoiles. Mesurer k sur les originaux, puis soustraire sur les deux starless. Un creux apparu uniquement dans RGB continuum invite à vérifier le dosage a et le retrait. Le bouton « Halos ? » détaille les contrôles.", "Dark halos · compare at 1:1 with the same STF. Check registration and star sizes. Estimate k on originals, then subtract on both starless images. If a dip only appears in RGB continuum, inspect the a coefficient and removal amount. See Halos? for details."], ["Pause suspend le travail au prochain point de contrôle. Reprendre continue au même endroit et Arrêter reste disponible. La mémoire reste réservée. Le temps affiché exclut la pause. Un processus externe peut devoir finir avant de rendre la main.", "Pause suspends processing at the next checkpoint. Resume continues from the same point. Stop stays available and memory remains allocated. The displayed time excludes pauses. A native process may need to finish before it returns control."], ["Histogramme local · Tracer un rectangle dans l’aperçu pour compter les valeurs avant STF dans la zone 1:1. Au-delà de 524 288 pixels, le titre indique le pas d’échantillonnage dans les deux axes. « Vue entière » ou un clic droit rétablit le graphique global. La création utilise toute l’image.", "Local histogram · Drag a rectangle in the preview to count data before STF in the 1:1 region. Above 524,288 pixels, the title gives the sampling step along both axes. Full view or a right-click restores the global plot. Output uses the entire image."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["RGB et L suivent la vue choisie. Le résidu mesure l’écart entre le continuum additionné des émissions retirées et le RGB initial.", "RGB and L track the displayed view. The residual measures the difference between continuum plus removed emission and input RGB."]], "4": [["RGB + NB", "RGB + NB"], ["Choisir le type de RGB en fonction des pixels enregistrés. Pour une raie _CS déjà créée, choisir Linéaire. Continuum AIP la recalcule depuis les sources. Le bouton Remplacer les raies ouvre RGB continuum avec les entrées linéaires compatibles.", "Choose RGB type according to stored samples. For an existing linear _CS view, select Linear. AIP Continuum recomputes it from source data. Replace lines opens RGB continuum with compatible linear inputs."], ["Sur RGB linéaire, conserver le mixage libre ou naturel avec affichage STF. Sur RGB étiré, Addition douce MTF additionne les signaux dans un espace transformé. À m = 0,500, elle donne une addition directe. Près de 1, les hautes lumières montent plus progressivement. Vérifier la saturation.", "For linear RGB use free or natural mixing with a screen stretch. On stretched RGB, Soft MTF add sums transformed signals. At m = 0.500 it gives direct addition. Near 1 the highlight roll-off is gentler. Check saturation."], ["Injection NB → Couleur, clarté et détails règle chaque raie active d’un RGB étiré. Commencer à 100 % en couleur, 0 % en clarté et en détails. Pour renforcer la structure seule, diminuer la couleur et augmenter progressivement la clarté CIE L*. Préserver Y réduit cet effet.", "NB injection → Colour, lightness and detail controls each active line on stretched RGB. Start at 100% colour, 0% lightness and detail. For structure alone, reduce colour and increase CIE L* lightness gradually. Preserve Y reduces this effect."], ["Les détails suivent une régression locale guidée par la raie. Tester un rayon de 3 pixels sur un filament et une étoile à 1:1. Si la raie est bruitée ou décalée, revenir à 0 %. Le masque et les protections restent actifs. L’injection globale à zéro conserve le RGB.", "Detail uses local regression guided by the line. Try a three-pixel radius on a filament and a star at 1:1. Set it to zero for a noisy or shifted line. The mask and protections remain active. Zero global injection preserves RGB."], ["Comparer les méthodes à STF commune, puis examiner les histogrammes avant/après et les cartes de contribution. Créer le RGB enrichi applique les réglages sur l’ensemble de l’image, même si une zone est sélectionnée.", "Compare methods under a common stretch, then inspect before/after histograms and contribution maps. Create blended RGB applies settings to the whole frame even when a region is selected."], ["Histogramme local · Tracer un rectangle dans l’aperçu pour compter les valeurs avant STF dans la zone 1:1. Au-delà de 524 288 pixels, le titre indique le pas d’échantillonnage dans les deux axes. « Vue entière » ou un clic droit rétablit le graphique global. La création utilise toute l’image.", "Local histogram · Drag a rectangle in the preview to count data before STF in the 1:1 region. Above 524,288 pixels, the title gives the sampling step along both axes. Full view or a right-click restores the global plot. Output uses the entire image."], ["En zone 1:1, « Avant » compare le RGB initial et le RGB enrichi sur la même zone, y compris pendant l’examen d’une carte de diagnostic.", "In a 1:1 region, Before compares input and blended RGB over the same rectangle, even while inspecting a diagnostic map."], ["Histogramme · Choisir la courbe et la plage mesurée, le fond ou 0–1. La molette zoome sous le pointeur. Glisser pour déplacer, Maj + glisser pour cadrer et double-cliquer pour retrouver la plage. Axes fixes conserve les bornes et la hauteur pendant les réglages. Pics 100 % aligne les sommets. Stats… agrandit le tracé et affiche les mesures, y compris les valeurs hors cadre. Le zoom du graphique laisse intacte la zone 1:1 de l’image.", "Histogram · Choose a curve and measured, background or 0–1 range. Zoom with the wheel at the pointer, drag to pan, Shift-drag to frame a range and double-click to reset. Lock axes retains bounds and height while adjusting. Peaks 100% aligns peak heights. Stats… enlarges the graph and shows measurements including off-axis data. Graph zoom preserves the 1:1 image region."], ["Comparer le RGB enrichi au RGB initial, les apports par raie et les méthodes sur la luminance. Les comparaisons utilisent les mêmes poids.", "Compare blended and initial RGB, line contributions and methods on luminance. Comparisons use identical weights."]]};
+
+const api={help22,resetNB22:()=>{cfg.nb=defaults().nb;cache=[];},bbPanel,bbPair,bbTools,bbFit,bbProcess,bbPhysical,bbConfig,bbRead,bbPrepare,bbEstimate,bbExport,bbReport,bbPreset,bbMeta,repairFind,repairUI,repairWrite,photoUI,photoCheck,lightUI,mtfx,replacement,modelGraph,mosaic,contribution,monoMix,rgbMix,nbRecipes,get cfg(){return cfg;},get marks(){return marks;},get slots(){return slots;},copy,options,resolve,load,restore,bar,guideRow,tab,watch,progress,phase,task,detach,events,checkpoint,stopped,onStop,follow,
+   reportText,preferences,profileName,modKeys,project,observe,travel,storeSlot,getSlot,take,maskKey,stars,kStep,applyK,kPair,pairOutput,monoKey,mono,lockRow,colour,nbBlock,nbOn,nbFinish,
+   sensor,channelName,parseCurve,covariance,displacement,stats,monoEstimate,compareModes,palettes,ctFrame,nbFrame,nbMethods,nbLineMap,modelFrames,
+   qCompare,oscDiagnostic,zoneBalance,viewer,tools,remember,choose,reviewText,cachedFrames,compare,zoneDialog,memoryDialog,budgetDialog,review,
+   resetCache:()=>{cache=[];},get bytes(){return cache.reduce((s,x)=>s+x.bytes,0);},testing:false};
+return api;
+})();
+
+
 if(typeof SHORGB_SUITE_NO_MAIN=="undefined"||!SHORGB_SUITE_NO_MAIN)suiteMain();

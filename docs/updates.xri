@@ -4,15 +4,15 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-2.0-signed.zip" sha1="ef6d521d036b68908a26863578c7e9d6f826e13b" type="script" releaseDate="20261220">
-         <title>SHORGB-AIP 2.0</title>
+      <package fileName="packages/SHORGB-AIP-2.3-signed.zip" sha1="246afc771c2c2c9035ed749d68eaadaba743b43c" type="script" releaseDate="20261221">
+         <title>SHORGB-AIP 2.3</title>
          <description>
-            <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction, dual-band OSC extraction and narrowband injection into RGB images.</p>
-            <p>Version 2.0 adds the RGB + NB tab with natural and custom blending. Estimate all sets line strengths, sky levels and colour balances in one step.</p>
-            <p>Explore full-field photometry and variable continuum subtraction, inspect a 1:1 region, compare results with Blink and save your project. The update includes illustrated English and French guides.</p>
+            <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction, dual-band OSC extraction, RGB continuum separation and narrowband injection.</p>
+            <p>Version 2.3 adds optional Gaia-assisted continuum photometry alongside the existing methods. Select Auto, DR3/SP or DR4/SP for continuum subtraction and OSC extraction.</p>
+            <p>Inspect stellar halos, adjust OSC separation and compare native 1:1 regions with synchronized histograms. Illustrated English and French HTML and PIDoc guides are included.</p>
             <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-20T10:55:36.892Z" encoding="Base64">PSNl3g0jSuzQpfgVK1RMRJA11g8y0+/QaQeKY5hfbFn1TNcPrTXwOJnCKf5tG3alKzVcxiNQfvwzNdkTdLTYCA==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-21T14:18:31.243Z" encoding="Base64">wEBZN/eq81wazY98rHYdV6Jh61p2lC7wH4eeXqyEY0fh+t/HwzsKgBadFxolZgpeGrKbTHZ8WVBAJ94ocTfyBA==</Signature>

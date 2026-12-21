@@ -1,9 +1,10 @@
-SHORGB-AIP 2.0
-
-English user guide
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-EN.html
+SHORGB-AIP 2.3
 
 Notice en français
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.0-FR.html
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-FR.html
 
+English user guide
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html
+
+Dans PixInsight, choisissez la langue puis cliquez sur ? pour ouvrir la notice hors ligne.
 For offline help, select your language and click ? in any tab.

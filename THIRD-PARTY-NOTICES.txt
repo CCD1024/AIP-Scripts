@@ -1,4 +1,4 @@
-SHORGB-AIP 2.0 — third-party notices
+SHORGB-AIP-2.3 — third-party notices
 
 DBXtract 1.7 — Raúl Hussein
 
@@ -65,3 +65,17 @@ RGB + NB — natural Hα
 The approach to the Hα background curve, red Screen blend and simulated
 Hβ in blue was inspired by Jürgen Terpe's CombineHaToRGB (Toolbox).
 The SHORGB-AIP implementation is independent. No Toolbox installation is required.
+
+RGB continuum, guided detail, star-hole repair and aperture checks
+The feature design draws on an evaluation of ContinuumTools 1.2.0
+(Broadband Line Removal, Narrowband Continuum Subtraction, Add Narrowband
+to RGB and Star Hole Repair). The AIP implementations are independent.
+The archive does not include or require ContinuumTools.
+
+OSC advanced settings
+The Q controls and automatic matrix weighting draw on NBExtractPI 1.4.1
+(Lighthouse Suite), Copyright (c) 2026 Neven Krcmarek, GPL-3.0.
+Algorithm design credit: Franklin Marek / Seti Astro (NBExtract, SASpro).
+The sensor response editor and OIII integration choices are inspired by
+DBXtract 1.7, Raúl Hussein (GPLv3). SHORGB-AIP implements its own image
+optimisation, sky handling and contrast-to-noise weighting.

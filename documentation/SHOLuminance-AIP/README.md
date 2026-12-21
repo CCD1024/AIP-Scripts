@@ -1,6 +1,6 @@
 # SHOLuminance-AIP 1.02 user guide
 
-**Archived guide for standalone version 1.02.** For the current Mono mixing and Continuum subtraction tabs, use the [SHORGB-AIP 2.0 guides](../SHORGB-AIP/README.md).
+**Archived guide for standalone version 1.02.** For the current Mono mixing and Continuum subtraction tabs, use the [SHORGB-AIP 2.3 guides](../SHORGB-AIP/README.md).
 
 Philippe Bernhard · PixInsight 1.9.4 or later with V8 · Tested with synthetic images in PixInsight 1.9.6 on macOS
 

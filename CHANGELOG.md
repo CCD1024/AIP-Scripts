@@ -1,5 +1,16 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 2.3 — December 21, 2026
+
+- **Continuum subtraction** can now estimate *k* with Gaia/SP. Compare star selection, BP−RP colour correction and synthetic photometry against the classical fit for each line. Review the [IC 4706-4707 example](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html#results) to see how to read the report.
+- **Dark halos** have separate radius and strength estimates for Hα, SII and OIII. Step through the affected stars and use Blink or the restored signal map to check each correction.
+- **RGB continuum** estimates the line emission already present in an RGB image. Separate it from the broadband signal and adjust how much to remove or put back.
+- **Dual-band OSC** adds controls for the sensor response and Gaia separation coefficients *Q*. Compare the results on starless copies while retaining the original stars for calibration. Continuum and OSC have independent **Auto**, **DR3/SP** and **DR4/SP** choices.
+- **Previews** share histogram controls across all six tabs. Inspect a 1:1 region, compare two results and pause or stop long calculations. Starless generation supports MLStarExtraction, StarXTerminator and StarNet2 when installed.
+- **Offline help** includes English and French HTML and PIDoc guides. The HTML editions include three interactive calculators and three worked exercises.
+
+[Notice en français](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-FR.html) · [English user guide](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3-EN.html)
+
 ## SHORGB-AIP 2.0 — December 20, 2026
 
 - **RGB + NB** adds emission lines to a linear or stretched RGB image. Use **Natural mix** for Hα and SII in red and OIII in green and blue, or **Custom mix** for independent control of nine channel weights.
