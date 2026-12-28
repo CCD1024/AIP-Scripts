@@ -1,40 +1,17 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SHORGB-AIP 2.3.2 · PixInsight scripts by Philippe Bernhard</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;color:#172e40;background:#f4f8fa;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    main{max-width:860px;margin:auto;padding:36px 22px 64px}
-    header{border-radius:16px;background:#10293b;color:white;padding:28px 32px}header span,small{color:#8ce4d8}small{font-weight:650;letter-spacing:1.5px}
-    h1{font-size:clamp(29px,6vw,48px);letter-spacing:-.05em;line-height:1.14;margin:12px 0}h2{margin:1.4em 0 .4em;font-size:23px}
-    p{margin:.55em 0}a{color:#075e7e;text-underline-offset:.18em}.guides{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
-    .guides a{flex:1 1 235px;background:#fff;padding:14px 18px;font-weight:650;border:1px solid #c6dbe0;border-radius:10px;text-decoration:none}.guides a:hover{background:#e2f6ef}
-    code{overflow-wrap:anywhere}footer{border-top:1px solid #c6dbe0;padding-top:16px;margin-top:30px;font-size:15px}
-  </style>
-</head>
-<body>
-  <main>
-    <header><small>PIXINSIGHT &nbsp; / &nbsp; CCD1024</small>
-    <h1>SHORGB-AIP <span>2.3.2</span></h1>
-    <p>Six tools for narrowband, RGB and dual-band OSC images by Philippe Bernhard.</p></header>
-    <h2>Guides · 2.3.1</h2>
-    <div class="guides"><a href="guides/SHORGB-AIP-2.3.1-FR.html" hreflang="fr" lang="fr">Notice en français →</a><a href="guides/SHORGB-AIP-2.3.1-EN.html" hreflang="en">English user guide →</a></div>
-    <p lang="fr">Les deux notices HTML et PIDoc sont incluses. Dans PixInsight, choisissez la langue puis cliquez sur <strong>?</strong> pour consulter la notice hors ligne.</p>
-    <p>Both HTML and PIDoc guides are included. Select your language and click <strong>?</strong> in any tab for offline help.</p>
-    <h2 lang="fr">Nouveautés de la 2.3.2</h2>
-    <p lang="fr">Le nom de Philippe Bernhard apparaît à nouveau dans la barre de titre, sur les six onglets et dans la description du script. Les calculs restent inchangés. Les notices de la version 2.3.1 restent valables.</p>
-    <h2>What's new in 2.3.2</h2>
-    <p>Version 2.3.2 restores Philippe Bernhard’s name in the window title, on all six tabs and in the PixInsight script description. Image processing is unchanged. The 2.3.1 guides still apply.</p>
-    <h2>Install or update in PixInsight</h2>
-    <p>Under <strong>Resources &gt; Updates &gt; Manage Repositories</strong>, add the address below if it is missing.</p>
-    <p><code>https://ccd1024.github.io/AIP-Scripts/</code></p>
-    <p>Check for updates and restart if prompted. Open <strong>Script &gt; CCD1024 &gt; SHORGB-AIP</strong>. The catalogue covers PixInsight 1.9.4 through 1.9.6.</p>
-    <h2>Manual installation</h2>
-    <p>Extract the <a href="manual/SHORGB-AIP-2.3.2-manual-signed.zip">signed manual ZIP</a>. Keep the script, signature, icon, both HTML guides and <code>doc</code> folder together. Register the folder under <strong>Script &gt; Feature Scripts &gt; Add</strong>.</p>
-    <p><a href="packages/SHORGB-AIP-2.3.2-signed.zip">Signed update package</a> · <a href="updates.xri">Update catalogue</a></p>
-    <footer>Signed by Philippe Bernhard (CCD1024) · GNU GPLv3 · <a href="https://github.com/CCD1024/AIP-Scripts">Source and credits</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/CHANGELOG.md">Change history</a></footer>
-  </main>
-</body>
-</html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHORGB-AIP 3.0 · Philippe Bernhard · PixInsight</title>
+<meta name="description" content="SHORGB-AIP 3.0 pour PixInsight. Manuel, tutoriel et installation en français et en anglais.">
+<meta property="og:image" content="https://ccd1024.github.io/AIP-Scripts/images/SHORGB-AIP-3.0-FR-Web.jpg">
+<style>*{box-sizing:border-box}body{background:#07111d;color:#eef6ff;font:18px/1.6 system-ui,sans-serif;max-width:1100px;margin:auto;padding:2vw 4vw}img{width:100%;height:auto}h1{font-size:clamp(23px,4vw,36px)}h2{font-size:22px}a{color:#8cf4db;text-underline-offset:4px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4vw}article{min-width:0;border-top:1px solid #476373}article a.button{background:#8cf4db;color:#07111d;font-weight:650;display:inline-block;text-decoration:none;padding:9px 16px;margin:6px 6px 5px 0;border-radius:6px}ol{font-size:16px;padding-left:1.55em}li{margin:0.25em 0}article p{font-size:17px}a:hover{text-decoration:underline}code{overflow-wrap:anywhere;color:#fdd486;font-size:.95em}footer{margin:2em 0;border-top:1px solid #476373;padding-top:1em;font-size:16px}</style>
+</head><body>
+<img width="2400" height="1260" src="images/SHORGB-AIP-3.0-FR-Web.jpg" alt="M16 en SHO, IC 4706-4707 et NGC 300">
+<h1>SHORGB-AIP 3.0 · PixInsight</h1>
+<section><article lang="fr"><h2>Français</h2><a class="button" href="guides/SHORGB-AIP-3.0-FR.html">Manuel</a><a class="button" href="guides/SHORGB-AIP-3.0-Tutorial-FR.html">Tutoriel</a>
+<p>Six ateliers illustrés sur M16, IC 4706-4707, la Californie et NGC 300.</p><ol><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#sho">Mixage SHORGB</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#mono">Mixage mono</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#continuum">Isoler les raies</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#osc">OSC double bande</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#broadband">Séparer RGB et émissions</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-FR.html#rgb-nb">LRGB &amp; Émissions</a></li></ol><p>Dans <strong>Resources → Updates → Manage Repositories</strong>, ajoutez l’adresse ci-dessous si nécessaire, puis recherchez les mises à jour. Pour l’aide hors ligne, cliquez sur <strong>?</strong> dans le script.</p><p><a href="manual/SHORGB-AIP-3.0-manual-signed.zip">Installation manuelle</a> · ZIP · 56 Mo<br><a href="guides/SHORGB-AIP-3.0-Documentation.zip">Documentation complète</a> · ZIP · 73 Mo</p></article>
+<article lang="en"><h2>English</h2><a class="button" href="guides/SHORGB-AIP-3.0-EN.html">Manual</a><a class="button" href="guides/SHORGB-AIP-3.0-Tutorial-EN.html">Tutorial</a>
+<p>Six illustrated workshops on M16, IC 4706-4707, the California Nebula and NGC 300.</p><ol><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#sho">SHORGB mixing</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#mono">Mono mixing</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#continuum">Isolate lines</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#osc">Dual-band OSC</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#broadband">Separate RGB and emission</a></li><li><a href="guides/SHORGB-AIP-3.0-Tutorial-EN.html#rgb-nb">LRGB &amp; Emissions</a></li></ol><p>In <strong>Resources → Updates → Manage Repositories</strong>, add the address below if needed and check for updates. Click <strong>?</strong> in the script for offline help.</p><p><a href="manual/SHORGB-AIP-3.0-manual-signed.zip">Manual installation</a> · ZIP · 56 MB<br><a href="guides/SHORGB-AIP-3.0-Documentation.zip">Complete documentation</a> · ZIP · 73 MB</p></article></section>
+<code>https://ccd1024.github.io/AIP-Scripts/</code><p>Script → CCD1024 → SHORGB-AIP</p>
+<p>PixInsight 1.9.4–1.9.6 · V8 · CCD1024</p><p><a href="updates.xri">Catalogue signé · Signed catalogue</a> · <a href="packages/SHORGB-AIP-3.0-signed.zip">Mise à jour · Update package</a></p>
+<footer>Philippe Bernhard · <a href="https://astro-photographie.fr/">astro-photographie.fr</a> · <a href="https://github.com/CCD1024/AIP-Scripts">GitHub</a> · <a href="https://github.com/CCD1024/AIP-Scripts/blob/main/CHANGELOG.md">Versions</a> · GNU GPL v3</footer>
+</body></html>

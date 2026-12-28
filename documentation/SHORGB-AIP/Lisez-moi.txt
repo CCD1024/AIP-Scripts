@@ -1,10 +1,12 @@
-SHORGB-AIP 2.3.2
+SHORGB-AIP 3.0 · Philippe Bernhard · CCD1024
+Manuel en français
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-FR.html
+Tutoriel en français
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-FR.html
+English manual
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-EN.html
+English tutorial
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html
 
-Notice 2.3.1 en français
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-FR.html
-
-English user guide for version 2.3.1
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-2.3.1-EN.html
-
-Dans PixInsight, choisissez la langue puis cliquez sur ? pour ouvrir la notice hors ligne.
-For offline help, select your language and click ? in any tab.
+Documentation complète hors ligne · Complete offline documentation
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Documentation.zip
