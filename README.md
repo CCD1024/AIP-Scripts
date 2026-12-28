@@ -6,7 +6,7 @@ Philippe Bernhard · CCD1024 · [astro-photographie.fr](https://astro-photograph
 
 [Manuel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-FR.html) · [Manual EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-EN.html) · [Tutoriel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-FR.html) · [Tutorial EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html)
 
-[Documentation hors ligne · Offline documentation](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Documentation.zip) · [ZIP manuel · Manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-manual-signed.zip) · [Catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Paquet de mise à jour · Update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-3.0-signed.zip)
+[Documentation hors ligne · Offline documentation](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-r1-Documentation.zip) · [ZIP manuel · Manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-r1-manual-signed.zip) · [Catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Paquet de mise à jour · Update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-3.0-r1-signed.zip)
 
 PixInsight 1.9.4–1.9.6 · V8 · Testé sur macOS avec PixInsight 1.9.6 / Tested on macOS with PixInsight 1.9.6.
 
@@ -34,7 +34,7 @@ Les six onglets partagent les **Images du projet**. Choisissez les originaux ou 
 2. Recherchez les mises à jour et installez SHORGB-AIP. Redémarrez PixInsight s’il le demande.
 3. Ouvrez **Script → CCD1024 → SHORGB-AIP**, vérifiez la version **3.0**, choisissez **Français** et cliquez sur **?** pour consulter l’aide hors ligne.
 
-Pour une installation manuelle, décompressez [l’archive signée](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-manual-signed.zip) en entier. Ouvrez le fichier `SHORGB-AIP.js` dans **Script → Run Script File** ou ajoutez le dossier dans **Script → Feature Scripts → Add**. Une seule méthode d’installation suffit.
+Pour une installation manuelle, décompressez [l’archive signée](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-r1-manual-signed.zip) en entier. Ouvrez le fichier `SHORGB-AIP.js` dans **Script → Run Script File** ou ajoutez le dossier dans **Script → Feature Scripts → Add**. Une seule méthode d’installation suffit.
 
 Les mesures Gaia/SP demandent une base spectrale locale et des originaux résolus avec étoiles. Les extensions et leurs modèles sont fournis séparément.
 
@@ -51,7 +51,7 @@ The six tabs share **Project images**. Select the originals or processed copies 
 2. Check for updates and install SHORGB-AIP. Restart PixInsight if prompted.
 3. Open **Script → CCD1024 → SHORGB-AIP**, check that the title shows **3.0**, choose **English** and click **?** for offline help.
 
-For manual installation, extract the complete [signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-manual-signed.zip). Keep the script, signature, icon, all four HTML pages and the `doc` folder together. Open `SHORGB-AIP.js` under **Script → Run Script File** or register the folder under **Script → Feature Scripts → Add**. Avoid duplicate registrations.
+For manual installation, extract the complete [signed ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-r1-manual-signed.zip). Keep the script, signature, icon, all four HTML pages and the `doc` folder together. Open `SHORGB-AIP.js` under **Script → Run Script File** or register the folder under **Script → Feature Scripts → Add**. Avoid duplicate registrations.
 
 Gaia/SP measurements need a local spectral database and plate-solved originals with stars. Optional third-party processes and models are distributed separately.
 

@@ -2,13 +2,17 @@
 
 ## SHORGB-AIP 3.0 — December 28, 2026
 
+**Révision du paquet 3.0 (r1).** Si PixInsight affiche « Permission denied » après la première installation de la 3.0, recherchez les mises à jour et installez le paquet corrigé. Les fichiers installés sont désormais lisibles par les utilisateurs du Mac. Le script, les calculs et les signatures des deux scripts sont inchangés.
+
+**Package revision 1.** If the first 3.0 installation reports “Permission denied”, check for updates and install the corrected package. The installer now preserves read access for all users. Both scripts and their signatures are unchanged.
+
 The six tabs share a project image selector. Choose a render version for each source and tick the destination tabs. Shared astrometry checks star positions before copying a WCS. Noise reduction can process copies in batches.
 
 Dual-band OSC supports Hα + OIII, SII + OIII and SII + Hβ. Compare sensor and Gaia methods, mix OIII and blink two blends under one display stretch. Separate RGB and emission can transfer fitted amounts to LRGB & Emissions. Combine RGB with L and optional emission lines, or build a colour mix without L.
 
 Gaia/SP needs a local spectral database and solved star-bearing data. Third-party processes and models are optional and distributed separately.
 
-[Manuel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-FR.html) · [Manual EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-EN.html) · [Tutoriel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-FR.html) · [Tutorial EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html) · [Signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-manual-signed.zip) · [Offline documentation](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Documentation.zip)
+[Manuel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-FR.html) · [Manual EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-EN.html) · [Tutoriel FR](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-FR.html) · [Tutorial EN](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html) · [Signed manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0-r1-manual-signed.zip) · [Offline documentation](https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-r1-Documentation.zip)
 
 ## SHORGB-AIP 2.3.2 — December 21, 2026
 

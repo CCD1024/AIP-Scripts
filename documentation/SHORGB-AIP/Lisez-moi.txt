@@ -9,4 +9,4 @@ English tutorial
 https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html
 
 Documentation complète hors ligne · Complete offline documentation
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Documentation.zip
+https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-r1-Documentation.zip

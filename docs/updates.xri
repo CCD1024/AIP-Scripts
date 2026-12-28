@@ -4,15 +4,16 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-2.3.2-signed.zip" sha1="14e1f81e8a967bd8a40449e7646a3d5762980c3c" type="script" releaseDate="20261221174347">
-         <title>SHORGB-AIP 2.3.2</title>
+      <package fileName="packages/SHORGB-AIP-3.0-r1-signed.zip" sha1="4be3f7c07b9d04ffc8fb6eac11b539327ea3e9f3" type="script" releaseDate="20261228210434">
+         <title>SHORGB-AIP 3.0</title>
          <description>
-            <p>SHORGB-AIP combines RGB and monochrome mixing, continuum subtraction, dual-band OSC extraction, RGB continuum separation and narrowband injection.</p>
-            <p>Version 2.3.2 restores Philippe Bernhard&apos;s name in the window title, on all six tabs and in the script description.</p>
-            <p>Image processing is unchanged. The French and English HTML and PIDoc guides from version 2.3.1 are included.</p>
+            <p>Package revision 1 corrects file read permissions after installation on macOS and Linux. The scripts and their signatures are unchanged.</p>
+            <p>Six linked tools for narrowband, RGB, luminance and dual-band OSC processing. Shared project inputs, star registration checks and batch denoising on copies.</p>
+            <p>Compare sensor and Gaia extractions, mix OIII, separate RGB emission and restore fitted amounts in LRGB &amp; Emissions.</p>
+            <p>French and English manuals and step-by-step tutorials are included in standalone HTML and PixInsight PIDoc formats.</p>
             <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-21T17:45:46.736Z" encoding="Base64">8Ldhgu2d+fhBsbeCctsdlHaV3OmrYZOT0aGHkwQcf1G0qdjQl4Q6Q3CJWwRLNV6GjI7uEvcw2X9QHpd0QNSiCw==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-28T21:06:00.472Z" encoding="Base64">GJ0aHEwpUaPpaGO/9QyblHRHq0xVIaGX63RD3r3UhD5benWSp1vEEOZMhIZa4fP0Wv+Gll+zQqKiBvBjEjY3Cg==</Signature>
