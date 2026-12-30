@@ -3,7 +3,7 @@
    <description>
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
-   <platform os="all" arch="noarch" version="1.9.4:1.9.6">
+   <platform os="all" arch="noarch" version="1.9.6.1727:1.9.6">
       <package fileName="packages/SHORGB-AIP-3.0.1-signed.zip" sha1="cff071b3ea7616512b05ab80cf94db5698e57e52" type="script" releaseDate="20261230124140">
          <title>SHORGB-AIP 3.0.1</title>
          <description>
@@ -15,4 +15,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-30T12:43:33.320Z" encoding="Base64">3lxFQbShFcTsmcXSCMWuA+3EfaO5QUGDa0Azzw7tOCnTIMmw/3pITZ6tdZJsm8UfoGN0wWdoeIxKvKzINGtoBw==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-30T13:58:58.280Z" encoding="Base64">SrVRam4gI/lk3iwJaMnCzztLOACRjr5Vf8ceR244kFO9RW1hZvdNXdXzEORrw/k3LzjnKpGjjygJHvFNLd5YBA==</Signature>
