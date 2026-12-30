@@ -1,12 +1,16 @@
 # SHORGB-AIP 3.0.1 for PixInsight
 
-Philippe Bernhard · CCD1024 · PixInsight 1.9.4–1.9.6
+Philippe Bernhard · CCD1024 · **PixInsight 1.9.6 build 1727 minimum**
 
 [Manuel et tutoriels en français](https://astro-photographie.fr/shorgb-aip.html) · [English manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html)
 
 ## Installation
 
+Le numéro de build figure dans la console de PixInsight au démarrage. Si vous utilisez une version antérieure, mettez PixInsight à jour avant d’installer le script.
+
 Dans **Resources → Updates → Manage Repositories**, ajoutez `https://ccd1024.github.io/AIP-Scripts/` si nécessaire. Lancez **Check for Updates**, installez la mise à jour et redémarrez PixInsight si demandé. Ouvrez **Script → CCD1024 → SHORGB-AIP**. Le bouton **?** affiche le guide rapide hors ligne.
+
+Check the build number in the PixInsight console at startup. If you have an older version, update PixInsight before installing the script.
 
 In **Resources → Updates → Manage Repositories**, add `https://ccd1024.github.io/AIP-Scripts/` if needed. Run **Check for Updates**, install the update and restart PixInsight if prompted. Open **Script → CCD1024 → SHORGB-AIP**. Click **?** for the offline quick start.
 
