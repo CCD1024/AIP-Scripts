@@ -1,12 +1,10 @@
-SHORGB-AIP 3.0 · Philippe Bernhard · CCD1024
-Manuel en français
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-FR.html
-Tutoriel en français
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-FR.html
-English manual
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-EN.html
-English tutorial
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-Tutorial-EN.html
+SHORGB-AIP 3.0.1 · Philippe Bernhard
 
-Documentation complète hors ligne · Complete offline documentation
-https://ccd1024.github.io/AIP-Scripts/guides/SHORGB-AIP-3.0-r1-Documentation.zip
+Guide rapide hors ligne dans PixInsight
+Script → CCD1024 → SHORGB-AIP → ?
+
+Manuel et tutoriels en français
+https://astro-photographie.fr/shorgb-aip.html
+
+English manual and tutorials
+https://astro-photographie.fr/en/shorgb-aip.html

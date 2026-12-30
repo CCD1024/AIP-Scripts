@@ -1,5 +1,15 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 3.0.1 — December 30, 2026
+
+- Meilleure prise en charge des anciens projets OSC et contrôle des sources à la réouverture.
+- Intégration des courbes SPCC avec Gaia, comparaison des mixages OIII et vérification de la restitution du RGB.
+- Guide rapide bilingue hors ligne dans **?**. [Manuel et tutoriels](https://astro-photographie.fr/shorgb-aip.html).
+
+- Improved compatibility with older OSC projects and source checks when reopening a project.
+- Gaia integration with SPCC curves, OIII mix comparisons and RGB recovery checks.
+- Offline quick start in both languages under **?**. [Manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html).
+
 ## SHORGB-AIP 3.0 — December 28, 2026
 
 **Révision du paquet 3.0 (r1).** Si PixInsight affiche « Permission denied » après la première installation de la 3.0, recherchez les mises à jour et installez le paquet corrigé. Les fichiers installés sont désormais lisibles par les utilisateurs du Mac. Le script, les calculs et les signatures des deux scripts sont inchangés.

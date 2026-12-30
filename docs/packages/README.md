@@ -1,3 +1,5 @@
 # PixInsight update packages
 
-The active signed package is [SHORGB-AIP 3.0](SHORGB-AIP-3.0-r1-signed.zip). Earlier archives remain available under their original names.
+[SHORGB-AIP 3.0.1](SHORGB-AIP-3.0.1-signed.zip) · [Signed catalogue](../updates.xri)
+
+[Manuel et tutoriels en français](https://astro-photographie.fr/shorgb-aip.html) · [English manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html)

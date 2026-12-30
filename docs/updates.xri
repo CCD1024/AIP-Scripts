@@ -4,16 +4,15 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:1.9.6">
-      <package fileName="packages/SHORGB-AIP-3.0-r1-signed.zip" sha1="4be3f7c07b9d04ffc8fb6eac11b539327ea3e9f3" type="script" releaseDate="20261228210434">
-         <title>SHORGB-AIP 3.0</title>
+      <package fileName="packages/SHORGB-AIP-3.0.1-signed.zip" sha1="cff071b3ea7616512b05ab80cf94db5698e57e52" type="script" releaseDate="20261230124140">
+         <title>SHORGB-AIP 3.0.1</title>
          <description>
-            <p>Package revision 1 corrects file read permissions after installation on macOS and Linux. The scripts and their signatures are unchanged.</p>
-            <p>Six linked tools for narrowband, RGB, luminance and dual-band OSC processing. Shared project inputs, star registration checks and batch denoising on copies.</p>
-            <p>Compare sensor and Gaia extractions, mix OIII, separate RGB emission and restore fitted amounts in LRGB &amp; Emissions.</p>
-            <p>French and English manuals and step-by-step tutorials are included in standalone HTML and PixInsight PIDoc formats.</p>
-            <p>Script &gt; CCD1024 &gt; SHORGB-AIP. Released under GNU GPLv3. Upstream notices are included.</p>
+            <p>Improved project reopening, image selection and preview checks across all six tools.</p>
+            <p>Dual-band OSC can use SPCC transmission curves for Gaia and compare OIII blends. Includes improved continuum estimates and RGB recovery checks.</p>
+            <p>Open Script &gt; CCD1024 &gt; SHORGB-AIP and click ? for the French or English quick start and links to the illustrated manual and tutorials on astro-photographie.fr.</p>
+            <p>GNU GPLv3. Third-party notices included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-28T21:06:00.472Z" encoding="Base64">GJ0aHEwpUaPpaGO/9QyblHRHq0xVIaGX63RD3r3UhD5benWSp1vEEOZMhIZa4fP0Wv+Gll+zQqKiBvBjEjY3Cg==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-30T12:43:33.320Z" encoding="Base64">3lxFQbShFcTsmcXSCMWuA+3EfaO5QUGDa0Azzw7tOCnTIMmw/3pITZ6tdZJsm8UfoGN0wWdoeIxKvKzINGtoBw==</Signature>
