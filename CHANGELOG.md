@@ -1,5 +1,17 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 3.1
+
+- Les six ateliers distinguent les données de calcul des images de rendu. Le sélecteur indique la portée de chaque choix.
+- Isoler les raies compare jusqu’à trois méthodes avec une STF commune, un Blink, des cartes d’écarts et un diagnostic de la référence rouge.
+- OSC double bande identifie le profil retenu, propose plusieurs interprétations de la QE et compare les solutions OIII avec estimation du Q maximal.
+- PixInsight 1.9.6 build 1727 minimum. [Manuel et tutoriels](https://astro-photographie.fr/shorgb-aip.html).
+
+- The six workshops distinguish calculation inputs from render views and show which assignments are local.
+- Isolate lines compares up to three methods with a common STF, Blink, difference maps and a red reference check.
+- Dual-band OSC identifies the selected profile, offers explicit QE handling and compares OIII solutions with a maximum Q estimate.
+- Requires PixInsight 1.9.6 build 1727 or later. [Manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html).
+
 ## SHORGB-AIP 3.0.1 — December 30, 2026
 
 - Meilleure prise en charge des anciens projets OSC et contrôle des sources à la réouverture.

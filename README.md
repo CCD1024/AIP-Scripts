@@ -1,8 +1,12 @@
-# SHORGB-AIP 3.0.1 for PixInsight
+# SHORGB-AIP 3.1 for PixInsight
 
 Philippe Bernhard · CCD1024 · **PixInsight 1.9.6 build 1727 minimum**
 
 [Manuel et tutoriels en français](https://astro-photographie.fr/shorgb-aip.html) · [English manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html)
+
+**3.1** · Vérifiez quelles images servent au calcul et au rendu. Comparez les trois estimations de k et examinez les creux en SII ou OIII avec une STF commune.
+
+**3.1** · Check which views supply measurements and output pixels. Compare three k estimates and inspect dark patches in SII or OIII under a shared STF.
 
 ## Installation
 
@@ -14,7 +18,7 @@ Check the build number in the PixInsight console at startup. If you have an olde
 
 In **Resources → Updates → Manage Repositories**, add `https://ccd1024.github.io/AIP-Scripts/` if needed. Run **Check for Updates**, install the update and restart PixInsight if prompted. Open **Script → CCD1024 → SHORGB-AIP**. Click **?** for the offline quick start.
 
-[ZIP manuel · Manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.0.1-manual-signed.zip) · [Catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Paquet de mise à jour · Update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-3.0.1-signed.zip)
+[ZIP manuel · Manual ZIP](https://ccd1024.github.io/AIP-Scripts/manual/SHORGB-AIP-3.1-manual-signed.zip) · [Catalogue](https://ccd1024.github.io/AIP-Scripts/updates.xri) · [Paquet de mise à jour · Update package](https://ccd1024.github.io/AIP-Scripts/packages/SHORGB-AIP-3.1-signed.zip)
 
 Pour une installation manuelle, décompressez le ZIP manuel en entier, puis ouvrez `SHORGB-AIP.js` via **Script → Run Script File**. Choisissez une seule méthode d’installation.
 
@@ -22,7 +26,7 @@ For manual installation, extract the entire manual ZIP and open `SHORGB-AIP.js` 
 
 ## Author, credits and license
 
-Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 3.0.1 is distributed under GNU GPL version 3 (GPL-3.0-only).
+Philippe Bernhard signs the scripts and catalogue as Certified PixInsight Developer **CCD1024**. SHORGB-AIP 3.1 is distributed under GNU GPL version 3 (GPL-3.0-only).
 
 The sensor-response method adapts profiles and OIII weighting from **Raúl Hussein’s DBXtract 1.7**. The Gaia method follows the stellar calibration workflow in **Lighthouse Suite’s NBExtractPI 1.3.0**, which credits **Franklin Marek / Seti Astro** for the design of NBExtract. The Q controls draw on **NBExtractPI 1.4.1** by Neven Krcmarek. **ContinuumTools** inspired the RGB continuum and star repair options. The preview adapts components of **Jacques Pouyaud’s Badassium238 1.2.3** under the MIT license. The natural Hα workflow draws on Jürgen Terpe’s **CombineHaToRGB**. The FORAXX palettes are credited to The Coldest Nights.
 

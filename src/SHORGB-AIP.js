@@ -4,13 +4,19 @@
 #feature-info SHORGB-AIP — Philippe Bernhard — SHO and RGB mixing, monochrome luminance, continuum subtraction, dual-band OSC extraction, RGB separation, LRGB and emission enhancement. English/French.
 
 /*
- * SHORGB-AIP 3.0.1 — Copyright (C) 2026 Philippe Bernhard and contributors.
+ * SHORGB-AIP 3.1 — Copyright (C) 2026 Philippe Bernhard and contributors.
  * SPDX-License-Identifier: GPL-3.0-only
  * This program may be redistributed and modified under version 3 of the
  * GNU General Public License, as published by the Free Software Foundation.
  * It is distributed WITHOUT ANY WARRANTY, including the implied warranties
  * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING.
  * The upstream copyright and license notices are in THIRD-PARTY-NOTICES.txt.
+ * 3.1: compare raw and corrected signed lines, two-dimensional STF, native tiles,
+ * stellar diagnostics, explicit project pairings and OSC spectral response choices.
+ * 3.1-test4: explicit filter alternatives, saved responses, three apertures and selectable k trials.
+ * 3.1-test3: OIII comparisons, connected dark regions and a suggested Q limit.
+ * 3.1-test2: per-filter camera profiles and traceable QE / Gaia responses.
+ * 3.1-test1: explicit measurement and rendering views, project inheritance by layer.
  * 3.0.1: source consistency, quantitative mix diagnostics, channel
  * previews, continuum transfer, spectral profiles and reversible LRGB checks.
  * 3.0.1-test4: display SPCC transmissions and the line weights used by Gaia.
@@ -203,14 +209,14 @@
 #endif
 
 CoreApplication.ensureMinimumVersion(1,9,4);
-var suiteVersion="3.0.1";
+var suiteVersion="3.1";
 var suiteAuthor="Philippe Bernhard";
-var suiteGuideVersion="3.0.1";
-var suiteRoot="SHORGB-AIP/suite-3.0.1/";
+var suiteGuideVersion="3.1";
+var suiteRoot="SHORGB-AIP/suite-3.1/";
 var suiteTestRoot="SHORGB-AIP/combined-test/";
 var suiteSectionKey="SHORGB_AIP_section";
 function suiteRead(key,...previousKeys) {
-   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-3.0.1-test5/"+key,"SHORGB-AIP/suite-3.0.1-test4/"+key,"SHORGB-AIP/suite-3.0.1-test3/"+key,"SHORGB-AIP/suite-3.0.1-test2/"+key,"SHORGB-AIP/suite-3.0.1-test1/"+key,"SHORGB-AIP/suite-3.0/"+key,"SHORGB-AIP/suite-3.0-test8/"+key,"SHORGB-AIP/suite-3.0-test7/"+key,"SHORGB-AIP/suite-3.0-test6/"+key,"SHORGB-AIP/suite-3.0-test5/"+key,"SHORGB-AIP/suite-3.0-test4/"+key,"SHORGB-AIP/suite-3.0-test3/"+key,"SHORGB-AIP/suite-3.0-test2/"+key,"SHORGB-AIP/suite-3.0-test1/"+key,"SHORGB-AIP/suite-2.8-test9/"+key,"SHORGB-AIP/suite-2.8-test8/"+key,"SHORGB-AIP/suite-2.8-test7/"+key,"SHORGB-AIP/suite-2.8-test6/"+key,"SHORGB-AIP/suite-2.8-test5/"+key,"SHORGB-AIP/suite-2.8-test4/"+key,"SHORGB-AIP/suite-2.8-test3/"+key,"SHORGB-AIP/suite-2.8-test2/"+key,"SHORGB-AIP/suite-2.8-test1/"+key,"SHORGB-AIP/suite-2.7-test7/"+key,"SHORGB-AIP/suite-2.7-test6/"+key,"SHORGB-AIP/suite-2.7-test5/"+key,"SHORGB-AIP/suite-2.7-test4/"+key,"SHORGB-AIP/suite-2.7-test3/"+key,"SHORGB-AIP/suite-2.7-test2/"+key,"SHORGB-AIP/suite-2.7-test1/"+key,"SHORGB-AIP/suite-2.6-test25/"+key,"SHORGB-AIP/suite-2.6-test24/"+key,"SHORGB-AIP/suite-2.6-test23/"+key,"SHORGB-AIP/suite-2.6-test22/"+key,"SHORGB-AIP/suite-2.6-test21/"+key,"SHORGB-AIP/suite-2.6-test20/"+key,"SHORGB-AIP/suite-2.6-test19/"+key,"SHORGB-AIP/suite-2.6-test18/"+key,"SHORGB-AIP/suite-2.6-test17/"+key,"SHORGB-AIP/suite-2.6-test16/"+key,"SHORGB-AIP/suite-2.6-test15/"+key,"SHORGB-AIP/suite-2.6-test14/"+key,"SHORGB-AIP/suite-2.6-test13/"+key,"SHORGB-AIP/suite-2.6-test12/"+key,"SHORGB-AIP/suite-2.6-test11/"+key,"SHORGB-AIP/suite-2.6-test10/"+key,"SHORGB-AIP/suite-2.6-test9/"+key,"SHORGB-AIP/suite-2.6-test8/"+key,"SHORGB-AIP/suite-2.6-test7/"+key,"SHORGB-AIP/suite-2.6-test6/"+key,"SHORGB-AIP/suite-2.6-test5/"+key,"SHORGB-AIP/suite-2.6-test4/"+key,"SHORGB-AIP/suite-2.6-test3/"+key,"SHORGB-AIP/suite-2.6-test2/"+key,"SHORGB-AIP/suite-2.6-test1/"+key,"SHORGB-AIP/suite-2.5-test15/"+key,"SHORGB-AIP/suite-2.5-test14/"+key,"SHORGB-AIP/suite-2.5-test13/"+key,"SHORGB-AIP/suite-2.5-test12/"+key,"SHORGB-AIP/suite-2.5-test11/"+key,"SHORGB-AIP/suite-2.5-test10/"+key,"SHORGB-AIP/suite-2.5-test9/"+key,"SHORGB-AIP/suite-2.5-test8/"+key,"SHORGB-AIP/suite-2.5-test7/"+key,"SHORGB-AIP/suite-2.5-test6/"+key,"SHORGB-AIP/suite-2.5-test5/"+key,"SHORGB-AIP/suite-2.5-test4/"+key,"SHORGB-AIP/suite-2.5-test3/"+key,"SHORGB-AIP/suite-2.5-test2/"+key,"SHORGB-AIP/suite-2.5-test1/"+key,"SHORGB-AIP/suite-2.4-test24/"+key,"SHORGB-AIP/suite-2.4-test23/"+key,"SHORGB-AIP/suite-2.4-test22/"+key,"SHORGB-AIP/suite-2.4-test21/"+key,"SHORGB-AIP/suite-2.4-test20/"+key,"SHORGB-AIP/suite-2.4-test19/"+key,"SHORGB-AIP/suite-2.4-test18/"+key,"SHORGB-AIP/suite-2.4-test17/"+key,"SHORGB-AIP/suite-2.4-test16/"+key,"SHORGB-AIP/suite-2.4-test15/"+key,"SHORGB-AIP/suite-2.4-test14/"+key,"SHORGB-AIP/suite-2.4-test13/"+key,"SHORGB-AIP/suite-2.4-test12/"+key,"SHORGB-AIP/suite-2.4-test11/"+key,"SHORGB-AIP/suite-2.4-test10/"+key,"SHORGB-AIP/suite-2.4-test9/"+key,"SHORGB-AIP/suite-2.4-test8/"+key,"SHORGB-AIP/suite-2.4-test7/"+key,"SHORGB-AIP/suite-2.4-test6/"+key,"SHORGB-AIP/suite-2.4-test5/"+key,"SHORGB-AIP/suite-2.4-test4/"+key,"SHORGB-AIP/suite-2.4-test3/"+key,"SHORGB-AIP/suite-2.4-test2/"+key,"SHORGB-AIP/suite-2.4-test1/"+key,"SHORGB-AIP/suite-2.3.2/"+key,"SHORGB-AIP/suite-2.3.2-test1/"+key,"SHORGB-AIP/suite-2.3.1/"+key,"SHORGB-AIP/suite-2.3.1-test3/"+key,"SHORGB-AIP/suite-2.3.1-test2/"+key,"SHORGB-AIP/suite-2.3.1-test1/"+key,"SHORGB-AIP/suite-2.3/"+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
+   for(var path of [suiteRoot+key,"SHORGB-AIP/suite-3.1-test6/"+key,"SHORGB-AIP/suite-3.1-test5/"+key,"SHORGB-AIP/suite-3.1-test4/"+key,"SHORGB-AIP/suite-3.1-test3/"+key,"SHORGB-AIP/suite-3.1-test2/"+key,"SHORGB-AIP/suite-3.1-test1/"+key,"SHORGB-AIP/suite-3.0.1/"+key,"SHORGB-AIP/suite-3.0.1-test5/"+key,"SHORGB-AIP/suite-3.0.1-test4/"+key,"SHORGB-AIP/suite-3.0.1-test3/"+key,"SHORGB-AIP/suite-3.0.1-test2/"+key,"SHORGB-AIP/suite-3.0.1-test1/"+key,"SHORGB-AIP/suite-3.0/"+key,"SHORGB-AIP/suite-3.0-test8/"+key,"SHORGB-AIP/suite-3.0-test7/"+key,"SHORGB-AIP/suite-3.0-test6/"+key,"SHORGB-AIP/suite-3.0-test5/"+key,"SHORGB-AIP/suite-3.0-test4/"+key,"SHORGB-AIP/suite-3.0-test3/"+key,"SHORGB-AIP/suite-3.0-test2/"+key,"SHORGB-AIP/suite-3.0-test1/"+key,"SHORGB-AIP/suite-2.8-test9/"+key,"SHORGB-AIP/suite-2.8-test8/"+key,"SHORGB-AIP/suite-2.8-test7/"+key,"SHORGB-AIP/suite-2.8-test6/"+key,"SHORGB-AIP/suite-2.8-test5/"+key,"SHORGB-AIP/suite-2.8-test4/"+key,"SHORGB-AIP/suite-2.8-test3/"+key,"SHORGB-AIP/suite-2.8-test2/"+key,"SHORGB-AIP/suite-2.8-test1/"+key,"SHORGB-AIP/suite-2.7-test7/"+key,"SHORGB-AIP/suite-2.7-test6/"+key,"SHORGB-AIP/suite-2.7-test5/"+key,"SHORGB-AIP/suite-2.7-test4/"+key,"SHORGB-AIP/suite-2.7-test3/"+key,"SHORGB-AIP/suite-2.7-test2/"+key,"SHORGB-AIP/suite-2.7-test1/"+key,"SHORGB-AIP/suite-2.6-test25/"+key,"SHORGB-AIP/suite-2.6-test24/"+key,"SHORGB-AIP/suite-2.6-test23/"+key,"SHORGB-AIP/suite-2.6-test22/"+key,"SHORGB-AIP/suite-2.6-test21/"+key,"SHORGB-AIP/suite-2.6-test20/"+key,"SHORGB-AIP/suite-2.6-test19/"+key,"SHORGB-AIP/suite-2.6-test18/"+key,"SHORGB-AIP/suite-2.6-test17/"+key,"SHORGB-AIP/suite-2.6-test16/"+key,"SHORGB-AIP/suite-2.6-test15/"+key,"SHORGB-AIP/suite-2.6-test14/"+key,"SHORGB-AIP/suite-2.6-test13/"+key,"SHORGB-AIP/suite-2.6-test12/"+key,"SHORGB-AIP/suite-2.6-test11/"+key,"SHORGB-AIP/suite-2.6-test10/"+key,"SHORGB-AIP/suite-2.6-test9/"+key,"SHORGB-AIP/suite-2.6-test8/"+key,"SHORGB-AIP/suite-2.6-test7/"+key,"SHORGB-AIP/suite-2.6-test6/"+key,"SHORGB-AIP/suite-2.6-test5/"+key,"SHORGB-AIP/suite-2.6-test4/"+key,"SHORGB-AIP/suite-2.6-test3/"+key,"SHORGB-AIP/suite-2.6-test2/"+key,"SHORGB-AIP/suite-2.6-test1/"+key,"SHORGB-AIP/suite-2.5-test15/"+key,"SHORGB-AIP/suite-2.5-test14/"+key,"SHORGB-AIP/suite-2.5-test13/"+key,"SHORGB-AIP/suite-2.5-test12/"+key,"SHORGB-AIP/suite-2.5-test11/"+key,"SHORGB-AIP/suite-2.5-test10/"+key,"SHORGB-AIP/suite-2.5-test9/"+key,"SHORGB-AIP/suite-2.5-test8/"+key,"SHORGB-AIP/suite-2.5-test7/"+key,"SHORGB-AIP/suite-2.5-test6/"+key,"SHORGB-AIP/suite-2.5-test5/"+key,"SHORGB-AIP/suite-2.5-test4/"+key,"SHORGB-AIP/suite-2.5-test3/"+key,"SHORGB-AIP/suite-2.5-test2/"+key,"SHORGB-AIP/suite-2.5-test1/"+key,"SHORGB-AIP/suite-2.4-test24/"+key,"SHORGB-AIP/suite-2.4-test23/"+key,"SHORGB-AIP/suite-2.4-test22/"+key,"SHORGB-AIP/suite-2.4-test21/"+key,"SHORGB-AIP/suite-2.4-test20/"+key,"SHORGB-AIP/suite-2.4-test19/"+key,"SHORGB-AIP/suite-2.4-test18/"+key,"SHORGB-AIP/suite-2.4-test17/"+key,"SHORGB-AIP/suite-2.4-test16/"+key,"SHORGB-AIP/suite-2.4-test15/"+key,"SHORGB-AIP/suite-2.4-test14/"+key,"SHORGB-AIP/suite-2.4-test13/"+key,"SHORGB-AIP/suite-2.4-test12/"+key,"SHORGB-AIP/suite-2.4-test11/"+key,"SHORGB-AIP/suite-2.4-test10/"+key,"SHORGB-AIP/suite-2.4-test9/"+key,"SHORGB-AIP/suite-2.4-test8/"+key,"SHORGB-AIP/suite-2.4-test7/"+key,"SHORGB-AIP/suite-2.4-test6/"+key,"SHORGB-AIP/suite-2.4-test5/"+key,"SHORGB-AIP/suite-2.4-test4/"+key,"SHORGB-AIP/suite-2.4-test3/"+key,"SHORGB-AIP/suite-2.4-test2/"+key,"SHORGB-AIP/suite-2.4-test1/"+key,"SHORGB-AIP/suite-2.3.2/"+key,"SHORGB-AIP/suite-2.3.2-test1/"+key,"SHORGB-AIP/suite-2.3.1/"+key,"SHORGB-AIP/suite-2.3.1-test3/"+key,"SHORGB-AIP/suite-2.3.1-test2/"+key,"SHORGB-AIP/suite-2.3.1-test1/"+key,"SHORGB-AIP/suite-2.3/"+key,"SHORGB-AIP/suite-2.3-test1/"+key,"SHORGB-AIP/suite-2.2-test20/"+key,"SHORGB-AIP/suite-2.2-test19/"+key,"SHORGB-AIP/suite-2.2-test18/"+key,"SHORGB-AIP/suite-2.2-test17/"+key,"SHORGB-AIP/suite-2.2-test16/"+key,"SHORGB-AIP/suite-2.2-test15/"+key,"SHORGB-AIP/suite-2.2-test14/"+key,"SHORGB-AIP/suite-2.2-test13/"+key,"SHORGB-AIP/suite-2.2-test12/"+key,"SHORGB-AIP/suite-2.2-test11/"+key,"SHORGB-AIP/suite-2.2-test10/"+key,"SHORGB-AIP/suite-2.2-test9/"+key,"SHORGB-AIP/suite-2.2-test8/"+key,"SHORGB-AIP/suite-2.2-test7/"+key,"SHORGB-AIP/suite-2.2-test6/"+key,"SHORGB-AIP/suite-2.2-test5/"+key,"SHORGB-AIP/suite-2.2-test4/"+key,"SHORGB-AIP/suite-2.2-test3/"+key,"SHORGB-AIP/suite-2.2-test2/"+key,"SHORGB-AIP/suite-2.2-test1/"+key,"SHORGB-AIP/suite-2.1-test3/"+key,"SHORGB-AIP/suite-2.1-test2/"+key,"SHORGB-AIP/suite-2.1-test1/"+key,"SHORGB-AIP/suite-2.0.1-test7/"+key,"SHORGB-AIP/suite-2.0.1-test6/"+key,"SHORGB-AIP/suite-2.0.1-test5/"+key,"SHORGB-AIP/suite-2.0.1-test4/"+key,"SHORGB-AIP/suite-2.0.1-test3/"+key,"SHORGB-AIP/suite-2.0.1-test2/"+key,"SHORGB-AIP/suite-2.0.1-test1/"+key,"SHORGB-AIP/suite-2.0/"+key,"SHORGB-AIP/suite-1.8-test17/"+key,"SHORGB-AIP/suite-1.8-test16/"+key,"SHORGB-AIP/suite-1.8-test15/"+key,"SHORGB-AIP/suite-1.8-test14/"+key,"SHORGB-AIP/suite-1.8-test13/"+key,"SHORGB-AIP/suite-1.8-test12/"+key,"SHORGB-AIP/suite-1.8-test11/"+key,"SHORGB-AIP/suite-1.8-test10/"+key,"SHORGB-AIP/suite-1.8-test9/"+key,"SHORGB-AIP/suite-1.8-test8/"+key,"SHORGB-AIP/suite-1.8-test7/"+key,"SHORGB-AIP/suite-1.8-test6/"+key,"SHORGB-AIP/suite-1.8-test5/"+key,"SHORGB-AIP/suite-1.8-test4/"+key,"SHORGB-AIP/suite-1.8-test3/"+key,"SHORGB-AIP/suite-1.8-test2/"+key,"SHORGB-AIP/suite-1.8-test1/"+key,"SHORGB-AIP/suite-1.7.1-test5/"+key,"SHORGB-AIP/suite-1.7.1-test4/"+key,"SHORGB-AIP/suite-1.7.1-test3/"+key,"SHORGB-AIP/suite-1.7.1-test2/"+key,"SHORGB-AIP/suite-1.7.1-test1/"+key,"SHORGB-AIP/suite-1.7/"+key,"SHORGB-AIP/hoo-160-test8/"+key,"SHORGB-AIP/hoo-160-test7/"+key,"SHORGB-AIP/rgb-160-test6/"+key,"SHORGB-AIP/mono-160-test5/"+key,"SHORGB-AIP/continuum-160-test4/"+key,"SHORGB-AIP/continuum-160-test3/"+key,"SHORGB-AIP/continuum-160-test2/"+key,"SHORGB-AIP/continuum-160-test/"+key,"SHORGB-AIP/oxygen-test/"+key,"SHORGB-AIP/suite/"+key,"SHORGB-AIP/gaia-test/"+key,suiteTestRoot+key,...previousKeys]){
       var value=Settings.read(path,DataType.String);
       if(value!=null)return value;
    }
@@ -1312,7 +1318,7 @@ function suiteExplain(host,tr){
       ...m.weightControls,m.normalizeCheck,m.footCheck,m.separateFeetCheck,n.recipe,n.rgbType,n.redEstimate,n.oxygenEstimate,n.estimateAllButton,...n.amounts.map(a=>a.n)]);
    lab.domainHints("LIN",[r.linearDisplayCombo,r.stfTargetControl,r.stfClipControl,r.stfLinkControl,m.stfCheck,m.stfTargetControl,m.stfClipControl,
       m.ctAdvancedButton,m.ctMethod,m.ctAll,m.ctReportButton,m.ctFull,m.ctVariable,m.ctKModel,m.ctGaia,m.ctGRelease,m.ctGo,m.haloEstimate,m.haloEstimateAll,
-      o.sensor,o.qButton,o.mixButton,o.instrument28,o.gaiaRelease,o.pass303,o.oxygenCheck,o.oxygenFilters,o.estimateMode,o.estimateButton,o.mixEstimateButton,
+      o.sensor,o.qButton,o.mixButton,o.solutions33,o.instrument28,o.gaiaRelease,o.pass303,o.oxygenCheck,o.oxygenFilters,o.estimateMode,o.estimateButton,o.mixEstimateButton,
       o.oxygenMode,o.mixPreset,o.mixCompare,o.dualMix28,...o.oxygenControls,o.oxygenOnly,o.createButton,n.screen,n.linearLevels,n.linearMode,n.normalize]);
    lab.domainHints("NL",[r.gammaGroup,r.gammaLinkCheck,r.foraxxFinishGroup,r.foraxxAutoButton,r.foraxxRawButton,
       ...r.gammaControls,...Object.values(r.foraxxControls),n.levels,n.gate,n.settings.threshold,n.settings.soft,
@@ -2974,6 +2980,7 @@ function suiteNbSources(base,rows){
 
 // A k measured on a stellar master applies to a companion only on the
 // same photometric scale. Read legacy OSC recipes without changing the pair.
+const suitePairLimit36=.5;
 function suiteOscPairWarning301(master,render,tr){
    if(!master||!render||master.id===render.id)return "";
    const unknown=tr("⚠ Échelle OSC incertaine. Vérifier k sur le rendu.",
@@ -3010,6 +3017,16 @@ function suiteOscPairWarning301(master,render,tr){
 // Effective SPCC passband, measured on the RGB transmission curves only.
 // FWHM describes transmission only. Gaia also uses the separate QE curve.
 // Use the exact union of sampled wavelengths (G and B grids can differ).
+function suiteEps34(a,b){
+   return a&&b&&a.BYTES_PER_ELEMENT===8&&b.BYTES_PER_ELEMENT===8?Number.EPSILON:1.1920928955078125e-7;
+}
+function suiteTol34(eps,src,base){
+   return Math.max(1e-12,2*eps*(Math.abs(src)+Math.abs(base)+Math.abs(src-base)));
+}
+const suiteWidths34=[3,4,5,6,7,8,12];
+function suiteGaussPair34(v){
+   return Array.isArray(v)&&v.length===2&&v.every(w=>Number.isFinite(w)&&w>=1&&w<=50)?v.map(w=>Math.round(10*w)/10):null;
+}
 function suitePassband302(curves,oxygen,slot=0){
    const [red,short]=suiteOscLines305(slot);
    const line=oxygen?short:red,split=(short+red)/2;
@@ -9026,9 +9043,9 @@ function monoGraph(d){
          else neg=d.ctKFrames.left.negative;
          const rate=n=>n===0?"0 %":n*100/out.length<.001?tr("< 0,001 %","< 0.001 %"):
             (100*n/out.length).toFixed(3).replace(".",tr(",","."))+" %";
-         d.clipLabel.text=(area?"1:1 · ":"")+tr("Négatifs · Gaia ","Negatives · Gaia ")+rate(neg)+" · DynamicPSF "+rate(q.negative);
-         if(opt.before)add(q.inspectBefore,"Gaia",4,true);
-         add(out,"DynamicPSF",5);
+         d.clipLabel.text=(area?"1:1 · ":"")+tr("Négatifs · A ","Negatives · A ")+rate(neg)+" · B "+rate(q.negative);
+         if(opt.before)add(q.inspectBefore,d.ctKFrames.names[0],4,true);
+         add(out,d.ctKFrames.names[1],5);
       }
       else if(mode===1||!q.enabled)add(raw,original);
       else if(mode===0){
@@ -9046,7 +9063,9 @@ function monoGraph(d){
          }else{
             let target=ctRestoreTarget(line,d,pair.mode);
             if(target.value===undefined){h.clear(target.hint);return;}
-            swap=target.value===pair.percent;
+            // Equal scalar values can still be different trials when a spatial
+            // estimate is compared with a deliberately uniform Blink selection.
+            swap=target.value===pair.percent&&!ctBlinkFit(d,line);
             let other=swap?ctManualTarget(line,d,target.value,false):target.value;
             if(other===undefined){h.clear(tr("Modifier k pour comparer","Adjust k to compare"));return;}
             delta={percent:other};first=tr("Estimé ","Estimate ")+ctPct(target.value);second=tr("Manuel ","Manual ")+ctPct(swap?other:pair.percent);
@@ -9054,7 +9073,7 @@ function monoGraph(d){
          if(mode===6&&d.ctInspect==="halo"&&q.inspectBefore)alt=q.inspectBefore;
          else try{
             const altPair=continuumPair(line,{...P.continuum[line],...delta},pair.mode);
-            if(mode===4&&swap&&d.ctReports[line].manualBlinkMethod)altPair.uniformTrial=true;
+            if(mode===4&&swap&&ctManualUniform36(d.ctReports[line]))altPair.uniformTrial=true;
             let tmp=continuumPreview(d,altPair,mode===4&&!swap?d.ctReports[line].best:null);
             alt=aipArea(d,r=>[r?ctNative(tmp,r,r.width*r.height).corrected:tmp.corrected])[0];
          }finally{d.lastContinuum=old;d.statusLabel.text=status;}
@@ -9192,7 +9211,7 @@ function continuumStarMeasurement( plane, x, y, radius, measureWidth )
    if ( flux <= Math.max(1e-8,8*noise*Math.sqrt(count)) ) return null;
    var cx=(mx-dx*background)/flux,cy=(my-dy*background)/flux;
    if ( Math.hypot(cx,cy) > Math.max(2,radius/3) ) return null;
-   if(lab.features24.saturation(plane,samples,side,x-x0-.5,y-y0-.5,radius,peak,P.ct.peak))return null;
+   if(lab.features24.saturation(plane,samples,side,x-x0-.5,y-y0-.5,radius,peak,P.ct.peak,background))return null;
    if ( !measureWidth ) return {flux:flux};
 
    // Fit the near-core log profile around the measured centroid. The annulus
@@ -9924,7 +9943,7 @@ function ctLineWeights(line,s){
  if(!OIII_REFS.includes(s.reference))throw Error(tr("Réestimer OIII avec V ou B.","Re-estimate OIII with G or B."));
  return ctWeights(s.reference,s.w);
 }
-function ctMethods(){return [tr("Ouverture","Aperture"),"DynamicPSF",tr("Composite optimisé","Optimised composite"),tr("Automatique","Automatic"),tr("Gaia · Sélection","Gaia · Selection"),tr("Gaia · Couleur","Gaia · Colour"),tr("Gaia · Spectres","Gaia · Spectra")];}
+function ctMethods(){return [tr("Ouverture","Aperture"),"DynamicPSF",tr("Composite optimisé","Optimised composite"),tr("Automatique","Automatic"),tr("Gaia · Sélection","Gaia · Selection"),tr("Gaia · Couleur","Gaia · Colour"),tr("Gaia · Spectres","Gaia · Spectra"),tr("Manuel","Manual")];}
 function ctWeights(ref,weights){
  var ids=CONTINUUM_REFS[ref],a=[0,0,0];
  for(var i of ids)a[i]=ref>=5&&weights?clamp(safeNumber(weights[i],0),0,100):1;
@@ -10206,7 +10225,8 @@ function ctSpatialLabel(field){
 }
 function ctBlinkFit(d,i){
    const r=d.ctReports[i],m=r&&r.blinkMethod;
-   if(!m||![1,4,5,6].includes(m)||(d.ctError&&d.ctError[i])||!ctEstimateValid(d,i))return null;
+   if(![0,1,2,4,5,6,7].includes(m)||(d.ctError&&d.ctError[i])||!ctEstimateValid(d,i))return null;
+   if(m===7)return {m:7,k:P.continuum[i].percent/100};
    return r.options.find(f=>f.m===m&&ctMeasurePercent(f.k)===P.continuum[i].percent)||null;
 }
 function ctSpatialState(d,i,option){
@@ -10360,17 +10380,17 @@ function ctScaleWarning301(line,scan=false){
    }
    return issues.join("\n");
 }
-function continuumPair(line,override,mode=ctMode()){
+function continuumPair(line,override,mode=ctMode(),trial36=null){
  var s=override||P.continuum[line],percent=s.selected?s.percent:0;
- const profile=ctCorrectionProfile(line,mode,s);
+ const profile=trial36?trial36.profile:ctCorrectionProfile(line,mode,s);
  const neb=ctNebSlot(P.continuum[line],profile),halo=ctHaloSlot(P.continuum[line],profile);
  const res=ctResidualSlot(P.continuum[line],profile);
  const useNeb=percent>0&&!s.omitNeb&&neb.nebEnabled;
  var w=ctLineWeights(line,s),ids=[0,1,2].filter(i=>percent>0&&w[i]>0);
- var planes=[ctRenderPlane(line,mode==1)].concat(ids.map(i=>ctRenderPlane(3+i,mode!=0)));
+ var planes=trial36?trial36.planes:[ctRenderPlane(line,mode==1)].concat(ids.map(i=>ctRenderPlane(3+i,mode!=0)));
  ctCheck(planes);
  var c=percent>0?ctFluxCoefficient(s):0;
- const allSL=mode===1||mode===0&&!ctUsesBXT()&&[line,...ids.map(i=>i+3)].every(i=>{
+ const allSL=mode===1||!trial36&&mode===0&&!ctUsesBXT()&&[line,...ids.map(i=>i+3)].every(i=>{
     const row=lab.flow27.mixed(i,ctId(i,false));return row&&(row.use==="plain"||row.use==="sharp");
  });
  if(1-percent*c/100<.10-1e-10)throw Error(tr("Gain excessif. Réduire k ou c (k × c ≤ 0,90).","Excessive gain. Reduce k or c (k × c ≤ 0.90)."));
@@ -10436,7 +10456,7 @@ function ctGalaxyAttach(p,trial=null){
    if(!p.percent||!q.enabled||!(q.bulge||q.colour||q.dips))return;
    if(q.colour){
       try{
-         const rgb=[0,1,2].map(j=>ctRenderPlane(3+j,p.mode!==0));
+         const rgb=[0,1,2].map(j=>p.read36?p.read36(3+j):ctRenderPlane(3+j,p.mode!==0));
          ctCheck([p.planes[0]].concat(rgb));
          p.gSources=rgb;
       }catch(e){if(lab.stopped(e))throw e;}
@@ -10690,8 +10710,9 @@ function ctNebAttach(p,d){
    if(!p.clean||p.line===2||!p.percent)return;
    // Do not iterate or use a corrected output as the next input.
    const i=1-p.line,s=P.continuum[i];
-   if(!s.selected||s.needRed||!s.percent||!ctId(i,p.mode===1))return;
-   const v=ctRenderPlane(i,p.mode===1);
+   if(!s.selected||s.needRed||!s.percent||!ctId(i,!p.read36&&p.mode===1))return;
+   const v=p.read36?p.read36(i):ctRenderPlane(i,p.mode===1);
+   if(!v)return;
    ctCheck(p.planes.concat([v]));
    let model=P.ct.variable?ctSpatialState(d,i):null;
    if(model&&model.reason==="stale")return;
@@ -10945,6 +10966,22 @@ function ctNebBitmap(w,h,p,grid,original){
 }
 // Measure on the native-coordinate grid, before display stretch and background
 // shifts. The trial pair never changes the line settings or another line's k.
+function ctRedAdvice36(p,result){
+   if(!ctRedOnly(p.line))return null;
+   // This is a conservative suggestion on the existing checkerboard holdout.
+   // Correlation does not establish a physical line flux or a leakage fraction.
+   const m=p.neb,fit=m.fits[0],gain=fit&&Number.isFinite(fit.gain)?fit.gain:0;
+   const z={source:p.planes[1].id,primary:p.planes[0].id,companion:p.neighbor?p.neighbor.plane.id:"",
+       held:fit?fit.held:0,gain,groups:m.groups,dose:0,upper:0,probable:false};
+   if(!m.marked||!fit||!fit.ok||!m.emission||!result.opts.nebDose||!result.controlP90||
+      result.cores<9||result.control<32)return z;
+   // Preserve the usual 10% P90 control budget for the first dose. A second
+   // visual trial may reach 15% on controls, never exceeding 15% cleaning.
+   z.dose=Math.min(15,result.opts.nebDose);
+   z.upper=Math.max(z.dose,Math.min(15,result.trialCap36||0));
+   z.probable=gain>=.20&&m.lines.length===2&&fit.b>0;
+   return z;
+}
 function ctNebEstimate(d,l){
    const p=ctCheckedPair(l,d),name=SOURCE_NAMES[l];
    p.protect=p.clean=100;
@@ -10953,7 +10990,11 @@ function ctNebEstimate(d,l){
    ctNebPrepare(d,p,match);
    const m=p.neb,opts={nebProtect:false,nebFloor:0,nebClean:false,nebDose:0};
    const result={opts,groups:m.groups,marked:m.marked,cores:0,ring:0,control:0,reason:""};
-   const done=reason=>{result.reason=reason;return result;};
+   const done=reason=>{
+      result.reason=reason;
+      result.red36=ctRedAdvice36(p,result);
+      return result;
+   };
    if(!m.marked)return done(tr("aucun creux étendu","no extended dips"));
    const a=p.planes.map((v,j)=>ctNebMedianGrid(d,p,v,match?match.kernels[j]:null,m.step,m.w,m.h));
    const ref=ctComposite(a,p),at=ctLocalK(p,{width:m.w,step:m.step});
@@ -11004,6 +11045,7 @@ function ctNebEstimate(d,l){
       for(const [raw,recover] of cores)deficit+=Math.max(0,target-raw-.01*dose*recover);
       if(deficit>.90*initial)dose=0;
       result.controlP90=cost*.01*dose;
+      if(dose&&ctRedOnly(l))result.trialCap36=Math.floor(100*Math.min(.15,percentile(need,.25),.15/Math.max(cost,1e-10)));
    }
    opts.nebClean=dose>0;opts.nebDose=dose;
    // Solve the same continuous limiter used for the final pixels. On
@@ -11900,7 +11942,7 @@ function subtractContinuum(planes,pair,grid){
 }
 function ctSignature(line){
  var s=P.continuum[line];
- return JSON.stringify([(ctRedOnly(line)?[line,3]:[line,4,5]).map(i=>{var a=findView(ctId(i,false));return a?[a.id,a.historyIndex]:null;}),s.reference,ctLineWeights(line,s).map(v=>Math.round(v*1e8)),s.matchStars,P.ct.limit,P.ct.peak,"psf14",P.ct.method,P.ct.fullField,lab.maskKey(),lab.cfg.v24.photo.mode,lab.cfg.v24.photo.relative,lab.cfg.v24.photo.trim,...(P.ct.gaia.enabled?["gaia27.2",P.ct.gaia,P.ct.variable,P.ct.kModel]:[])]);
+ return JSON.stringify([(ctRedOnly(line)?[line,3]:[line,4,5]).map(i=>{var a=findView(ctId(i,false));return a?[a.id,a.historyIndex]:null;}),s.reference,ctLineWeights(line,s).map(v=>Math.round(v*1e8)),s.matchStars,P.ct.limit,P.ct.peak,lab.cfg.v24.photo.mode===2?"psf36-auto":"psf14",P.ct.method,P.ct.fullField,lab.maskKey(),lab.cfg.v24.photo.mode,lab.cfg.v24.photo.relative,lab.cfg.v24.photo.trim,...(P.ct.gaia.enabled?["gaia27.2",P.ct.gaia,P.ct.variable,P.ct.kModel]:[])]);
 }
 function ctSpread(x){
  var m=continuumMedian(x.slice());
@@ -12097,6 +12139,89 @@ function ctSelectionLabel(s){
    return s.fallback?tr("Présélection Gaia insuffisante, sélection classique","Too few Gaia candidates, using all detections"):
       tr("Présélection Gaia","Gaia preselection")+" · G "+s.low+" – "+s.high+" · "+s.count+tr(" étoiles"," stars");
 }
+// Fixed common sample across all three apertures. Only the original measured
+// planes are used, including the original retrieved behind a rendered copy.
+function ctRadii34(rep,planes){
+   const f=rep.options.find(t=>t.m===0)||rep.best,used=rep.best;
+   const scale=f.widths.filter(x=>x>0&&Number.isFinite(x));
+   const r=clamp(Math.round(1.55*Math.max(2,...scale)),4,18);
+   const radii=[Math.floor(.75*r),r,Math.ceil(1.35*r)],max=radii[2]+8,sep=2*radii[2]+7;
+   const rows=radii.map(()=>[]),src=f.points.filter(q=>q.ok),W=rep.width,H=rep.height;
+   for(let i=0;i<src.length;i+=Math.max(1,Math.ceil(src.length/120))){
+      if(i%8===0)lab.checkpoint();
+      const p=src[i],x=p.x*W,y=p.y*H;
+      if(x<max||y<max||W-x<max||H-y<max||
+         f.points.some(q=>q!==p&&((q.x-p.x)*W)**2+((q.y-p.y)*H)**2<sep*sep))continue;
+      const ks=[];
+      for(let rad of radii){
+         const m=planes.map(a=>continuumStarMeasurement(a,x,y,rad,false));
+         if(m.some(a=>!a))break;
+         const ref=rep.ids.reduce((s,j,k)=>s+used.w[j]*m[k+1].flux,0);
+         const k=m[0].flux/ref;
+         if(!(ref>0&&k>0&&Number.isFinite(k)))break;
+         ks.push(k);
+      }
+      if(ks.length===3)ks.forEach((v,j)=>rows[j].push(v));
+   }
+   const n=rows[0].length,values=rows.map(a=>a.length?continuumMedian(a.slice()):null);
+   const center=n?continuumMedian(values.slice()):null;
+   const drift=n?(Math.max(...values)-Math.min(...values))/center:null;
+   return {radii,n,values,center,drift,stable:n>=12&&drift<=.08};
+}
+function ctRadiiText34(a){
+   if(!a)return tr("Ouvertures indisponibles","Aperture checks unavailable");
+   return a.radii.map((r,j)=>r+" px  "+(a.values[j]?ctPct(100*a.values[j]):"—")).join("   /   ")+
+     "   ·   "+a.n+" ★   ·   "+(a.n<12?tr("Trop peu d’étoiles","Too few stars"):
+        (a.stable?tr("Stable","Stable"):tr("⚠ Variable","⚠ Variable"))+"  Δ "+ctPct(a.drift*100));
+}
+function ctOrigin34(i){
+   const p=P.ct.gaia,b=p.bands[i];
+   if(!p.enabled||!p.spectra)return tr("Spectres désactivés","Spectra off");
+   return b.curve.length?"CSV · "+b.file:i===6?tr("QE uniforme","Flat QE"):
+      tr("Gaussien ","Gaussian ")+(b.center+b.shift).toFixed(2)+" / "+b.width+" nm";
+}
+// A radius check is a diagnostic on the training field. It may settle a
+// disagreement only if the held-out prediction does not deteriorate.
+function ctDecision34(rep,mode,gp){
+   const g=rep.gaia,a=rep.radii34,f=rep.best;
+   const options=rep.options.filter(o=>o.w.every((w,j)=>Math.abs(w-f.w[j])<1e-6)&&o.k>0&&o.k<=1);
+   const disagreement=options.some(o=>Math.max(f.k/o.k,o.k/f.k)>1.15);
+   const auto=mode===3&&(!gp.enabled||gp.strategy===0);
+   if(disagreement)rep.divergent=true;
+   if(rep.divergent||a&&a.n>=12&&!a.stable)rep.reliable=false;
+   if(!a||!a.stable||!disagreement||Math.abs(f.k/a.center-1)<=.08)return;
+   const tests=g&&!g.fallback&&g.tests;
+   const loss=o=>tests?(tests.find(t=>t.m===o.m)||{}).image:o.validation;
+   const held=tests?g.held:rep.held;
+   const alt=options.filter(o=>o!==f&&o.kept>=12&&Math.abs(o.k/a.center-1)<=.06&&
+       (o.m<4||tests)).sort((u,v)=>loss(u)-loss(v)||u.m-v.m)[0];
+   if(!alt)return;
+   rep.alternative34=alt.m;
+   const use=auto&&held>=8&&Number.isFinite(loss(alt))&&Number.isFinite(loss(f))&&loss(alt)<=loss(f)&&
+      (!tests||tests.find(t=>t.m===alt.m).score<=tests.find(t=>t.m===f.m).score);
+   if(use){
+      rep.best=alt;
+      if(g){g.winner=alt.m;g.message=tr("Accord des ouvertures · ","Aperture agreement · ")+ctMethods()[alt.m];}
+   }
+   rep.decision34=(use?tr("Accord des ouvertures et validation · ","Aperture agreement and validation · "):
+      tr("⚠ À comparer par Blink · ","⚠ Compare with Blink · "))+ctMethods()[alt.m]+" · "+ctPct(alt.k*100);
+   rep.warnings.push(rep.decision34);
+}
+function ctBrief34(r){
+   const val=m=>{const f=r.options.find(v=>v.m===m);return f?ctPct(100*f.k):"—"};
+   return tr("Ouverture ","Aperture ")+val(0)+"    ·    PSF "+val(1)+"    ·    Gaia XP "+val(6);
+}
+
+function ctPeakAdvice36(rep){
+   if(!rep||!Array.isArray(rep.max36)||lab.cfg.v24.photo.mode===1)return "";
+   const low=rep.max36.map((v,j)=>v>0&&v<Math.min(.8,P.ct.peak)?
+      (j?rgbLabel(rep.ids[j-1]):SOURCE_NAMES[rep.line])+" "+v.toFixed(3):"").filter(Boolean);
+   if(!low.length)return "";
+   return lab.cfg.v24.photo.mode===0?
+      tr("Pic sous le seuil · ","Peak below limit · ")+low.join(" / ")+
+        tr(" · Essayer le seuil relatif à 90 % puis réestimer."," · Try a 90% relative limit and re-estimate."):
+      tr("Auto · plafond relatif ","Auto · relative limit ")+lab.cfg.v24.photo.relative+" % · "+low.join(" / ");
+}
 function ctMeasureSet(line,onlyFixed,notify,cache){
  var red=ctRedOnly(line),s=P.continuum[line],mode=P.ct.method;
  if(red&&mode==2)mode=3; // Compare aperture and PSF on R only, even in a composite batch.
@@ -12127,7 +12252,7 @@ function ctMeasureSet(line,onlyFixed,notify,cache){
  if(stars.length<10)throw Error(tr("Moins de 10 étoiles utilisables.","Fewer than 10 usable stars."));
  var aperture=stars.map((r,i)=>({x:r.x,y:r.y,f:r.map(s=>s.flux),width:r.map(s=>s.fwhm),id:i}));
  var psf=[],warnings=[],psfCheck=null;
- if(mode==1||mode==3){
+ if(mode==1||mode==3||gp.enabled){
     psfCheck={paired:0,rejected:0};
     try{
        psf=ctPSF(planes,stars,psfCheck);
@@ -12163,7 +12288,7 @@ function ctMeasureSet(line,onlyFixed,notify,cache){
        lab.features24.stable(options[options.length-1],set,rows=>ctFit(rows,m,fixed));
     }catch(e){
        if(lab.stopped(e)||console.abortRequested)throw e;
-       if(m===1)psfCheck.issue=errText(e);
+       if(m===1&&psfCheck)psfCheck.issue=errText(e);
        warnings.push(K[m]+" · "+errText(e));
     }
  }
@@ -12191,6 +12316,16 @@ function ctMeasureSet(line,onlyFixed,notify,cache){
           report.gaia.message=tr("Présélection Gaia · ","Gaia preselection · ")+ctMethods()[report.best.m];
     }
  }
+ // One maximum per native input, cached with the actual photometric view.
+ report.max36=planes.map(plane=>lab.features24.maximum36(plane));
+ const advice=ctPeakAdvice36(report);
+ if(advice)console.writeln(SOURCE_NAMES[line]+" · "+advice);
+ report.origins34=[line,...ids.map(j=>j+3),6].map(i=>(i<3?SOURCE_NAMES[i]:i===6?"QE":rgbLabel(i-3))+" · "+ctOrigin34(i));
+ try{
+    report.radii34=ctRadii34(report,planes);
+    ctDecision34(report,mode,gp);
+ }catch(e){if(lab.stopped(e)||console.abortRequested)throw e;warnings.push(errText(e));}
+ console.writeln(SOURCE_NAMES[line]+" · "+ctBrief34(report)+" · "+ctRadiiText34(report.radii34));
  report.masters305=planes.map(p=>({id:p.view.id,channel:p.channel,revision:p.view.historyIndex}));
  const issue=ctScaleWarning301(line,true);
  if(issue){report.warnings.push(issue);console.warningln(SOURCE_NAMES[line]+" · "+issue);}
@@ -12314,7 +12449,7 @@ function ctGaiaPlot(g,w,h,tab,fit,rep){
    }
 }
 
-function ctPlot(g,w,h,tab,fit,report){
+function ctPlot(g,w,h,tab,fit,report,d){
  var pts=fit.points,X=56,Y=36,W=w-82,H=h-75;
  var x=u=>Math.round(X+clamp(u,0,1)*W),y=v=>Math.round(Y+(1-clamp(v,0,1))*H);
  var pen=c=>g.pen=new Pen(c),label=(a,b,t)=>g.drawText(Math.round(a),Math.round(b),t);
@@ -12347,9 +12482,13 @@ function ctPlot(g,w,h,tab,fit,report){
        label(X,30,tr("k uniforme · ","Uniform k · ")+ctSpatialReason(m||"stale"));
        label(X,60,"k = "+ctPct(100*fit.k));return;
     }
-    let selected=report&&report.best===fit&&report.key===ctSignature(report.line),applied=selected&&P.ct.variable&&P.continuum[report.line].selected;
+    const valid=report&&d&&ctEstimateValid(d,report.line),blink=valid&&ctBlinkFit(d,report.line);
+    const applied=valid&&report.best===fit&&!blink&&P.ct.variable&&P.continuum[report.line].selected&&
+       P.continuum[report.line].percent>0&&ctSpatialState(d,report.line)===m;
     let field=ctScaleSurface(m,applied?P.continuum[report.line].percent:100*fit.k);
-    label(X,22,(applied?tr("Modèle appliqué","Applied model"):tr("Modèle estimé","Estimated model"))+" · "+ctModelName(m.degree)+
+    const state=blink?tr("Blink · k uniforme actif · modèle estimé","Blink · uniform k active · estimated model"):
+       applied?tr("Modèle appliqué","Applied model"):tr("Modèle estimé","Estimated model");
+    label(X,22,state+" · "+ctModelName(m.degree)+
        tr(" · bleu = k faible, orange = k élevé"," · blue = lower k, orange = higher k"));
     for(let i=0;i<96;i++)for(let j=0;j<52;j++){
        let v=ctFieldValue(field,(i+.5)/96-.5,(j+.5)/52-.5);
@@ -12443,6 +12582,10 @@ function ctSummary305(d,l){
    else if(rep.psfCheck&&rep.psfCheck.issue)add("DynamicPSF · "+rep.psfCheck.issue,"#9d4500");
    if(rep.divergent)add(tr("⚠ Méthodes divergentes. Vérifier la saturation, les étoiles isolées et l’alignement, puis comparer les résidus.",
       "⚠ Methods disagree. Check saturation, isolated stars and registration, then compare residuals."),"#9d4500");
+   const advice=ctPeakAdvice36(rep);if(advice)add(advice,"#935200");
+   if(rep.radii34)add(ctRadiiText34(rep.radii34),rep.radii34.stable?"#00543e":"#9d4500");
+   if(rep.decision34)add(rep.decision34,"#9d4500");
+   if(rep.origins34)add(tr("Profils configurés · ","Configured profiles · ")+rep.origins34.join("   /   "));
    add(tr("Images utilisées","Images used"),"#035778");
    line([tr("Couche","Layer"),tr("Mesure du flux stellaire","Stellar flux measurement"),tr("Soustraction","Subtraction")],1,[100,278,278]);
    const issue=ctScaleWarning301(l,true);
@@ -12494,7 +12637,7 @@ function ctReport(d){
     if(reset){
        const selected=ctBlinkFit(d,l)||rep.best;
        method.clear();for(var a of rep.options)method.addItem(ctMethods()[a.m]+(a===selected?"  ✓":""));
-       method.currentItem=rep.options.indexOf(selected);
+       method.currentItem=rep.options.indexOf(selected.m===7?rep.best:selected);
     }
     var a=active=rep.options[method.currentItem],q=a.points.map(p=>p.k).sort((a,b)=>a-b);
     var pc=x=>ctPct(100*x);
@@ -12513,7 +12656,11 @@ function ctReport(d){
      "\n"+(rep.key!=ctSignature(l)?tr("Sources ou réglages modifiés, réestimer.","Changed inputs or settings, estimate again."):assessment)+
      (rep.divergent?tr(" · Méthodes divergentes"," · Methods disagree"):"")+"    ·    "+(rep.gaia?tr("Estimation","Estimate")+" · "+ctMethods()[rep.best.m]:rep.options.map(o=>ctMethods()[o.m]+" "+pc(o.k)).join("   "));
     info.text+="\n"+(rep.field?tr("Recherche sur toute l’image","Whole-image search"):tr("Recherche rapide par zones","Quick regional search"));
-    stability.text=lab.features24.feedback(a);
+    stability.text=ctBrief34(rep)+"\n"+ctRadiiText34(rep.radii34)+(rep.decision34?"\n"+rep.decision34:"");
+    stability.toolTip=lab.features24.feedback(a)+"\n"+(rep.origins34||[]).join("\n");
+    const advice=ctEstimateValid(d,l)?ctPeakAdvice36(rep):"";
+    if(advice)stability.text+="\n"+advice;
+    stability.setScaledMinHeight((rep.decision34?57:39)+(advice?18:0));
     const blinkFit=ctBlinkFit(d,l);
     if(blinkFit)info.text+=tr(" · Blink · k uniforme "," · Blink · uniform k ")+ctMethods()[blinkFit.m]+" · "+ctPct(s.percent);
     if(a.spatial&&a!==blinkFit)info.text+=a.spatial.reason?tr(" · k uniforme · "," · uniform k · ")+ctSpatialReason(a.spatial):
@@ -12544,7 +12691,7 @@ function ctReport(d){
     }
     info.toolTip=[ctSpatialTip(a),psTip,...rep.warnings].filter(Boolean).join("\n");updating=false;graph.update();
  }
- graph.onPaint=function(){if(!active)return;var g=new Graphics(graph);try{ctPlot(g,graph.width,graph.height,tab.currentItem,active,d.ctReports[lines[line.currentItem]]);}finally{g.end();}};
+ graph.onPaint=function(){if(!active)return;var g=new Graphics(graph);try{ctPlot(g,graph.width,graph.height,tab.currentItem,active,d.ctReports[lines[line.currentItem]],d);}finally{g.end();}};
  var end=ctRow();
  const summary305=makeButton(box,tr("Tableau des mesures et des sources…","Measurement and source table…"),()=>{
     try{ctSummary305(d,lines[line.currentItem]).execute();}catch(e){showError(d,errText(e));}
@@ -12554,7 +12701,7 @@ function ctReport(d){
  update(true);box.adjustToContents();box.graph=graph;box.tabs=tab;box.methods=method;box.lines=line;return box;
 }
 function ctGaiaModes(){
-   return [tr("Auto par raie","Auto per line"),tr("Diagnostic seul","Diagnostics only"),...ctMethods().slice(4)];
+   return [tr("Auto par raie","Auto per line"),tr("Diagnostic seul","Diagnostics only"),...ctMethods().slice(4,7)];
 }
 function ctGaiaSettings(d){
    let box=lab.studio.placement("gaia");ctStack(box);
@@ -12613,6 +12760,33 @@ function ctGaiaSettings(d){
    let optimise=check(row,"optimise",tr("Optimiser V+B avec les spectres OIII","Optimise G+B with OIII spectra"),tr("Choisir V+B optimisé pour OIII. Tester des proportions de 0 à 100 % en minimisant la dispersion des rapports mesurés et synthétiques. Hα et SII utilisent exclusivement R.","Select Optimised G+B for OIII. Test fractions from 0 to 100% to minimise measured and synthetic ratio scatter. Hα and SII use R only."));
    text(tr("Profils gaussiens indicatifs à adapter à tes filtres. Un CSV remplace le profil de sa ligne. Décalage négatif vers le bleu. Sans courbe QE, la réponse est uniforme. Les spectres Gaia résolvent mal les raies très étroites.",
       "Adapt the approximate Gaussian profiles to your filters. CSV data replace the profile in that row. Negative shifts move to the blue. Without a QE curve, response is flat. Gaia spectra have limited resolution for very narrow lines."),3);
+   // Store explicit named sets only on Apply. Existing CSV data always take
+   // precedence over a quick preset and survive changes of FWHM.
+   const rows34=[],stored34=lab.monoLibrary34(),tools34=line();
+   const setWidth34=makeCombo(box,[tr("Largeurs SHO…","SHO widths…"),...suiteWidths34.map(w=>w+" nm")],0,k=>{
+      if(!k)return;
+      for(let j=0;j<3;j++)if(!p.bands[j].curve.length){
+         p.bands[j].width=suiteWidths34[k-1];rows34[j][1].setValue(p.bands[j].width);
+      }
+      setWidth34.currentItem=0;sync();
+   });
+   suiteTip(setWidth34,tr("Régler les trois largeurs. Les CSV restent prioritaires. Chaque ligne reste modifiable.","Set all three widths. CSV responses have priority. Each row remains editable."));
+   const recall34=makeCombo(box,[tr("Mes filtres…","My filters…"),...stored34.map(x=>x.title)],0,k=>{
+      if(!k)return;
+      const saved=stored34[k-1],loaded=ctGaiaLoad({bands:saved.bands});
+      loaded.bands.forEach((v,j)=>{
+         Object.assign(p.bands[j],v);
+         if(j<6)["center","width","peak","shift"].forEach((key,t)=>rows34[j][t].setValue(v[key]));
+      });
+      title34.text=saved.title;recall34.currentItem=0;sync();
+   });
+   recall34.enabled=stored34.length>0;
+   const remember34=ctCheckBox(box,tr("Mémoriser sous","Save as"),false);
+   const title34=new Edit(box);title34.setScaledMinWidth(118);
+   title34.toolTip=tr("Nom de l’instrument et des filtres. Un nom déjà utilisé remplace ce profil à la validation.","Instrument and filters. An existing name replaces that profile on Apply.");
+   tools34.add(setWidth34,25);tools34.add(recall34,30);tools34.add(remember34);tools34.add(title34,45);
+   if(lab.testing)box.qaFilters34={remember34,setWidth34,title34,rows34,recall34,p};
+
    let sizes=[55,100,100,84,86,120,59,48];
    function col(r,i,c){c.setScaledFixedWidth(sizes[i]);r.add(c,i===5?100:0);}
    row=line();
@@ -12626,6 +12800,7 @@ function ctGaiaSettings(d){
          if(i!==6)suiteTip(e,[tr("Longueur d’onde centrale (nm).","Central wavelength (nm)."),tr("Largeur à mi-hauteur (nm).","Full width at half maximum (nm)."),tr("Transmission maximale (%).","Peak transmission (%)."),tr("Décalage appliqué à la courbe entière, CSV inclus (nm).","Shift the full profile, including CSV data (nm).")][j]);
          col(r,1+j,e);fields.push(e);
       }
+      rows34.push(fields);
       let source=makeLabel(box,""),load=makeButton(box,tr("Lire…","Load…"),()=>{
          let f=new OpenFileDialog;f.multipleSelections=false;f.filters=[["CSV / TSV","*.csv","*.txt","*.tsv"]];
          if(!f.execute())return;
@@ -12641,7 +12816,7 @@ function ctGaiaSettings(d){
       col(r,5,source);col(r,6,load);col(r,7,remove);
       editors.push(()=>{let on=p.spectra,custom=b.curve.length>0;
          fields.forEach((v,j)=>v.enabled=on&&(!custom||j===3));load.enabled=on;remove.enabled=on&&custom;
-         source.text=custom?"CSV · "+b.curve.length:i===6?tr("Uniforme","Flat"):tr("Gaussien","Gaussian");
+         source.text=custom?suiteFitId(source.font,"CSV · "+b.file,source.logicalPixelsToPhysical(115)):i===6?tr("Uniforme","Flat"):tr("≈ Gaussien","≈ Gaussian");
          source.toolTip=custom?b.file:source.text;
       });
    }
@@ -12656,7 +12831,13 @@ function ctGaiaSettings(d){
    let end=line();end.addStretch();
    let ok=makeButton(box,tr("Appliquer","Apply"),()=>{
       for(let e of edits)if(e.enabled)e.evaluate();
-      box.next=ctGaiaLoad(p);box.ok();
+      box.next=ctGaiaLoad(p);
+      if(remember34.checked){
+         const name=title34.text.trim().slice(0,80);
+         if(!name){showError(box,tr("Nommer ce profil de filtres.","Name this filter profile."));return;}
+         lab.monoLibrary34(name,box.next.bands);
+      }
+      box.ok();
    });
    end.add(ok);end.add(makeButton(box,tr("Annuler","Cancel"),()=>box.cancel()));
    if(lab.testing)box.qaApply=ok;
@@ -12683,7 +12864,7 @@ function ctGaiaBuild(d,group){
       "Auto tries DR4/SP and then DR3/SP if needed. A manual selection never switches releases. This is independent of the OSC tab."));
    row.add(d.ctGOptions=makeButton(group,tr("Paramètres Gaia…","Gaia settings…"),()=>{
       let box=ctGaiaSettings(d);
-      if(box.execute()&&box.next){P.ct.gaia=box.next;change();}
+      if((lab.testing&&lab.dialog?lab.dialog(box):box.execute())&&box.next){P.ct.gaia=box.next;change();}
    }));
    suiteFitButton(d.ctGOptions);
    suiteTip(d.ctGOptions,tr("Comparer les corrections de couleur, les gradients et les spectres. Régler la référence BP−RP, les filtres et la courbe QE.","Compare colour, gradient and spectrum corrections. Set the BP−RP reference, filters and QE curve."));
@@ -12802,6 +12983,11 @@ function ctRestoreEstimate(d,line){
    ctApplyK(d,line,ctEstimatedPercent(d,line));
    d.ctManual[line]=null;
 }
+function ctManualUniform36(r){
+   // Aperture photometry is method zero. Only trust an exact, current pair.
+   return !!r&&(r.manualBlinkMethod===7||[0,1,2,4,5,6].includes(r.manualBlinkMethod)&&
+      r.options.some(f=>f.m===r.manualBlinkMethod&&ctMeasurePercent(f.k)===r.manualPercent));
+}
 function ctManualTarget(i,d,estimate,fromMix){
    // A line already adjusted by hand takes precedence over any older alternative.
    if(estimate===undefined||P.continuum[i].percent!==estimate)return;
@@ -12809,7 +12995,10 @@ function ctManualTarget(i,d,estimate,fromMix){
    if(value===undefined||value===estimate)return;
    // Zero is a valid bypass in Continuum, but cannot supply a linked NB line.
    if(value===0&&!fromMix)return 0;
-   try{ctCheckedPair(i,d,value,fromMix?ctMode():0);return value;}
+   try{
+      const r=d.ctReports[i],option=ctManualUniform36(r)?{spatial:{reason:"blink"}}:r.best;
+      ctCheckedPair(i,d,value,fromMix?ctMode():0,option);return value;
+   }
    catch(e){return;}
 }
 function ctChangedEstimates(lines,valueFor,restorePanel=null){
@@ -12964,7 +13153,7 @@ function ctEstimateProblem(lines){
    return "";
 }
 function ctFlowKey(d){
-   return JSON.stringify([lab.cfg.galaxy,P.ids,ctUsesBXT()?lab.cfg.variants[2].rows.map(r=>r.bx):null,P.rgbIds,P.ct.links,P.continuum,P.continuumView,ctMode(),P.ct.fluxCorrection,P.ct.variable,P.ct.fullField,P.ct.kModel,d.checkedContinuumLines().map(i=>[ctSignature(i),d.ctReports[i]&&d.ctReports[i].blinkMethod])]);
+   return JSON.stringify([lab.cfg.galaxy,P.ids,lab.cfg.project27.mixed&&lab.cfg.project27.ctUse31,ctUsesBXT()?lab.cfg.variants[2].rows.map(r=>r.bx):null,P.rgbIds,P.ct.links,P.continuum,P.continuumView,ctMode(),P.ct.fluxCorrection,P.ct.variable,P.ct.fullField,P.ct.kModel,d.checkedContinuumLines().map(i=>[ctSignature(i),d.ctReports[i]&&d.ctReports[i].blinkMethod])]);
 }
 function ctFormula(l,d){
    let s=P.continuum[l],mode=ctMode(),w=ctLineWeights(l,s);
@@ -13144,62 +13333,781 @@ function ctRunGuided(d){
 // uncorrected reference is part of the output recipe.
 // Compare the two measured scalar coefficients with the same render inputs.
 // This is a preview only. Never assign either trial to the output settings.
+// Per-line diagnostic. A single fixed R or G/B reference isolates the effect
+// of k. No spatial surface, PSF matching, correction layer or export pedestal.
+// The report and the output configuration remain untouched until acceptance.
+function ctChoices35(d,line){
+   const rep=d.ctReports[line],s=P.continuum[line];
+   if(!s.selected||s.needGB||s.needRed||!rep||d.ctError[line]||!ctEstimateValid(d,line))return [];
+   const fits=rep.options.filter(o=>Number.isFinite(o.k)&&o.k>0&&o.k<=1);
+   const get=m=>fits.find(o=>o.m===m);
+   // An explicit choice is authoritative. Leave the slot absent if that
+   // model was rejected, instead of silently adopting another Gaia fit.
+   const strategy=rep.gaia&&rep.gaia.strategy;
+   const preferred=strategy>=2?strategy+2:rep.best&&rep.best.m>=4?rep.best.m:0;
+   const gaia=preferred?get(preferred):get(6)||get(5)||get(4);
+   return [get(1),gaia,get(0)].filter(Boolean);
+}
+function ctKText35(k){
+   const v=100*k;
+   if(v<10)return ctPct(v);
+   const text=v.toFixed(3);
+   return (P.language==="fr"?text.replace(".",","):text)+" %";
+}
+function ctButton35(d,line,enabled){
+   const b=d.compare35,opts=enabled?ctChoices35(d,line):[];
+   b.enabled=opts.length>=2;
+   b.text=opts.length===2?tr("Comparer · 2 sur 3…","Compare · 2 of 3…"):tr("Comparer les 3 méthodes…","Compare 3 methods…");
+   const msg=tr("Estimer k sur les originaux avec étoiles. Pour les trois méthodes, activer Gaia et utiliser la méthode automatique.",
+                "Estimate k on the stellar originals. Enable Gaia and use Automatic for all three methods.");
+   b.toolTip=suiteHelpWrap([msg,...opts.map(f=>ctMethods()[f.m]+" · "+ctKText35(f.k)),
+      tr("Même STF et même référence. Les cartes amplifient les écarts avant arrondi. Le Blink à deux k reste disponible pour les essais manuels.",
+         "Shared STF and reference. Maps amplify differences before rounding. Use Blink two k values for manual trials.")].join("\n"));
+}
+// Preview only. Do not select a different output or populate P.ct.links.
+function ctComparePlane36(i,orig){
+   const master=ctId(i,false),entry=lab.flow27.compareCopy36(i,master,ctId(i,true),orig.view.id);
+   if(!entry)throw Error(sourceSlotLabel(i)+tr(" · starless manquante. Vérifier les associations dans Images du projet.",
+                                              " · missing starless. Check pairings in Project images."));
+   const v=entry.v;
+   oscCheckGeometry(orig.view,v,sourceSlotLabel(i)+tr(" · vérifier la taille et l’alignement de la starless (0,50 px).",
+                                                    " · check starless dimensions and alignment (0.50 px)."));
+   return {view:v,id:v.id,image:v.image,channel:v.image.isColor?i%3:0,kind36:entry.kind};
+}
+function ctPlanes35(rep,line,weights,starless){
+   const slots=[line,...weights.map((w,j)=>w>0?j+3:-1).filter(j=>j>=0)];
+   const input=slots.map((i,n)=>{
+      const orig=lab.flow27.measurement(ctPlane(i,false),true);
+      const measured=rep.masters305&&rep.masters305[n===0?0:1+rep.ids.indexOf(i-3)];
+      if(!measured||orig.view.id!==measured.id||orig.view.historyIndex!==measured.revision||orig.channel!==measured.channel)
+         throw Error(tr("Source de mesure modifiée. Réestimer k.","Measurement source changed. Estimate k again."));
+      return starless?ctComparePlane36(i,orig):orig;
+   });
+   ctCheck(input);
+   return {planes:input,slots,rev:input.map(p=>p.view.historyIndex),weights:weights.filter(w=>w>0),
+      width:input[0].image.width,height:input[0].image.height};
+}
+function ctVerify35(src){
+   if(src.plans36&&src.plans36.side.some(v=>!v.p.view||v.p.view.isNull||v.p.view.id!==v.p.id||v.p.view.historyIndex!==v.rev))
+      throw Error(tr("Référence modifiée. Rouvrir le comparateur.","Reference changed. Reopen comparison."));
+   if(src.planes.some((p,i)=>!p.view||p.view.isNull||p.view.id!==p.id||p.view.historyIndex!==src.rev[i]||
+      p.view.image.width!==src.width||p.view.image.height!==src.height))
+      throw Error(tr("Source fermée ou modifiée. Rouvrir le comparateur.","Source closed or modified. Reopen comparison."));
+}
+function ctBackground35(src){
+   if(src.bg===undefined){
+      const samples=src.planes.slice(1).map(p=>continuumSamplePlane(p,null));
+      const ref=ctComposite([samples[0],...samples],{w:src.weights});
+      src.bg=sampledPercentiles(ref,[.5])[0];
+   }
+   return src.bg;
+}
+function ctStrip35(src,r){
+   const n=r.width*r.height;
+   const arrays=src.planes.map(p=>{
+      let a=new Float64Array(n);p.view.image.getSamples(a,r,p.channel);return a;
+   });
+   return [arrays[0],ctComposite(arrays,{w:src.weights})];
+}
+// A linear stride can revisit just 16 columns of a 4096² image. Use centred
+// cells on both axes, never duplicate pixels or exceed 65,536 samples.
+function ctSTF35(src,k){
+   const W=src.width,H=src.height,nx=Math.min(W,Math.floor(65536/Math.min(H,256)));
+   const ny=Math.min(H,Math.floor(65536/nx)),data=new Float32Array(nx*ny);
+   const bg=ctBackground35(src);
+   for(let j=0;j<ny;j++){
+      const y=Math.floor((j+.5)*H/ny),[a,b]=ctStrip35(src,new Rect(0,y,W,y+1));
+      for(let i=0;i<nx;i++){
+         const x=Math.floor((i+.5)*W/nx);
+         data[j*nx+i]=a[x]-k*(b[x]-bg);
+      }
+      if(!(j%16))lab.checkpoint();
+   }
+   return oscSTF([oscSummary(data)],stfTargetValue(P.stfTargetMedian),suiteClipValue(P.stfClip));
+}
+function ctPairs35(n){return n===3?[[0,1],[0,2],[1,2]]:[[0,1]];}
+const ctGains36=[1,5,10,25,50,100,250,500,1000,2000];
+// Discrete 99.9th percentile: at most one clipped native pixel per thousand
+// for EACH difference map. Integral mode instead protects every pixel.
+function ctGainIndex36(overview,visual){
+   const allowed=visual?Math.floor(overview.r.width*overview.r.height/1000):0;
+   let k=ctGains36.length-1;
+   while(k>0&&overview.stats.some(a=>a.clipped[k]>allowed))k--;
+   return k;
+}
+// Streaming native calculations keep large images affordable. Average AFTER
+// the common STF. Statistics always refer to the unrounded native samples.
+function ctFrames35(src,ks,stf,r,step){
+   ctVerify35(src);
+   const bg=ctBackground35(src),W=r.width,H=r.height,w=Math.ceil(W/step),h=Math.ceil(H/step);
+   const v=ks.map(()=>new Float32Array(w*h)),neg=ks.map(()=>0),black=ks.map(()=>0);
+   const full=W===src.width&&H===src.height;
+   const pairs=ctPairs35(ks.length),stats=pairs.map(()=>({sum:0,peak:0,x:0,y:0,clipped:ctGains36.map(()=>0)}));
+   const triple=ks.length===3;
+   function add(t,value,i){
+      const a=stats[t];a.sum+=value;if(value>a.peak){a.peak=value;a.index=i;}
+      // Count only the first gain which would clip. Prefix sums below give
+      // exact native counts at every gain without holding another image.
+      if(full&&value*2000>1){
+         let lo=1,hi=ctGains36.length-1;
+         while(lo<hi){
+            const mid=(lo+hi)>>1;
+            if(value*ctGains36[mid]>1)hi=mid;else lo=mid+1;
+         }
+         ++a.clipped[lo];
+      }
+   }
+   for(let y=0;y<H;y+=64){
+      const rows=Math.min(64,H-y),block=new Rect(r.x0,r.y0+y,r.x1,r.y0+y+rows);
+      const corr=src.plans36?ctCorrectedRows36(src,block):null;
+      const [a,b]=corr?[null,null]:ctStrip35(src,block);
+      for(let j=0;j<rows;j++){
+         const base=Math.floor((y+j)/step)*w;
+         for(let x=0;x<W;x++){
+            const t=j*W+x,i=base+Math.floor(x/step),u=corr?0:a[t],ref=corr?0:b[t]-bg;
+            if(!isFinite(u)||!isFinite(ref)||(corr&&(!isFinite(corr[0][t])||!isFinite(corr[1][t])||(triple&&!isFinite(corr[2][t])))))
+               throw Error(tr("Pixel non valide.","Invalid sample."));
+            const raw0=Math.fround(corr?corr[0][t]:u-ks[0]*ref),raw1=Math.fround(corr?corr[1][t]:u-ks[1]*ref);
+            const f0=Math.fround(applySTF(raw0,stf)),f1=Math.fround(applySTF(raw1,stf));
+            v[0][i]+=f0;v[1][i]+=f1;
+            if(raw0<0)neg[0]++;if(raw1<0)neg[1]++;
+            if(f0===0)black[0]++;if(f1===0)black[1]++;
+            add(0,Math.abs(f1-f0),y*W+t);
+            if(triple){
+               const raw2=Math.fround(corr?corr[2][t]:u-ks[2]*ref),f2=Math.fround(applySTF(raw2,stf));
+               v[2][i]+=f2;if(raw2<0)neg[2]++;if(f2===0)black[2]++;
+               add(1,Math.abs(f2-f0),y*W+t);add(2,Math.abs(f2-f1),y*W+t);
+            }
+         }
+      }
+      lab.checkpoint();
+   }
+   if(step>1)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const n=Math.min(step,W-x*step)*Math.min(step,H-y*step);
+      for(let j=0;j<v.length;j++)v[j][y*w+x]/=n;
+   }
+   stats.forEach(a=>{a.mean=a.sum/(W*H);a.x=r.x0+(a.index||0)%W;a.y=r.y0+Math.floor((a.index||0)/W);});
+   if(full)for(const a of stats)for(let k=1;k<a.clipped.length;k++)a.clipped[k]+=a.clipped[k-1];
+   return {v,w,h,step,r,stats,neg,black,pairs};
+}
+function ctDelta35(frame,index,gain){
+   const [l,h]=frame.pairs[index],a=frame.v[l],b=frame.v[h],w=frame.w,n=frame.h;
+   const low=[[16,22,32],[17,105,155],[44,192,226],[178,249,255]];
+   const high=[[16,22,32],[159,78,40],[245,156,62],[255,245,171]];
+   const rgb=new Image(w,n,3,ColorSpace.RGB,32,PixelSampleType.Float);
+   try{
+      const data=new Float32Array(a.length),rect=new Rect(0,0,w,n);
+      for(let c=0;c<3;c++){
+         const lut=new Float32Array(2049);
+         for(let m=-1024;m<=1024;m++){
+            const colors=m<0?low:high,x=3*Math.abs(m)/1024,j=Math.min(2,Math.floor(x));
+            lut[m+1024]=(colors[j][c]+(x-j)*(colors[j+1][c]-colors[j][c]))/255;
+         }
+         for(let i=0;i<a.length;i++)data[i]=lut[1024+Math.round(1024*clamp((b[i]-a[i])*gain,-1,1))];
+         rgb.setSamples(data,rect,c);
+      }
+      return rgb.render();
+   }finally{rgb.free();}
+}
+// Build the same pre-pedestal, signed pixel calculation as the output.
+// Hold each candidate k uniform. Never change the project or the active line.
+function ctPlans36(panel,line,src,starless,ks){
+   const profile=starless?(src.planes[0].kind36==="sharp"?3:1):0;
+   const side=[],warnings=[];
+   function read(i){
+      const j=src.slots.indexOf(i);
+      if(j>=0)return src.planes[j];
+      if(side[i])return side[i].p;
+      try{
+         const orig=lab.flow27.measurement(ctPlane(i,false),true);
+         const p=starless?ctComparePlane36(i,orig):orig;
+         side[i]={p,rev:p.view.historyIndex};return p;
+      }catch(e){
+         if(lab.stopped(e))throw e;
+         if(i>=3)throw e;
+         warnings.push(sourceSlotLabel(i)+tr(" · référence secondaire absente"," · secondary reference unavailable"));
+         return null;
+      }
+   }
+   const pairs=ks.map(k=>{
+      const p=continuumPair(line,{...P.continuum[line],percent:100*k},starless?1:0,{planes:src.planes,profile});
+      p.uniformTrial=true;p.read36=read;
+      ctAttachSurface(p,panel,null,true);
+      if(p.gStamp&&p.gStamp[1]&&!p.gSources)
+         warnings.push(tr("Références RGB manquantes pour la couleur","Missing RGB colour references"));
+      return p;
+   });
+   const first=pairs[0],match=measureContinuumPSF(first,panel);
+   // All candidates have the same PSF, planes, background strategy and weights.
+   const sample=first.background||first.c?src.planes.map((p,j)=>continuumSamplePlane(p,match?match.kernels[j]:null)):null;
+   const inactive=[];
+   pairs.forEach((p,j)=>{
+      ctPrepareMath(p,sample);
+      ctGalaxyPrepare(panel,p,match);
+      ctHaloPrepare(panel,p,match);
+      ctResidualPrepare(panel,p);
+      ctNebPrepare(panel,p,match);
+      if(p.clean&&(!p.neb||!p.neb.emission))inactive.push(j+1);
+      lab.checkpoint();
+   });
+   if(inactive.length)warnings.push(tr("Décontamination sans gain suffisant · vue ","Cleaning gain too low · view ")+inactive.join(", "));
+   const labels=[];
+   if(first.clean)labels.push(tr("Référence −","Reference −")+first.clean+" %");
+   if(first.protect)labels.push(tr("Protection ","Protection ")+first.protect+" %");
+   if(first.gStamp)labels.push(tr("Galaxie","Galaxy"));
+   if(first.halo)labels.push("Halos");
+   if(first.residual)labels.push(tr("Résidus","Residuals"));
+   if(first.c)labels.push(tr("Flux","Flux"));
+   if(match)labels.push("PSF");
+   const title=labels.length?labels.join(" · "):tr("Aucune correction active","No active correction");
+   return {pairs,match,side,title,warnings:Array.from(new Set(warnings))};
+}
+function ctCorrectedRows36(src,r){
+   const {pairs,match}=src.plans36;
+   const samples=src.planes.map((p,j)=>{
+      const a=new Float64Array(r.width*r.height);
+      readContinuumSamples(p.view.image,p.channel,r,a,match?match.kernels[j]:null);
+      return a;
+   });
+   return pairs.map(p=>subtractContinuum(samples,p,r));
+}
+function ctOpen35(panel){
+   if(panel.busy||panel.updating||panel.ctRunning||panel.sourceIOBusy()||P.operation!==1)return;
+   try{
+      const line=P.continuumView,options=ctChoices35(panel,line);
+      if(options.length<2){panel.updateContinuumActions();return;}
+      if(panel.blink&&panel.blink.running)panel.blink.stop();
+      const rep=panel.ctReports[line],s=P.continuum[line],weights=ctLineWeights(line,s);
+      const stars=ctPlanes35(rep,line,weights,false);
+      let sl=null,reason="";
+      try{sl=ctPlanes35(rep,line,weights,true);}
+      catch(e){if(lab.stopped(e))throw e;reason=errText(e);}
+      const chosen=ctDialog35(panel,line,rep,options,weights,stars,sl,reason);
+      if(!chosen||panel.busy||panel.ctRunning||lab.cfg.ct.locks[line])return;
+      ctVerify35(stars);if(chosen.sl)ctVerify35(sl);
+      if(P.operation!==1||P.continuumView!==line||panel.ctReports[line]!==rep||
+         !ctChoices35(panel,line).includes(chosen.fit)||chosen.value*ctFluxCoefficient(s)>90)
+         throw Error(tr("Réglages modifiés. Réestimer k.","Settings changed. Estimate k again."));
+      panel.blink.clear();panel.ctInspect=null;panel.ctKFrames=null;
+      ctApplyK(panel,line,chosen.value,chosen.method);
+      panel.timer.stop();panel.updateContinuumActions();panel.preparePreview(false);
+   }catch(e){if(lab.testing)throw e;if(!lab.stopped(e))showError(panel,errText(e));}
+}
+function ctDialog35(panel,line,rep,fits,weights,stars,sl,reason){
+   const d=lab.studio.placement("compareLines35"),timer=new Timer,detail=new Timer;
+   timer.periodic=true;detail.periodic=false;detail.interval=.13;
+   ctStack(d);
+   const s=P.continuum[line],name=SOURCE_NAMES[line],W=stars.width,H=stars.height;
+   d.windowTitle="SHORGB-AIP · "+tr("Isoler les raies · Comparer les méthodes","Isolate lines · Compare methods")+" · "+name;
+   const titles=fits.map(f=>f.m===0?tr("Photométrie d’ouverture","Aperture photometry"):ctMethods()[f.m]);
+   const short=fits.map(f=>f.m===0?tr("Ouverture","Aperture"):f.m===1?"DynamicPSF":"Gaia");
+   const gaia=Math.max(0,fits.findIndex(f=>f.m>=4));
+   const other=fits.map(f=>f.w.some((w,j)=>Math.abs(w-weights[j])>1e-6));
+   const pairs=ctPairs35(fits.length),maps=pairs.map(([a,b])=>short[b]+" − "+short[a]);
+   const ref=weights.map((w,j)=>w>0?(w===1?"":ctPct(w*100)+" ")+rgbLabel(j):"").filter(Boolean).join(" + ");
+   const gains=ctGains36;
+   let gainMode=1; // 0 manual, 1 visual, 2 integral
+   let src=sl&&ctMode()===1?sl:stars,view=0,map=false,frame=0,blink=false,chosen=null;
+   let stf=null,ks=[],overview=null,tile=null,drag=null,working=false,done=false,ready=false;
+   let centerX=W/2,centerY=H/2,zoom=0,readyView=null;
+   const colors=["#096287","#68448d","#007560"];
+   function row(){const r=ctRow();d.sizer.add(r);return r;}
+   function label(r,s,grow=0){
+      const a=makeLabel(d,s);a.useRichText=false;
+      if(grow)a.setScaledMinWidth(0);r.add(a,grow);return a;
+   }
+   function button(r,text,fn,stretch=0){
+      const b=makeButton(d,text,fn);b.defaultButton=false;r.add(b,stretch);return b;
+   }
+   function style(b,color){
+      b.styleSheet="QPushButton:enabled{color:white;background:"+color+";font-weight:bold;padding:5px;border-radius:4px;}";
+   }
+   function say(el,text,width){el.toolTip=text;el.text=suiteFitId(el.font,text,d.logicalPixelsToPhysical(width));}
+   function status(text,warn=false){
+      say(info,text,786);
+      info.styleSheet="QLabel{padding:4px;background:"+(warn?"#ffe5bc;color:#733900":"#ddf0fa;color:#104760")+";}";
+   }
+   const head=row();
+   const original=button(head,tr("Avec étoiles","With stars"),()=>change(stars));
+   const starless=button(head,"Starless",()=>change(sl));
+   starless.enabled=!!sl;starless.toolTip=reason||tr("Voir les starless associées sans modifier la sortie.","View the paired starless images without changing output.");
+   const sources=label(head,"",100);
+   const round=ctCheckBox(d,tr("Arrondir k à 0,001 %","Round k to 0.001%"),false,()=>compute(true));
+   round.toolTip=tr("Pour reproduire les essais aux valeurs affichées. Un k arrondi est retenu comme valeur manuelle.",
+                    "Reproduce trials at displayed precision. Rounded k is applied as a manual value.");
+   const corrections=ctCheckBox(d,tr("Avec les corrections actuelles","Use current corrections"),false,()=>compute(false));
+   corrections.toolTip=suiteHelpWrap(tr("Utilise les réglages de la source affichée, avec un k uniforme par méthode. Valeurs signées avant le décalage d’export. La STF commune reste fixe. « Retenir » reprend uniquement k.",
+      "Use the displayed source’s settings with a uniform k per method. Signed values before export offset. Shared STF stays fixed. Use applies k only."));
+   head.add(corrections);
+   head.add(round);
+   const context=label(row(),"",100);
+   const tools=row(),images=button(tools,tr("Rendus","Renders"),()=>setMap(false));
+   const difference=button(tools,tr("Cartes des écarts","Difference maps"),()=>setMap(true));
+   const gain=makeCombo(d,gains.map(x=>"×"+x),0,()=>{if(map&&ready&&!working){gainMode=0;refresh(false);}});tools.add(gain);
+   gain.toolTip=tr("Même amplification sur les cartes. Seule la carte peut saturer.","Same gain on all maps. Only the map can clip.");
+   function autoMode(mode){
+      if(!ready||working||!map)return;
+      gainMode=mode;refresh(false);
+   }
+   const visualGain=button(tools,tr("Auto visuel","Visual auto"),()=>autoMode(1));
+   visualGain.toolTip=tr("Gain commun le plus élevé avec au plus 0,10 % de pixels saturés par carte, sur le champ entier.",
+                         "Highest shared gain clipping at most 0.10% of native pixels in each full-field map.");
+   const autoGain=button(tools,tr("Auto intégral","Full auto"),()=>autoMode(2));
+   autoGain.toolTip=tr("Gain commun le plus élevé sans saturer les cartes sur le champ entier.",
+                       "Highest shared gain that keeps every map unclipped over the full field.");
+   tools.addStretch();
+   const fit=button(tools,tr("Ajuster","Fit"),()=>{centerX=W/2;centerY=H/2;zoom=0;refresh(false);});
+   const one=button(tools,"1:1",()=>{zoom=1;refresh(false);});
+   const peak=button(tools,tr("Écart maximal","Peak difference"),()=>locate());
+   one.setScaledFixedWidth(51);fit.setScaledFixedWidth(76);
+   const zoomInfo=label(tools,"");zoomInfo.setScaledFixedWidth(68);
+   const heads=row(),captions=[];
+   for(let j=0;j<fits.length;j++){
+      const a=label(heads,"",100);a.setScaledFixedHeight(27);
+      a.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;captions.push(a);
+   }
+   const meter=row(),counts=fits.map(()=>{
+      const a=label(meter,"",100);a.setScaledFixedHeight(21);
+      a.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;return a;
+   });
+   const canvas=new Control(d);canvas.setScaledMinSize(800,280);canvas.tracking=true;d.sizer.add(canvas,100);
+   const control=row(),layout=makeCombo(d,[],0,i=>{stop();view=i;frame=Math.max(0,i-1);refresh(false);});
+   control.add(layout,100);
+   const play=button(control,tr("Lancer le Blink","Start Blink"),()=>blink?pause():start());
+   play.setScaledFixedWidth(142);
+   const cycle=makeCombo(d,[],0,()=>{if(blink)start();});control.add(cycle,100);
+   const speed=makeCombo(d,["0.4 s","0.8 s","1.5 s","2.5 s"],1,()=>{if(blink)start();});control.add(speed);
+   const legend=label(row(),"",100),readout=label(row(),"",100);
+   const info=label(row(),"",100);info.setScaledFixedHeight(27);
+   const actions=row(),use=fits.map((f,i)=>{
+      const b=button(actions,tr("Retenir ","Use ")+short[i],()=>accept(i),100);style(b,colors[i]);return b;
+   });
+   const close=button(actions,tr("Fermer","Close"),()=>{if(!working)d.cancel();});
+   close.toolTip=tr("Fermer sans modifier les réglages.","Close without changing settings.");
+   d.onClose=()=>!working;
+   function accept(i){
+      if(!ready||working||!use[i].enabled||map||lab.cfg.ct.locks[line])return;
+      const f=fits[i],value=100*ks[i];
+      chosen={fit:f,value,sl:src===sl,method:other[i]||ks[i]!==f.k?7:f.m};
+      d.ok();
+   }
+   function names(){return map?maps:titles;}
+   function sequence(){
+      const idx=cycle.currentItem;
+      return idx>0?pairs[idx-1]:names().map((_,i)=>i);
+   }
+   function resetChoices(){
+      layout.clear();cycle.clear();
+      layout.addItem(tr("Côte à côte","Side by side"));
+      for(const s of names())layout.addItem(s);
+      cycle.addItem(tr("Toutes les vues","All views"));
+      if(names().length===3)for(const [a,b] of pairs)
+         cycle.addItem(map?(a+1)+" ↔ "+(b+1):short[a]+" ↔ "+short[b]);
+      layout.currentItem=0;cycle.currentItem=0;
+      view=frame=0;
+   }
+   function stop(){
+      timer.stop();blink=false;
+      play.text=tr("Lancer le Blink","Start Blink");style(play,"#075e89");
+   }
+   function pause(){stop();view=frame+1;layout.currentItem=view;refresh(false);}
+   function start(){
+      if(!ready||working||names().length<2)return;
+      timer.stop();blink=true;frame=sequence()[0];view=frame+1;layout.currentItem=view;
+      play.text=tr("Pause Blink","Pause Blink");style(play,"#a14026");
+      refresh(false);timer.interval=[.4,.8,1.5,2.5][speed.currentItem];if(ready)timer.start();
+   }
+   timer.onTimeout=()=>{
+      if(!blink||!ready||working||done)return;
+      try{
+         ctVerify35(src);ctVerify35(stars);
+         const seq=sequence();frame=seq[(seq.indexOf(frame)+1)%seq.length];
+         view=frame+1;layout.currentItem=view;headsUpdate();canvas.update();
+      }catch(e){fail(e);}
+   };
+   function setMap(v){
+      if(working||map===v||!ready)return;
+      stop();map=v;resetChoices();refresh(false);
+   }
+   function change(next){
+      if(working||!next||src===next)return;
+      src=next;compute(false);
+   }
+   function fail(e){
+      ready=false;stop();detail.stop();tile=readyView=null;
+      canvas.update();use.forEach(b=>b.enabled=false);play.enabled=false;
+      status("⚠ "+errText(e),true);
+      if(lab.testing)throw e;
+   }
+   function checkScale(){
+      const issues=[];
+      src.planes.forEach((p,j)=>{
+         const a=stars.planes[j],test=ctScaleSample305(a,p);
+         if(test.issue)issues.push(p.id+" · "+(test.issue==="unknown"?tr("échelle incertaine","uncertain scale"):
+             test.issue==="gain"?tr("gain ×","gain ×")+test.gain.toFixed(3):tr("fond différent","background mismatch")));
+      });
+      return issues;
+   }
+   function compute(reset){
+      if(working||done)return;
+      stop();detail.stop();ready=false;working=true;corrections.enabled=round.enabled=false;drag=tile=readyView=null;
+      try{
+         const corrected=corrections.checked;
+         if(!corrected)src.plans36=null;
+         ctVerify35(stars);ctVerify35(src);
+         if(reset){
+            ks=fits.map(f=>round.checked&&Math.round(f.k*1e5)>0?Math.round(f.k*1e5)/1e5:f.k);
+            for(const input of [stars,sl])if(input)input.cache=input.applied36=input.plans36=null;
+            stf=null;
+         }
+         if(!(corrected?src.applied36:src.cache)){
+            status(tr("Calcul des vues sur les pixels d’origine…","Computing views from native samples…"));
+            if(d.visible)info.repaint();
+            lab.task(panel,tr("Comparaison des méthodes","Comparing methods"),()=>{
+               if(!stf)stf=ctSTF35(stars,ks[gaia]);
+               const step=Math.max(1,Math.ceil(Math.max(W,H)/1280));
+               src.issues=src===sl?checkScale():[];
+               if(corrected)src.plans36=ctPlans36(panel,line,src,src===sl,ks);
+               const current=ctFrames35(src,ks,stf,new Rect(0,0,W,H),step);
+               ctVerify35(src);
+               if(corrected)src.applied36={plans:src.plans36,frame:current};
+               else src.cache=current;
+            });
+         }
+         src.plans36=corrected?src.applied36.plans:null;
+         ctVerify35(src);
+         overview=corrected?src.applied36.frame:src.cache;
+         const ids=src.planes.map((p,j)=>sourceSlotLabel(src.slots[j])+" · "+p.id+
+            (src===sl&&p.kind36==="sharp"?tr(" (déconv.)"," (deconv.)"):""));
+         say(sources,ids.join("    /    "),406);
+         style(original,src===stars?"#006a8c":"#657583");style(starless,src===sl?"#007752":"#657583");
+         const model=tr("STF commune sur ","STF shared from ")+short[gaia]+tr(" avec étoiles"," with stars");
+         const strategy=corrected?tr("   ·   k uniforme · ","   ·   uniform k · ")+src.plans36.title:
+            tr("   ·   k uniforme, fond médian, sans corrections","   ·   uniform k, median background, no corrections");
+         say(context,name+"  ·  "+ref+"   |   "+model+strategy,790);
+         if(corrected)context.toolTip+="\n"+corrections.toolTip;
+         context.toolTip+="\n"+tr("Mesures sur ","Measured on ")+stars.planes.map(p=>p.id).join(" / ")+
+            "\nSTF   c₀ = "+stf.c0.toPrecision(6)+"   m = "+stf.m.toPrecision(6);
+         ready=true;
+      }catch(e){fail(e);}
+      finally{working=false;corrections.enabled=round.enabled=true;}
+      if(ready)refresh(false);
+   }
+   function headsUpdate(){
+      captions.forEach((b,j)=>{
+         const active=!view||j===frame;
+         let text=map?(maps[j]||""):titles[j]+" · "+ctKText35(ks[j])+(other[j]?" *":"");
+         if(map&&text)text=(j+1)+" · "+text;
+         b.text=text;b.toolTip=text;
+         if(!map){
+            const value=(100*ks[j]).toFixed(7);
+            b.toolTip+="\nk = "+(P.language==="fr"?value.replace(".",","):value)+" %";
+            if(other[j])b.toolTip+="\n"+tr("Pondération de la mesure · ","Measured weights · ")+
+               fits[j].w.map((q,t)=>q>0?ctPct(100*q)+" "+rgbLabel(t):"").filter(Boolean).join(" + ")+
+               "\n"+tr("Référence commune affichée · ","Displayed common reference · ")+ref;
+         }
+         b.styleSheet="QLabel{font-weight:bold;border-radius:4px;background:"+(text&&active?colors[j]+";color:white":"#e0e8ee;color:#4e6170")+";}";
+      });
+   }
+   function summary(){
+      let hints=[];
+      if(src.plans36)hints.push(...src.plans36.warnings);
+      if(!sl)hints.push(reason.split(" — ")[0]+tr(" · Vérifier les associations dans « Originaux · Déconvolution · Starless »."," · Check pairings under Originals · Deconvolution · Starless."));
+      else if(src.issues.length)hints.push(src.issues.join(" / ")+tr(" · Vérifier les niveaux avant de reprendre k."," · Check levels before using k."));
+      if(fits.length<3){
+         const missing=!fits.some(f=>f.m>=4)?(rep.gaia&&rep.gaia.strategy>=2?ctMethods()[rep.gaia.strategy+2]:"Gaia"):!fits.some(f=>f.m===1)?"DynamicPSF":tr("Ouverture","Aperture");
+         hints.push(missing+tr(" indisponible · consulter le bilan"," unavailable · see results"));
+      }
+      if(other.some(Boolean))hints.push(tr("* Autre pondération à la mesure. Seul k est repris sur la référence affichée.","* Different measured weights. Only k is reused with the displayed reference."));
+      if(lab.cfg.ct.locks[line])hints.push(tr("Raie verrouillée.","Line locked."));
+      if(map&&overview.stats.some(a=>a.clipped[gain.currentItem]>0)&&gainMode!==1)
+         hints.unshift(tr("Carte saturée. Cliquer sur Auto intégral ou réduire le gain.","Map clipped. Click Full auto or reduce gain."));
+      status(hints.length?"⚠ "+hints.join("   ·   "):tr("Comparaison seule. « Retenir » applique uniquement le k de cette raie. La source de sortie reste inchangée.",
+         "Preview only. Use applies just this line’s k. The output source stays unchanged."),!!hints.length);
+      if(!sl)info.toolTip+="\n"+reason;
+   }
+   function controls(){
+      headsUpdate();
+      if(map&&gainMode)gain.currentItem=ctGainIndex36(overview,gainMode===1);
+      const amp=gains[gain.currentItem];
+      gain.enabled=autoGain.enabled=visualGain.enabled=map;
+      style(visualGain,gainMode===1?"#007560":"#657583");style(autoGain,gainMode===2?"#007560":"#657583");
+      const total=W*H;
+      counts.forEach((b,j)=>{
+         const clipped=map&&overview.stats[j]?overview.stats[j].clipped[gain.currentItem]:0;
+         const pct=100*clipped/total;
+         const amount=clipped&&pct<.0001?"< 0.0001":pct.toFixed(pct<.01?4:2);
+         const rate=(P.language==="fr"?amount.replace(".",","):amount)+" %";
+         b.text=map?(maps[j]?tr("Saturation · ","Clipped · ")+rate:""):
+            tr("Négatifs ","Negative ")+overview.neg[j]+tr("   /   Noirs STF ","   /   STF black ")+overview.black[j];
+         b.toolTip=map?(maps[j]?maps[j]+" · "+clipped+" / "+total+tr(" pixels saturés après amplification."," pixels clipped after amplification."):""):
+            titles[j]+" · "+overview.neg[j]+tr(" sous zéro avant STF"," below zero before STF")+" · "+overview.black[j]+
+               tr(" au noir après STF"," black after STF")+" / "+total+" px";
+         b.styleSheet="QLabel{background:"+(clipped?"#fff0d4;color:#743d00":"#e7f2f7;color:#154557")+";}";
+      });
+      style(images,map?"#657583":"#095e87");style(difference,!map?"#657583":"#095e87");
+      const can=names().length>1;
+      play.enabled=cycle.enabled=speed.enabled=can;
+      use.forEach((b,j)=>{
+         b.enabled=!map&&!lab.cfg.ct.locks[line]&&ks[j]*ctFluxCoefficient(s)<=.9;
+         b.text=tr("Retenir ","Use ")+short[j]+" · "+ctKText35(ks[j]);
+         b.toolTip=tr("Utiliser ce k uniforme pour ","Use this uniform k for ")+name+
+            (b.enabled?"":map?tr(" · Revenir aux rendus."," · Return to renders."):tr(" · Vérifier le verrou ou le gain."," · Check the lock or gain."));
+      });
+      const peakInfo=overview.stats.map((a,i)=>tr("Carte ","Map ")+(i+1)+" · "+maps[i]+
+         tr(" · moyenne |Δ| "," · mean |Δ| ")+(a.mean*255).toPrecision(3)+tr(" · max "," · peak ")+(a.peak*255).toPrecision(3)+
+         " / 255  ("+a.x+", "+a.y+")");
+      peak.toolTip=peakInfo.join("\n");
+      if(map){
+         legend.styleSheet="QLabel{background:#10202e;color:white;font-weight:bold;padding:3px;}";
+         legend.useRichText=true;
+         legend.text="<font color='#64d6ff'>"+tr("Bleu · plus sombre","Blue · darker")+"</font>    /    "+
+            "<font color='#ffb560'>"+tr("Orange · plus clair","Orange · brighter")+"</font>    ·    "+
+            tr("1er terme − 2e, après STF","first − second after STF")+"    ·    ±"+(255/amp).toPrecision(3)+" / 255";
+      }else{
+         legend.useRichText=false;legend.styleSheet="QLabel{background:#e8eff5;color:#214860;padding:3px;}";
+         legend.text=tr("Champ entier · Négatifs avant STF et noirs après STF. Les deux comptes peuvent se recouper.",
+                        "Full field · Negative before STF and black after STF. The two counts may overlap.");
+      }
+      legend.setScaledFixedHeight(26);legend.toolTip=peak.toolTip;
+      readout.text=tr("Molette pour zoomer · Glisser pour déplacer · Survoler pour lire les niveaux.","Wheel to zoom · Drag to pan · Hover for pixel values.");
+      summary();
+   }
+   function geometry(){
+      const count=view?1:names().length,cell=Math.floor(canvas.width/count),height=canvas.height;
+      const scale=zoom||Math.min(cell/W,height/H);
+      return {count,cell,height,scale};
+   }
+   function windowRect(g){
+      const dx=.5*g.cell/g.scale,dy=.5*g.height/g.scale;
+      return new Rect(Math.max(0,Math.floor(centerX-dx)),Math.max(0,Math.floor(centerY-dy)),
+                      Math.min(W,Math.ceil(centerX+dx)),Math.min(H,Math.ceil(centerY+dy)));
+   }
+   function displayKey(){return map?"d"+gains[gain.currentItem]:"s";}
+   function renderPics(f){
+      return map?pairs.map((_,j)=>ctDelta35(f,j,gains[gain.currentItem])):
+         f.v.map(v=>renderMonoBitmap(f.w,f.h,v,null,null));
+   }
+   function buildTiles(f){
+      const key=displayKey();
+      if(f.key!==key){f.pics=renderPics(f);f.key=key;}
+      readyView=f;canvas.update();
+   }
+   function sharpen(){
+      if(done||!ready||working||!zoom||overview.step===1)return;
+      const g=geometry(),r=windowRect(g),step=Math.max(1,Math.floor(1/g.scale));
+      if(r.width<1||r.height<1||step>=overview.step){buildTiles(overview);return;}
+      working=true;
+      try{
+         ctVerify35(src);ctVerify35(stars);
+         const key=displayKey();
+         const reuse=tile&&step===tile.step&&["x0","y0","x1","y1"].every(k=>tile.r[k]===r[k]);
+         if(Math.ceil(r.width/step)*Math.ceil(r.height/step)<=2650000){
+            if(!reuse)tile=ctFrames35(src,ks,stf,r,step);
+            buildTiles(tile);
+         }else{
+            // A large 1:1 view still reads every visible pixel. Keep only the
+            // rendered bitmaps for Blink, not three full-size float planes.
+            if(!reuse||tile.key!==key){
+               tile=readyView=null;
+               const span=1280*step,parts=[];
+               for(let y=r.y0;y<r.y1;y+=span)for(let x=r.x0;x<r.x1;x+=span){
+                  const region=new Rect(x,y,Math.min(x+span,r.x1),Math.min(y+span,r.y1));
+                  parts.push({r:region,pics:renderPics(ctFrames35(src,ks,stf,region,step))});
+               }
+               tile={r,step,key,parts,w:Math.ceil(r.width/step),h:Math.ceil(r.height/step)};
+            }
+            readyView=tile;canvas.update();
+         }
+      }catch(e){fail(e);}
+      finally{working=false;}
+      if(ready&&(g.cell!==geometry().cell||g.height!==canvas.height))refresh(true);
+   }
+   function refresh(delayed){
+      if(!ready||working||done)return;
+      try{
+         ctVerify35(src);ctVerify35(stars);detail.stop();
+         if(!delayed)controls();
+         const g=geometry();
+         zoomInfo.text=(g.scale*100).toFixed(g.scale<1?1:0)+" %";
+         if(!zoom)tile=null;
+         if(!zoom||delayed||overview.step===1)buildTiles(overview);
+         if(zoom&&overview.step>1){
+            if(delayed)detail.start();else sharpen();
+         }
+      }catch(e){fail(e);}
+   }
+   detail.onTimeout=sharpen;
+   function locate(){
+      if(!ready)return;
+      const p=map&&view?overview.stats[frame]:overview.stats.reduce((a,b)=>a.peak>=b.peak?a:b);
+      centerX=p.x+.5;centerY=p.y+.5;zoom=8;refresh(false);probe(p.x,p.y);
+   }
+   function probe(x,y){
+      if(!ready||working||x<0||y<0||x>=W||y>=H)return;
+      try{
+         ctVerify35(src);
+         const r=new Rect(x,y,x+1,y+1);
+         const corr=src.plans36?ctCorrectedRows36(src,r):null;
+         const [a,b]=corr?[null,null]:ctStrip35(src,r);
+         const signed=ks.map((k,j)=>Math.fround(corr?corr[j][0]:a[0]-k*(b[0]-src.bg)));
+         const levels=signed.map(v=>Math.fround(applySTF(v,stf))*255);
+         const text=map?pairs.map(([l,h],i)=>(i+1)+" · Δ "+(levels[h]-levels[l]).toFixed(4)):
+            levels.map((v,i)=>short[i]+" "+v.toFixed(3));
+         readout.text="X "+x+"   Y "+y+"    ·    "+text.join("    /    ")+"   [0–255]";
+         readout.toolTip=tr("Valeurs linéaires signées · ","Signed linear values · ")+signed.map(v=>v.toPrecision(7)).join(" / ");
+      }catch(e){fail(e);}
+   }
+   canvas.onPaint=()=>{
+      const g=new Graphics(canvas);
+      try{
+         g.fillRect(canvas.boundsRect,new Brush(0xff09131c));
+         if(!ready||!readyView)return;
+         const {count,cell,height,scale}=geometry(),parts=readyView.parts||[readyView];
+         for(let j=0;j<count;j++){
+            const l=j*cell;
+            g.clipRect=new Rect(l,0,l+cell-1,height);g.clipping=true;
+            const left=l+cell*.5-centerX*scale,top=height*.5-centerY*scale;
+            for(const part of parts){
+               const r=part.r,pic=part.pics[view?frame:j];
+               const x=Math.round(left+r.x0*scale),y=Math.round(top+r.y0*scale);
+               const right=Math.round(left+r.x1*scale),bottom=Math.round(top+r.y1*scale);
+               if(pic&&right>x&&bottom>y)g.drawScaledBitmap(new Rect(x,y,right,bottom),pic);
+            }
+         }
+      }finally{g.end();}
+   };
+   canvas.onResize=()=>{if(ready&&!working)refresh(true);};
+   function point(x,y){
+      const g=geometry();return {x:(x%g.cell-g.cell*.5)/g.scale+centerX,y:(y-g.height*.5)/g.scale+centerY};
+   }
+   canvas.onMouseWheel=(x,y,delta)=>{
+      if(!ready||working)return;
+      const step=suiteWheel23(delta);if(!step)return;
+      drag=null;
+      const g=geometry(),min=Math.min(g.cell/W,g.height/H),p=point(x,y);
+      zoom=clamp(g.scale*Math.pow(1.25,step),min,24);
+      if(zoom<=min){centerX=W/2;centerY=H/2;zoom=0;}
+      else{
+         centerX=clamp(p.x-(p.x-centerX)*g.scale/zoom,0,W);
+         centerY=clamp(p.y-(p.y-centerY)*g.scale/zoom,0,H);
+      }
+      refresh(true);
+   };
+   canvas.onMousePress=(x,y,button)=>{if(zoom&&button&(MouseButton.Left|MouseButton.Middle))drag={x,y,cx:centerX,cy:centerY};};
+   canvas.onMouseRelease=()=>{drag=null;};
+   canvas.onMouseMove=(x,y,buttons)=>{
+      if(!ready||working)return;
+      if(!(buttons&(MouseButton.Left|MouseButton.Middle)))drag=null;
+      if(drag&&zoom){
+         centerX=clamp(drag.cx+(drag.x-x)/zoom,0,W);
+         centerY=clamp(drag.cy+(drag.y-y)/zoom,0,H);refresh(true);
+      }else{const p=point(x,y);probe(Math.floor(p.x),Math.floor(p.y));}
+   };
+   try{
+      resetChoices();
+      d.adjustToContents();const area=d.availableScreenRect;
+      d.resize(Math.min(d.logicalPixelsToPhysical(1100),area.width-48),Math.min(d.logicalPixelsToPhysical(660),area.height-85));
+      compute(true);
+      if(lab.testing)d.qa35={captions,counts,visualGain,corrections,play,starless,original,fit,one,peak,canvas,cycle,layout,speed,timer,gain,autoGain,images,difference,round,info,readout,
+         use,legend,close,probe,sharpen,inspect:()=>({ks,stf,src,overview,readyView,zoom,centerX,centerY,frame,blink,ready,view,map,done})};
+      const ok=lab.testing&&lab.dialog?lab.dialog(d):d.execute();
+      return ok?chosen:null;
+   }finally{
+      done=true;timer.stop();detail.stop();timer.onTimeout=null;detail.onTimeout=null;
+      tile=readyView=overview=null;
+      for(const input of [stars,sl])if(input)input.cache=input.applied36=input.plans36=null;
+   }
+}
+
+function ctKPicks34(d,line){
+   const r=d.ctReports[line],s=P.continuum[line];
+   const options=r.options.filter(f=>Number.isFinite(f.k)&&f.k>0&&f.k<=1&&ctMeasurePercent(f.k)*ctFluxCoefficient(s)<=90);
+   const from=fit=>({m:fit.m,value:ctMeasurePercent(fit.k)});
+   const sel=d.choiceK34;
+   if(sel&&sel.report===r&&sel.rows.every(p=>p.value*ctFluxCoefficient(s)<=90))return sel.rows;
+   const a=options.find(f=>f===r.best)||options[0];
+   const b=options.find(f=>f.m===r.alternative34&&f!==a)||options.find(f=>f!==a&&f.m===6)||
+      options.find(f=>f!==a&&f.m===1)||options.find(f=>f!==a);
+   return a?[from(a),b?from(b):{m:7,value:s.percent!==ctMeasurePercent(a.k)&&s.percent*ctFluxCoefficient(s)<=90?s.percent:ctMeasurePercent(.9*a.k)}]:[];
+}
+function ctChooseK34(d,line){
+   const r=d.ctReports[line],s=P.continuum[line],opts=ctKOptions(d,line);
+   if(!opts.amounts)return false;
+   const box=lab.studio.placement("blinkK34");ctStack(box);
+   box.windowTitle=SOURCE_NAMES[line]+" · "+tr("Comparer deux valeurs de k","Compare two k values");
+   const add=t=>{const a=makeLabel(box,t);a.wordWrapping=true;a.setScaledMinWidth(570);a.setScaledMinHeight(34);box.sizer.add(a);};
+   add(tr("Deux dosages uniformes, mêmes images et STF commune. Référence fixe · ","Two uniform amounts, same images and shared STF. Fixed reference · ")+opts.reference);
+   add(ctBrief34(r)+"\n"+ctRadiiText34(r.radii34));
+   const methods=ctMethods(),names=[tr("Manuel","Manual")],values=[{m:7,value:s.percent}];
+   for(const f of r.options)if(f.k>0&&f.k<=1){
+      values.push({m:f.m,value:ctMeasurePercent(f.k)});
+      const other=f.w.some((w,j)=>Math.abs(w-ctLineWeights(line,s)[j])>1e-6);
+      names.push(methods[f.m]+" · "+ctPct(100*f.k)+(other?" *":""));
+   }
+   const rows=ctKPicks34(d,line).map((f,i)=>{
+      const row=ctRow(),e=new NumericEdit(box);
+      row.add(makeLabel(box,i?"B":"A"));
+      const pick=makeCombo(box,names,Math.max(0,values.findIndex(v=>v.m===f.m)),j=>{
+         if(j>0)e.setValue(values[j].value);
+         e.enabled=j===0;
+      });
+      e.label.text="k (%)";e.setReal(true);e.setRange(0,100);e.setPrecision(6);e.setValue(f.value);
+      e.enabled=pick.currentItem===0;row.add(pick,100);row.add(e);box.sizer.add(row);
+      return {pick,e};
+   });
+   add(tr("* Référence différente à la mesure. Seul k est repris. Choisir Manuel pour saisir librement un pourcentage.",
+          "* Different reference at measurement. Only k is reused. Select Manual to enter a percentage."));
+   const end=ctRow();end.addStretch();
+   function read(){
+      const picks=rows.map(({pick,e})=>{
+         if(pick.currentItem)return values[pick.currentItem];
+         e.evaluate();return {m:7,value:e.value};
+      });
+      if(picks.some(p=>!Number.isFinite(p.value)||p.value<0||p.value>100||p.value*ctFluxCoefficient(s)>90))
+         throw Error(tr("Vérifier k et le coefficient c.","Check k and the c coefficient."));
+      return picks;
+   }
+   const go=makeButton(box,tr("Lancer le Blink","Start Blink"),()=>{try{box.next=read();box.ok();}catch(e){showError(box,errText(e));}});
+   end.add(go);end.add(makeButton(box,tr("Annuler","Cancel"),()=>box.cancel()));box.sizer.add(end);
+   box.adjustToContents();if(lab.testing)box.qaK34={rows,read,values};
+   if(!(lab.testing&&lab.dialog?lab.dialog(box):box.execute())||r!==d.ctReports[line]||line!==P.continuumView||!ctEstimateValid(d,line))return false;
+   d.choiceK34={report:r,rows:box.next||read()};
+   d.ctKFrames=null;
+   return true;
+}
+
 function ctKOptions(d,line){
-   const help=tr("Activer Gaia/SP, choisir Automatique puis Tout estimer sur les originaux avec étoiles.",
-      "Enable Gaia/SP, select Automatic, then Estimate all on the original images with stars.");
+   const help=tr("Estimer k sur les originaux avec étoiles avant de comparer.","Estimate k on the original star fields before comparing.");
    const s=P.continuum[line],r=d.ctReports[line];
-   if(!s.selected||s.needGB||s.needRed||!P.ct.gaia.enabled||d.ctError[line]||!ctEstimateValid(d,line))
-      return {help};
-   const g=r.gaia;
-   if(!g||g.fallback||!g.matches)return {help:(g&&g.message||"Gaia · "+tr("Indisponible","Unavailable"))+" · "+help};
-   const psf=r.options.find(f=>f.m===1);
-   if(!psf)return {help:r.psfCheck&&r.psfCheck.issue?"DynamicPSF · "+r.psfCheck.issue:
-      tr("DynamicPSF indisponible. Voir Bilan. ","DynamicPSF unavailable. See Results. ")+help};
-   // When a classical fit wins, compare with the best valid Gaia candidate
-   // from this report. Never label the fallback aperture estimate as Gaia.
-   const fits=r.options.filter(f=>f.m>=4&&f.m<=6&&Number.isFinite(f.score)&&f.k>0);
-   const gaia=fits.find(f=>f===r.best)||fits.sort((a,b)=>a.score-b.score)[0];
-   if(!gaia)return {help:tr("Aucune mesure Gaia valide pour cette raie. Voir Bilan.","No valid Gaia fit for this line. See Results.")};
-   const amounts=[gaia,psf].map(f=>Number.isFinite(f.k)&&f.k>0&&f.k<=1?ctMeasurePercent(f.k):NaN);
-   if(amounts.some(k=>!Number.isFinite(k)||k<=0||k*ctFluxCoefficient(s)>90))
-      return {help:tr("Vérifier k et la correction du flux avant de comparer.","Check k and the flux correction before comparing.")};
+   if(!s.selected||s.needGB||s.needRed||d.ctError[line]||!r||!ctEstimateValid(d,line))return {help};
+   const pair=ctKPicks34(d,line);
+   if(pair.length!==2)return {help};
+   const amounts=pair.map(x=>x.value);
+   if(amounts.some(k=>!Number.isFinite(k)||k<0||k>100||k*ctFluxCoefficient(s)>90))return {help};
    const req=ctRequired([line]);
    if(req.missing.length)return {help:tr("Associer les starless · ","Pair the starless views · ")+ctLayerList(req.missing)};
    try{ctCheck(req.all.map(i=>ctRenderPlane(i,i<3?ctMode()===1:ctMode()!==0)));}
    catch(e){if(lab.stopped(e))throw e;return {help:errText(e)};}
    const weights=ctLineWeights(line,s);
-   const describe=w=>w.map((v,i)=>!v?"":(v===1?"":ctPct(v*100)+" ")+rgbLabel(i)).filter(Boolean).join(" + ");
-   const reference=describe(weights);
-   const names=[ctMethods()[gaia.m],"DynamicPSF"];
-   const captions=[gaia,psf].map((f,i)=>{
-      const residual=g.kResiduals&&g.kResiduals[f.m];
-      return names[i]+" · k = "+ctPct(amounts[i])+(Number.isFinite(residual)?
-         tr(" · Écart stellaire "," · Stellar error ")+ctPct(100*residual):"");
-   });
-   let tip=tr("Deux k uniformes avec les mêmes images, le même fond et la même STF. Référence commune · ",
-      "Two uniform k values with the same images, background rule and STF. Shared reference · ")+reference+
-      tr(". L’écart stellaire est la médiane de |1 − k × continuum / raie| mesurée sur les originaux avec étoiles. Il ne mesure pas le flux diffus de la galaxie.",
-         ". Stellar error is the median of |1 − k × continuum / line| on the original images with stars. It does not measure diffuse galaxy emission.")+
-      "\n"+g.release+" · "+g.matches+tr(" étoiles · Choisir le k à appliquer sous les images."," stars · Choose the k to apply below the images.");
-   if(psf.stability&&Math.abs(psf.stability.delta)>=8)
-      tip+="\nDynamicPSF · "+lab.features24.feedback(psf);
-   for(const f of [gaia,psf]){
-      const blend=describe(ctLineWeights(line,{reference:f.ref,w:f.w}));
-      if(blend!==reference)tip+="\n"+ctMethods()[f.m]+tr(" · Référence lors de la mesure · "," · Reference during measurement · ")+blend;
-   }
-   return {amounts,methods:[gaia.m,psf.m],captions,names,reference,tip,report:r};
+   const reference=weights.map((v,i)=>!v?"":(v===1?"":ctPct(v*100)+" ")+rgbLabel(i)).filter(Boolean).join(" + ");
+   const names=pair.map((p,i)=>(i?"B · ":"A · ")+(p.m===7?tr("Manuel","Manual"):ctMethods()[p.m]));
+   const captions=pair.map((f,i)=>names[i]+" · k = "+ctPct(f.value));
+   const tip=tr("Deux k uniformes et une STF commune. Référence · ","Two uniform values and shared STF. Reference · ")+reference+
+      "\n"+ctBrief34(r)+"\n"+ctRadiiText34(r.radii34);
+   return {amounts,methods:pair.map(f=>f.m),captions,names,reference,tip,report:r};
 }
 function ctKButton(d,parent){
-   const b=d.ctKBlink=makeButton(parent,"Blink Gaia ↔ DynamicPSF",()=>{
+   const b=d.ctKBlink=makeButton(parent,tr("Blink de deux k…","Blink two k values…"),()=>{
       if(d.busy||d.updating||d.sourceIOBusy()||d.ctRunning||P.operation!==1)return;
       const enter=d.ctInspect!=="k";
-      if(enter&&!ctKOptions(d,P.continuumView).amounts){d.updateContinuumActions();return;}
+      if(enter&&!ctChooseK34(d,P.continuumView)){d.updateContinuumActions();return;}
       ctToggleInspect(d,"k");
       if(enter&&d.ctInspect==="k"&&d.ctKFrames&&d.blink.ready())d.blink.start(false);
    });
    b.enter=b.text;b.leave=tr("Retour à l’aperçu","Back to preview");
    b.setScaledFixedHeight(25);
-   b.setFixedWidth(Math.ceil(1.13*b.font.width(b.enter))+b.logicalPixelsToPhysical(24));
+   b.setFixedWidth(Math.ceil(1.13*Math.max(b.font.width(b.enter),b.font.width(b.leave)))+b.logicalPixelsToPhysical(24));
    return b;
 }
 // Both actions refer to the named trial, never to the current timer frame.
@@ -13231,7 +14139,7 @@ function ctUseTrial(d,index){
 function ctKActionBar(d){
    const bar=d.ctKActions=new Control(d);
    bar.sizer=ctRow();
-   const labels=[tr("Utiliser le k Gaia","Use Gaia k"),tr("Utiliser le k DynamicPSF","Use DynamicPSF k")];
+   const labels=[tr("Utiliser k A","Use k A"),tr("Utiliser k B","Use k B")];
    d.ctKUse=labels.map((label,i)=>{
       const b=makeButton(bar,label,()=>ctUseTrial(d,i));
       b.titleK=label;
@@ -13271,7 +14179,7 @@ function ctKSync(d,active){
                "Apply this uniform k only to this line and refresh the preview. Restore k returns to the original estimate.")));
       });
    }
-   b.visible=active&&P.ct.gaia.enabled;
+   b.visible=active;
    b.enabled=!!o.amounts;
    b.text=on?b.leave:b.enter;
    const state=on?"on":b.enabled?"ready":"off";
@@ -13495,7 +14403,8 @@ function ctInspectReadout(d,box,x,y){
    if(!d.ctInspect)return;
    const kView=d.ctInspect==="k";
    const info=d.inspectReadout,p=kView&&d.ctKFrames?d.ctKFrames.right:d.lastContinuum;
-   const reset=()=>{info.text=kView?tr("Survoler pour lire Gaia → DynamicPSF et leur écart","Hover for Gaia → DynamicPSF and their difference"):tr("Survoler une vue pour lire les valeurs avant et après","Hover over a pane to inspect the before and after values");};
+   if(!kView)info.toolTip="";
+   const reset=()=>{info.text=kView?tr("Survoler pour lire k A → k B et leur écart","Hover for k A → k B and their difference"):tr("Survoler une vue pour lire les valeurs avant et après","Hover over a pane to inspect the before and after values");};
    if(!box||!p||d.previewDirty||d.busy||!p.inspectBefore||!box.bitmap)return reset();
    const local=d.region.local,roi=d.region.hist,bmp=box.localBitmap||box.bitmap;
    const w=Math.round(bmp.width*box.zoom),h=Math.round(bmp.height*box.zoom);
@@ -13512,7 +14421,7 @@ function ctInspectReadout(d,box,x,y){
    const k=j*n+i,a=q.inspectBefore[k],b=q.corrected[k];
    if(!Number.isFinite(a)||!Number.isFinite(b))return reset();
    const hint=step>1?(local?tr("pas ","step "):tr("bloc ","block "))+step+" · ":"";
-   info.text=(kView?"Gaia → PSF · ":"")+hint+"X "+(x0+i*step)+"  Y "+(y0+j*step)+"     "+a.toFixed(7)+" → "+b.toFixed(7)+"     Δ "+(b>a?"+":"")+(b-a).toFixed(7);
+   info.text=(kView?"A → B · ":"")+hint+"X "+(x0+i*step)+"  Y "+(y0+j*step)+"     "+a.toFixed(7)+" → "+b.toFixed(7)+"     Δ "+(b>a?"+":"")+(b-a).toFixed(7);
 }
 function ctInspectLocate(d,p){
    ctInspectReadout(d);
@@ -13776,9 +14685,9 @@ function ctBuild(d,right){
  h.title=tr("4 · Traitement des étoiles","4 · Star processing");ctStack(h);
  h.sizer.margin=5;h.sizer.spacing=3;
  var r=ctRow();h.sizer.add(r);
- d.ctMode=makeCombo(h,[tr("Avec étoiles","With stars"),tr("Sur les starless","On starless images"),tr("Garder les étoiles NB","Keep NB stars"),tr("Déconvoluées avec étoiles","Deconvolved with stars"),tr("Choix du projet","Project choices")],ctUsesBXT()?3:ctMode(),i=>{
+ d.ctMode=makeCombo(h,[tr("Avec étoiles","With stars"),tr("Sur les starless","On starless images"),tr("Garder les étoiles NB","Keep NB stars"),tr("Déconvoluées avec étoiles","Deconvolved with stars"),tr("Rendu par couche","Render by layer")],ctUsesBXT()?3:ctMode(),i=>{
     if(d.updating||d.busy)return;
-    if(i===4){lab.runAction(d.host,lab.flow27.library);ctSync(d);return;}
+    if(i===4){lab.runAction(d.host,lab.flow27.selector31);ctSync(d);return;}
     if(lab.cfg.project27.mixed){lab.cfg.project27.mixed=false;d.invalidatePreview();}
     if(d.updating||d.busy||i<0||i>3||i===(ctUsesBXT()?3:ctMode()))return;
     d.timer.stop();d.blink.clear();d.ctInspect=null;d.ctKFrames=null;
@@ -13844,7 +14753,12 @@ function ctBuild(d,right){
  coverage.add(d.ctFull);coverage.addStretch();coverage.add(d.ctVariable);coverage.add(d.ctKModel,100);
  group.sizer.add(coverage);ctGaiaBuild(d,group);
  const resultRow=ctRow();d.ctNote.setScaledMinWidth(0);resultRow.add(d.ctNote,100);
- resultRow.add(ctKButton(d,group));group.sizer.add(resultRow);
+ group.sizer.add(resultRow);
+ const trials35=ctRow();
+ d.compare35=makeButton(group,tr("Comparer les 3 méthodes…","Compare 3 methods…"),()=>ctOpen35(d));
+ d.compare35.setScaledFixedHeight(27);
+ d.compare35.styleSheet="QPushButton{border-radius:4px;padding:2px 3px;font-weight:bold;}QPushButton:enabled{color:white;background:#006e68;}QPushButton:enabled:hover{background:#008f83;}QPushButton:disabled{background:#dde7ee;color:#526679;}";
+ trials35.add(d.compare35,100);trials35.add(ctKButton(d,group));group.sizer.add(trials35);
  d.ctGo=makeButton(h,tr("Estimer k et préparer l’aperçu","Estimate k and prepare preview"),()=>ctRunGuided(d));
  d.ctGo.setScaledFixedHeight(28);h.sizer.add(d.ctGo);
  var p=d.continuumPreviewTools;d.ctDual=ctCheckBox(p,tr("Double","Dual"),P.ct.dual,v=>{if(!d.updating){P.ct.dual=v;d.updateContinuumActions();d.schedulePreview();}});
@@ -13965,6 +14879,11 @@ function ctSync(d){
        }
     }else if(!rep)d.ctNote.text=tr("Gaia · Estimer avec les originaux résolus et leurs étoiles.","Gaia · Estimate using plate-solved originals with stars.");
  }
+ if(enabled&&rep&&!d.ctError[l]&&ctEstimateValid(d,l)){
+    d.ctNote.toolTip=[ctPeakAdvice36(rep),ctBrief34(rep)].filter(Boolean).join("\n")+"\n"+ctRadiiText34(rep.radii34)+"\n"+(rep.origins34||[]).join("\n")+"\n"+d.ctNote.toolTip;
+    if(rep.divergent&&!ctBlinkFit(d,l))d.ctNote.text=SOURCE_NAMES[l]+" · "+ctMethods()[rep.best.m]+" · "+ctPct(s.percent)+"\n"+(rep.decision34||tr("⚠ Désaccord · comparer les k","⚠ Disagreement · compare k"));
+ }
+ if(d.compare35)ctButton35(d,l,enabled);
  const issue301=enabled&&!d.ctError[l]?ctScaleWarning301(l):"";
  if(issue301){
     d.ctNote.toolTip=[issue301,d.ctNote.text,d.ctNote.toolTip].filter(Boolean).join("\n");
@@ -14221,6 +15140,18 @@ function ctDisplay(d,pair,preview){
     if(d.region&&d.region.local)d.ctAlign(d.previewBox);
     if(kView){
        ctInspectReadout(d);
+       // Undo the display normalisation only for the threshold, never alter data.
+       const z=first.transform,cut=(first.stf?first.stf.c0:0)/(z?z.scale:1)-(z?z.addition:0);
+       if(trials.cut34!==cut){
+          trials.cut34=cut;
+          trials.stats34=data.map(a=>{
+             let below=0,stf=0;
+             for(let v of a)if(v<0)below++;else if(v<=cut)stf++;
+             return {below,stf,n:a.length};
+          });
+       }
+       const stats34=trials.stats34.map((v,i)=>(i?"B":"A")+"   "+ctPct(100*v.below/v.n)+" / "+ctPct(100*v.stf/v.n)).join("    ·    ");
+       d.inspectReadout.toolTip=tr("Aperçu entier · sous zéro / noir STF seul\n","Whole preview · negative / STF black only\n")+stats34;
        const same=trials.amounts[0]===trials.amounts[1];
        d.statusLabel.text=SOURCE_NAMES[l]+(same?tr(" · k identiques à la précision appliquée"," · Equal k at applied precision"):
           tr(" · Comparaison de deux k uniformes"," · Comparing two uniform k values"))+
@@ -14754,11 +15685,12 @@ function renderContinuumLayers(dialog,lines,prepareOnly=false)
             channels:pair.ids.map(i=>["R","G","B"][i]),c:pair.c,mode:pair.mode,background:background,
             correctionProfile:["stellar","starless","reference","starlessDeconvolved","referenceDeconvolved"][pair.profile],
             selectedMethod:applied?ctMethods()[applied.m]:null,
-            measuredK:measured?measured.best.k:null,manualK:!applied||ctMeasurePercent(applied.k)!==pair.percent,
+            measuredK:measured?measured.best.k:null,manualK:!applied||applied.m===7||ctMeasurePercent(applied.k)!==pair.percent,
+            filterSources:measured&&measured.origins34,radiusCheck:measured&&measured.radii34,
             stellarInputs:measured?measured.masters305:null,scaleWarning:ctScaleWarning301(pair.line)||null,
             gaia:measured&&measured.gaia?
                {release:dialog.ctReports[pair.line].gaia.release,matched:dialog.ctReports[pair.line].gaia.matches,
-                applied:applied.m>=4,referenceBP_RP:applied.c0,preselection:measured.gaia.preselection,
+                applied:applied.m>=4&&applied.m<=6,referenceBP_RP:applied.c0,preselection:measured.gaia.preselection,
                 requested:P.ct.gaia.release}:null,
             kSearch:measured?(measured.field?"full":"quick"):null,
             haloCorrection:pair.haloMap?{strength:pair.halo,radius:pair.haloRadius,guide:pair.haloMap.guide,stars:pair.haloMap.stars,pixels:pair.haloMap.pixels}:null,
@@ -15189,6 +16121,11 @@ function oscTotal(a){return a[0]+a[1]+a[2];}
 function qOptions(raw,legacy=false){
    let a=raw||{},list=(key,n,f)=>Array.from({length:n},(_,i)=>f((a[key]||[])[i]));
    return {
+      optics32:list("optics32",3,v=>v&&typeof v.key==="string"&&typeof v.filter==="string"&&typeof v.name==="string"?
+         {key:v.key.slice(0,1024),body:[1,2,3].includes(v.body)?v.body:0,qe36:[1,2].includes(v.qe36)?v.qe36:0,filter:v.filter.slice(0,120),name:v.name.slice(0,512),
+          names:Array.isArray(v.names)&&v.names.length===4&&v.names.every(s=>typeof s==="string"&&s.length<=240)?v.names.slice():[],share:v.share!==false,approx34:!!v.approx34,filterA34:typeof v.filterA34==="string"?v.filterA34.slice(0,120):null,g34:suiteGaussPair34(v.g34)}:null),
+      bound32:list("bound32",3,s=>typeof s==="string"?s.slice(0,1024):""),
+      unset32:list("unset32",3,x=>x!==false),
       autoQE:[0,1,2].map(i=>a.autoQE&&typeof a.autoQE[i]==="boolean"?a.autoQE[i]:!(a.custom&&a.qe&&a.qe[i])),
       manualView:list("manualView",3,v=>typeof v==="string"?v:""),
       trialView:list("trialView",3,v=>typeof v==="string"?v:""),
@@ -15213,6 +16150,7 @@ function qDefaultQE(sensor,slot){
    return [1+3*slot,2+3*slot,3+3*slot,7,8,9].map(k=>row[k]/100);
 }
 function oscProfile28(slot,adv=oscP.advanced){
+   if(adv.unset32&&adv.unset32[slot])return tr("Profil à renseigner","Profile required");
    if(adv.custom&&adv.qe[slot])return adv.profiles&&adv.profiles[slot]||tr("QE personnalisée","Custom QE");
    return (lab.cfg.osc.qe.length?"QE CSV":"Sony IMX"+oscSensors[oscP.sensor][0])+
       (lab.cfg.osc.filters.length&&lab.cfg.osc.filters[0].length>slot+1?tr(" + filtre CSV"," + CSV filter"):"");
@@ -15221,8 +16159,9 @@ function oscResponse305(slot,imageSPCC=null){
    const a=oscP.advanced,p=lab.cfg.osc,profile=oscProfile28(slot);
    const fromMatrix=a.custom&&a.qe[slot],manual=!!(fromMatrix&&!a.autoQE[slot]);
    const hasCSV=p.qe.length||p.filters.length&&p.filters[0].length>slot+1;
-   const source=fromMatrix?(manual?(a.profiles[slot]?"SPCC-manual":"matrix"):imageSPCC?"SPCC-auto":"SPCC-library"):hasCSV?"CSV":"sensor";
-   return {source,profile,generic:/^Canon Full Spectrum/i.test(profile)};
+   const source=a.unset32[slot]?"unset":fromMatrix?(manual?(a.profiles[slot]?"SPCC-manual":"matrix"):imageSPCC&&!(a.optics32[slot]&&a.optics32[slot].name)?"SPCC-auto":"SPCC-library"):hasCSV?"CSV":"sensor";
+   const approx34=source==="SPCC-auto"?!!imageSPCC.approx34:source==="SPCC-library"&&!!(a.optics32[slot]&&a.optics32[slot].approx34);
+   return {source,profile,approx34,generic:/^Canon Full Spectrum/i.test(profile)};
 }
 function oscFallback305(row){
    if(row.reason==="GAIA_GRID_OR_RESPONSE")return tr("Grille Gaia ou réponse insuffisante","Insufficient Gaia grid or response");
@@ -15341,7 +16280,7 @@ function qChoice(item,j,opt,cache){
 }
 function qMaterialize(item,opt,cache){
    let model=item.models[1];
-   let models=[oscQE(oscP.sensor,item.slot,opt)];
+   let models=[opt.unset32[item.slot]?null:oscQE(oscP.sensor,item.slot,opt)];
    if(model){
       let meta=[0,1].map(i=>qChoice(item,i,opt,cache)),rows=meta.map(z=>z.coeff);
       models.push(Object.assign({},model,{normal:rows,bright:rows,quality:meta}));
@@ -15349,6 +16288,7 @@ function qMaterialize(item,opt,cache){
    function refresh(source){
       let out=Object.assign({},source,{models,results:[]});
       for(let j=0;j<2;j++)out.results[j]=models.map((m,k)=>{
+         if(!m)return null;
          let prior=source.results[j]&&source.results[j][k];
          let same=prior&&["normal","bright"].every(b=>m[b][j].every((v,c)=>v===prior.model[b][j][c]));
          let data=same?prior.data:oscPixels(source.rgb,source.sky,m,j);
@@ -15514,7 +16454,8 @@ function oscBandPlan303(slot,info){
       if(profile)Object.assign(row,{qe:profile.qeName,range:[profile.band[0][0],profile.band[profile.band.length-1][0]]});
       // FWHM crossings can be asymmetric. Keep them distinct from the actual
       // integration interval, including in manual mode and after fallback.
-      if(hit&&hit.nm)row.spccFWHM={low:hit.lo,high:hit.hi,width:hit.hi-hit.lo,profile:hit.name,via:hit.via};
+      if(detected&&hit.synthetic){row.mode=profile?"gaussian":"modelFWHM";row.synthetic=!!profile;}
+      if(hit&&hit.nm&&!hit.synthetic)row.spccFWHM={low:hit.lo,high:hit.hi,width:hit.hi-hit.lo,profile:hit.name,via:hit.via};
       row.integrated=profile?row.range.slice():[center-nm/2,center+nm/2];
       if(auto&&(!detected||oscP.gaiaCurves303&&!profile)){
          row.fallback=true;row.reason=detected?"SPCC_PROFILE_INCOMPLETE":"SPCC_FWHM_UNAVAILABLE";
@@ -15809,7 +16750,7 @@ function oscPrepare(view,slot,notify,calibration,plan=null){
    notify(view.id+tr(" · Lecture des canaux…"," · Reading channels…"));
    const pixelStamp=[],preparedId=view.id,signature=oscSignature(view);
    var rgb=[0,1,2].map(c=>blockAverageView(view,c,step,w,h,null,null,pixelStamp)),sky=rgb.map(v=>sampledPercentiles(v,[.5])[0]);
-   var item={view:view,rgb:rgb,signature,preparedId,pixelStamp,W:W,H:H,w:w,h:h,sky:sky,slot:slot,models:[oscQE(oscP.sensor,slot)],results:[],error:""};
+   var item={view:view,rgb:rgb,signature,preparedId,pixelStamp,W:W,H:H,w:w,h:h,sky:sky,slot:slot,models:[oscP.advanced.unset32[slot]?null:oscQE(oscP.sensor,slot)],results:[],error:""};
    oscVerifyPrepared(item,preparedId);
    item.channels=[rgb[1],rgb[2]].map(data=>({data:data,stats:oscSummary(data)}));
    if(calibration){
@@ -15831,15 +16772,19 @@ function oscPrepare(view,slot,notify,calibration,plan=null){
    }
    return item;
 }
-function oscCheckGeometry(a,b,message){
+function oscCheckGeometry(a,b,message,limit=suitePairLimit36){
    if(a.image.width!=b.image.width||a.image.height!=b.image.height)throw Error(message);
-   var wa=a.window,wb=b.window;
-   if(wa.hasAstrometricSolution&&wb.hasAstrometricSolution){
-      for(var xy of [[.5,.5],[.15,.15],[.85,.85],[.85,.15],[.15,.85]]){
-         var x=a.image.width*xy[0],y=a.image.height*xy[1];
-         var q=wa.imageToCelestial(x,y),u=q&&wb.celestialToImage(q.x,q.y);
-         if(!u||!(Math.hypot(u.x-x,u.y-y)<3))throw Error(message);
-      }
+   const wa=a.window,wb=b.window;
+   if(!wa.hasAstrometricSolution||!wb.hasAstrometricSolution)return;
+   for(const xy of [[.5,.5],[.15,.15],[.85,.85],[.85,.15],[.15,.85]]){
+      const x=a.image.width*xy[0],y=a.image.height*xy[1];
+      // The inverse of a distortion fit can miss its own starting point.
+      // Compare the two forward sky positions in a single pixel system.
+      const q=wa.imageToCelestial(x,y),p=wb.imageToCelestial(x,y);
+      if(!q||!p||![q.x,q.y,p.x,p.y].every(Number.isFinite))throw Error(message);
+      if(q.x===p.x&&q.y===p.y)continue;
+      const u=wa.celestialToImage(q.x,q.y),v=wa.celestialToImage(p.x,p.y);
+      if(!u||!v||!(Math.hypot(v.x-u.x,v.y-u.y)<=limit+1e-8))throw Error(message);
    }
 }
 // A registered starless copy may have lost its WCS during star removal.
@@ -15865,7 +16810,7 @@ function oscRatioLabel(){
    return "Ha + OIII "+((1000-os)/10).toFixed(1)+" %  ·  SII + OIII "+(os/10).toFixed(1)+" %";
 }
 function oscFilterMapping(a,b,mode){
-   oscCheckGeometry(oscAstrometricView(a.item),oscAstrometricView(b.item),tr("Aligner les images pour combiner les OIII ou choisir deux sorties séparées.","Register the images to combine OIII or choose separate outputs."));
+   oscCheckGeometry(oscAstrometricView(a.item),oscAstrometricView(b.item),tr("Aligner les images pour combiner les OIII ou choisir deux sorties séparées.","Register the images to combine OIII or choose separate outputs."),3);
    var ratio=1,shift=0;
    if(mode==0){
       var x=a.stats.high-a.stats.mid,y=b.stats.high-b.stats.mid;
@@ -15925,6 +16870,8 @@ function oxygenHasGaia(items){
 function oxygenWeights(items,requireBoth=false,p=oscP.oxygen){
    var weights=oxygenRaw(p).slice();
    var gaia=requireBoth?items.slice(0,2).every(a=>a&&a.results[1][1]):oxygenHasGaia(items);
+   if(weights[0]>0&&(requireBoth?items.slice(0,2):oscOxygenActive(items)).some(x=>x&&!x.models[0]))
+      throw Error(tr("Choisir le profil A ou mettre son poids à zéro.","Choose profile A or set its weight to zero."));
    if(!gaia)weights[1]=0;
    var sum=weights.reduce((a,b)=>a+b,0);
    if(!(sum>0))throw Error(tr("Augmenter au moins un coefficient disponible.","Increase at least one available coefficient."));
@@ -15938,7 +16885,7 @@ function oxygenInputs(items){
    var inputs=oscOxygenActive(items).filter(Boolean);
    if(!inputs.length)throw Error(tr("Préparer les images OSC.","Prepare the OSC inputs."));
    if(inputs.length==2)oscCheckGeometry(oscAstrometricView(inputs[0]),oscAstrometricView(inputs[1]),
-      tr("Le mixage OIII exige deux filtres alignés de mêmes dimensions.","The OIII mix requires registered filters of equal size."));
+      tr("Le mixage OIII exige deux filtres alignés de mêmes dimensions.","The OIII mix requires registered filters of equal size."),3);
    return inputs;
 }
 function oxygenComponent(inputs,i,match){
@@ -15947,7 +16894,7 @@ function oxygenComponent(inputs,i,match){
       var plane=oxygenChannelPlane(item,i-2);
       return {data:plane.data,stats:plane.stats,item:item};
    });
-   if(entries.some(x=>!x))throw Error(tr("Gaia indisponible sur un filtre.","Gaia unavailable for one filter."));
+   if(entries.some(x=>!x))throw Error(i?tr("Gaia indisponible sur un filtre.","Gaia unavailable for one filter."):tr("Choisir le profil A.","Select profile A."));
    if(entries.length==1)return {data:entries[0].data,stats:entries[0].stats,coeff:null};
    var coeff=oscCombine(entries[0],entries[1],match?0:1);
    var data=oscMerge(new Float64Array(entries[0].data),entries[1].data,coeff);
@@ -16123,7 +17070,7 @@ function oscEstimateNoiseBalance(items){
    var message=tr("Bruit non mesurable sur suffisamment de zones communes.","Not enough common patches with measurable noise.");
    var width=items[0].W,height=items[0].H;
    oscCheckGeometry(oscAstrometricView(items[0]),oscAstrometricView(items[1]),
-      tr("Vérifier l’alignement et les dimensions des deux filtres.","Check filter registration and dimensions."));
+      tr("Vérifier l’alignement et les dimensions des deux filtres.","Check filter registration and dimensions."),3);
    var side=Math.min(32,Math.floor(Math.min(width,height)/4));
    if(side<12)throw Error(message);
    var nx=Math.min(9,Math.floor(width/side)),ny=Math.min(9,Math.floor(height/side));
@@ -16170,6 +17117,7 @@ function oscEstimateNoiseBalance(items){
 // be measured jointly: QE, Gaia and G/B share the underlying RGB samples.
 function oxygenEstimateSamples(items){
    var p=oscP.oxygen,inputs=oxygenInputs(items),gaia=oxygenHasGaia(items);
+   if(inputs.some(it=>!it.models[0]))throw Error(tr("Choisir le profil A avant l’estimation du mix.","Select profile A before estimating the mix."));
    var mix={mode:p.mode,inputs:inputs,parts:[]};
    for(var k=0;k<4;k++){
       if(k==1&&!gaia){mix.parts.push(null);continue;}
@@ -16336,13 +17284,436 @@ function oxygenEstimateMix(items){
    return best;
 }
 
-// Physical negative samples and display clipping answer different questions.
-function oscClipping28(result,floor){
-   let black=0;
-   const data=result.data;
-   for(let j=0;j<data.length;++j)if(data[j]<=floor)++black;
-   return format(tr("Sous zéro %.3f %% · noir STF %.3f %%","Below zero %.3f %% · black in STF %.3f %%"),
-      result.stats.negative,100*black/data.length);
+// OIII: keep signed samples, display clipping and the area of a connected
+// component distinct. Coordinates here always refer to the displayed grid.
+function oscLimit33(n){return Math.max(16,Math.ceil(n/1000));}
+function oscFlood33(mask,w,stack,start,stop){
+   let end=1;stack[0]=start;mask[start]=0;
+   for(let j=0;j<end&&end<stop;j++){
+      const i=stack[j],x=i%w;
+      if(x&&mask[i-1]){stack[end++]=i-1;mask[i-1]=0;}
+      if(x+1<w&&mask[i+1]){stack[end++]=i+1;mask[i+1]=0;}
+      if(i>=w&&mask[i-w]){stack[end++]=i-w;mask[i-w]=0;}
+      if(i+w<mask.length&&mask[i+w]){stack[end++]=i+w;mask[i+w]=0;}
+   }
+   return end;
+}
+function oscArea33(v,w,floor,below,nonnegative=false){
+   const mask=new Uint8Array(v.length);
+   let count=0,max=0;
+   for(let i=0;i<v.length;i++)if(below?v[i]<0:v[i]<=floor&&(!nonnegative||v[i]>=0)){mask[i]=1;count++;}
+   if(count){
+      const stack=new Int32Array(count);
+      for(let i=0;i<v.length;i++)if(mask[i])max=Math.max(max,oscFlood33(mask,w,stack,i,count));
+   }
+   return {count,max};
+}
+const oscAreas33=new WeakMap;
+function oscMeasure33(v,w,h,floor){
+   if(!v||v.length!==w*h||!Number.isFinite(floor)||w<=0||h<=0)throw Error(tr("Actualiser la vue OIII.","Refresh the OIII view."));
+   let prior=oscAreas33.get(v);
+   if(prior&&prior.floor===floor&&prior.w===w)return prior;
+   const neg=prior&&prior.w===w?prior.neg:oscArea33(v,w,0,true),black=oscArea33(v,w,floor,false);
+   const limit=oscLimit33(v.length),warn=Math.max(neg.max,black.max)>=limit;
+   const displayOnly=floor<0?{count:0,max:0}:!neg.count?black:oscArea33(v,w,floor,false,true);
+   const r={w,h,floor,neg,black,displayOnly,limit,warn};
+   oscAreas33.set(v,r);
+   return r;
+}
+function oscLabel33(r,details=false){
+   const pct=x=>oscNm304(100*x/(r.w*r.h),3)+" %";
+   if(details)return tr("Sous zéro","Negative")+" · "+r.neg.count+" / "+(r.w*r.h)+" · "+pct(r.neg.count)+
+      tr(" · zone max. "," · largest patch ")+r.neg.max+" px\n"+tr("Noir STF seul (≥ 0)","STF black only (≥ 0)")+" · "+r.displayOnly.count+" / "+(r.w*r.h)+" · "+pct(r.displayOnly.count)+
+      tr(" · zone max. "," · largest patch ")+r.displayOnly.max+" px\n"+tr("Total noir STF","All STF black")+" · "+r.black.count+" / "+(r.w*r.h)+" · "+pct(r.black.count)+
+      tr(" · zone max. "," · largest patch ")+r.black.max+" px\n"+
+      tr("Alerte dès ","Alert at ")+r.limit+tr(" pixels reliés par leurs côtés. Seuil STF "," edge-connected pixels. STF cut ")+oscNm304(r.floor,7);
+   return (r.warn?"⚠ ":"")+tr("Sous zéro ","Negative ")+pct(r.neg.count)+tr(" · Noir STF seul "," · STF black only ")+pct(r.displayOnly.count)+
+      tr(" · Zone STF "," · STF area ")+r.black.max+" px";
+}
+// Q is affine for one fixed reference and one fixed Gaia fit. Only samples
+// dark at either endpoint can enter the mask. Sweep every hundredth until
+// the FIRST unsafe step; disconnected components need not grow monotonically.
+function oscScan33(zero,one,w,h,foot){
+   const n=w*h,limit=oscLimit33(n);
+   if(n<limit||zero.length!==n||one.length!==n||!Number.isFinite(foot))
+      throw Error(tr("Choisir une zone plus grande.","Choose a larger region."));
+   let used=0;
+   const indices=new Int32Array(n),mask=new Uint8Array(n),stack=new Int32Array(limit+4);
+   for(let i=0;i<n;++i){
+      const a=zero[i],b=one[i];
+      if(!Number.isFinite(a)||!Number.isFinite(b))throw Error(tr("Valeur OIII invalide.","Invalid OIII sample."));
+      if(a<=foot||b<=foot||a<0||b<0)indices[used++]=i;
+   }
+   if(used>=limit)for(let tick=0;tick<=100;tick++){
+      const q=tick/100;
+      let count=0;
+      for(let k=0;k<used;k++){
+         const i=indices[k],v=(1-q)*zero[i]+q*one[i];
+         if(v<=foot||v<0){mask[i]=1;count++;}else mask[i]=0;
+      }
+      if(count<limit)continue;
+      for(let k=0;k<used;k++){
+         const i=indices[k];
+         if(mask[i]&&oscFlood33(mask,w,stack,i,limit)>=limit)
+            return {q:tick?(tick-1)/100:null,first:q,limit,foot};
+      }
+   }
+   return {q:1,first:null,limit,foot};
+}
+
+// Work on the actual rendering pair, with the original's photometric model.
+// A region changes the spatial check, never the coefficients or STF reference.
+function oscTrial33(panel,slot,rect){
+   const master=panel.items[slot],copy=oscP.exportStarless,index=2*slot+1;
+   if(slot>1||!master)throw Error(tr("Préparer un filtre OIII.","Prepare an OIII filter."));
+   const src=copy?master.inspection:master;
+   if(!src)throw Error(tr("Sortie manquante. Préparer la copie ou choisir les originaux.","Output missing. Prepare the copy or select originals."));
+   function verify(){
+      if(master!==panel.items[slot]||copy!==oscP.exportStarless)throw Error(tr("Refaire la préparation.","Prepare again."));
+      oscVerifyPrepared(master,oscP.ids[slot]);
+      if(copy)oscVerifyPrepared(src,oscP.starlessIds[slot]);
+   }
+   verify();
+   const a=src.models[0],b=src.models[1],prefs=oscP.previewSTF[0],options=qOptions(oscP.advanced);
+   const fits=[],choices=[],cache={};
+   let rgb=src.rgb,w=src.w,h=src.h,step=1;
+   if(rect){
+      if(rect.x0<0||rect.y0<0||rect.x1>src.W||rect.y1>src.H||rect.width<1||rect.height<1)
+         throw Error(tr("Redéfinir la zone pour ce filtre.","Select a new region for this filter."));
+      const grid=suiteHistogramGrid(rect,1500000);
+      w=grid.w;h=grid.h;step=grid.step;
+      rgb=[0,1,2].map(c=>{
+         const v=new Float64Array(w*h);
+         if(step===1)src.view.image.getSamples(v,rect,c);
+         else{
+            const row=new Float64Array(rect.width);
+            for(let y=rect.y0,i=0;y<rect.y1;y+=step){
+               src.view.image.getSamples(row,new Rect(rect.x0,y,rect.x1,y+1),c);
+               for(let x=0;x<row.length;x+=step)v[i++]=row[x];
+            }
+         }
+         return v;
+      });
+   }
+   const fmt=q=>oscNm304(q,2);
+   function gaia(v,channels=rgb){
+      const coeff=qCoefficients(b,1,matrix.prior,v),rows=[coeff,coeff];
+      return oscPixels(channels,src.sky,{normal:rows,bright:rows},1);
+   }
+   function fit(mode){
+      const opt=qOptions(options);opt.modes[index]=mode;
+      return qChoice(master,1,opt,cache);
+   }
+   const matrix=b?fit(0):null,auto=b?fit(1):null;
+   if(a){
+      fits.push(src.results[1][0].stats);
+      choices.push({key:"qe",name:"A · QE · "+oscProfile28(slot)});
+   }
+   if(b){
+      const current=b.quality[1];
+      fits.push(current.value===matrix.value?src.results[1][1].stats:oscSummary(gaia(matrix.value,src.rgb)));
+      choices.push({key:"matrix",name:"B · Gaia · "+qModes()[0]+" · "+fmt(matrix.value),q:matrix.value,mode:0},
+         {key:"image",name:"B · Gaia · "+qModes()[1]+" · "+fmt(auto.value)+(auto.measured&&auto.measured.fallback?tr(" (matrice)"," (matrix)"):""),q:auto.value,mode:1},
+         {key:"full",name:tr("Gaia · intégrale · Q = 1","Gaia · full · Q = 1"),q:1,mode:2},
+         {key:"active",name:tr("Gaia · Q actuel ","Gaia · current Q ")+fmt(current.value),q:current.value},
+         {key:"manual",name:tr("Gaia · Q d’essai","Gaia · trial Q"),mode:2});
+   }
+   function mix(key,name,weights){choices.push({key,name,weights,q:weights[1]?1:null,mode:weights[1]?2:null});}
+   if(a&&b)mix("half","50 % QE + 50 % Gaia (Q = 1)",[50,50,0,0]);
+   const g=tr("Vert","Green"),blue=tr("Bleu","Blue");
+   if(b){
+      mix("green","75 % Gaia (Q = 1) + 25 % "+g,[0,75,25,0]);
+      mix("blue","75 % Gaia (Q = 1) + 25 % "+blue,[0,75,0,25]);
+      mix("green50","50 % Gaia (Q = 1) + 50 % "+g,[0,50,50,0]);
+   }
+   if(a)mix("ag","75 % QE + 25 % "+g,[75,0,25,0]);
+   mix("gb","50 % "+g+" + 50 % "+blue,[0,0,50,50]);
+   mix("g",g,[0,0,100,0]);mix("b",blue,[0,0,0,100]);
+   if(!fits.length)fits.push(src.channels[0].stats,src.channels[1].stats);
+   const stf=oscSTF(fits,prefs.commonTarget,prefs.commonClip);
+   const mid=fits.reduce((v,s)=>v+s.mid,0)/fits.length;
+   // Invert the positive MTF at 40% of the requested median. This is
+   // an early display warning, independent of the strict black threshold.
+   const target=.4*prefs.commonTarget;
+   const shadow=stf.c0+(1-stf.c0)*target*stf.m/((1-stf.m)*(1-target)+stf.m*target);
+   let pure=null,qe=null,limit=null;
+   function getA(){return qe||(qe=rect?oscPixels(rgb,src.sky,a,1):src.results[1][0].data);}
+   function getB(q){
+      if(q===1)return pure||(pure=gaia(1));
+      return !rect&&q===b.quality[1].value?src.results[1][1].data:gaia(q);
+   }
+   function estimate(){
+      verify();
+      if(!b)throw Error(tr("Gaia indisponible.","Gaia unavailable."));
+      if(!limit){
+         const zero=getB(0),one=getB(1);
+         limit=oscScan33(zero,one,w,h,shadow);
+         limit.black=oscScan33(zero,one,w,h,stf.c0);
+      }
+      return limit;
+   }
+   function calculate(p,q){
+      if(!choices.includes(p))throw Error(tr("Choix indisponible.","Unavailable option."));
+      let data;
+      if(p.weights){
+         const weights=p.weights.map(x=>x/100);
+         data=oxygenBlend({weights,mode:0,screen:{scale:1,addition:0}},[weights[0]?getA():null,weights[1]?getB(1):null,rgb[1],rgb[2]]);
+      }else if(p.key==="qe")data=getA();
+      else data=getB(p.key==="manual"?q:p.q);
+      return {data,stats:oscSummary(data)};
+   }
+   const dual=!!(oscP.ids[0]&&oscP.ids[1]);
+   // Applying a per-filter mix to two filters would change the other one.
+   function apply(p,q){
+      verify();
+      if(!choices.includes(p)||dual&&p.weights||p.key==="manual"&&!(q>=0&&q<=1))
+         throw Error(tr("Vérifier le filtre et le dosage.","Check filter and amount."));
+      const opt=qOptions(options);
+      if(p.mode!=null){
+         opt.modes[index]=p.mode;
+         if(p.mode===2)opt.manual[index]=p.key==="manual"?Math.round(q*100)/100:p.q;
+      }
+      // Validate before writing any live settings or invalidating a prepared mix.
+      qRefresh(panel,opt,cache);
+      oscP.advanced=opt;
+      oscP.oxygen.enabled=!!p.weights;
+      if(p.weights){
+         oscP.oxygen.mode=0;oscP.oxygen.weights=p.weights.slice();
+         oscP.oxygen.reference=p.weights.findIndex(x=>x>0);
+      }else oscP.choice[index]=p.key==="qe"?0:1;
+      oscP.line=index;oscP.comparison=0;oscP.inspectStarless=copy;
+      panel.compareMode.currentItem=0;
+      panel.display();
+      panel.status.text=oscLineName(index)+" · "+p.name+(p.key==="manual"?" "+fmt(q):"")+" · "+src.view.id;
+   }
+   return {w,h,step,slot,src,master,rect,dual,a,b,matrix,auto,choices,stf,mid,shadow,target,estimate,calculate,verify,apply};
+}
+
+function oscCompare33(panel){
+   const slots=[0,1].filter(i=>!!panel.items[i]);
+   if(!slots.length)return;
+   const d=lab.studio.placement("solutionsOIII33");
+   d.windowTitle="SHORGB-AIP · "+tr("Comparer les solutions OIII","Compare OIII solutions");
+   ctStack(d);d.setScaledMinWidth(820);
+   const colors=["#006488","#674698"],timer=new Timer;
+   timer.periodic=true;
+   const rows=[],pics=[],first=Math.max(0,slots.indexOf(oscP.line>>1));
+   let trial=null,selection=null,active=0,sync=false,ready=false,limit=null;
+   function row(){const r=ctRow();d.sizer.add(r);return r;}
+   function label(r,s,grow=0){
+      const l=makeLabel(d,s);l.useRichText=false;r.add(l,grow);return l;
+   }
+   function btn(r,s,fn,grow=0){
+      const b=makeButton(d,s,fn);b.defaultButton=false;r.add(b,grow);return b;
+   }
+   function style(b,color){
+      b.styleSheet="QPushButton:enabled{background:"+color+";color:white;font-weight:bold;border-radius:4px;padding:5px;}";
+   }
+   const head=row(),filter=makeCombo(d,slots.map(oscFilter),first,()=>reset());
+   head.add(filter);filter.enabled=slots.length>1;
+   const input=label(head,"",100);
+   const crop=panel.region&&panel.region.rect;
+   const zone=ctCheckBox(d,tr("Zone tracée","Selected region"),!!crop,()=>reset());
+   zone.enabled=!!crop;head.add(zone);
+   const toolbar=row();
+   const view=makeCombo(d,[tr("Côte à côte","Side by side"),"Blink",tr("Vue 1","View 1"),tr("Vue 2","View 2")],0,()=>play());
+   toolbar.add(view);
+   const speed=makeCombo(d,["0.25 s","0.5 s","1 s","2 s"],1,()=>play());toolbar.add(speed);
+   const align=ctCheckBox(d,tr("Aligner les fonds","Match backgrounds"),false,()=>update());
+   align.toolTip=tr("Aligne les médianes à l’écran, y compris pour le vert et le bleu. Les valeurs signées et le calcul de Q restent inchangés.",
+      "Match screen medians, including green and blue. Signed values and the Q estimate remain unchanged.");
+   toolbar.add(align);toolbar.addStretch();
+   const stfInfo=label(toolbar,"");
+   const controls=row();
+   const canvas=new Control(d);canvas.setScaledMinSize(800,288);d.sizer.add(canvas,100);
+   const diagnostics=row(),actions=row();
+   for(let i=0;i<2;++i){
+      const r={},side=ctRow();controls.add(side,100);
+      const n=label(side," "+(i+1)+" ");
+      n.styleSheet="QLabel{font-weight:bold;background:"+colors[i]+";color:white;padding:4px;border-radius:3px;}";
+      r.combo=makeCombo(d,[],0,()=>update());side.add(r.combo,100);
+      const manual=r.manual=new NumericEdit(d);manual.setReal(true);manual.setRange(0,1);manual.setPrecision(2);
+      manual.label.text="Q";manual.enableFixedPrecision(true);
+      manual.edit.setScaledFixedWidth(54);manual.edit.validatingRegExp="[0-9]*[.,]?[0-9]*";
+      manual.toolTip=tr("Modifier Q pour essayer Gaia dans cette vue uniquement.","Change Q to try Gaia in this view only.");
+      const evaluate=manual.evaluate;
+      manual.evaluate=function(){this.edit.text=this.edit.text.replace(",",".");return evaluate.call(this);};
+      manual.onValueUpdated=()=>{if(!sync&&trial)previewManual(r);};
+      side.add(manual);
+      r.info=label(diagnostics,"",100);r.info.setScaledFixedHeight(58);
+      r.use=btn(actions,tr("Retenir la vue ","Use view ")+(i+1),()=>{
+         if(r.p&&r.p.key==="manual")manual.evaluate();
+         if(ready&&r.use.enabled){selection={p:r.p,q:Math.round(manual.value*100)/100};d.ok();}
+      },100);
+      style(r.use,colors[i]);rows.push(r);
+   }
+   const qr=row();
+   const estimate=btn(qr,tr("Estimer Q maximal","Estimate maximum Q"),()=>scan());style(estimate,"#007563");
+   const value=label(qr,"",100);
+   const manual=rows[1].manual;
+   const tryQ=btn(qr,tr("Ombres → 2","Shadows → 2"),()=>{
+      if(limit&&limit.q!==null){sync=true;manual.setValue(limit.q);sync=false;previewManual();}
+   });
+   const tryBlack=btn(qr,tr("Noir STF → 2","STF black → 2"),()=>{
+      if(limit&&limit.black.q!==null){sync=true;manual.setValue(limit.black.q);sync=false;previewManual();}
+   });
+   const rule=label(row(),"",100);
+   const advice=label(row(),"",100);
+   advice.setScaledFixedHeight(23);
+   const foot=row();
+   const state=label(foot,"",100);
+   const close=btn(foot,tr("Fermer sans appliquer","Close without applying"),()=>d.cancel());
+   function put(l,s,width){
+      l.toolTip=s;l.text=suiteFitId(l.font,s,d.logicalPixelsToPhysical(width));
+   }
+   function note(s,warn){
+      put(advice,s,775);
+      advice.styleSheet="QLabel{padding:3px;background:"+(warn?"#ffe1b9;color:#823d00":"#e6f3ff;color:#154568")+";}";
+   }
+   function fail(e){
+      ready=false;timer.stop();rows.forEach(r=>r.use.enabled=false);
+      canvas.update();note("⚠ "+errText(e),true);
+   }
+   function play(){
+      timer.stop();active=view.currentItem===3?1:0;
+      speed.enabled=view.currentItem===1;
+      if(ready&&speed.enabled){timer.interval=[.25,.5,1,2][speed.currentItem];timer.start();}
+      canvas.update();
+   }
+   timer.onTimeout=()=>{if(ready&&view.currentItem===1){active=1-active;canvas.update();}};
+   canvas.onPaint=()=>{
+      const g=new Graphics(canvas);
+      try{
+         g.fillRect(canvas.boundsRect,new Brush(0xff081623));
+         if(!ready)return;
+         const count=view.currentItem===0?2:1,cell=Math.floor(canvas.width/count);
+         const scale=Math.min(cell/trial.w,canvas.height/trial.h);
+         const w=Math.max(1,Math.floor(scale*trial.w)),h=Math.max(1,Math.floor(scale*trial.h));
+         for(let j=0;j<count;j++){
+            const id=count===2?j:active,x=j*cell+Math.floor((cell-w)/2),y=Math.floor((canvas.height-h)/2);
+            g.drawScaledBitmap(new Rect(x,y,x+w,y+h),pics[id]);
+            g.fillRect(new Rect(j*cell+5,4,j*cell+32,27),new Brush(id?0xff674698:0xff006488));
+            g.pen=new Pen(0xffffffff);g.drawText(j*cell+14,21,String(id+1));
+         }
+      }finally{g.end();}
+   };
+   function previewManual(r=rows[1]){
+      if(sync||!trial||!trial.b)return;
+      if(!r.p||r.p.key!=="manual"){
+         sync=true;r.combo.currentItem=trial.choices.findIndex(p=>p.key==="manual");sync=false;
+      }
+      update();
+   }
+   function scan(){
+      if(!trial||!trial.b)return;
+      timer.stop();estimate.enabled=false;
+      try{
+         limit=trial.estimate();
+         for(const [button,hit,kind] of [[tryQ,limit,tr("Ombres","Shadows")],[tryBlack,limit.black,tr("Noir STF","STF black")]]){
+            button.enabled=hit.q!==null;
+            button.text=kind+(hit.q===null?tr(" · dès Q = 0"," · at Q = 0"):" · "+oscNm304(hit.q)+" → 2");
+            button.toolTip=(hit.first===null?tr("Aucune alerte.","No alert."):tr("Première alerte à Q = ","First alert at Q = ")+oscNm304(hit.first))+
+               tr(" Essayer cette limite en vue 2 avant de la retenir."," Preview in view 2 before applying.");
+            if(button.enabled)style(button,"#674698");
+         }
+         value.text=tr("Référence Gaia · ","Gaia reference · ")+trial.matrix.prior.label+(limit.q===1?tr(" · aucune alerte"," · no alert"):"");
+         value.toolTip=rule.toolTip;
+         play();
+      }catch(e){fail(e);}
+      finally{estimate.enabled=true;}
+   }
+   function update(){
+      if(sync||!trial)return;
+      ready=false;timer.stop();
+      try{
+         const alerts=[],shadows=[];
+         rows.forEach((r,i)=>{
+            const p=trial.choices[r.combo.currentItem];
+            if(!p)throw Error(tr("Sélectionner une solution.","Select a solution."));
+            if(p.key!=="manual"&&p.q!=null){
+               sync=true;
+               try{r.manual.setValue(p.q);}
+               finally{sync=false;}
+            }
+            r.manual.visible=!!trial.b&&!p.weights&&p.key!=="qe";
+            const q=Math.round(r.manual.value*100)/100;
+            const key=p.key+(p.key==="manual"?q:"");
+            if(key!==r.key){
+               r.result=trial.calculate(p,q);r.key=key;r.p=p;r.combo.toolTip=p.name;
+            }
+            const a=r.result,offset=align.checked?trial.mid-a.stats.mid:0;
+            r.diagnostic=oscMeasure33(a.data,trial.w,trial.h,trial.stf.c0-offset);
+            const m=r.diagnostic;
+            pics[i]=renderMonoBitmap(trial.w,trial.h,a.data,trial.stf,offset?{signed:true,addition:offset}:null);
+            const percent=x=>oscNm304(100*x/a.data.length,3)+" %";
+            const patch=r.shadow=oscArea33(a.data,trial.w,trial.shadow-offset,false);
+            if(!m.warn&&patch.max>=m.limit)shadows.push(String(i+1));
+            const warn=m.warn||patch.max>=m.limit;
+            r.info.text=(warn?"⚠ ":"")+tr("Sous zéro ","Negative ")+percent(m.neg.count)+tr("   ·   Noir STF seul ","   ·   STF black only ")+percent(m.displayOnly.count)+
+               "\n"+tr("Zone max. en px · négatifs ","Largest patch in px · negative ")+m.neg.max+tr(" · total STF "," · all STF ")+m.black.max+
+               "\n"+tr("Zone sombre max. ","Largest shadow patch ")+patch.max+" px";
+            r.info.toolTip=oscLabel33(m,true)+"\n"+p.name+tr(" · Décalage écran "," · Display offset ")+offset.toExponential(3);
+            r.info.styleSheet="QLabel{padding:3px;color:"+(warn?"#872d00;background:#ffe1b9":"#13455a;background:#e5f2fa")+";}";
+            if(m.warn)alerts.push(String(i+1));
+            const blocked=p.weights&&trial.dual;
+            r.use.enabled=!blocked;
+            r.use.text=blocked?tr("Mix · utiliser « Blink 2 mix »","Mix · use ‘Blink 2 mixes’"):
+               tr("Retenir ","Use ")+(i+1)+"  ·  "+(p.weights?tr("Mix OIII","OIII mix"):p.key==="qe"?"A · QE":"B · Gaia · Q "+oscNm304(p.key==="manual"?q:p.q,3))+
+               (!p.weights&&oscOxygenOn()?tr(" · arrêter le mix"," · turn mix off"):"");
+            r.use.toolTip=blocked?tr("Les dosages du mix final portent sur les deux filtres. Ajuster le mix combiné dans Blink 2 mix.",
+               "Final mix weights affect both filters. Use Blink 2 mixes for their combined result."):p.name;
+         });
+         const msg=alerts.length?tr("⚠ Creux étendu · vue ","⚠ Extended dark patch · view ")+alerts.join(" / ")+". ":"";
+         const early=shadows.length?tr("Ombres étendues · vue ","Extended shadows · view ")+shadows.join(" / ")+". ":"";
+         note(msg+early+tr("Q élevé sépare davantage. Un Q plus bas ou du vert peut conserver du signal rouge.",
+            "Higher Q separates more strongly. Lower Q or added green may retain red-line signal."),alerts.length+shadows.length>0);
+         ready=true;play();
+      }catch(e){fail(e);}
+   }
+   function reset(){
+      if(sync)return;
+      timer.stop();ready=false;sync=true;limit=null;tryQ.enabled=tryBlack.enabled=estimate.enabled=false;
+      tryQ.text=tr("Ombres → 2","Shadows → 2");tryBlack.text=tr("Noir STF → 2","STF black → 2");
+      for(const b of [tryQ,tryBlack]){b.styleSheet="";b.toolTip="";}
+      for(const r of rows){r.info.text="";r.use.enabled=r.manual.enabled=false;}
+      input.text=stfInfo.text=value.text=rule.text=state.text="";
+      try{
+         trial=null;
+         const t=trial=oscTrial33(panel,slots[filter.currentItem],zone.checked?crop:null);
+         const context=(t.rect?tr("Zone","Region")+(t.step===1?" 1:1":" 1/"+t.step):tr("Aperçu","Preview"))+" · "+t.w+" × "+t.h;
+         put(input,tr("Rendu ","Render ")+t.src.view.id+tr("  ·  Calcul ","  ·  Measure ")+t.master.view.id,505);
+         stfInfo.text=context+tr(" · STF commune "," · Shared STF ")+oscNm304(t.stf.c0,7);
+         stfInfo.toolTip=tr("Seuil fixe du champ, calculé sur QE et Gaia Auto matrice disponibles. Aucun changement de données.",
+            "Fixed field black point from available QE and Auto matrix Gaia. Data stay unchanged.");
+         const start=t.b?["full","matrix"]:t.a?["qe","ag"]:["g","b"];
+         for(let i=0;i<2;i++){
+            const r=rows[i];r.key=null;r.result=null;r.p=null;
+            r.combo.clear();
+            for(const p of t.choices)r.combo.addItem(suiteFitId(r.combo.font,p.name,d.logicalPixelsToPhysical(285)));
+            r.combo.currentItem=t.choices.findIndex(p=>p.key===start[i]);
+            r.manual.setValue(t.b?t.b.quality[1].value:0);r.manual.enabled=!!t.b;
+         }
+         estimate.enabled=!!t.b&&t.w*t.h>=16;
+         value.text=t.b?tr("Référence Gaia · ","Gaia reference · ")+t.matrix.prior.label:tr("Gaia indisponible","Gaia unavailable");
+         value.toolTip=t.master.error||value.text;
+         const threshold=oscLimit33(t.w*t.h);
+         rule.text=tr("Alerte dès ","Alert at ")+threshold+tr(" px contigus (0,1 %, min. 16). Ombres ≤ "," adjacent pixels (0.1%, min. 16). Shadows ≤ ")+oscNm304(t.target,3)+tr(" après STF. Q avant alignement."," after STF. Q before matching.");
+         rule.toolTip=tr("Q max. est le dernier pas de 0,01 avant une zone négative ou sous le seuil indiqué. Ombres à 40 % de la médiane cible. Estimation sur la grille affichée, fonds non alignés.",
+            "Max Q is the last 0.01 step before a negative patch or a patch below the indicated cut. Shadows at 40% of the target median. Estimates use the displayed grid before matching.");
+         put(state,(t.dual?tr("Un filtre à la fois. ","One filter at a time. "):"")+
+            tr("Seul « Retenir » modifie le réglage de sortie.","Only ‘Use’ changes output settings."),540);
+      }catch(e){fail(e);return;}
+      finally{sync=false;}
+      update();
+   }
+   try{
+      reset();
+      if(lab.testing)d.qa33={rows,view,speed,filter,zone,align,estimate,value,manual,tryQ,tryBlack,advice,canvas,timer,
+         trial:()=>trial,active:()=>active,limit:()=>limit,ready:()=>ready};
+      d.adjustToContents();
+      const ok=lab.testing&&lab.dialog?lab.dialog(d):d.execute();
+      if(ok&&selection)trial.apply(selection.p,selection.q);
+   }finally{timer.stop();timer.onTimeout=null;}
 }
 
 // Compare recipes on exactly the same four inputs. Cache only the planes
@@ -16510,6 +17881,9 @@ function blinkOxygen28(panel){
    bar.add(view);
    const speed=makeCombo(d,[tr("0,25 s","0.25 s"),tr("0,5 s","0.5 s"),"1 s","2 s"],1,()=>play());
    bar.add(speed);
+   const center=ctCheckBox(d,tr("Aligner les fonds","Match backgrounds"),false,()=>compute());
+   center.toolTip=tr("Médianes alignées à l’écran uniquement.","Match medians for display only.");
+   bar.add(center);
    const info=label(bar,"",100);
    info.toolTip=tr("Même point noir et même transformation des tons moyens pour les deux vues, sans recentrage séparé. Régler la STF commune dans l’onglet OSC.",
                    "Both views use one black point and midtone curve without individual sky centering. Adjust the common STF in the OSC tab.");
@@ -16565,10 +17939,12 @@ function blinkOxygen28(panel){
          stretch=oscSTF(results.map(q=>q.stats),prefs.commonTarget,prefs.commonClip);
          for(let i=0;i<2;i++){
             const q=results[i];
-            pics[i]=renderMonoBitmap(trial.width,trial.height,q.data,stretch,null);
-            legends[i].text="Mix "+(i+1)+"   ·   "+q.label+"    ·    "+oscClipping28(q,stretch.c0);
-            legends[i].toolTip=tr("Sous zéro compte les valeurs négatives. Noir STF compte les pixels au niveau du point noir ou en dessous, sur la vue comparée.",
-                                   "Below zero counts negative values. Black in STF counts pixels at or below the common black point in this view.");
+            const move=center.checked?(results[0].stats.mid+results[1].stats.mid)/2-q.stats.mid:0;
+            const r=oscMeasure33(q.data,trial.width,trial.height,stretch.c0-move);
+            pics[i]=renderMonoBitmap(trial.width,trial.height,q.data,stretch,move?{addition:move,signed:true}:null);
+            legends[i].text="Mix "+(i+1)+"   ·   "+q.label+"    ·    "+oscLabel33(r);
+            legends[i].toolTip=oscLabel33(r,true)+"\n"+tr("Sous zéro compte les valeurs négatives. Noir STF seul compte uniquement les pixels non négatifs sous le seuil ou à sa valeur. L’alerte tient compte de toute la zone noire.",
+                                   "Below zero counts negative values. STF black only counts only nonnegative samples at or below the common black point. The warning uses the whole black patch.");
          }
          info.text=tr("STF commune   ·   Ombres ","Shared STF   ·   Shadows ")+prefs.commonClip.toFixed(2)+" σ  ·  "+
                    tr("Cible ","Target ")+prefs.commonTarget.toFixed(2)+"  ·  "+tr("Point noir ","Black point ")+stretch.c0.toFixed(7);
@@ -16582,7 +17958,7 @@ function blinkOxygen28(panel){
       play();
    }
    delay.onTimeout=compute;
-   if(lab.testing)d.mixQA28={rows,results,trial,view,speed,timer,compute,accept,close,canvas,info,legends,
+   if(lab.testing)d.mixQA28={rows,results,trial,view,speed,timer,compute,accept,close,canvas,info,legends,center,
       active:()=>active,stretch:()=>stretch,ready:()=>ready};
    try{
       compute();d.adjustToContents();
@@ -16614,9 +17990,9 @@ function oxygenPrepareScreen(group,W,H,notify){
 }
 function sulfurPlan(items,choices){
    const parts=[1,2].map(slot=>items[slot].results[0][choices[2*slot]]);
-   if(!parts.every(Boolean))throw Error(tr("SII · Gaia indisponible. Choisir A.","SII · Gaia unavailable. Select A."));
+   if(!parts.every(Boolean))throw Error(tr("SII · Vérifier le profil A ou Gaia.","SII · Check profile A or Gaia."));
    const [a,b]=parts;
-   oscCheckGeometry(oscAstrometricView(a.item),oscAstrometricView(b.item),tr("Aligner les deux images SII.","Register both SII images."));
+   oscCheckGeometry(oscAstrometricView(a.item),oscAstrometricView(b.item),tr("Aligner les deux images SII.","Register both SII images."),3);
    const method=oscP.sulfurMode;
    const coeff=method?oscAdvancedCombine(a,b,method+1,.5):[.5,.5,0];
    const data=oscMerge(new Float64Array(a.data),b.data,coeff);
@@ -16631,7 +18007,7 @@ function oscPlans(items,choices,useFinal){
    var plans=[];
    function add(j){
       var src=items[j>>1].results[j%2][choices[j]];
-      if(!src)throw Error(oscLineName(j)+tr(" · Gaia indisponible. Choisir A."," · Gaia unavailable. Select A."));
+      if(!src)throw Error(oscLineName(j)+tr(" · Vérifier le profil A ou Gaia."," · Check profile A or Gaia."));
       plans.push({source:src,id:oscLineName(j,items).replace("-","_")});
    }
    if(items[0])add(0);
@@ -16698,7 +18074,7 @@ function oscCompanions(plans,items){
       }
       if(inputs.length===2){
          const [a,b]=inputs.map(it=>oscAstrometricView(paired[it.slot]));
-         oscCheckGeometry(a,b,tr("Aligner les deux filtres associés.","Register both companion filters."));
+         oscCheckGeometry(a,b,tr("Aligner les deux filtres associés.","Register both companion filters."),3);
       }
       const other=oscCompanionPlan(p,paired);
       links.push({p,other,variants});
@@ -16797,7 +18173,7 @@ function oscRender(plans,notify,owner=null,pairs=[]){
          suiteRecipe(v,"OSC",{layer:plan.id,signed:plan.signed28,pairedScale:group.length>1,nonlinearMix:nonlinear,methods:oscP.choice.slice(),filters:inputs.map(it=>oscFilter(it.slot)),sulfur:plan.sulfur?{mode:oscP.sulfurMode,coeff:plan.sulfur.coeff}:null,starless:!!item.calibrationView&&!item.bxtStellar,bxtStellar:!!item.bxtStellar,sensor:inputs.map(it=>oscProfile28(it.slot)).join(" / "),
             sources:inputs.map(it=>({id:it.view.id,filter:oscFilter(it.slot),sky:it.sky,
                calibration:it.calibrationView?it.calibrationView.id:it.view.id,
-               gaia:it.models[1]?it.models[1].release:null,Q:qRecipe(it.models[1]),qe:it.models[0],profile:oscProfile28(it.slot),gaiaBands:it.band302,linesNm:suiteOscLines305(it.slot),responseA:oscResponse305(it.slot,it.spcc305),calibrationSPCC:it.spcc305||null})),bandwidths:oscP.widths,
+               gaia:it.models[1]?it.models[1].release:null,Q:qRecipe(it.models[1]),qe:it.models[0],profile:oscProfile28(it.slot),gaiaBands:it.band302,linesNm:suiteOscLines305(it.slot),responseA:oscResponse305(it.slot,it.spcc305),calibrationSPCC:it.spcc305||null,instrument:it.optics32})),bandwidths:oscP.widths,
             gaiaRelease:oscP.gaiaRelease,gaiaCurves:oscP.gaiaCurves303,advanced:oscP.advanced,mix:plan.oxygen?{integration:oscP.oxygen.integration,mode:oxygenModes()[plan.oxygen.mode],weights:plan.oxygen.weights,
                sources:["QE","Gaia","G","B"],screen:plan.oxygen.screen,
                mapping:plan.oxygen.parts.map(part=>part?part.coeff:null),
@@ -17782,12 +19158,19 @@ function nbExact305(p){
    return nbUsesA27(p)&&p.globalNB===100&&!p.normalize&&!p.linearMean&&!p.ids[4]&&!nbSkyOn(p)&&!lab.l21.active(4)&&
       p.enabled.every((v,i)=>!!v===!!a.lines[i]&&(!v||!nbSigma(p,i)))&&JSON.stringify(p.weights)===JSON.stringify(a.weights);
 }
-function nbErrors305(planes,rgb,box,totals){
+function nbErrors305(planes,rgb,box,totals,base=null){
+   if(totals.exceeded34===undefined){totals.exceeded34=0;totals.tolerance34=0;totals.bits34=64;}
    for(let c=0;c<3;c++){
       const expected=box?nbPlane(planes[c],box):planes[c],actual=rgb[c];
       if(!expected||expected.length!==actual.length)throw Error("RGB · Δ");
+      const src=base&&base[c]||expected,eps=Math.max(suiteEps34(expected,actual),suiteEps34(actual,src));
+      if(eps>Number.EPSILON)totals.bits34=32;
       let sum=0,worst=0,outside=0;
       for(let i=0;i<actual.length;i++){
+         const tol=suiteTol34(eps,expected[i],src[i]);
+         if(!Number.isFinite(tol+actual[i]))throw Error("RGB · NaN / ∞");
+         totals.tolerance34=Math.max(totals.tolerance34,tol);
+         if(Math.abs(actual[i]-expected[i])>tol)totals.exceeded34++;
          const e=Math.abs(actual[i]-expected[i]);sum+=e;worst=Math.max(worst,e);
          if(actual[i]<0||actual[i]>1)outside++;
       }
@@ -17796,8 +19179,8 @@ function nbErrors305(planes,rgb,box,totals){
    return totals;
 }
 function nbCheck305(t){
-   return (t.max>2e-6?"⚠ ":"")+tr("Retour RGB · |Δ| moyen / max ","RGB recovery · mean / max |Δ| ")+
-      (t.sum/t.count).toExponential(2)+" / "+t.max.toExponential(2)+tr(" · hors plage conservés "," · retained out of range ")+t.outside;
+   return (t.exceeded34?"⚠ ":"")+tr("Retour RGB · |Δ| moyen / max ","RGB recovery · mean / max |Δ| ")+
+      (t.sum/t.count).toExponential(2)+" / "+t.max.toExponential(3)+" · "+t.bits34+tr(" bits · hors tolérance "," bits · above tolerance ")+t.exceeded34+tr(" · hors plage conservés "," · retained out of range ")+t.outside;
 }
 function nbApplyA27(d,transfer){
    const p=nbP;
@@ -18965,7 +20348,7 @@ function nbBlink27(d,plan,mode,display){
          d.status.text=d.warning305=missing;d.previewDirty=true;d.updateNB();return false;
       };
    }
-   return {pair,bind,check305:output=>original&&nbExact305(p)?nbErrors305(rgb(),output,null,{count:0,sum:0,max:0,outside:0}):null};
+   return {pair,bind,check305:output=>original&&nbExact305(p)?nbErrors305(rgb(),output,null,{count:0,sum:0,max:0,outside:0},c.rgb):null};
 }
 function nbBaseLabel27(){
    return nbTransferBase27(nbP,findView(nbP.ids[0]))?tr("RGB après retrait","RGB after removal"):tr("RGB d’origine","Original RGB");
@@ -19284,7 +20667,7 @@ function nbOutput(d,plan){
             let end=Math.min(H,y+BLOCK_ROWS),rect=new Rect(0,y,W,end);
             let inputs=nbBlock(plan,rect),block=nbRawMerge(plan,inputs,0);
             if(skyBounds)nbExtrema(block.rgb,skyBounds);
-            if(originals305)nbErrors305(originals305,block.rgb,rect,checks305);
+            if(originals305)nbErrors305(originals305,block.rgb,rect,checks305,inputs.rgb);
             nbHistAdd(data,inputs.rgb,null,true);
             for(let i=0;i<3;i++)view.image.setSamples(block.rgb[i],rect,i);
             clipped+=block.clipped;
@@ -19363,7 +20746,7 @@ function nbOutput(d,plan){
       lab.checkpoint(true);
       const recipe27=nbRecipe(plan,clipped,transform,screen);
       if(originals305&&nbResolvePlanes27(plan.p.a27.original27,c))
-         recipe27.reconstruction={max:checks305.max,mae:checks305.sum/checks305.count,values:checks305.count,outside:checks305.outside};
+         recipe27.reconstruction={max:checks305.max,mae:checks305.sum/checks305.count,values:checks305.count,outside:checks305.outside,precision:checks305.bits34,maximumTolerance:checks305.tolerance34,aboveTolerance:checks305.exceeded34};
       suiteRecipe(view,"RGB + NB",recipe27);
       win.show();win.zoomToFit();
       d.status.text=id+" · "+W+" × "+H+tr(" · nouveaux pixels saturés "," · newly saturated pixels ")+(100*clipped/(W*H)).toFixed(4)+" %";
@@ -21211,10 +22594,10 @@ function qAdvanced(panel){
    let qe=group(left,tr("A · Réponse du capteur par filtre","A · Sensor response per filter"));
    let bar=row(qe),custom=ctCheckBox(qe,tr("Personnaliser la matrice QE","Custom QE matrix"),options.custom,v=>{options.custom=v;enableQE();});
    bar.add(custom);bar.addStretch();
-   let source=makeLabel(qe,options.custom?tr("Matrice active","Active matrix"):"IMX"+oscSensors[oscP.sensor][0]+lab.profileName());bar.add(source);
+   let source=makeLabel(qe,options.custom?tr("Matrice active","Active matrix"):options.unset32.some(Boolean)?tr("Profil A","Profile A"):"IMX"+oscSensors[oscP.sensor][0]+lab.profileName());bar.add(source);
    source.toolTip=list.map(j=>oscLineName(j)+" · "+oscProfile28(j>>1)).join("\n");
    btn(qe,bar,tr("Profil d’origine","Profile values"),()=>{
-      for(let i=0;i<3;i++){options.profiles[i]="";let v=qDefaultQE(oscP.sensor,i);fields[i].forEach((x,k)=>x.setValue(v[k]));}
+      for(let i=0;i<3;i++){let v=oscP.advanced.qe[i]||(options.unset32[i]?[0,0,0,0,0,0]:qDefaultQE(oscP.sensor,i));fields[i].forEach((x,k)=>x.setValue(v[k]));}
    },tr("Relire les valeurs du capteur et des courbes CSV actives.","Restore sensor and active CSV values."));
    function enableQE(){
       for(let i=0;i<3;i++)for(let x of fields[i])x.enabled=options.custom&&(active[i]||!active.some(Boolean));
@@ -21227,7 +22610,7 @@ function qAdvanced(panel){
    for(let c=0;c<3;c++){
       let rowQ=row(qe);rowQ.add(cell(["R",tr("V","G"),"B"][c],55));
       for(let k=0;k<6;k++){
-         let slot=k>>1,off=c+(k%2)*3,values=options.qe[slot]||qDefaultQE(oscP.sensor,slot);
+         let slot=k>>1,off=c+(k%2)*3,values=options.qe[slot]||(options.unset32[slot]?[0,0,0,0,0,0]:qDefaultQE(oscP.sensor,slot));
          let ed=new NumericEdit(qe);ed.label.visible=false;ed.setReal(true);ed.setRange(0,1);ed.setPrecision(4);ed.setValue(values[off]);
          ed.toolTip=title(k)+" · "+tr("Réponse relative de 0 à 1. Les réglages personnalisés remplacent les valeurs du profil et des CSV pour la méthode A.",
             "Relative response from 0 to 1. Custom values override the sensor and CSV profile for method A.");
@@ -21313,7 +22696,7 @@ function qAdvanced(panel){
          place.text=panel.region&&panel.region.rect?tr("Zone 1:1","1:1 region"):tr("Champ","Field");
          if(!model){
             names[1].text="Q —";boxes.forEach(b=>b.setBitmap(null));
-            detail.text=item?tr("Gaia indisponible pour ce filtre. La méthode A reste accessible.","Gaia unavailable for this filter. Method A remains available."):
+            detail.text=item?tr("Gaia indisponible. Vérifier le WCS et le profil A.","Gaia unavailable. Check WCS and profile A."):
                tr("Préparer les images RVB linéaires résolues avec étoiles pour régler Q.","Prepare solved linear RGB originals with stars to adjust Q.");
             metrics.text=item?item.error:tr("Le profil A et la fusion OIII peuvent être configurés avant la préparation.","Configure A and the OIII integration before preparation.");
             metrics.toolTip=metrics.text;return;
@@ -21345,16 +22728,17 @@ function qAdvanced(panel){
       for(let r of controls)if(r&&r.c.enabled)r.c.evaluate();
       for(let i=0;i<3;i++)if(options.custom&&(active[i]||!active.some(Boolean))){
          const values=fields[i].map(ed=>{ed.evaluate();return ed.value;});
+         if(options.unset32[i]&&values.every(x=>!x))continue;
          if(!options.qe[i]||values.some((v,k)=>Math.abs(v-options.qe[i][k])>.000051)){
-            options.autoQE[i]=false;options.manualView[i]=oscP.ids[i];options.trialView[i]="";options.profiles[i]="";options.qe[i]=values;
+            options.unset32[i]=false;options.autoQE[i]=false;options.manualView[i]=oscP.ids[i];options.trialView[i]="";options.profiles[i]="";options.qe[i]=values;
          }
          oscQE(oscP.sensor,i,options);
       }
       if(!options.custom&&oscP.advanced.custom){
-         options.autoQE.fill(false);options.manualView=oscP.ids.slice();options.trialView.fill("");options.qe.fill(null);options.profiles.fill("");
+         options.autoQE.fill(true);options.manualView.fill("");options.trialView.fill("");options.qe.fill(null);options.profiles.fill("");lab.resolveCamera28(panel,options);
       }
       panel.commitEdits();
-      qRefresh(panel,options,cache);
+      lab.resolveCamera28(panel,options);qRefresh(panel,options,cache);
       oscP.advanced=options;oscP.oxygen.integration=method.currentItem;oscP.oxygen.match=method.currentItem===1;
       oscP.inspectStarless=showSL;
    }
@@ -21370,36 +22754,7 @@ function qAdvanced(panel){
 // Largest 4-connected patch where at least 75% of each 8x8 cell
 // is below zero. This is a conservative spatial indicator on the sampled
 // field, not a clipping criterion. The computation never changes pixels.
-function oscPatch305(v,w,h){
-   if(w<8||h<8)return null;
-   const cols=Math.floor(w/8),rows=Math.floor(h/8),mask=new Uint8Array(cols*rows);
-   let count=0,large=0;
-   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-      let neg=0;
-      for(let j=0;j<8;j++){
-         const a=(y*8+j)*w+x*8;
-         for(let k=0;k<8;k++)if(v[a+k]<0)neg++;
-      }
-      if(neg>=48){mask[y*cols+x]=1;count++;}
-   }
-   if(!count)return 0;
-   const q=new Uint32Array(count);
-   let n=0;
-   const add=i=>{if(mask[i]){mask[i]=0;q[n++]=i;}};
-   for(let i=0;i<mask.length;i++)if(mask[i]){
-      n=0;add(i);
-      for(let k=0;k<n;k++){
-         const a=q[k];
-         if(a%cols)add(a-1);
-         if((a+1)%cols)add(a+1);
-         if(a>=cols)add(a-cols);
-         if(a+cols<mask.length)add(a+cols);
-      }
-      large=Math.max(large,n);
-   }
-   return large*64*100/(w*h);
-}
-function oscReportRows305(rows,rgb,w,h){
+function oscReportRows305(rows,rgb,w,h,floor){
    const count=w*h,step=Math.max(1,Math.ceil(count/40000));
    const light=[],p=[];
    for(let i=0;i<count;i+=step){light.push(rgb[0][i]+rgb[1][i]+rgb[2][i]);p.push(i);}
@@ -21421,7 +22776,7 @@ function oscReportRows305(rows,rgb,w,h){
       for(let i=0;i<count;i++)if(data[i]<0)bad++;
       return {name,sky:continuumMedian(sky.map(i=>data[i])),mid:m,contrast:u-l,
          sigma:noise.length?continuumMedian(noise)/.9539:null,negative:100*bad/count,
-         area:bad?oscPatch305(data,w,h):0,rho:xx>0&&yy>0?clamp(xy/Math.sqrt(xx*yy),-1,1):null};
+         patch:oscMeasure33(data,w,h,floor),rho:xx>0&&yy>0?clamp(xy/Math.sqrt(xx*yy),-1,1):null};
    });
 }
 function oscReport305(panel,r){
@@ -21436,37 +22791,39 @@ function oscReport305(panel,r){
    }
    line(r.title+"  ·  "+oscFilter304(r.slot)+"  ·  "+r.id+"  ·  "+(r.starless?"SL · ":"")+r.w+" × "+r.h);
    const source=panel.spectralSources304&&panel.spectralSources304[r.slot];
-   const p=oscResponse305(r.slot,source&&!source.issue);
+   const p=oscResponse305(r.slot,panel.imageRecords32&&panel.imageRecords32[r.slot]);
    const sensor=panel.camera28&&panel.camera28[r.slot];
-   const labels={"SPCC-auto":tr("SPCC de l’image","Image SPCC"),"SPCC-library":tr("Bibliothèque SPCC","SPCC library"),
+   const labels={unset:tr("Indisponible","Unavailable"),"SPCC-auto":tr("SPCC de l’image","Image SPCC"),"SPCC-library":tr("Bibliothèque SPCC","SPCC library"),
       "SPCC-manual":tr("SPCC manuel","Manual SPCC"),"matrix":tr("Matrice","Matrix"),"sensor":tr("Capteur","Sensor"),"CSV":"CSV"};
-   line("A · "+(sensor&&sensor.name?sensor.name+"  ·  ":"")+labels[p.source]+"  ·  "+(p.generic?"≈ ":"")+p.profile);
+   line("A · "+(sensor&&sensor.name?sensor.name+"  ·  ":"")+labels[p.source]+"  ·  "+(p.generic||p.approx34?"≈ ":"")+p.profile);
    const it=panel.items[r.slot];
    if(r.model)line("B · "+r.model.release+"  ·  "+r.model.stars+tr(" étoiles · "," stars · ")+
-      (source&&!source.issue?source.name+" · ":"")+it.band302.map(b=>b.integration==="curve"?tr("Courbe","Curve"):(b.fallback?"⚠ ":"")+oscNm304(b.nm,1)+" nm").join(" / "));
+      (it.band302.some(b=>!b.synthetic&&b.integration==="curve")&&source&&!source.issue?source.name+" · ":"")+it.band302.map(b=>b.integration==="curve"?b.synthetic?b.profile:tr("Courbe","Curve"):(b.fallback?"⚠ ":"")+oscNm304(b.nm,1)+" nm").join(" / "));
    else line("B · "+(it.error||tr("Gaia indisponible","Gaia unavailable")),"#ffebc6","#7a4006");
    const refNoise=r.values.find(z=>z.name===tr("Vert","Green"))||r.values[0];
-   const cols=["Source",tr("Fond","Sky"),tr("Médiane","Median"),tr("Bruit σ","Noise σ"),r.j?tr("σ / σV","σ / σG"):"σ / σA","P90−P10","< 0 (%)",tr("Zone %","Patch %"),"ρ R"];
+   const cols=["Source",tr("Fond","Sky"),tr("Médiane","Median"),tr("Bruit σ","Noise σ"),r.j?tr("σ / σV","σ / σG"):"σ / σA","P90−P10","< 0 (%)",tr("STF seule %","STF only %"),tr("Zone < 0","Area < 0"),tr("Zone STF","STF area"),"ρ R"];
    function cells(vals,bg,fg){
       const row=ctRow();d.sizer.add(row);row.spacing=2;
       vals.forEach((s,i)=>{
          const l=makeLabel(d,s);l.useRichText=false;l.textAlignment=TextAlignment.HorzCenter|TextAlignment.VertCenter;
          l.styleSheet="QLabel {background:"+bg+";color:"+fg+";padding:4px;}";
-         l.setScaledMinWidth(i===4||i===8?64:88);row.add(l,1);
+         l.setScaledMinWidth(i===4||i===10?52:80);row.add(l,1);
       });
    }
    cells(cols,"#175675","white");
    const v=x=>x==null?"—":x.toExponential(3).replace(".",tr(",","."));
    const pct=x=>x==null?"—":oscNm304(x,3);
-   for(const z of r.values)cells([z.name,v(z.sky),v(z.mid),v(z.sigma),refNoise.sigma>0?oscNm304(z.sigma/refNoise.sigma):"—",v(z.contrast),pct(z.negative),pct(z.area),z.rho==null?"—":oscNm304(z.rho,2)],
-      z.area>=.5?"#ffe5bd":z.name==="Mix OIII"?"#d3f0e2":"#ecf5fa",z.area>=.5?"#773900":"#173e52");
+   for(const z of r.values)cells([z.name,v(z.sky),v(z.mid),v(z.sigma),refNoise.sigma>0?oscNm304(z.sigma/refNoise.sigma):"—",v(z.contrast),pct(z.negative),pct(100*z.patch.displayOnly.count/(r.w*r.h)),String(z.patch.neg.max),String(z.patch.black.max),z.rho==null?"—":oscNm304(z.rho,2)],
+      z.patch.warn?"#ffe5bd":z.name==="Mix OIII"?"#d3f0e2":"#ecf5fa",z.patch.warn?"#773900":"#173e52");
    if(r.mix)line(r.mix,"#d3f0e2");
-   const risk=r.values.filter(z=>z.area>=.5);
+   const risk=r.values.filter(z=>z.patch.warn);
    if(risk.length)line("⚠ "+risk.map(z=>z.name).join(" / ")+tr(" · Vérifier les creux avec une STF commune."," · Inspect dark patches with a shared STF."),"#ffe5bd","#773900");
    line(tr("Fond · médiane du quart le plus sombre du RVB. Contraste · P90 − P10. Bruit indicatif par pixels voisins.",
       "Sky · median in the darkest RGB quartile. Contrast · P90 − P10. Noise estimated from adjacent pixels."));
-   line(tr("Zone · plus grand groupe de cases voisines de 8 × 8, chacune négative à 75 % ou plus. Orange dès 0,5 % du champ.",
-      "Patch · largest connected set of 8 × 8 cells with at least 75% negative values. Orange at 0.5% of the field."));
+   line(tr("STF seule · pixels ≥ 0 au point noir ou en dessous. Zone STF · tous les pixels au noir, négatifs compris.",
+      "STF only · nonnegative pixels at or below the black point. STF area · all black pixels, including negatives."));
+   line(tr("Zone · plus grand groupe continu en px. Alerte dès 0,1 % (min. 16 px). Seuil STF commun avant alignement · ",
+      "Area · largest connected group in px. Alert at 0.1% (min. 16 px). Shared STF cut before background matching · ")+oscNm304(r.threshold,7));
    line(tr("ρ R · corrélation avec le rouge après limitation des extrêmes. Une structure commune peut être réelle.",
       "ρ R · correlation with red after limiting extremes. A shared structure may be real."));
    line(tr("Données signées de l’aperçu. Vérifier la même zone à 1:1 avant de décider. Aucune correction automatique.",
@@ -21547,15 +22904,19 @@ function oscHistogram(d,g){
       const rgb=rgbFor(item,rect),grid=rect?tiles.grid:item;
       const rows=[];
       for(let k=0;k<item.models.length;k++){
+         if(!item.models[k])continue;
          rows.push([k?"B · Gaia":"A · QE",rect?oscPixels(rgb,item.sky,item.models[k],j):item.results[j][k].data]);
       }
+      if(!rows.length)throw Error(tr("Vérifier le profil et le WCS.","Check profile and WCS."));
       if(j)rows.push([tr("Vert","Green"),rgb[1]],[tr("Bleu","Blue"),rgb[2]]);
       if(f.mix)rows.push(["Mix OIII",(rect?tiles.data:f.pair)[1]]);
       const names=f.items.map(x=>x.view.id);
+      const prefs=oscP.previewSTF[f.mix?3:0];
+      const threshold=oscSTF(item.results[j].filter(Boolean).map(r=>r.stats),prefs.commonTarget,prefs.commonClip).c0;
       return {id:item.view.id,slot:item.slot,j,starless:!!item.calibrationView&&!item.bxtStellar,
          title:oscLineName(2*item.slot+j)+(rect?tr(" · Zone"," · Region")+(grid.step===1?" 1:1":" 1/"+grid.step):tr(" · Aperçu du champ"," · Field preview")),
          w:grid.w,h:grid.h,model:item.models[1],mix:f.mix?oxygenSummary(d.items)+" · "+names.join(" + "):"",
-         values:oscReportRows305(rows,rgb,grid.w,grid.h)};
+         threshold,values:oscReportRows305(rows,rgb,grid.w,grid.h,threshold)};
    };
    h.frameFor=(source,pair,mode,plan,refIndex)=>{
       quick=null;tiles=null;
@@ -21623,7 +22984,7 @@ function oscHistogram(d,g){
          }else push(raw[sel-6],["R",green,"B"][sel-6],[red,grn,blue][sel-6]);
       }else if(sel===2||sel===3){
          let k=sel-2,model=item.models[k];
-         if(!model){empty(tr("Gaia indisponible sur ce filtre","Gaia unavailable for this filter"));return;}
+         if(!model){empty(k?tr("Gaia indisponible sur ce filtre","Gaia unavailable for this filter"):tr("Choisir le profil A","Select profile A"));return;}
          let layers=rect?[0,1].map(j=>oscPixels(raw,item.sky,model,j)):item.results.map(v=>v[k].data);
          push(layers[0],oscLineName(2*item.slot),red);push(layers[1],oscLineName(2*item.slot+1),cyan);
          caption=k?"Gaia":"QE";
@@ -21710,7 +23071,7 @@ function oscSpectrum304(panel,slot){
          band.value=x=>x>=lo&&x<=hi?1:0;
       }
       band.mode=actual.fallback?tr("⚠ Repli","⚠ Fallback"):actual.mode==="manual"?tr("Manuel","Manual"):
-         use?tr("Courbe SPCC","SPCC curve"):"FWHM";
+         actual.synthetic?tr("Gaussien","Gaussian"):use?tr("Courbe SPCC","SPCC curve"):"FWHM";
       return band;
    });
    const status=ready?it.models[1].release:it?tr("Gaia indisponible","Gaia unavailable"):tr("Avant calcul","Before fitting");
@@ -21723,7 +23084,7 @@ function oscSpectrum304(panel,slot){
    if(hit||rectangle){
       const other=slot===2?"OIII":"Hβ";
       data.neighbor=other;
-      data.warning="⚠ "+(hit?"FWHM SPCC":"Gaia · rectangle")+" "+short.name+" "+tr("couvre ","covers ")+other+
+      data.warning="⚠ "+(hit?(short.hit.synthetic?tr("Modèle","Model"):"FWHM SPCC"):"Gaia · rectangle")+" "+short.name+" "+tr("couvre ","covers ")+other+
          " ("+oscNm304(check)+" nm) · "+tr("contribution possible selon l’objet.","possible contribution depending on the target.");
    }
    return data;
@@ -21756,7 +23117,7 @@ function oscMatrixPlot305(data){
       const points=[...knots].sort((a,b)=>a-b).map(x=>[x,weight(x)]).filter(p=>p[1]!=null);
       if(points.length>1)out.push({name:b.name,ink:b.ink,points,value:weight});
    }
-   try{data.matrix305=qSensor(oscP.sensor,data.slot);}
+   try{if(!oscP.advanced.unset32[data.slot])data.matrix305=qSensor(oscP.sensor,data.slot);}
    catch(e){data.matrixError305=errText(e);}
    data.effective=out;
    return out;
@@ -21974,13 +23335,13 @@ function oscInspector304(panel,slots,initial,startRaw){
          }
          const raw=kind.currentItem!==0,compare=kind.currentItem===2;
          chart.matrix305=compare;chart.secondary305=secondary.checked;
-         const origin=oscResponse305(model.slot,model.source);
+         const origin=oscResponse305(model.slot,panel.imageRecords32&&panel.imageRecords32[model.slot]);
          alarm.text=model.warning||(model.slot?tr("SII · référence 671,64 nm. Le compagnon à 673,08 nm est un repère.","SII · 671.64 nm reference. The 673.08 nm companion is a marker."):"");
          alarm.styleSheet=model.warning?"QLabel {background:#ffe5bd;color:#773900;padding:3px;}":"";
          rect.enabled=!raw&&model.bands.some(b=>!!b.profile);
          const overlay=rect.enabled&&rect.checked;
          const rec=model.source;
-         const caption=[model.id,rec?rec.name:tr("Profil SPCC indisponible","SPCC profile unavailable"),rec?rec.via:"",model.status,compare?"A · "+origin.profile:""].filter(Boolean).join("   ·   ");
+         const caption=[model.id,!raw&&!compare&&model.bands.some(b=>b.row.synthetic)?tr("Modèle gaussien · QE uniforme","Gaussian model · flat QE"):rec?rec.name:tr("Profil SPCC indisponible","SPCC profile unavailable"),rec?(!raw&&model.bands.some(b=>b.row.synthetic)?"":rec.via):"",rec&&(raw||!model.bands.some(b=>b.row.synthetic))&&rec.kind32==="combined"?tr("QE incluse","QE included"):"",model.status,compare?"A · "+origin.profile:""].filter(Boolean).join("   ·   ");
          source.text=suiteFitId(source.font,caption,box.logicalPixelsToPhysical(640));
          source.toolTip=[caption,rec?rec.curves.map(c=>c.name).join("  /  "):"",model.error].filter(Boolean).join("\n");
          const legend=compare?oscMatrixPlot305(model):raw?oscRaw304(model):model.bands;
@@ -21994,7 +23355,7 @@ function oscInspector304(panel,slots,initial,startRaw){
             tr("Gaia pondère le spectre par λ × transmission × QE. R pour la bande rouge, V+B pour l’autre bande. Chaque maximum est ramené à 100 % pour le graphique.",
                "Gaia weights the spectrum by λ × transmission × QE. R for the red band, G+B for the other. Each peak is scaled to 100% for display.");
          if(compare){
-            const desc=(swatches?swatches+"　 SPCC × QE":"SPCC —")+"　 "+
+            const desc=(swatches?swatches+(rec&&rec.kind32==="combined"?tr("　 QE incluse","　 QE included"):"　 SPCC × QE"):"SPCC —")+"　 "+
                (model.matrix305?"× A · "+(origin.generic?"≈ ":"")+suiteFitId(key.font,origin.profile,box.logicalPixelsToPhysical(300)).replace(/&/g,"&amp;").replace(/</g,"&lt;"):tr("Matrice A indisponible","Matrix A unavailable"));
             key.text=desc;key.toolTip=model.matrixError305||tr("Traits · transmission SPCC × QE du capteur. Croix · réponse A aux deux longueurs d’onde. Aucun spectre interpolé à partir de la matrice.",
                "Lines · SPCC transmission × detector QE. Crosses · A response at each line. No spectrum interpolated from the matrix.");
@@ -22014,7 +23375,7 @@ function oscInspector304(panel,slots,initial,startRaw){
                   (full?"FWHM "+interval([left,right])+"   ":"")+"Gaia "+interval(b.row.integrated);
             }else info[j].text=name+"  ·  "+tr("Matrice A indisponible","Matrix A unavailable");
             info[j].toolTip=[b.row.fallback&&oscFallback305(b.row),hit&&hit.issue,
-               hit&&hit.nm&&("SPCC · FWHM "+interval([hit.lo,hit.hi])),
+               hit&&hit.nm&&((hit.synthetic?"FWHM ":"SPCC · FWHM ")+interval([hit.lo,hit.hi])),
                "Gaia · "+interval(b.row.integrated)+"   "+tr("Poids à la raie","Weight at line")+" "+oscPct304(b.value(b.line)),key.toolTip].filter(Boolean).join("\n");
             info[j].styleSheet="QLabel {padding:4px;"+(b.row.fallback||b.row.mode==="manual"?"background:#ffebc6;color:#7a4006;":
                j?"background:#d6f4f4;color:#005067;":"background:#fce4e8;color:#8e203c;")+"}";
@@ -22164,17 +23525,34 @@ constructor(host){
    stars.sizer.add(this.pairs29);
    this.outputs29=lab.summaryCell(this,stars,stars.sizer);this.outputs29.visible=false;
    this.outputs29.onMousePress=()=>{};
-   var qe=section(tr("3 · Extraction A (capteur) et B (Gaia/SP)  [LIN]","3 · Extraction A (sensor) and B (Gaia/SP)  [LIN]"));
+   var qe=section(tr("3 · Instrument et réponse spectrale  [LIN]","3 · Instrument and spectral response  [LIN]"));
+   this.instrumentRows32=[0,1,2].map(n=>{
+      const l=makeLabel(qe,"");l.useRichText=false;l.setScaledMinWidth(80);l.setScaledFixedHeight(23);
+      l.onMousePress=(x,y,b)=>{if(b===MouseButton.Left&&!d.busy)d.instrument28.onClick();};
+      qe.sizer.add(l);return l;
+   });
+   const actions32=row();
+   this.search32=makeButton(qe,tr("Rechercher…","Search…"),()=>{
+      if(d.busy)return;
+      d.blink.stop();d.redraw.stop();d.commitEdits();
+      try{lab.instrumentOSC28(d,true);}catch(e){if(lab.testing)throw e;showError(d,errText(e));}
+   });
+   this.search32.toolTip=tr("Rechercher les courbes SPCC de l’image, puis les profils de la bibliothèque. Vérifier avant d’appliquer.","Search the image SPCC curves, then the library. Review before applying.");
+   actions32.add(this.search32,50);
+   this.select32=makeButton(qe,tr("Choisir les courbes…","Choose curves…"),()=>d.instrument28.onClick());
+   actions32.add(this.select32,70);
+   this.curve32=makeButton(qe,tr("Voir…","View…"),()=>d.spectrum304.open304.onClick());
+   actions32.add(this.curve32,36);qe.sizer.add(actions32);
    var sr=row();sr.add(makeLabel(qe,tr("A · Capteur","A · Sensor")));
    const extra=oscSensors.length;
    this.sensor=makeCombo(qe,[...oscSensors.map(p=>"Sony IMX"+p[0]),tr("Auto · courbes SPCC","Auto · SPCC curves"),
-      tr("Courbes / matrice…","Curves / matrix…")],oscP.sensor,i=>{
+      tr("Courbes / matrice…","Curves / matrix…"),tr("Choisir le profil…","Select profile…")],extra+2,i=>{
       if(d.busy||d.updating||i<0)return;
-      if(i===extra+1){d.instrument28.onClick();d.updateActions();return;}
+      if(i>=extra+1){if(oscP.ids.some(Boolean))d.instrument28.onClick();d.updateActions();return;}
       if(i<extra)oscP.sensor=i;
       const a=oscP.advanced;
       a.custom=false;a.qe=[null,null,null];a.profiles=["","",""];
-      a.autoQE.fill(i===extra);a.manualView=oscP.ids.map(id=>i===extra?"":id);a.trialView.fill("");
+      a.bound32.fill("");if(i===extra)a.optics32.fill(null);a.unset32.fill(i===extra);a.autoQE.fill(i===extra);a.manualView=oscP.ids.map(id=>i===extra?"":id);a.trialView.fill("");
       d.resolvedQE28=null;d.invalidate();
    });
    this.sensor.toolTip=tr("Profil QE indicatif. Fonctionne aussi sans solution astrométrique.","Approximate QE profile. Also works on unsolved images.");
@@ -22210,6 +23588,16 @@ constructor(host){
       try{lab.instrumentOSC28(d);}catch(e){if(lab.testing)throw e;showError(d,errText(e));}
    });
    toolsRow.add(this.instrument28,100);stars.sizer.add(toolsRow);
+   this.solutions33=makeButton(stars,tr("Comparer les solutions OIII · Q max.","Compare OIII solutions · Max Q"),()=>{
+      if(d.busy)return;
+      d.blink.stop();d.commitEdits();d.redraw.stop();
+      try{oscCompare33(d);}catch(e){if(lab.testing)throw e;showError(d,errText(e));}
+   });
+   this.solutions33.toolTip=tr("Comparer QE, Gaia et les mélanges sur le rendu choisi. Estimer Q sans changer les réglages.",
+      "Compare QE, Gaia and mixes on the selected output source. Estimate Q without changing settings.");
+   this.solutions33.setScaledMinHeight(26);
+   this.solutions33.styleSheet="QPushButton:enabled{background:#006b78;color:white;font-weight:bold;border-radius:4px;padding:4px;}QPushButton:enabled:hover{background:#00858a;}";
+   stars.sizer.add(this.solutions33);
    let catalogRow=row();
    catalogRow.add(makeLabel(qe,"B · Gaia"));
    this.gaiaRelease=makeCombo(qe,oscGaiaReleases,oscGaiaReleases.indexOf(oscP.gaiaRelease),i=>{
@@ -22222,13 +23610,13 @@ constructor(host){
    this.gaiaRelease.toolTip=suiteHelpWrap(tr("Auto essaie DR4/SP puis DR3/SP si le catalogue est indisponible. Un choix manuel impose cette version aux deux filtres. Utiliser les originaux résolus avec étoiles. Après un changement, relancer « Préparer A/B ». Le profil A reste utilisable sans Gaia.",
       "Auto tries DR4/SP first, then DR3/SP if the catalogue is unavailable. A manual selection requires that release for both filters. Use plate-solved originals with stars. After changing the selection, run Prepare A/B again. Method A remains available without Gaia."));
    catalogRow.add(this.gaiaRelease,100);
-   this.pass303=makeCombo(qe,[tr("Courbes SPCC","SPCC curves"),tr("Largeurs FWHM","FWHM widths")],oscP.gaiaCurves303?0:1,i=>{
+   this.pass303=makeCombo(qe,[tr("Courbes Gaia","Gaia curves"),tr("Largeurs FWHM","FWHM widths")],oscP.gaiaCurves303?0:1,i=>{
       if(d.updating||d.busy||i<0||oscP.gaiaCurves303===(i===0))return;
       d.commitEdits();oscP.gaiaCurves303=i===0;d.applyWidths302();d.invalidate();
       d.status.text=tr("Modèle spectral Gaia modifié. Relancer « Préparer A/B ».","Gaia passbands changed. Run Prepare A/B again.");
    });
-   this.pass303.toolTip=suiteHelpWrap(tr("Courbes SPCC intègre chaque spectre Gaia avec les transmissions RVB de l’image et le rendement du capteur. Largeurs FWHM utilise des rectangles centrés sur les raies. Une largeur manuelle impose un rectangle pour cette raie.",
-      "SPCC curves integrate each Gaia spectrum through the image’s RGB transmission and detector QE. FWHM widths use rectangles centered on each line. A manual width uses a rectangle for that line."));
+   this.pass303.toolTip=suiteHelpWrap(tr("Courbes Gaia intègre le profil indiqué, SPCC, bibliothèque ou modèle gaussien à QE uniforme. Largeurs FWHM utilise des rectangles centrés sur les raies. Une largeur manuelle impose un rectangle pour cette raie.",
+      "Gaia curves integrate the selected SPCC, library or flat-QE Gaussian response. FWHM widths use rectangles centered on each line. A manual width uses a rectangle for that line."));
    catalogRow.add(this.pass303,100);catalogRow.add(makeLabel(qe,"nm"));
    this.bandAuto302=[];this.bandInfo302=[];this.settingWidths302=false;
    qe.sizer.add(catalogRow);this.bandRows=[];
@@ -22761,7 +24149,7 @@ updateOscGuide(ready,valid,mixIssue,missing){
       message=tr("Choisir le capteur et vérifier les largeurs de bande. Gaia utilise les originaux résolus avec étoiles. La méthode A reste disponible sans Gaia.",
          "Choose the sensor and check filter widths. Gaia uses solved originals with stars. Method A also works without Gaia.");
    }else if(!valid&&bad!==undefined){
-      stage=4;message=oscLineName(bad)+tr(" · Gaia indisponible. Choisir A pour cette couche ou revoir la calibration."," · Gaia unavailable. Select A for this layer or check calibration.");
+      stage=4;message=oscLineName(bad)+tr(" · Méthode indisponible. Vérifier le profil A ou Gaia."," · Method unavailable. Check profile A or Gaia.");
       guideTo(bad);
    }else if(mixIssue){
       stage=5;message=mixIssue;
@@ -22861,14 +24249,14 @@ applyWidths302(){
             const used=item&&item.band302&&item.band302[j%2];
             const curve=!!(oscP.gaiaCurves303&&auto&&valid&&entry.profile&&!(used&&used.fallback));
             const missing=loaded&&auto&&(!valid||oscP.gaiaCurves303&&!curve);
-            box.text=missing?"Auto ⚠":curve?tr("Courbe","Curve"):"Auto";
+            box.text=missing?"Auto ⚠":auto&&valid&&entry.synthetic?"≈ "+(curve?"G":"nm"):curve?tr("Courbe","Curve"):"Auto";
             box.styleSheet=missing?"QCheckBox {background:#ffe5bd;color:#773900;}":
                auto&&valid?"QCheckBox {background:#d4f4e8;color:#006349;}":"";
             const detected=valid?entry.name+" · "+entry.via+"\n"+
                (j%2===0?"R":tr("V+B","G+B"))+" · "+entry.lo.toFixed(2)+" – "+entry.hi.toFixed(2)+" nm · FWHM ≈ "+entry.nm.toFixed(1)+" nm":
                loaded?(entry&&entry.issue||tr("Largeur SPCC non mesurable.","Cannot measure SPCC bandwidth.")):
                tr("Choisir une image double bande.","Select a dual-band image.");
-            const active=curve?tr("Courbe SPCC et QE · largeur indicative","SPCC response and QE · width for reference"):
+            const active=auto&&valid&&entry.synthetic?(curve?tr("Modèle gaussien · QE uniforme","Gaussian model · flat QE"):tr("Largeur du modèle · rectangle","Model width · rectangle")):curve?tr("Courbe SPCC et QE · largeur indicative","SPCC response and QE · width for reference"):
                missing?tr("⚠ Courbe indisponible · rectangle","⚠ Curve unavailable · rectangle"):
                auto?tr("Largeur SPCC · rectangle","SPCC width · rectangle"):tr("Manuel · rectangle","Manual · rectangle");
             const tip=active+" · "+oscP.widths[j].toFixed(1)+" nm\n"+detected+"\n"+
@@ -22986,13 +24374,18 @@ prepareImages(reuseOriginals=false){
          item.widthKey302=widthKey;
          item.band302=bands.map(b=>b.row);
       }
-      const spcc=this.spectralSources304&&this.spectralSources304[slot];
+      const spcc=this.imageRecords32&&this.imageRecords32[slot];
+      const detail=this.optics32[slot];
+      item.optics32={camera:detail.camera,filter:detail.filter,body:detail.body,via:detail.via,gaia:detail.gaia,kind:detail.kind,issue:detail.issue,
+           qe36:detail.qe36,detector36:detail.detector36};
+      const text32=oscFilter(slot)+" · "+original.id+" · "+detail.camera+" · A · "+oscProfile28(slot)+" · "+detail.via+" · "+detail.issue;
+      if(detail.issue||oscP.advanced.unset32[slot])console.warningln(text32);else console.writeln(text32);
       item.spcc305=spcc&&!spcc.issue?{name:spcc.name,via:spcc.via,channels:spcc.curves.map(c=>c.name)}:null;
       if(item.models[1])item.band302.forEach((row,n)=>{
          const name=oscFilter(slot)+" · Gaia · "+oscLineName(2*slot+n)+" · ";
          const width=row.nm.toFixed(1)+" nm · "+tr("Intégration ","Integration ")+
             row.integrated.map(x=>x.toFixed(2)).join(" – ")+" nm"+(row.reason?" · "+oscFallback305(row):"");
-         if(row.integration==="curve")console.writeln(name+tr("Courbe SPCC · ","SPCC curve · ")+row.channel+
+         if(row.integration==="curve")console.writeln(name+(row.synthetic?tr("Modèle gaussien · ","Gaussian model · "):tr("Courbe SPCC · ","SPCC curve · "))+row.channel+
             " · "+row.profile+" · FWHM "+width);
          else if(row.fallback)console.warningln(name+tr("⚠ Courbe inexploitable. Bande rectangulaire de ",
             "⚠ Unusable response. Rectangular band of ")+width);
@@ -23001,7 +24394,7 @@ prepareImages(reuseOriginals=false){
       });
       if(companion){
          item.inspection=oscPrepare(companion,slot,msg=>this.notify(msg),item);
-         item.inspection.band302=item.band302;item.inspection.spcc305=item.spcc305;
+         item.inspection.band302=item.band302;item.inspection.spcc305=item.spcc305;item.inspection.optics32=item.optics32;
          const row=lab.cfg.variants[3].rows[slot];
          item.inspection.bxtStellar=row.orig===id&&row.bx===starlessId;
       }
@@ -23150,7 +24543,7 @@ oxygenUI(ready,dual){
    var missingPair=oscP.exportStarless&&hasBoth&&this.items.slice(0,2).some(it=>!it.inspection);
    var hint=!hasBoth?tr("Préparer les deux filtres.","Prepare both filters."):
       missingPair?tr("Ajouter les deux copies ou choisir les originaux.","Add both copies or select originals."):"";
-   this.mixEstimateButton.enabled=show&&ready&&!this.missingStarless(true);
+   this.mixEstimateButton.enabled=show&&ready&&!this.missingStarless(true)&&oscOxygenActive(this.items).every(x=>!x||x.models[0]);
    if(this.mixEstimate&&(this.mixEstimate.key!=this.mixKey()||this.mixEstimate.failed&&this.mixEstimate.values!=oxygenRaw().join()))this.mixEstimate=null;
    this.estimateMode.currentItem=oscP.balanceMetric;
    this.estimateMode.enabled=this.estimateButton.enabled=dual&&show&&hint=="";
@@ -23261,9 +24654,10 @@ oxygenPreview(){
       this.boxes[i].setBitmap(a?renderMonoBitmap(source.w,source.h,a.data,stretches[i]=shared||oscSTF([a.stats],prefs.targets[i],prefs.clips[i]),i===1?shift:null):null);
       if(a){
          const floor=stretches[i].c0-(i===1?offset:0);
-         this.notes[i].text=(inspect?oscCopyName():"Original")+" · "+label+"\n"+oscClipping28(a,floor);
-         this.notes[i].toolTip=format(tr("Aperçu du champ · médiane %.6f · bruit %.6f\nSous zéro mesure les données négatives. Noir STF mesure la part sous le seuil d’affichage.",
-            "Field preview · median %.6f · noise %.6f\nBelow zero counts negative samples. Black in STF counts samples at or below the display threshold."),a.stats.mid,a.stats.noise);
+         const patch=oscMeasure33(a.data,source.w,source.h,floor);
+         this.notes[i].text=(inspect?oscCopyName():"Original")+" · "+label+"\n"+oscLabel33(patch);
+         this.notes[i].toolTip=format(tr("Aperçu du champ · médiane %.6f · bruit %.6f\nSous zéro mesure les données négatives. Noir STF seul compte les valeurs non négatives masquées par la STF.",
+            "Field preview · median %.6f · noise %.6f\nBelow zero counts negative samples. STF black only counts nonnegative samples hidden by the STF."),a.stats.mid,a.stats.noise)+"\n"+oscLabel33(patch,true);
       }else{this.notes[i].text=refError;this.notes[i].toolTip="";}
    }
    if(this.region)oscRegion(this,source,pair,stretches,3,plan,shift,refIndex);
@@ -23297,8 +24691,10 @@ display(){
       pair=results;
       titles=[tr("A · Profil du capteur","A · Sensor profile"),tr("B · Calibration Gaia","B · Gaia calibration")];
       footnote[0]=oscProfile28(item.slot)+" · ";
+      const profile=oscProfile28(item.slot);
+      titles[0]="A · "+(!item.models[0]?"⚠ ":/^Canon Full Spectrum/i.test(profile)?"≈ ":"")+suiteFitId(this.font,profile,this.logicalPixelsToPhysical(252));
       if(item.models[1]){
-         titles[1]="B · "+item.models[1].release;
+         titles[1]="B · "+item.models[1].release+" · "+(item.band302[j%2].integration==="curve"?tr("Courbe","Curve"):(item.band302[j%2].fallback?"⚠ ":"")+item.band302[j%2].nm+" nm");
          let q=item.models[1].quality[j%2];
          footnote[1]="Q "+q.value.toFixed(2)+" · "+q.prior.label+" · ";
       }
@@ -23318,7 +24714,12 @@ display(){
       if(entry){
          var s=entry.stats;
          this.notes[i].text=source.view.id+" · "+footnote[i]+format(tr("Médiane %.6f\nBruit estimé %.6f · sous zéro %.3f %%","Median %.6f\nEstimated noise %.6f · below zero %.3f%%"),s.mid,s.noise,s.negative);
-      }else this.notes[i].text=item.error;
+         if(j===1||j===3){
+            const r=oscMeasure33(entry.data,source.w,source.h,stretch.c0);
+            this.notes[i].toolTip=this.notes[i].text+"\n"+oscLabel33(r,true);
+            this.notes[i].text=suiteFitId(this.notes[i].font,source.view.id+" · "+footnote[i],Math.max(145,this.notes[i].width-8))+"\n"+oscLabel33(r);
+         }
+      }else this.notes[i].text=i?item.error:tr("A · Choisir un profil dans Instrument et courbes.","A · Select a profile in Instrument and curves.");
    }
    if(this.region)oscRegion(this,source,pair,stretches,mode,null,null,null);
    this.blink.pair(this.boxes[0],this.boxes[1],titles);
@@ -23328,6 +24729,8 @@ updateActions(){
    var dual=!!(oscP.ids[0]&&oscP.ids[1]),ready=this.items.some(Boolean),valid=true;
    var on=oscOxygenOn(),show=this.showingOxygen();
    this.layerHint.text=on?tr("OIII · ajuster le mix.","OIII · adjust the mix."):this.layerHintText;
+   this.solutions33.enabled=!this.busy&&this.items.slice(0,2).some(Boolean);
+   this.solutions33.visible=!!(oscP.ids[0]||oscP.ids[1]);
    this.report305.enabled=!!(ready&&!this.busy&&this.oscHist.frame&&!this.oxygenError);
    this.emptyFilters.visible=!oscP.ids.some(Boolean);
    this.sulfurRow.visible=!!(oscP.ids[1]&&oscP.ids[2]);
@@ -23369,7 +24772,7 @@ updateActions(){
          if(oscP.choice[j]==m&&!radio.checked)radio.checked=true;
       }
       methodRow.compareButton.enabled=!!item;
-      if(item&&needed&&!item.models[1]&&oscP.choice[j])valid=false;
+      if(item&&needed&&!item.models[oscP.choice[j]])valid=false;
    }
    if(show){
       this.current.text="<b>"+tr("OIII final","Final OIII")+"</b> · "+(dual?"Ha + OIII / SII + OIII":oscFilter(oscP.line>>1));
@@ -23399,7 +24802,7 @@ updateActions(){
       this.outText.text=missing;this.ensureLayoutUpdated();
       return;
    }
-   this.outText.text=!valid?tr("B indisponible sur une couche. Sélectionner A.","B unavailable for a layer. Select A."):desc;
+   this.outText.text=!valid?tr("Méthode indisponible. Vérifier le profil A ou Gaia.","Method unavailable. Check profile A or Gaia."):desc;
    this.ensureLayoutUpdated();
 }
 selectedLayersSummary(){
@@ -24022,7 +25425,7 @@ buildContinuumControls()
       let amount=suiteNumeric27(this.continuumGroup);
       amount.label.text=tr("Appliqué (%)","Applied (%)");
       amount.label.setFixedWidth(Math.ceil(amount.label.font.width(amount.label.text+" *"))+amount.logicalPixelsToPhysical(3));
-      amount.setReal(true);amount.setRange(0,100);amount.setPrecision(5);amount.enableFixedPrecision(false);
+      amount.setReal(true);amount.setRange(0,100);amount.setPrecision(5);amount.enableFixedPrecision(true);
       amount.slider.setRange(0,10000);amount.slider.stepSize=10;amount.slider.pageSize=100;
       amount.slider.setScaledMinWidth(64);
       amount.sliderValueToControl=function(tick){return tick/100;};
@@ -24034,6 +25437,9 @@ buildContinuumControls()
       let evaluate=amount.evaluate;
       amount.evaluate=function()
       {
+         // Validating a dialog must not replace the exact stellar estimate
+         // with its formatted value, or turn the selected method into Manual.
+         if(!this.edit.readOnly&&this.edit.text===this.valueAsString(this.value))return;
          if ( !this.edit.readOnly && this.edit.text.indexOf(",")>=0 ) this.edit.text=this.edit.text.replace(",",".");
          evaluate.call(this);
       };
@@ -24058,7 +25464,7 @@ buildContinuumControls()
          if(rep)rep.blinkMethod=method;
          self.ctDone="";
          P.continuum[line].percent=percent;P.continuum[line].needRed=P.continuum[line].needGB=false;
-         self.ctError[line]="";self.ctManual[line]=method?null:ctSignature(line);
+         self.ctError[line]="";self.ctManual[line]=Number.isInteger(method)&&method!==7?null:ctSignature(line);
          // RGB + NB edits the same value. Defer the hidden panel's preview until it is shown.
          if(self.host.active!==self){
             if(P.operation==1&&line==P.continuumView){self.previewDirty=true;self.blink.clear();}
@@ -25380,10 +26786,10 @@ return {load:loadSettings, save:saveSettings, state:function(){return P;}, key:I
          },
          lab:{contributing:()=>[0,1,2].map(i=>P.combination===MULTISCALE?
                P.detailWeights[i]>0||P.broadWeights[i]>0:activeWeights()[i]>0).map((used,i)=>used&&!!mixIds()[i]),metadata:ctMetadata,galaxyEstimate:ctGalaxyEstimate,nebEstimate:ctNebEstimate,nebOptions:s=>ctNebOptions(ctNebSlot(s)),nebSlot:ctNebSlot,haloSlot:ctHaloSlot,residualSlot:ctResidualSlot,correctionProfile:ctCorrectionProfile,correctionLabel:ctCorrectionLabel,riskIndex:()=>CT_VIEW_IDS.indexOf(10),nebInfo:ctNebInfo,nebMap:ctNebBitmap,average:blockAverageView,cache:()=>CACHE,build:buildPreviewCache,mix:mixReduced,weights:weightsForCalculation,collect:collectSources,native:nativeMonoSamples,
-            checked:ctCheckedPair,spatial:ctSpatialFit,spatialReason:ctSpatialReason,report:ctReport,summary305:ctSummary305,signed305:ctSignedStats305,scale305:ctScaleFit305,gaiaSettings:ctGaiaSettings,pair:continuumPair,preview:continuumPreview,read:ctNative,field:ctFieldValue,scale:ctScaleSurface,models:ctCandidates,
+            checked:ctCheckedPair,spatial:ctSpatialFit,spatialReason:ctSpatialReason,report:ctReport,summary305:ctSummary305,peakAdvice36:ctPeakAdvice36,nbErrors305,ctRadiiText34,ctGaiaSettings,ctDecision34,signed305:ctSignedStats305,scale305:ctScaleFit305,gaiaSettings:ctGaiaSettings,pair:continuumPair,preview:continuumPreview,read:ctNative,field:ctFieldValue,scale:ctScaleSurface,models:ctCandidates,
             target:ctRestoreTarget,apply:ctApplyK,signature:ctSignature,haloStamp:ctHaloStamp,residualMask:ctResidualMask,residualInfo:ctResidualInfo,diagnostic:ctDiagnostic,valid:ctEstimateValid,local:ctLocalK,
             lPlane:(s,r,W,H)=>nbFiltered(s,r,s.kernel,W,H),nbPlan:nbPlan,block:nbBlock,merge:nbMerge,nbData:nbInputs,prepare:nbPrepare,bitmap:nbBitmap,nbScreen,transferMonoSTF,zooms:HIST_ZOOMS,lines:nbLinesUsed,source:nbLinked,
-            signal22:(x,t)=>t.natural?nbHaSignal(x,t):nbSignal(x-t.sky,t)*nbGate(x-t.sky,t),measure:continuumStarMeasurement,ctPlane,weights24:ctLineWeights,fit24:ctMeasure,apertures24:measureContinuumStars,plane:nbPlane,box:owner=>new PreviewBox(owner),unique:validId,widths:continuumStarWidths,oscPlans:oscPlans,oscStarSettings,oscStarEngines,OscStarDialog,oscConfigureStarProcess,oscRemoveStars,oscCheckGeometry,mixIds,ctId,ctRequired,oscBlock:oscBlock,oscSummary,oscSTF,oscDisplay28:applySTF,oscLineName,oscFilter,oscProfile28,oscVerifyPrepared,qSensor,qOptions,qAdvanced,qRefresh,qChoice,qMaterialize,qPreviewPair,oscFit,oscPrepare,oscRender,oscSetIntegration,oscPlanes:oxygenPlanes,oxygen:oxygenPlan,planBlock:oscPlanBlock,qe:oscQE,sensors:oscSensors},
+            signal22:(x,t)=>t.natural?nbHaSignal(x,t):nbSignal(x-t.sky,t)*nbGate(x-t.sky,t),measure:continuumStarMeasurement,ctPlane,weights24:ctLineWeights,fit24:ctMeasure,apertures24:measureContinuumStars,plane:nbPlane,box:owner=>new PreviewBox(owner),unique:validId,widths:continuumStarWidths,oscPlans:oscPlans,oscStarSettings,oscStarEngines,OscStarDialog,oscConfigureStarProcess,oscRemoveStars,oscCheckGeometry,mixIds,ctId,ctRequired,oscBlock:oscBlock,oscSummary,oscSTF,oscMeasure33,oscScan33,oscTrial33,oscDisplay28:applySTF,oscLineName,oscFilter,oscProfile28,oscVerifyPrepared,qSensor,qOptions,qAdvanced,qRefresh,qChoice,qMaterialize,qPreviewPair,oscFit,oscPrepare,oscRender,oscSetIntegration,oscPlanes:oxygenPlanes,oxygen:oxygenPlan,planBlock:oscPlanBlock,qe:oscQE,sensors:oscSensors},
          capture:captureMono,restore:restoreMono,render:fullRender,estimate:estimateContinuum,layers:renderContinuumLayers,
          nb:{panel:host=>new NBPanel(host),forgetScreen:nbForgetScreen,reference27:nbReference27,load:nbLoad,save:nbSave,state:()=>nbP,
             export:()=>Parameters.set(nbKey,JSON.stringify(nbP))},
@@ -25592,7 +26998,7 @@ const copy=o=>JSON.parse(JSON.stringify(o)),clip=(v,a=0,b=1)=>Math.max(a,Math.mi
 const names=["SII","Hα","OIII"],zeros=n=>new Float32Array(n),fixed=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):"—";
 function galaxyLines(){return Array.from({length:3},()=>({enabled:false,bulge:85,colour:65,dips:80}));}
 function projectDefaults27(){
-   return {goal:0,mixed:false,oscRGB:"",oscRGBUse:"",rgbFirst:false,shoFirst:false,local:Array(6).fill(false),images:Array.from({length:18},()=>({orig:"",bx:"",plain:"",sharp:"",use:"orig"}))};
+   return {goal:0,mixed:false,pins31:Array(6).fill(0),ctUse31:Array(6).fill(""),oscRGB:"",oscRGBUse:"",rgbFirst:false,shoFirst:false,local:Array(6).fill(false),images:Array.from({length:18},()=>({orig:"",bx:"",plain:"",sharp:"",use:"orig"}))};
 }
 function defaults(){return {
  project27:projectDefaults27(),
@@ -25630,6 +27036,8 @@ function clean(x){
       r[3]=r[2];r[2]=defaults().variants[3].rows[2];e[3]=e[2];e[2]=0;
       a.cleared[3]=(a.cleared[3]&3)|((a.cleared[3]&4)<<1);
    }
+   a.project27.pins31=a.project27.pins31.map((n,k)=>Number.isInteger(n)?n&[127,15,63,15,63,255][k]:0);
+   a.project27.ctUse31=a.project27.ctUse31.map(s=>["orig","bx","sharp","plain"].includes(s)?s:"");
    a.project27.goal=Number.isInteger(a.project27.goal)&&a.project27.goal>=0&&a.project27.goal<=11?a.project27.goal:0;
    for(const r of a.project27.images)if(!["orig","bx","sharp","plain"].includes(r.use))r.use="orig";
    // Projects through test8 stored one common set. Expand it into three independent records.
@@ -26067,7 +27475,8 @@ function restore(h,data){
             o.points.every(p=>[p.x,p.y,p.k].every(Number.isFinite))&&Array.isArray(o.w)&&Array.isArray(o.widths)))return null;
          if(!Number.isFinite(a.manualPercent)||a.manualPercent<0||a.manualPercent>100)delete a.manualPercent;
          for(const [key,value] of [["blinkMethod",monoState().continuum[i].percent],["manualBlinkMethod",a.manualPercent]]){
-            if(![1,4,5,6].includes(a[key])||!a.options.some(o=>o.m===a[key]&&100*o.k===value))delete a[key];
+            if(a[key]===7&&Number.isFinite(value))continue;
+            if(![0,1,2,4,5,6].includes(a[key])||!a.options.some(o=>o.m===a[key]&&100*o.k===value))delete a[key];
          }
          if(a.field)for(let f of a.options){delete f.models;f.spatial=M.spatial(f);}
          return a;
@@ -27465,6 +28874,7 @@ function distributeCopies(h,except=-1){
       if(k===except||cfg.project27.local[k])continue;
       const state=cfg.variants[k];
       inputs[k].forEach((orig,i)=>{
+         if(flow27.pinned31(k,k===4&&i===4?5:i))return;
          if(!orig||!groups.has(orig)||k===4&&i>=1&&i<=3&&n.kind[i-1]===2||
             k===5&&i>=4&&(i===7?b.beta:b.link[i-4]))return;
          const linear=k===2||k===3||k===5;
@@ -27561,7 +28971,7 @@ function sameFilter25(a,b){
    function filter(v){
       const k=v.window.keywords.find(f=>f.name.trim().toUpperCase()==="FILTER");
       const source=k?k.value:v.properties.includes("Instrument:Filter:Name")?v.propertyValue("Instrument:Filter:Name"):"";
-      const s=String(source).toLowerCase().replace(/α/g,"a").replace(/[^a-z0-9]/g,"");
+      const s=key32(source);
       return ({hydrogenalpha:"ha",halpha:"ha",sulphurii:"sii",sulfurii:"sii",oxygeniii:"oiii",red:"r",green:"g",blue:"b"})[s]||s;
    }
    const x=filter(a),y=filter(b);
@@ -29307,7 +30717,7 @@ function skyEntries(rows){
 // entry for a colour source shown on several rows or in several versions.
 // Check registered positions in independent native-resolution fields. No
 // WCS enters the stellar fit. Never turn a failed match into a zero offset.
-const limit30=0.5;
+const limit30=suitePairLimit36;
 function catalog30(v){
    const im=v.image,W=im.width,H=im.height;
    if(Math.min(W,H)<72)return [];
@@ -29418,7 +30828,7 @@ function verifySky30(pairs,run){
          results.push(rec);
          try{
             const a=link30(src),b=link30(dst);
-            if(!a||!b)rec.text=txt("Starless sans original vérifiable","Starless without a verifiable parent");
+            if(!a||!b)rec.text=txt("Starless · vérifier l’original et l’alignement WCS (0,50 px)","Starless · check parent and WCS alignment (0.50 px)");
             else if(a.id===b.id){
                rec.ok=true;rec.text=txt("Même original · ","Same parent · ")+a.id;
             }else{
@@ -29705,9 +31115,9 @@ function skyList29(){
    }
    return {add,versions,entries:()=>[...byId.values()]};
 }
-function skyFits29(a,b){
+function skyFits29(a,b,limit=suitePairLimit36){
    if(!a||!b||a.isNull||b.isNull)return false;
-   try{M.oscCheckGeometry(a,b,"WCS");return true;}catch(_){return false;}
+   try{M.oscCheckGeometry(a,b,"WCS",limit);return true;}catch(_){return false;}
 }
 function skyDone29(v){
    if(running&&running.observed24&&running.observed24.has(v.id))
@@ -29747,7 +31157,7 @@ function solveBatch29(entries,run,finish,ref){
       label(q,line,name);const f=edit(q,line,"");f.setScaledFixedWidth(76);f.enabled=false;return f;
    });
    // Supply a starting position, never a final solution, for images with no pointing data.
-   if(ref&&jobs.every(e=>skyFits29(ref.v,e.v))){
+   if(ref&&jobs.every(e=>skyFits29(ref.v,e.v,3))){
       const seed=batchSeed29(ref.v);
       if(seed){
          manual.checked=jobs.some(e=>!e.solved);
@@ -29839,7 +31249,8 @@ function skyBar29(d,provider,run,refresh,display=null){
          if(e===ref)continue;
          const pair=!e.parent&&sharedCopy(e.id);
          const parent=view(e.parent||pair&&pair.orig);
-         if(!skyFits29(ref.v,e.v)||parent&&!skyFits29(ref.v,parent))skip.push(e);
+         // Separate stellar masters are verified against actual stars below.
+         if(!skyFits29(ref.v,e.v,3)||parent&&!skyFits29(ref.v,parent,3))skip.push(e);
          else if(commonNeeded29(ref.v,e.v))targets.push(e);
       }
       return {entries,solved,ref,targets,skip};
@@ -30338,7 +31749,7 @@ function showSummary(c,rows,empty,full=false){
    const height=lines*(c.step+c.gap)-c.gap;
    if(c.requiredHeight!==height){c.requiredHeight=height;c.setFixedHeight(height);}
    c.toolTip=rows.map(u=>(u.name?u.name+" · ":"")+(u.prefix||"")+(u.id||u.label)+(u.detail?"\n"+u.detail:"")).join("\n\n")+
-      txt("\n\nCliquer pour ouvrir le Sélecteur de fichiers.","\n\nClick to open the File selector.");
+      txt("\n\nCliquer pour vérifier les images utilisées.","\n\nClick to review images in use.");
    c.update();
 }
 function updateSummary(h,k,p){
@@ -30371,7 +31782,7 @@ function updateSummary(h,k,p){
    const links=k===4||k===5?[k===4?n.kind:[b.split,b.link,b.beta,b.amount.map(x=>x>0)],m.ids,m.rgbIds,m.ct.links,m.ct.mode,
       m.continuum.map(a=>[a.selected,a.percent,a.reference,a.w,a.needGB,a.needRed]),cfg.variants[2],
       m.ct.variable,h.mono.ctReports.map(x=>x&&x.key),h.mono.ctError.map(Boolean)]:null;
-   const token=JSON.stringify([k,ids,active,stage,h.open24,light,k===0&&[l21.opt(0).id,l21.active(0),l21.opt(0).source],links,k===2&&m.ct.gaia.enabled,cfg.variants[k],cfg.starTypes,cfg.methods25,
+   const token=JSON.stringify([k,ids,active,stage,h.open24,k===2&&[m.ct.mode,cfg.project27.mixed,cfg.project27.ctUse31,m.ct.links],light,k===0&&[l21.opt(0).id,l21.active(0),l21.opt(0).source],links,k===2&&m.ct.gaia.enabled,cfg.variants[k],cfg.starTypes,cfg.methods25,
       light&&p.lightRow.dim.dimRank,k===3&&[p.summary.width,o.companions29,cfg.project27.local[2],cfg.project27.local[3],o.advanced.autoQE,p.spccSources28,p.r6Notes28,p.spectralSources304&&p.spectralSources304.map(s=>s&&s.name),o.ids.map((id,i)=>id&&M.oscProfile28(i))]]);
    if(token===p.summaryToken)return;
    let title=summaryTitle(k);
@@ -30434,7 +31845,7 @@ function updateSummary(h,k,p){
       }
       return {kind:"link",name:"L",label:["","Hα","OIII","SII","Max SHO",txt("Multiscalaire auto","Auto multiscale")][light.source],detail:label};
    }
-   const empty=txt("Choisir les images dans le Sélecteur de fichiers…","Choose inputs in the File selector…");
+   const empty=txt("Ouvrir « Images utilisées » pour choisir les vues…","Open Images in use to select views…");
    if(k<=2){
       const order=k===1?[0,1,2]:[0,3,1,4,2,5];
       for(const i of order){
@@ -30445,6 +31856,12 @@ function updateSummary(h,k,p){
          }
          const forL=light&&light.source&&i<3&&(light.source>=4||[0,1,2,0][light.source]===i);
          const used=k===2?active.includes(i):active[i];
+         if(k===2&&used&&ids[i]){
+            const a=input(i,roles[i],ids[i],"orig");
+            const v=flow27.master31({orig:ids[i]});
+            a.id=a.label=v||txt("⚠ Référence absente","⚠ Missing reference");a.prefix="k · ";
+            rows.push(a);continue;
+         }
          if(used||forL&&(ids[i]||light.source<4))
             rows.push(input(i,roles[i],ids[i],k===2?"orig":"",forL&&!used?txt("Pour L uniquement","For L only"):""));
       }
@@ -30473,6 +31890,8 @@ function updateSummary(h,k,p){
                text=text.slice(take).trim();
             }
          }
+         const calculated=flow27.master31({orig:o.ids[i]});
+         if(calculated&&calculated!==ids[j])line("B · Gaia · "+calculated,"orig",calculated);
          const title=u.name+" · "+(u.prefix||"");
          if(c.font.width(title+u.label)>w&&u.id&&u.kind!=="missing"){
             line(title.slice(0,-3),u.kind,u.detail);
@@ -30489,12 +31908,18 @@ function updateSummary(h,k,p){
          const manual=o.advanced.custom&&o.advanced.qe[i]&&!o.advanced.autoQE[i];
          const issue=o.advanced.autoQE[i]&&p.r6Notes28&&p.r6Notes28[i];
          const generic=genericCanon28(profile);
-         const desc=rec?"A · SPCC":manual?(o.advanced.profiles[i]?txt("A · SPCC manuel","A · Manual SPCC"):txt("A · Matrice","A · Matrix")):
+         const desc=o.advanced.unset32[i]?"A":rec?(rec.library32?txt("A · Bibliothèque","A · Library"):"A · SPCC"):manual?(o.advanced.profiles[i]?txt("A · SPCC manuel","A · Manual SPCC"):txt("A · Matrice","A · Matrix")):
             /CSV/.test(profile)?"A · CSV":txt("A · Capteur","A · Sensor");
          const detail=rec?rec.via+" · "+rec.names.join(" / "):issue||profile;
          line((issue||generic?"⚠ ":rec?"✓ ":"")+desc+"  ·  "+profile,issue||generic?"warn":"profile",detail);
-         const spcc=p.spectralSources304&&p.spectralSources304[i];
-         if(!rec&&spcc&&!spcc.issue)line(txt("SPCC de l’image · ","Image SPCC · ")+spcc.name,"profile",spcc.via);
+         const active34=p.items[i]&&p.items[i].band302;
+         const origin34=[0,1].map(n=>{
+            const j=i*2+n,hit=p.bandInfo302[j],entry=active34&&active34[n];
+            if(entry?entry.integration==="curve":o.gaiaCurves303&&o.widthAuto[j]&&hit&&hit.profile)
+               return (entry?entry.profile:hit.name)||"—";
+            return txt("Rectangle ","Rectangle ")+(entry?entry.nm:o.widths[j])+" nm";
+         });
+         line("B · "+(origin34[0]===origin34[1]?origin34[0]:origin34.join(" / ")),"profile",origin34.join(" / "));
       }
       showSummary(p.summary,rows,empty,true);
    }else if(k===4){
@@ -30724,7 +32149,7 @@ function shareInputs(h,k,rows,importIds,extra=[]){
           rows.slice(0,3).some(r=>r.id===rows[3].initial)){
          const prior=rows[3].initial;
          const channels=t===0||t===2?[3,4,5]:t===4||t===5?[0]:[];
-         for(const i of channels)if(ids[i]===prior){
+         for(const i of channels)if(!flow27.pinned31(t,i)&&ids[i]===prior){
             ids[i]="";touched.add(t);
             if(t===0)r.ids[i]="";
             if(t===2){m.rgbIds[i-3]="";m.ct.links[i]=m.ct.extracted[i]=null;}
@@ -30735,7 +32160,7 @@ function shareInputs(h,k,rows,importIds,extra=[]){
          }
       }
       // A closed colour window left in a previous session is not an RGB input.
-      const free=i=>(!ids[i]||t===4&&i===0&&!view(ids[i]))&&!(cfg.cleared[t]&(1<<i))&&
+      const free=i=>!flow27.pinned31(t,i)&&(!ids[i]||t===4&&i===0&&!view(ids[i]))&&!(cfg.cleared[t]&(1<<i))&&
          !(t===4&&i>=1&&i<=3&&n.kind[i-1]===2)&&
          !(t===5&&(i>=4&&(i===7?b.beta:b.link[i-4])||i>0&&i<4&&ids[0]));
       function compatible(v){
@@ -30948,7 +32373,7 @@ function assembleRGB21(src,name){
    try{
          requireOK(src.length===3&&src.every(v=>v&&!v.image.isColor),"Choisir trois couches mono.","Select three mono channels.");
          const ref=src.find(v=>v.window.hasAstrometricSolution)||base;
-         for(const v of src)M.oscCheckGeometry(ref,v,txt("Les canaux RVB doivent être alignés et de même taille.","RGB channels must be registered and have matching dimensions."));
+         for(const v of src)M.oscCheckGeometry(ref,v,txt("Les canaux RVB doivent être alignés et de même taille.","RGB channels must be registered and have matching dimensions."),3);
          const width=base.image.width,height=base.image.height,bits=src.some(v=>v.image.bitsPerSample===64)?64:32;
          w=new ImageWindow(width,height,3,bits,true,true,name);
          const dest=w.mainView;
@@ -30979,7 +32404,7 @@ function colorProfiles27(maps=filters19()){
    }
    const sets=[];
    for(const name of maps[0].keys()){
-      if(!/ \/ |dual.band|(?:Canon[ _-]*)?EOS[ _-]*R[ _-]*6\b/i.test(name))continue;
+      if(!/ \/ |dual.band|\bSeestar[ _-]*LP\b|(?:Canon[ _-]*)?EOS[ _-]*R[ _-]*6\b/i.test(name))continue;
       if(!/(?:^|[ _-])R(?=[ _/-]|$)/.test(name))continue;
       const keys=["R","G","B"].map(ch=>name.replace(/(^|[ _-])R(?=[ _/-]|$)/,"$1"+ch));
       if(!keys.every((key,i)=>maps[i].has(key)))continue;
@@ -31049,7 +32474,7 @@ function prepareCopy19(src,opt){
          requireOK(p.executeOn(dst)!==false,"Échec SPCC. Vérifier la base Gaia/SP, les filtres et la console.","SPCC failed. Check Gaia/SP, filters and console.");
          requireOK(w.hasAstrometricSolution,"Solution astrométrique absente après SPCC.","Lost astrometry after SPCC.");
          suiteTrackSPCC20(dst);
-         recordSPCC28(dst,p,layout);
+         recordSPCC28(dst,p,layout,opt.approx34);
          dst.setPropertyValue("SHORGBAIP:SPCCLayout",layout,PropertyType.String,PropertyAttribute.Storable|PropertyAttribute.Permanent);
          const profile=p.narrowbandMode?["red","green","blue"].map(key=>key+" "+p[key+"FilterWavelength"].toFixed(2)+" nm, FWHM "+p[key+"FilterBandwidth"].toFixed(2)+" nm"):
             [p.redFilterName,p.greenFilterName,p.blueFilterName,p.deviceQECurveName];
@@ -31289,7 +32714,7 @@ function chooseBase21(h){
    p.assign(0,view(q.id));
    updateSummary(h,4,p);
 }
-function fileSelector(h,autoStars=false,launchAction=""){
+function fileSelector(h,autoStars=false,launchAction="",workshop31=false){
    const k=h.section,p=h.active,m=monoState(),b=cfg.bb,n=nbState(),o=oscState(),rgb=rgbState();
    const ct=k===2,bb=k===5,osc=k===3,nb=k===4;
    const title=copyTab(k);
@@ -31307,20 +32732,16 @@ function fileSelector(h,autoStars=false,launchAction=""){
          "Select monochrome images or extract SII, Hα and OIII from a color SHO. Luminance is optional."):
       txt("Choisir les couches mono ou les images couleur SHO et RVB. Pour une SHO, R → SII, V → Hα et B → OIII.",
          "Select individual channels or SHO and RGB images. For SHO, R → SII, G → Hα and B → OIII.");
-   const directText=txt("Appliquer les fichiers","Apply files");
+   const directText=workshop31?txt("Appliquer à cet atelier","Apply to this workshop"):txt("Appliquer les fichiers","Apply files");
    const directTip=txt("Les canaux nécessaires sont lus ou extraits au premier calcul. Les associations existantes sont conservées.",
       "Required channels are read or extracted on the first calculation. Existing pairings are retained.");
    let copiesActive=hasCopies();
-   const shell=dialog("files"+k,txt("Sélecteur de fichiers","File selector")+"  ·  "+title,"",935);
-   const instructions=()=>lead+"\n"+(osc?(copiesActive?
-      txt("Jaune · garder les versions de droite. « Utiliser les sources » reprend les fichiers de gauche. Les mesures Gaia restent sur les originaux.",
-          "Yellow keeps the versions on the right. Use inputs selects the files on the left. Gaia measures the originals."):
-      txt("« Astrométrie et SPCC » résout une copie. Pour choisir les versions de sortie, ouvre « Déconvolution et starless ».",
-          "Astrometry and SPCC solves a copy. Use Deconvolution and starless to choose the output versions.")):copiesActive?
-      txt("Jaune · utiliser les versions indiquées à droite. « Appliquer les fichiers » reprend les vues de gauche sans basculer sur leurs copies.",
-          "Yellow uses the versions on the right. Apply files uses the selected views on the left directly."):
-      txt("« Appliquer les fichiers » valide la sélection. « Déconvolution et starless… » permet de choisir ou de générer des copies.",
-          "Apply files confirms your selection. Use Deconvolution and starless to select or generate copies."));
+   const shell=dialog("files"+k,txt("Fichiers et préparation","Files and preparation")+"  ·  "+title,"",935);
+   const instructions=()=>lead+"\n"+(copiesActive?
+      txt("« Rendu sur copies » utilise les versions de droite. « Rendu sur sources » traite les vues de gauche. Les mesures conservent leurs références.",
+          "Render copies uses the versions on the right. Render sources uses the views on the left. Measurement references stay separate."):
+      txt("Valide les fichiers ou ouvre « Déconvolution et starless » pour créer et associer des copies.",
+          "Apply the files or open Deconvolution and starless to generate and pair copies."));
    const guidance=banner(shell,instructions());
    const d=new Control(shell);d.sizer=new VerticalSizer;d.sizer.spacing=7;shell.sizer.add(d);
    const usage=()=>ct?suiteMono.ctUsage(p.checkedContinuumLines()):null;
@@ -31402,7 +32823,9 @@ function fileSelector(h,autoStars=false,launchAction=""){
       triples.push({start,first:nb?1:start,name:start?rgbLabel:txt("SHO couleur","Color SHO"),id:"",tip});
    }
    const prep=row(d);
-   const isolate=check(d,prep,txt("Recevoir les images du projet","Receive project images"),!cfg.project27.local[k],()=>{});
+   const isolate=check(d,prep,txt("Partager avec le projet","Share with project"),!workshop31&&!cfg.project27.local[k],()=>{});
+   isolate.visible=!workshop31;
+   if(workshop31)label(d,prep,txt("Cet atelier uniquement","This workshop only")).styleSheet="QLabel{color:#633989;font-weight:bold;}";
    isolate.toolTip=txt("Décoche pour que cet onglet conserve ses images quand le projet change.","Uncheck to keep this tab’s inputs when project images change.");
    prep.addStretch();
    for(const key of variantKeys){
@@ -31573,15 +32996,15 @@ function fileSelector(h,autoStars=false,launchAction=""){
    const process=button(d,controls,txt("Déconvolution et starless…","Deconvolution and starless…"),()=>accept("stars"),
       resetTip+"\n"+txt("Associer les copies, gérer la provenance, copier l’astrométrie, générer les images et choisir le rendu par couche.",
       "Pair copies, manage provenance, copy astrometry, generate images and choose rendering inputs by layer."));
-   const shareTip=txt("\nLes autres onglets reçoivent uniquement les sources compatibles dans leurs emplacements libres.",
+   const shareTip=workshop31?"":txt("\nLes autres onglets reçoivent uniquement les sources compatibles dans leurs emplacements libres.",
       "\nOnly empty compatible slots in the other tabs receive the inputs.");
-   const keep=ct||osc?button(d,controls,osc?txt("Garder la sortie","Keep output"):txt("Appliquer le rendu","Apply render selection"),()=>accept("use"),
+   const keep=ct||osc?button(d,controls,osc?txt("Rendu sur copies","Render copies"):txt("Rendu sur copies","Render copies"),()=>accept("use"),
       osc?txt("Utiliser la version indiquée dans « Sortie principale » pour chaque filtre.","Use the Main output version for each filter.")+shareTip:txt("Utiliser les versions de la colonne « Rendu actuel ». Vérifier les copies si un original a changé.",
          "Use the versions in Current rendering. Check copies if an original changed.")+shareTip):null;
    if(keep)keep.visible=copiesActive;
    const apply=button(d,controls,directText,()=>accept(copiesActive?"direct":"use"),(copiesActive?txt("Utiliser les vues de la colonne « Vues et fichiers » directement. Les copies restent associées.","Use the Views and files column directly. Copies stay paired."):directTip)+shareTip);
    function primaryActions(){
-      if(osc)apply.text=copiesActive?txt("Utiliser les sources","Use inputs"):directText;
+      apply.text=copiesActive?txt("Rendu sur sources","Render sources"):directText;
       apply.toolTip=(copiesActive?txt("Utiliser directement la colonne « Vues et fichiers ». Les copies restent disponibles.",
           "Use Views and files directly. Copies remain available."):directTip)+shareTip;
       for(const [a,fg] of [[process,"#694597"],[apply,copiesActive?"":"#065e97"],[keep,"#ffcf47"]]){
@@ -31724,11 +33147,12 @@ function fileSelector(h,autoStars=false,launchAction=""){
       const icon=combo(box,rp,[txt("Réglages par défaut de SPCC","Default SPCC settings"),...icons.slice(1)],0,()=>update(false,true));
       icon.toolTip=txt("Pour tes filtres, ton capteur, ta référence de blanc et ta zone de fond, choisir une icône SPCC du bureau PixInsight.",
          "Use a PixInsight workspace SPCC icon for your filters, sensor, white reference and background region.");
-      let curves=[null,null,null,null];
+      let curves=[null,null,null,null],approx34="";
       const profileRow=row(box);
       label(box,profileRow,txt("Image","Image"));
       const layout=combo(box,profileRow,["RGB","HOO · Hα + OIII","SOO · SII + OIII","SHO · SII / Hα / OIII","SII + Hβ"],0,()=>{
          algorithm.currentItem=layout.currentItem===3?1:0;
+         if(approx34){curves=[null,null,null,null];sets.currentItem=0;approx34="";}
          setWidths();update();
       });
       label(box,profileRow,txt("Mode SPCC","SPCC mode"));
@@ -31741,7 +33165,7 @@ function fileSelector(h,autoStars=false,launchAction=""){
       const curveLabel=label(box,colorRow,txt("Capteur + filtre","Sensor + filter"));
       const sets=combo(box,colorRow,[txt("Courbes individuelles ou icône SPCC","Individual curves or SPCC icon"),
          ...profiles.map(e=>e.name)],0,i=>{
-         curves=i?profiles[i-1].curves.slice():[null,null,null,null];update();
+         approx34="";curves=i?profiles[i-1].curves.slice():[null,null,null,null];update();
       });
       sets.toolTip=txt("Jeux RVB et QE idéale d’une même bibliothèque. Pour les profils incomplets ou sans QE idéale, utiliser « Filtres et capteur… ».",
          "RGB and ideal QE from one library. For incomplete profiles or missing ideal QE, use Filters and sensor.");
@@ -31755,9 +33179,22 @@ function fileSelector(h,autoStars=false,launchAction=""){
       const rn=row(box);
       const neutralize=check(box,rn,txt("Neutraliser le fond","Neutralize background"),true,()=>{});
       rn.addStretch();
+      const similar34=button(box,rn,txt("Filtre approchant…","Similar filter…"),()=>{
+         const slot=[-1,0,1,-1,2][layout.currentItem],v=targets[target.currentItem].list[0];
+         if(slot<0)return;
+         const x=choose34(profiles,slot,oscCamera28(v),filter32(v),oscState().widths.slice(2*slot,2*slot+2),false);
+         if(!x||!x.entry)return;
+         curves=x.entry.set.curves.slice();sets.currentItem=1+profiles.indexOf(x.entry.set);
+         approx34=txt("≈ Profil approché · ","≈ Approximation · ")+(x.filter||M.oscFilter(slot));update();
+      });
+      const presets34=combo(box,rn,[txt("Largeurs…","Widths…"),...suiteWidths34.map(n=>n+" nm")],0,k=>{
+         if(k)bands.forEach(e=>e.text=String(suiteWidths34[k-1]));
+         presets34.currentItem=0;update();
+      });
+      presets34.setScaledFixedWidth(126);
       const filters=button(box,rn,txt("Filtres et capteur…","Filters and sensor…"),()=>{
          const selected=chooseCurves19(spcc19(icons[icon.currentItem]),curves);
-         if(selected!==curves){curves=selected;sets.currentItem=0;}update();
+         if(selected!==curves){approx34="";curves=selected;sets.currentItem=0;}update();
       });
 
       const info=banner(box,"");
@@ -31779,7 +33216,7 @@ function fileSelector(h,autoStars=false,launchAction=""){
          const bandwidths=bands.map(e=>Number(e.text.trim().replace(",",".")));
          if(spcc.checked&&algorithm.currentItem)requireOK(bandwidths.every(a=>a>0&&a<=100),
             "Saisir trois largeurs de bande positives de 100 nm au maximum.","Enter three positive bandwidths up to 100 nm.");
-         job={t,inherited:t.inherited,curves:algorithm.currentItem?[null,null,null,null]:curves,narrow:algorithm.currentItem===1,rgb:t.rgb,layout:spccLayouts27[layout.currentItem],bandwidths,repeat:repeat.checked,solve:solve.checked,distortion:distortion.checked,seed,spcc:spcc.checked,icon:icons[icon.currentItem],
+         job={t,inherited:t.inherited,approx34:!!approx34&&!algorithm.currentItem,curves:algorithm.currentItem?[null,null,null,null]:curves,narrow:algorithm.currentItem===1,rgb:t.rgb,layout:spccLayouts27[layout.currentItem],bandwidths,repeat:repeat.checked,solve:solve.checked,distortion:distortion.checked,seed,spcc:spcc.checked,icon:icons[icon.currentItem],
                neutralize:neutralize.checked,use:use.checked,split:splitRGB.checked&&splitRGB.enabled};
          box.ok();
       });
@@ -31818,6 +33255,7 @@ function fileSelector(h,autoStars=false,launchAction=""){
          }
          algorithm.enabled=layout.enabled=neutralize.enabled=icon.enabled=spcc.checked;
          if(can){
+            if(preset||reset)approx34="";
             if(preset){curves=[null,null,null,null];sets.currentItem=0;}
             const x=setCurves19(spcc19(icons[icon.currentItem]),curves);
             if(preset){
@@ -31842,11 +33280,14 @@ function fileSelector(h,autoStars=false,launchAction=""){
                [x.redFilterName,x.greenFilterName,x.blueFilterName,x.deviceQECurveName].filter(Boolean).join("  /  ");
             info.text=(!t.solved&&!solve.checked?txt("Activer la résolution pour SPCC.","Enable solving for SPCC."):msg)+"\n"+
                (sets.currentItem&&!narrow?profiles[sets.currentItem-1].name+"  ·  R + G + B  ·  "+x.deviceQECurveName:details);
+            if(!narrow&&approx34)info.text=approx34+" · "+info.text;
             info.toolTip=msg+"\n"+details+(narrow?"":"\n"+curves.map((c,i)=>c&&c.path?filterFields19[i][0]+" · "+c.path:"").filter(Boolean).join("\n"));
          }else info.text=t.color?txt("Processus SPCC indisponible.","SPCC process unavailable."):
            txt("Image mono · résolution seule. Pour SPCC, sélectionner une image couleur ou assembler trois couches alignées.",
                "Mono image · solving only. SPCC requires a color image or three aligned channels.");
          const nbMode=algorithm.currentItem===1;
+         similar34.visible=!nbMode&&[1,2,4].includes(layout.currentItem);similar34.enabled=spcc.checked;
+         presets34.visible=nbMode;presets34.enabled=spcc.checked;
          curveLabel.visible=sets.visible=!nbMode;
          curveLabel.enabled=sets.enabled=filters.enabled=spcc.checked&&!nbMode;
          bandLabel.visible=nbMode;bandLabel.enabled=spcc.checked;
@@ -31856,7 +33297,7 @@ function fileSelector(h,autoStars=false,launchAction=""){
          go.enabled=(solve.checked||spcc.checked)&&(solve.checked||t.solved);
       }
       update(true);
-      if(api.testing)box.qaPrep={targets,target,repeat,filters,layout,algorithm,sets,profiles,bands,solve,distortion,custom,edits,spcc,icon,neutralize,use,splitRGB,go,info,stateLabel};
+      if(api.testing)box.qaPrep={similar34,presets34,targets,target,repeat,filters,layout,algorithm,sets,profiles,bands,solve,distortion,custom,edits,spcc,icon,neutralize,use,splitRGB,go,info,stateLabel};
       box.adjustToContents();
       if(!(api.testing&&api.dialog?api.dialog(box):box.execute())||!job)return;
       const t=job.t;
@@ -32178,7 +33619,9 @@ function fileSelector(h,autoStars=false,launchAction=""){
       importPaths(field?[f.filePath||f.fileName]:f.filePaths||f.fileNames,field);
    }
    function commitInputs(next){
-      cfg.project27.local[k]=!isolate.checked;
+      if(workshop31){
+         for(const r of rows)if(r.id!==r.initial||!!r.link!==!!r.previousLink)cfg.project27.pins31[k]|=1<<r.i;
+      }else cfg.project27.local[k]=!isolate.checked;
       const oldOSC=osc?oscFiles27(o).map((id,i)=>({id,i,used:oscCopy27(i),
          versions:copy(cfg.variants[3].rows[i]),excluded:cfg.copyExclusions[3][i]})):[];
       applyBands27(bandChanges);
@@ -32275,10 +33718,10 @@ function fileSelector(h,autoStars=false,launchAction=""){
       // extracted triplet is still selected. Do not mix independent edits.
       if(splitOrigin&&splitOrigin.ids.every((id,j)=>rows[j+3].id===id)&&view(splitOrigin.source))
          extra.push({key:"RGB",id:splitOrigin.source});
-      if(osc&&!cfg.project27.local[k])flow27.moveOSC(rows,oldOSC);
-      if(!cfg.project27.local[k])shareInputs(h,k,rows,importIds,extra);
+      if(!workshop31&&osc&&!cfg.project27.local[k])flow27.moveOSC(rows,oldOSC);
+      if(!workshop31&&!cfg.project27.local[k])shareInputs(h,k,rows,importIds,extra);
       distributeCopies(h);
-      flow27.capture(h,k,copiesActive&&(next==="use"||next==="direct"));
+      if(!workshop31)flow27.capture(h,k,copiesActive&&(next==="use"||next==="direct"));
 
    }
    // Only the input controls are frozen while the native process owns the
@@ -32360,8 +33803,14 @@ function fileSelector(h,autoStars=false,launchAction=""){
       try{
          if(applyInputs)commitInputs("stars");
          applied=true;
+         const prior31=workshop31?flow27.snapshot31(k):null;
          manageStars(p,k,live);
-         flow27.capture(h,k,true);
+         if(workshop31){
+            flow27.snapshot31(k).forEach((x,i)=>{
+               const y=prior31[i];
+               if(x.orig!==y.orig||x[x.use]!==y[y.use])cfg.project27.pins31[k]|=1<<i;
+            });
+         }else flow27.capture(h,k,true);
          success=true;
       }finally{
          inStars=false;area.visible=false;d.enabled=true;sky.visible=load.visible=true;
@@ -32466,7 +33915,7 @@ function guideRow(h,parent,index,hint){
    }
    const title=[txt("Palettes et couleurs","Palettes and color"),txt("Luminance","Luminance"),
       txt("Photométrie et k","Photometry and k"),txt("Profils OSC","OSC profiles"),txt("Réglages des raies","Emission settings"),txt("Raies et filtres","Lines and filters")][index];
-   const files=parent.fileButton=guideButton(txt("Choix de cet onglet…","Tab inputs…"),fileSelector,
+   const files=parent.fileButton=guideButton(txt("Images utilisées…","Images in use…"),flow27.selector31,
       txt("Ouvrir des fichiers, attribuer les vues, vérifier les dimensions et choisir les copies à utiliser.","Open files, assign views, check dimensions and choose rendering copies."),154);
    files.styleSheet="QPushButton{background-color:#006c69;color:white;font-weight:bold;border:1px solid #005955;border-radius:4px;padding:2px 6px;}QPushButton:hover{background-color:#00817a;}QPushButton:pressed{background-color:#004b49;}QPushButton:disabled{background-color:#dbe4ed;color:#637488;}";
    parent.labTools=guideButton(title,tools,txt("Ouvrir les réglages de cet onglet · ","Open this tab’s settings · ")+title,165,true);
@@ -32482,9 +33931,9 @@ function guideRow(h,parent,index,hint){
    referenceStatus(h,index);
    hint.visible=false;
    const brief=parent.brief27=label(parent,line,"",100);
-   brief.setScaledMinWidth(55);brief.wordWrapping=true;brief.setScaledFixedHeight(30);
+   brief.setScaledMinWidth(55);brief.wordWrapping=false;brief.setScaledFixedHeight(32);
    brief.styleSheet="QLabel{background:#e5f1fc;color:#153f61;padding:2px 6px;border-radius:4px;}";
-   brief.onMousePress=guard(()=>runAction(h,flow27.details));
+   brief.onMousePress=guard(()=>runAction(h,flow27.selector31));
    return outer;
 }
 function resetAll(h){
@@ -32675,7 +34124,7 @@ function oscItems(h){
 }
 function oscFrame(h,r,index,method){
    let item=oscItems(h)[index>>1],e=item&&item.results[index%2][method];
-   requireOK(e,"Préparer le filtre et vérifier la disponibilité de Gaia.","Prepare the filter and check Gaia availability.");
+   requireOK(e,"Préparer le filtre et vérifier le profil A ou Gaia.","Prepare the filter and check profile A or Gaia.");
    return areaFrame(item,r,r?M.oscBlock(e,r,r.width*r.height):e.data);
 }
 function oxygenPair28(h,r){
@@ -32708,7 +34157,7 @@ function pairFrames(h,r,kind="primary"){
       if(h.osc.showingOxygen())return oxygenPair28(h,r);
       let j=oscState().line,item=oscItems(h)[j>>1];
       requireOK(item,"Préparer le filtre.","Prepare the filter.");
-      if(!item.results[j%2][1]){
+      if(!item.results[j%2][1]||!item.results[j%2][0]){
          let ch=i=>areaFrame(item,r,r?read(item.view,r,i+1):item.channels[i].data);
          return {a:ch(0),b:ch(1),t:[txt("Vert","Green"),txt("Bleu","Blue")]};
       }
@@ -33298,6 +34747,7 @@ function oscDiagnostic(h){
       xx+=u*u;xy+=u*v;yy+=v*v;n++;
    }
    requireOK(n>=10&&xx*yy>0,"Signal trop faible pour cette mesure.","Insufficient signal for this measurement.");
+   requireOK(oscItems(h)[j>>1].models[0],"Choisir le profil A.","Select profile A.");
    let slot=j>>1,item=oscItems(h)[slot],sensorRow=M.qSensor(oscState().sensor,slot),coeff=item.models[0].normal[1];
    let response=offset=>coeff.reduce((s,v,i)=>s+v*sensorRow[offset+i],0);
    let leakage=response(1+Math.min(1,slot)*3)/response(7),band=slot===2?"Hβ":"OIII";
@@ -33308,8 +34758,8 @@ function oscDiagnostic(h){
 
 // Keep the actual SPCC process parameters on its calibrated copy. An icon
 // may contain individual curves absent from the current FilterManager library.
-function recordSPCC28(v,p,layout){
-   const rec={version:1,layout,narrow:!!p.narrowbandMode,signature:suiteColorStamp28(v)};
+function recordSPCC28(v,p,layout,approx34=false){
+   const rec={version:1,layout,approx34:!!approx34,narrow:!!p.narrowbandMode,signature:suiteColorStamp28(v)};
    if(!rec.narrow)rec.curves=filterFields19.map(([channel,name,data])=>({
       name:String(p[name]||channel),data:String(p[data]||"").replace(/\s/g,"")
    }));
@@ -33401,7 +34851,7 @@ function imageSPCC28(v,i,database){
       const curves=rec.curves;
       if(!Array.isArray(curves)||curves.length!==4||!curves.every(c=>c&&typeof c.name==="string"&&c.name&&typeof c.data==="string"&&c.data))
          return {issue:missing};
-      return {name:spccName28(curves),curves,via:stored?"SPCC · image":rec.xisf?"SPCC · XISF":txt("SPCC · historique","SPCC · history")};
+      return {name:spccName28(curves),curves,approx34:!!rec.approx34,via:rec.approx34?txt("SPCC · approximation confirmée","SPCC · confirmed approximation"):stored?"SPCC · image":rec.xisf?"SPCC · XISF":txt("SPCC · historique","SPCC · history")};
    }catch(_){return {issue:missing};}
 }
 
@@ -33427,7 +34877,7 @@ function lExtreme28(v){
    if(!v||v.isNull)return false;
    const test=s=>/\bL[\s_-]*extreme\b/i.test(String(s));
    try{if(v.hasProperty("Instrument:Filter:Name")&&test(v.propertyValue("Instrument:Filter:Name")))return true;}catch(_){}
-   return v.window.keywords.some(k=>/^(FILTER|FILTER1)$/i.test(k.name.trim())&&test(k.value)||
+   return v.window.keywords.some(k=>/^(FILTER|FILTER1|FILT-1)$/i.test(k.name.trim())&&test(k.value)||
       k.name==="HISTORY"&&/SHORGB-AIP filter/i.test(k.comment)&&test(k.comment));
 }
 function r6Profile28(profiles,slot,extreme){
@@ -33448,60 +34898,198 @@ function response28(opt,i,entry){
    M.qe(oscState().sensor,i,test);
    opt.qe[i]=qe;opt.profiles[i]=entry.name.slice(0,160);
 }
+// 3.1-test2. A profile identifies a particular optical path, not just a body.
+// Keep the tabulated response separate from the fact that SPCC ran.
+function key32(x){
+   // Fold spectral names before removing punctuation. Hα and Hβ must
+   // remain distinct in both the library search and project identities.
+   return String(x||"").toLowerCase().replace(/optolong|opt\./g,"")
+      .replace(/h[\s_-]*(?:alpha|α)/g,"ha").replace(/h[\s_-]*(?:beta|β)/g,"hb")
+      .replace(/[^a-z0-9]/g,"");
+}
+function filter32(v){
+   if(!v||v.isNull)return "";
+   const clean=s=>String(s||"").replace(/^[\s'"]+|[\s'"]+$/g,"").trim().slice(0,120);
+   try{if(v.hasProperty("Instrument:Filter:Name")){
+      const x=clean(v.propertyValue("Instrument:Filter:Name"));if(x)return x;
+   }}catch(_){}
+   for(const k of v.window.keywords)if(/^(FILTER|FILTER1|FILT-1)$/i.test(k.name.trim())&&clean(k.value))return clean(k.value);
+   return "";
+}
+function optics32(v,camera,meta){
+   if(!v||v.isNull)return "";
+   const file=v.window.filePath||"";
+   return JSON.stringify([v.id,file?File.extractNameAndExtension(file):"",key32(camera),key32(meta),v.image.width,v.image.height,suiteColorStamp28(v)||""]);
+}
+function body32(name){
+   return key32(name).replace(/^canoneos/,"canon").replace(/^sonyimx/,"imx");
+}
+function filterPart32(name,curves=null){
+   let s=String(name||"");
+   // The final + can be the QE appended by spccName28. Internal plus
+   // signs and slashes may instead join the two lines of one filter.
+   const qe=curves&&curves[3]&&curves[3].name;
+   if(qe&&qe!=="Ideal QE curve"&&s.endsWith(" + "+qe))s=s.slice(0,-qe.length-3);
+   if(/^Seestar[ _-]LP$/i.test(s))return "LP";
+   const slash=s.indexOf("/");
+   return slash<0?"":s.slice(slash+1).trim();
+}
+function bandMismatch32(slot,filter){
+   const k=key32(filter);
+   if(!k)return false;
+   if(/^(lextreme|lultimate|lenhance|antliaalpt|seestarlp|hoo)$/.test(k))return slot!==0;
+   if(/hao(?:iii|3)|o(?:iii|3)ha/.test(k))return slot!==0;
+   if(/s(?:ii|2)o(?:iii|3)|o(?:iii|3)s(?:ii|2)/.test(k))return slot!==1;
+   if(/s(?:ii|2)hb|hbs(?:ii|2)/.test(k))return slot!==2;
+   return /s(?:ii|2)ha|has(?:ii|2)|hbo(?:iii|3)|o(?:iii|3)hb/.test(k);
+}
+function family32(name){
+   return /\b(full spectrum|generic|universal)\b/i.test(name||"");
+}
+function match32(profiles,slot,camera,filter){
+   if(!camera||!filter||bandMismatch32(slot,filter))return null;
+   const opts=profiles.filter(x=>key32(filterPart32(x.name))===key32(filter));
+   const exact=opts.filter(x=>!family32(x.name)&&body32(x.name.split("/")[0])===body32(camera));
+   if(exact.length===1)return {entry:exact[0],exact:true};
+   if(exact.length)return null;
+   const maker=(camera.match(/canon|nikon|sony|pentax|fuji/i)||[""])[0].toLowerCase();
+   const approx=opts.filter(x=>family32(x.name)&&maker&&x.name.toLowerCase().startsWith(maker+" "));
+   return approx.length===1?{entry:approx[0],exact:false}:null;
+}
+function remembered32(camera,slot){
+   return Object.keys(library).filter(k=>k.startsWith("instrument32/")).map(k=>library[k]).filter(z=>
+      z&&camera&&body32(z.camera)===body32(camera)&&z.slot===slot&&typeof z.filter==="string"&&typeof z.name==="string");
+}
+function profileKey32(c,i,filter){
+   return "instrument32/"+body32(c)+"/"+i+"/"+key32(filter);
+}
+function named32(profiles,maps,spec){
+   if(spec.names&&spec.names.length===4){
+      if(!maps)return null;
+      for(const src of maps.libraries||[{own:maps}]){
+         const curves=spec.names.map((name,i)=>({name,data:src.own[i].get(name)}));
+         if(curves.every(c=>c.data))return {curves,name:spccName28(curves)};
+      }
+      return null;
+   }
+   return profiles.find(x=>x.name===spec.name)||null;
+}
+// A name is a clue, not proof of a combined response. The user can
+// override the interpretation of the original set, without editing it.
+// 0 auto, 1 detector included, 2 separate detector curve.
+function opticalResponse32(rec,policy=0){
+   if(!rec||rec.issue)return rec;
+   const c=rec.curves;
+   if(!c||c.length!==4||!c.every(x=>x&&x.data))return {issue:txt("Courbes incomplètes","Incomplete curves")};
+   const combined=c.slice(0,3).every(x=>/\b(?:Canon|Nikon|Fuji\w*|Pentax|Sony|ZWO|QHY|Seestar|ASI\d+|IMX\s*\d+|OSC)\b/i.test(x.name));
+   const flat={name:"Ideal QE curve",data:"1,1,10000,1"};
+   const device=c[3].name!==flat.name;
+   const choice=policy===1||policy===2?policy:0;
+   const flags={policy36:choice,detector36:device?c[3].name:"",likelyCombined36:combined};
+   if((choice===0&&!combined)||choice===2)
+      return {...rec,...flags,kind32:"transmission",name:spccName28(c)};
+   const curves=[c[0],c[1],c[2],flat];
+   return {...rec,...flags,kind32:"combined",adjust32:device,name:spccName28(curves),curves};
+}
+function qeNotice36(r){
+   if(!r||r.issue||!r.detector36)return "";
+   if(r.adjust32)return (r.policy36===1?txt("QE incluse confirmée","Confirmed built-in QE"):
+      txt("QE supposée incluse","Assumed built-in QE"))+
+      txt(" · seconde QE ignorée"," · additional QE ignored")+" ("+r.detector36+").";
+   if(!r.policy36)return txt("Transmission supposée × ","Assumed transmission × ")+r.detector36+txt(". Vérifier la QE.",". Check QE.");
+   return r.likelyCombined36?txt("QE séparée forcée. Vérifier le risque de double QE.","Separate QE forced. Check for double counting."):"";
+}
 function resolveCamera28(panel,opt,profiles=null){
-   const o=oscState(),names=o.ids.map(id=>id?oscCamera28(view(id)):"");
-   const hasCSV=cfg.osc.qe.length||cfg.osc.filters.length;
-   const notes=[],sources=[],bands=[],spectralSources=[];
+   const o=oscState(),sources=[],notes=[],spectralSources=[],bands=[],details=[],records=[];
    let maps;
-   const library=()=>maps||(maps=filters19(true));
+   const database=()=>maps||(maps=filters19(true));
+   const sets=()=>profiles||(profiles=colorProfiles27(database()));
    for(let i=0;i<3;i++){
-      const r6=isR6Body28(names[i]);
-      if(opt.trialView[i]&&(opt.trialView[i]!==o.ids[i]||!r6)){
-         opt.trialView[i]="";opt.autoQE[i]=true;
+      const id=o.ids[i],v=id&&view(id),camera=v?oscCamera28(v):"",meta=filter32(v);
+      const key=optics32(v,camera,meta);
+      let pref=opt.optics32[i];
+      if(!key||pref&&pref.key!==key){
+         pref=opt.optics32[i]=null;
       }
-      // Resolve from this filter's original only. Its paired starless uses
-      // the same model. Keep a deliberate override for this particular view.
-      const rec=o.ids[i]?imageSPCC28(view(o.ids[i]),i,library):null;
-      spectralSources[i]=rec;
-      // B uses the calibrated image, even when A is overridden by a CSV
-      // or a sensor matrix. Never infer a bandwidth from the sensor alone.
-      if(o.ids[i])for(const j of [2*i,2*i+1]){
-         const hit=rec&&!rec.issue?suitePassband302(rec.curves,j%2===1,i):null;
-         bands[j]=hit?{...hit,name:rec.name,via:rec.via}:
-            {issue:rec&&rec.issue||txt("Courbe SPCC absente, trop large ou incomplète. Vérifier la largeur du filtre.",
-               "Missing, broad or incomplete SPCC response. Check the filter bandwidth.")};
+      const manual=!!(key&&!opt.autoQE[i]&&opt.manualView[i]===id&&(!opt.bound32[i]||opt.bound32[i]===key));
+      const fromCSV=!!cfg.osc.qe.length;
+      const rec=v?imageSPCC28(v,i,database):null;
+      const image=rec&&!rec.issue?rec:null;
+      records[i]=image;
+      const optical=pref&&pref.filter||filterPart32(image&&image.name,image&&image.curves)||meta;
+      const warnings=[],info=details[i]={camera,meta,key,filter:optical,body:pref&&pref.body||0,
+         calibrated:!!(v&&suiteSPCC20(v).level===2),image:image?image.name:"",via:"",suggest:"",issue:""};
+      const allowCSV=fromCSV&&!image&&!(pref&&pref.name);
+      let response=null,entry=null;
+      if(v&&(!image||pref&&pref.name)){
+         try{
+            if(pref&&pref.name){
+               const choice=named32(sets(),pref.names.length?database():null,pref);
+               if(choice)entry={...choice,library32:true,via:pref.approx34?txt("≈ Profil approché confirmé","≈ Confirmed approximation"):txt("Bibliothèque · choix confirmé","Library · confirmed selection")};
+               else warnings.push(txt("Profil choisi introuvable. Choisir à nouveau.","Selected profile missing. Select again."));
+            }else{
+               const match=match32(sets(),i,camera,pref&&pref.g34&&typeof pref.filterA34==="string"?pref.filterA34:optical);
+               if(match&&match.exact)entry={...match.entry,library32:true,via:txt("Bibliothèque · appareil + filtre","Library · camera + filter")};
+               else if(match)info.suggest=match.entry.name;
+               const saved=remembered32(camera,i).filter(x=>!optical||key32(x.filter)===key32(optical));
+               if(!entry&&saved.length===1)info.suggest=saved[0].name;
+            }
+         }catch(e){warnings.push(String(e));}
       }
-      if(!opt.autoQE[i]&&opt.manualView[i]===o.ids[i])continue;
-      if(!opt.autoQE[i]&&!rec)continue;
-      opt.autoQE[i]=true;opt.manualView[i]="";
-      opt.qe[i]=null;opt.profiles[i]="";
-      if(rec){
-         if(rec.issue)notes[i]=rec.issue;
-         else try{
-            response28(opt,i,rec);
-            sources[i]={via:rec.via,name:rec.name,names:rec.curves.map(c=>c.name)};
-            continue;
-         }catch(e){notes[i]=String(e);}
+      if(rec&&rec.issue)warnings.push(rec.issue);
+      const chosen=pref&&pref.name?entry:image||entry;
+      if(opt.manualView[i]&&!manual){opt.autoQE[i]=true;opt.manualView[i]="";}
+      if(!manual){
+         opt.autoQE[i]=true;opt.qe[i]=null;opt.profiles[i]="";opt.trialView[i]="";opt.bound32[i]="";
+      }else opt.bound32[i]=key;
+      response=opticalResponse32(chosen,pref&&pref.qe36);
+      if(response&&response.issue)warnings.push(response.issue);
+      if(!manual&&response&&!response.issue){
+         try{
+            response28(opt,i,response);
+            sources[i]={via:response.via,name:response.name,names:response.curves.map(c=>c.name),library32:!!response.library32};
+            info.via=response.via;
+         }catch(e){warnings.push(String(e));}
       }
-      if(!r6||hasCSV)continue;
-      if(!profiles)profiles=colorProfiles27(library());
-      const match=r6Profile28(profiles,i,lExtreme28(view(o.ids[i])));
-      if(match){
-         try{response28(opt,i,match);}
-         catch(e){notes[i]=String(e);}
-      }else if(!notes[i])notes[i]=txt("R6 · aucune réponse RVB complète et univoque dans la base SPCC active.",
-                         "R6 · no unambiguous complete RGB response in the active SPCC database.");
+      const valid=!!(id&&(opt.qe[i]||manual||allowCSV&&!entry));
+      opt.unset32[i]=!valid;
+      if(manual)info.via=opt.qe[i]?txt("Manuel","Manual"):fromCSV?"CSV":txt("Capteur manuel","Manual sensor");
+      else if(valid&&!opt.qe[i])info.via="CSV";
+      if(v&&!valid)warnings.push(info.suggest?txt("À confirmer · ","Confirm · ")+info.suggest:txt("Choisir un profil pour A.","Choose a profile for A."));
+      if(v&&optical&&bandMismatch32(i,optical))warnings.push(txt("Filtre et raies à vérifier.","Check filter and lines."));
+      if(v&&meta&&optical&&key32(meta)!==key32(optical))warnings.push(txt("Filtre différent des métadonnées.","Filter differs from metadata."));
+      if(response&&!response.issue){
+         const notice=qeNotice36(response);if(notice)warnings.push(notice);
+         if(family32(response.name))warnings.push(txt("Profil générique · vérifier le défiltrage.","Generic profile · check camera modification."));
+         if(optical&&filterPart32(response.name,response.curves)&&key32(optical)!==key32(filterPart32(response.name,response.curves)))warnings.push(txt("Profil et filtre différents.","Profile and filter differ."));
+      }
+      // A manual matrix, CSV or sensor never becomes a Gaia passband.
+      const b=pref&&pref.name&&!pref.share?opticalResponse32(image):response;
+      if(b!==response&&qeNotice36(b))warnings.push("Gaia · "+qeNotice36(b));
+      info.qe36=response&&!response.issue?response.policy36:0;
+      info.detector36=response&&!response.issue?response.detector36:"";
+      spectralSources[i]=b;
+      if(id)for(const j of [2*i,2*i+1]){
+         const hit=b&&!b.issue?suitePassband302(b.curves,j%2===1,i):null;
+         bands[j]=hit?{...hit,name:b.name,via:b.via,kind32:b.kind32}:
+            {issue:txt("Courbe absente ou non mesurable. Vérifier la largeur.","Missing or unmeasurable curve. Check width.")};
+      }
+      if(id&&pref&&pref.g34){
+         for(let j=0;j<2;j++)bands[2*i+j]=gauss34(i,j,pref.g34[j]);
+         warnings.push(txt("Gaia · modèle gaussien, QE uniforme.","Gaia · Gaussian model, flat QE."));
+      }
+      if(!manual&&((pref&&pref.approx34)||(image&&image.approx34&&!(pref&&pref.name))))warnings.push(txt("A · approximation confirmée.","A · confirmed approximation."));
+      info.kind=pref&&pref.g34?"synthetic":b&&b.kind32||"";info.gaia=pref&&pref.g34?txt("Gaussien ","Gaussian ")+pref.g34.join(" / ")+" nm":b&&!b.issue?b.name:"";
+      info.issue=notes[i]=warnings.join(" · ");
    }
    opt.custom=opt.qe.some(Boolean);
-   panel.spccSources28=sources;
-   panel.r6Notes28=notes;
-   panel.resolvedQE28=opt;
-   panel.resolvedIds28=o.ids.slice();
+   panel.optics32=details;panel.imageRecords32=records;
+   panel.spccSources28=sources;panel.r6Notes28=notes;
+   panel.resolvedQE28=opt;panel.resolvedIds28=o.ids.slice();
    panel.bandView302=o.ids.map(id=>id&&view(id));
    panel.bandInfo302=bands;panel.spectralSources304=spectralSources;
    if(panel.applyWidths302)panel.applyWidths302();
 }
-
 
 function oscMismatch28(camera,profile){
    const make=s=>(s.match(/Canon|Sony|Nikon|Fuji|Pentax/i)||[""])[0].toLowerCase();
@@ -33511,47 +35099,65 @@ function oscMismatch28(camera,profile){
 }
 function oscStatus28(panel,ready){
    if(!panel.mixButton)return;
-   const o=oscState(),desc=[];let warn=false,approx=false,r6=false,fromSPCC=false,allAuto=true;
-   // Refresh on input changes, never parse the XML database on slider events.
-   if(!ready&&!panel.busy&&(panel.resolvedQE28!==o.advanced||o.ids.some((id,i)=>id!==panel.resolvedIds28[i]||id&&panel.bandView302&&panel.bandView302[i]&&panel.bandView302[i].isNull)))
-      resolveCamera28(panel,o.advanced);
-   for(let i=0;i<3;i++)if(o.ids[i]){
-      const v=view(o.ids[i]),key=v&&!v.isNull?v.historyIndex:-1;
-      const bank=panel.camera28||(panel.camera28=[]);
-      if(!bank[i]||bank[i].id!==o.ids[i]||bank[i].key!==key)bank[i]={id:o.ids[i],key,name:oscCamera28(v)};
-      const name=bank[i].name,profile=M.oscProfile28(i),diff=oscMismatch28(name,profile);
-      const isR6=isR6Body28(name),generic=isR6&&genericCanon28(profile);
-      r6=r6||isR6;approx=approx||generic;
-      const note=panel.r6Notes28&&panel.r6Notes28[i];
-      const imported=o.advanced.autoQE[i]&&panel.spccSources28&&panel.spccSources28[i];
-      fromSPCC=fromSPCC||!!imported;allAuto=allAuto&&!!imported;
-      if(note&&o.advanced.autoQE[i])desc.push(M.oscFilter(i)+" · "+note);
-      if(generic)desc.push(txt("Profil générique Full Spectrum. Vérifier le refiltrage du R6.","Generic Full Spectrum profile. Check the R6 modification."));
-      warn=warn||diff||generic||!!(note&&o.advanced.autoQE[i]);
-      desc.push((diff||generic?"⚠ ":"")+M.oscFilter(i)+"  ·  "+(name||"?")+"  →  "+profile);
-      if(imported)desc.push(imported.via+"  ·  "+imported.names.join("  /  "));
-   }
+   const o=oscState(),a=o.advanced;
+   if(!ready&&!panel.busy&&(panel.resolvedQE28!==a||o.ids.some((id,i)=>id!==panel.resolvedIds28[i]||
+      id&&panel.bandView302&&panel.bandView302[i]&&panel.bandView302[i].isNull)))resolveCamera28(panel,a);
+   const desc=[],bank=panel.camera28=[],warnings=[];
    const b=panel.mixButton,t=panel.instrument28,show=panel.showingOxygen();
    b.enabled=!!(ready&&!panel.busy&&panel.items.slice(0,2).some(Boolean));
    const caption=show?txt("Revenir à A/B","Return to A/B"):o.oxygen.enabled&&(o.ids[0]||o.ids[1])?txt("Voir le mix OIII","View OIII mix"):txt("Mixer l’OIII","Mix OIII");
    if(caption!==b.text)b.text=caption;
-   if(b.mark28!==show){b.mark28=show;b.styleSheet="QPushButton {font-weight:bold;border-radius:4px;padding:4px;background:"+(show?"#ffe1b5;color:#823b00":"#d4f4e8;color:#006349")+";} QPushButton:disabled {background:#e2e7ec;color:#667482;}";}
-   const state=[warn,approx,r6,fromSPCC,allAuto].join("/");
-   if(t.mark28!==state){
-      t.mark28=state;
-      t.text=approx?(fromSPCC&&allAuto?txt("≈ SPCC · Canon générique…","≈ SPCC · Generic Canon…"):txt("≈ Canon générique · SPCC…","≈ Generic Canon · SPCC…")):
-         fromSPCC?(warn?"⚠ ":"✓ ")+(allAuto?txt("Courbes SPCC reprises…","SPCC curves reused…"):txt("Courbes par filtre…","Curves per filter…")):
-         (warn?"⚠ ":"")+(r6?txt("R6 · courbes SPCC…","R6 · SPCC curves…"):txt("Appareil et courbes SPCC…","Camera and SPCC curves…"));
-      t.styleSheet=warn?"QPushButton {background:#ffdfaf;color:#813500;font-weight:bold;border-radius:4px;padding:4px;}":
-         fromSPCC?"QPushButton {background:#d4f4e8;color:#006349;font-weight:bold;border-radius:4px;padding:4px;}":"";
+   if(b.mark28!==show){b.mark28=show;b.styleSheet="QPushButton {font-weight:bold;border-radius:4px;padding:4px;background:"+(show?"#ffe1b5;color:#823b00":"#d4f4e8;color:#006349")+";}";}
+   const selected=o.ids[o.line>>1]?o.line>>1:o.ids.findIndex(Boolean);
+   for(let i=0;i<3;i++)if(o.ids[i]){
+      const info=panel.optics32&&panel.optics32[i]||{},name=info.camera||"",profile=M.oscProfile28(i),item=panel.items[i];
+      bank[i]={name,id:o.ids[i]};
+      const bad=a.unset32[i],diff=oscMismatch28(name,profile),warn=!!(bad||info.issue||diff||family32(profile));
+      const rows=item?item.band302:null;
+      const bands=[0,1].map(n=>{
+         const k=2*i+n,x=panel.bandInfo302[k];
+         return rows?rows[n].integration==="curve":!!(o.widthAuto[k]&&o.gaiaCurves303&&x&&x.profile);
+      });
+      const missing=item&&!item.models[1],rect=bands.some(x=>!x);
+      const qeText=info.detector36&&a.autoQE[i]?(info.qe36===1?txt("QE incluse","QE included"):
+         info.qe36===2?txt("QE séparée","Separate QE"):info.kind==="combined"?txt("QE supposée incluse","Assumed built-in QE"):txt("QE séparée supposée","Assumed separate QE")):"";
+      const labelA=(bad||diff?"⚠ ":warn?"≈ ":a.autoQE[i]?"✓ ":"")+profile+(qeText?" · "+qeText:"");
+      const labelB=missing?txt("Gaia indisponible","Gaia unavailable"):(item?item.models[1].release:"Gaia")+" · "+
+         (rect?bands.map((ok,n)=>ok?txt("Courbe","Curve"):o.widths[2*i+n]+" nm").join(" / "):txt("Courbes","Curves"))+
+         (item?" · "+item.models[1].stars+" ★":"");
+      if(warn||missing||rect)warnings.push(i);
+      desc.push(M.oscFilter(i)+"  ·  "+o.ids[i]+"  ·  "+name+"  ·  "+(info.filter||"—"),
+         "A · "+labelA+" · "+(info.via||"—"),"B · "+labelB+(info.gaia&&bands.some(Boolean)?" · "+info.gaia:""));
+      if(info.issue)desc.push(info.issue);
+      if(diff)desc.push(txt("⚠ Appareil et profil différents","⚠ Camera / profile mismatch"));
+      if(i===selected&&panel.instrumentRows32){
+         const rows=panel.instrumentRows32;
+         function paint(l,s,color){
+            const width=Math.max(150,l.width>120?l.width-12:l.logicalPixelsToPhysical(340));
+            l.text=suiteFitId(l.font,s,width);l.toolTip=s;
+            if(l.tint32!==color){l.tint32=color;l.styleSheet="QLabel {padding:3px;border-radius:3px;background:"+color+";font-weight:bold;}";}
+         }
+         const green="#d4f4e8;color:#006349",orange="#ffe6b7;color:#714000",red="#ffe0e0;color:#891923",blue="#deebf8;color:#194566";
+         paint(rows[0],M.oscFilter(i)+" · "+(name||"?")+" · "+(info.calibrated?"SPCC":txt("Sans SPCC","No SPCC")),blue);
+         paint(rows[1],"A · "+labelA,bad?red:warn?orange:a.autoQE[i]?green:blue);
+         paint(rows[2],"B · "+(info.kind==="synthetic"&&bands.some(Boolean)?"≈ "+info.gaia+" · ":"")+labelB,missing?red:rect||info.kind==="synthetic"?orange:item?green:blue);
+      }
    }
-   t.toolTip=desc.join("\n")+"\n"+txt("Vérifier la réponse spectrale de la méthode A. Le choix reste libre.","Check method A spectral response. Your selection is unrestricted.");
-   const matrix=o.advanced.custom&&o.ids.some((id,i)=>id&&o.advanced.qe[i]);
-   const selected=matrix?M.sensors.length+(allAuto?0:1):o.sensor;
-   if(panel.sensor.currentItem!==selected)panel.sensor.currentItem=selected;
-   panel.profileLab.text=matrix?(approx?"≈ Canon":fromSPCC?"SPCC":r6?"R6":""):profileName();
+   if(panel.instrumentRows32)for(const l of panel.instrumentRows32)l.visible=selected>=0;
+   const missing=o.ids.some((id,i)=>id&&a.unset32[i]),warn=warnings.length>0;
+   t.enabled=selected>=0&&!panel.busy;
+   panel.search32.enabled=panel.select32.enabled=t.enabled;panel.curve32.enabled=t.enabled&&!!panel.bandView302[selected];
+   t.text=missing?txt("⚠ Choisir le profil A…","⚠ Choose profile A…"):txt("Instrument et courbes…","Instrument and curves…");
+   t.styleSheet="QPushButton {border-radius:3px;padding:4px;font-weight:bold;background:"+(missing?"#ffe0e0;color:#891923":warn?"#ffdfaf;color:#813500":"#d4f4e8;color:#006349")+";}";
+   t.toolTip=desc.join("\n")||txt("Choisir une image double bande.","Select a dual-band image.");
+   const matrix=selected>=0&&a.qe[selected];
+   const pick=selected<0||a.unset32[selected]?M.sensors.length+2:matrix||cfg.osc.qe.length?
+      M.sensors.length+(a.autoQE[selected]&&!(a.optics32[selected]&&a.optics32[selected].name)&&!cfg.osc.qe.length?0:1):o.sensor;
+   if(panel.sensor.currentItem!==pick)panel.sensor.currentItem=pick;
+   panel.profileLab.text=selected<0?"":missing?"⚠":matrix?"":profileName();
    panel.sensor.toolTip=panel.profileLab.toolTip=t.toolTip;
 }
+
 function oscCurveMatrix28(curves,slot){
    requireOK(curves.length>=3&&[0,1,2].every(i=>curves[i]&&curves[i].data),
       "Choisir les trois réponses R, V, B.","Select R, G and B responses.");
@@ -33572,102 +35178,303 @@ function oscCurveMatrix28(curves,slot){
    }
    return qe;
 }
-function instrumentOSC28(panel){
-   const o=oscState(),opt=M.qOptions(o.advanced);
-   const d=dialog("camera",txt("OSC · Appareil et courbes SPCC","OSC · Camera and SPCC curves"),
-      txt("Auto reprend les courbes RVB et QE du SPCC de chaque image, sans relancer la calibration. Pour essayer un autre profil, choisis-le sur la ligne du filtre.",
-          "Auto uses the RGB and QE curves from each image’s SPCC without recalibrating. To try a different profile, select it on that filter’s row."),670);
-   const maps=filters19(true),profiles=colorProfiles27(maps),ids=[0,1,2].filter(i=>o.ids[i]);if(!ids.length)ids.push(0,1,2);
-   const lines=[];
-   for(const i of ids){
-      const camera=oscCamera28(view(o.ids[i]));
-      heading(d,M.oscFilter(i)+"   ·   "+(camera||txt("Appareil non renseigné","Camera not recorded")));
-      const s=row(d),active=M.oscProfile28(i);
-      const brief=name=>name.length<=52?name:name.slice(0,29)+"…"+name.slice(-20);
-      const pick=combo(d,s,[txt("Conserver · ","Keep · ")+brief(active),txt("Capteur / CSV actif","Current sensor / CSV"),...profiles.map(p=>p.name)]);
-      const tip=label(d,row(d),"",100);tip.setScaledFixedHeight(24);
-      const isR6=isR6Body28(camera);
-      const rec=imageSPCC28(view(o.ids[i]),i,()=>maps);
-      const automatic=rec&&!rec.issue?rec:null;
-      const auto=automatic||(isR6&&!cfg.osc.qe.length&&!cfg.osc.filters.length?r6Profile28(profiles,i,lExtreme28(view(o.ids[i]))):null);
-      const record={i,pick,tip,camera,active,manual:null,autoIndex:profiles.length+2};lines.push(record);
-      pick.addItem(txt("Automatique · courbes SPCC","Automatic · SPCC curves"));
-      if(isR6){
-         if(i===0){
-            const n=profiles.findIndex(p=>genericCanon28(p.name)&&/L-eXtreme/i.test(p.name));
-            if(n>=0&&profiles[n].name!==active)record.trial=button(d,s,txt("Essai L-eXtreme","Try L-eXtreme"),()=>{
-               pick.currentItem=2+n;show();
-            },txt("Sélectionner le profil générique Canon Full Spectrum + L-eXtreme sur cette image.","Select the generic Canon Full Spectrum + L-eXtreme profile for this image."));
-         }
-         const msg=banner(d,automatic&&genericCanon28(automatic.name)?
-            txt("Canon Full Spectrum est un profil générique. Il ne décrit pas précisément un EOS R6 partiellement défiltré ou refiltré astro.",
-                "Canon Full Spectrum is generic. It does not describe the exact response of a partially modified or astro-converted EOS R6."):
-            auto?txt("Profil détecté · ","Detected profile · ")+auto.name+txt(" · Vérifier le refiltrage."," · Check the camera modification."):
-            txt("R6 · Aucune correspondance unique dans SPCC. Le profil Canon Full Spectrum est une approximation pour un boîtier partiellement défiltré ou refiltré astro.",
-                "R6 · No unique match in SPCC. Canon Full Spectrum is an approximation for a partially modified or astro-converted camera."));
-         msg.toolTip=activeFilters28();
-      }
-      function show(){
-         const z=pick.currentItem;
-         if(z===record.autoIndex&&!auto){
-            tip.text="⚠ "+(rec&&rec.issue||txt("Courbes SPCC indisponibles.","SPCC curves unavailable."))+" → "+M.oscProfile28(i,{custom:false});
-            tip.styleSheet="QLabel {background:#ffe0b9;color:#793900;padding:3px;}";tip.toolTip=tip.text;return;
-         }
-         const entry=z===record.autoIndex?auto:z>=2?profiles[z-2]||record.manual:null;
-         const name=z===0?active:z===1?M.oscProfile28(i,{custom:false}):entry.name;
-         const diff=oscMismatch28(camera,name)||i!==0&&/l-extreme/i.test(name)||(isR6&&genericCanon28(name));
-         const imported=automatic&&(z===record.autoIndex||!z&&opt.autoQE[i]&&panel.spccSources28&&panel.spccSources28[i]);
-         const prefix=(diff?"⚠ ":"")+(imported?automatic.via+"  →  ":"");
-         tip.text=prefix+brief(name);
-         tip.toolTip=prefix+name+(imported?"\n"+automatic.curves.map(c=>c.name).join("\n"):"");
-         tip.styleSheet=diff?"QLabel {background:#ffe0b9;color:#793900;padding:3px;}":"QLabel {background:#e5f1fb;color:#123e5b;padding:3px;}";
-      }
-      pick.onItemSelected=show;
-      button(d,s,txt("Autres courbes…","Other curves…"),()=>{
-         const curves=chooseCurves19(spcc19(null),record.manual?record.manual.curves:[]);
-         if(!curves.length)return;
-         oscCurveMatrix28(curves,i);
-         const name=curves.map(c=>c?c.name:"QE 1").join(" + ");
-         if(!record.manual)pick.addItem(txt("Combinaison personnalisée","Custom combination"));
-         record.manual={name,curves};pick.currentItem=record.autoIndex+1;show();
-      });
-      show();
+// Treat the response as a pair of passbands, not as a camera name. Candidate
+// ordering is a shape heuristic, never permission to apply a calibration.
+function rank34(profiles,i,cam,target){
+   const lines=suiteOscLines305(i),list=[];
+   for(const set of profiles){
+      if(bandMismatch32(i,filterPart32(set.name)))continue;
+      try{
+         const r=opticalResponse32(set);if(!r||r.issue)continue;
+         const hits=lines.map((l,j)=>suitePassband302(r.curves,j===1,i));
+         if(hits.some(h=>!h||!h.profile))continue;
+         const channels=oscCurveMatrix28(r.curves,i);
+         if(!channels.some(Boolean))continue;
+         let cost=oscMismatch28(cam,r.name)?3:family32(r.name)?.3:0;
+         if(cam&&body32(r.name.split("/")[0])===body32(cam))cost-=.25;
+         const detail=hits.map((h,j)=>{
+            const w=target[j],l=lines[j],b=h.profile.band,q=h.profile.device;
+            const y=x=>sample(b,x)*sample(q,x);
+            function sample(a,x){
+               if(x<a[0][0]||x>a[a.length-1][0])return 0;
+               let lo=0,hi=a.length-1;
+               while(hi-lo>1){let k=(lo+hi)>>1;if(a[k][0]<=x)lo=k;else hi=k;}
+               return a[lo][1]+(x-a[lo][0])*(a[hi][1]-a[lo][1])/(a[hi][0]-a[lo][0]);
+            }
+            const peak=b.reduce((z,p)=>Math.max(z,y(p[0])),0);
+            if(!(peak>0&&y(l)>0))throw Error("passband");
+            const response=Math.min(1,y(l)/peak),shift=(h.lo+h.hi)/2-l;
+            let diff=0;
+            for(let k=-12;k<=12;k++)diff+=Math.abs(y(l+k*w/8)/peak-Math.exp(-4*Math.LN2*(k/8)**2));
+            cost+=Math.abs(Math.log(h.nm/w))+Math.abs(shift)/w+1-response+diff/25;
+            return {nm:h.nm,response,shift};
+         });
+         if(Number.isFinite(cost))list.push({set,detail,cost,kind:r.kind32});
+      }catch(e){if(stopped(e)||console.abortRequested)throw e;}
    }
-   if(!lines.some(l=>isR6Body28(l.camera)))banner(d,txt("Le modèle détecté est indicatif. Un profil Full Spectrum suppose une modification du boîtier. L’avertissement orange laisse le choix libre.",
-      "The detected camera is indicative. A Full Spectrum profile assumes a modified camera. Orange warnings do not prevent selection."));
-   function commit(){
-      let changed=false;
-      for(const row of lines){
-         const z=row.pick.currentItem,i=row.i;
-         if(!z)continue;
-         changed=true;
-         opt.autoQE[i]=z===row.autoIndex;opt.manualView[i]=opt.autoQE[i]?"":o.ids[i];opt.trialView[i]="";
-         opt.profiles[i]="";opt.qe[i]=null;
-         if(z===1||opt.autoQE[i])continue;
-         const item=profiles[z-2]||row.manual;
-         response28(opt,i,item);
-         if(isR6Body28(row.camera)&&genericCanon28(item.name))opt.trialView[i]=o.ids[i];
-      }
-      if(!changed)return;
-      // Two response curves may share the same FWHM.
-      const bandKey=()=>JSON.stringify([o.widths,o.gaiaCurves303&&panel.bandInfo302]);
-      const previousBands=bandKey();
-      resolveCamera28(panel,opt,profiles);
-      if(previousBands!==bandKey())panel.invalidate();
-      for(const i of ids)M.qe(o.sensor,i,opt);
-      M.qRefresh(panel,opt);o.advanced=opt;panel.display();panel.updateActions();
+   return list.sort((a,b)=>a.cost-b.cost||a.set.name.localeCompare(b.set.name));
+}
+function choose34(profiles,i,cam,filter,seed,allowModel){
+   const d=dialog("similar34",txt("Filtres approchants","Similar filters")+" · "+M.oscFilter(i),
+      txt("Les candidats couvrent les deux raies. Le classement compare les largeurs, le centrage, la forme et la réponse aux raies. Vérifie le capteur et confirme le choix.",
+          "Candidates cover both lines. Ranking compares width, centre, shape and response at the lines. Check the sensor and confirm the choice."),645);
+   let h=row(d);label(d,h,cam||txt("Appareil inconnu","Unknown camera"));
+   label(d,h,txt("Mon filtre","My filter"));const name=edit(d,h,filter||"");
+   h=row(d);
+   const widths=[],pairs=[i===0?"Hα":"SII",i===2?"Hβ":"OIII"];
+   const common=combo(d,h,[txt("Largeurs (nm)","Widths (nm)"),...suiteWidths34.map(v=>v+" nm")],0,k=>{
+      if(k){for(let q of widths)q.setValue(suiteWidths34[k-1]);refresh();}
+   });
+   for(let j=0;j<2;j++){
+      const q=new NumericEdit(d);q.label.text=pairs[j]+" (nm)";q.setReal(true);q.setRange(1,50);q.setPrecision(1);
+      q.setValue(seed[j]);q.onValueUpdated=()=>{common.currentItem=0;refresh()};widths.push(q);h.add(q);
    }
-   if(api.testing)d.qa28={lines,profiles,commit};
-   if(finish(d,true))commit();
+   const list=combo(d,row(d),[],0,()=>describe());
+   const info=banner(d,"");info.setScaledMinHeight(79);
+   const confirm=check(d,row(d),txt("J’accepte cette approximation pour ce filtre","I accept this approximation for this filter"),false,()=>{});
+   let options=[],muted=false;
+   const values=()=>widths.map(q=>q.value);
+   function refresh(){
+      if(muted)return;
+      muted=true;
+      try{
+         list.clear();list.addItem(txt("Choisir une proposition…","Select a candidate…"));
+         options=rank34(profiles,i,cam,values());
+         for(const v of options)list.addItem("≈ "+v.set.name+"  ·  "+v.detail.map(h=>h.nm).join(" / ")+" nm");
+         if(allowModel)list.addItem(txt("Gaia seule · bandes gaussiennes, conserver A","Gaia only · Gaussian bands, keep A"));
+         list.currentItem=0;
+      }finally{muted=false;}
+      describe();
+   }
+   function describe(){
+      if(muted)return;
+      confirm.checked=false;const v=options[list.currentItem-1];
+      if(v)info.text="≈ "+v.set.name+" · "+(v.kind==="combined"?txt("QE incluse","QE included"):txt("Filtre × QE","Filter × QE"))+
+         (oscMismatch28(cam,v.set.name)?txt(" · ⚠ autre capteur"," · ⚠ different sensor"):"")+"\n"+
+         v.detail.map((q,j)=>pairs[j]+" · "+q.nm+" nm · Δλ "+q.shift.toFixed(2)+" nm · "+txt("réponse relative ","relative response ")+(q.response*100).toFixed(1)+" %").join("\n");
+      else if(list.currentItem>0)info.text=txt("Gaia utilisera deux profils gaussiens à QE uniforme. La matrice A reste inchangée. Aucun SPCC ne sera lancé.",
+         "Gaia will use two Gaussian bands with flat QE. The A matrix is unchanged. No SPCC will run.");
+      else info.text=options.length?txt("Aucune substitution automatique. Le profil de l’image reste disponible.","No automatic substitution. The image profile remains available."):
+         txt("Aucun profil complet pour ces deux raies. ","No complete profile for these two lines. ")+(allowModel?txt("Le modèle gaussien reste disponible.","The Gaussian model remains available."):txt("Utiliser les courbes individuelles ou annuler.","Use individual curves or cancel."));
+   }
+   function result(){
+      requireOK(confirm.checked&&list.currentItem>0,"Choisir puis confirmer le profil.","Select and confirm the profile.");
+      return {entry:options[list.currentItem-1]||null,filter:name.text.trim().slice(0,120),widths:values()};
+   }
+   d.checkApply=()=>{d.next=result();};
+   refresh();
+   if(api.testing)d.qa34={list,common,widths,info,confirm,result,name,options:()=>options};
+   return finish(d,true)?d.next||result():null;
+}
+function gauss34(i,j,width){
+   const line=suiteOscLines305(i)[j],band=[];
+   for(let k=-48;k<=48;k++)band.push([line+width*k/16,Math.exp(-4*Math.LN2*(k/16)**2)]);
+   return {synthetic:true,name:txt("Gaussien ","Gaussian ")+width+" nm",via:txt("Modèle · QE uniforme","Model · flat QE"),
+      nm:width,lo:line-width/2,hi:line+width/2,channel:j?"G+B":"R",kind32:"synthetic",
+      profile:{band,line,device:[[1,1],[10000,1]],qeName:txt("QE uniforme","Flat QE")}};
+}
+function monoLibrary34(name,bands){
+   if(bands){
+      library["mono34/"+name]={title:name,bands:copy(bands)};
+      saveLibrary();
+   }
+   return Object.keys(library).filter(k=>k.startsWith("mono34/")).sort().map(k=>library[k]).filter(q=>
+      q&&typeof q.title==="string"&&Array.isArray(q.bands)&&q.bands.length===7);
 }
 
+function instrumentOSC28(panel,search=false){
+   const o=oscState(),opt=M.qOptions(o.advanced);
+   const ids=[0,1,2].filter(i=>o.ids[i]&&view(o.ids[i]));
+   requireOK(ids.length,"Choisir une image double bande.","Select a dual-band image.");
+   const d=dialog("instrument32",txt("OSC · Instrument et réponse spectrale","OSC · Instrument and spectral response"),
+      txt("Choisis un filtre puis sa réponse. Charger des courbes ne modifie aucun pixel et ne lance pas SPCC. Le choix reste propre à chaque filtre.",
+      "Select a filter and its response. Loading curves does not change any pixels or run SPCC. Each filter keeps its own choice."),710);
+   const maps=filters19(true),profiles=colorProfiles27(maps);
+   const row0=row(d);
+   label(d,row0,txt("Image de calcul","Calculation image"));
+   const tabs=combo(d,row0,ids.map(i=>M.oscFilter(i)+"  ·  "+o.ids[i]),Math.max(0,ids.indexOf(o.line>>1)));
+   const camera=heading(d,""),rendered=label(d,row(d),"",100);
+   const bodies=[txt("À préciser","Unknown"),txt("D’origine","Stock"),txt("Défiltré partiel / astro","Partial / astro"),"Full Spectrum"];
+   const base=row(d);label(d,base,txt("Boîtier","Camera"));const body=combo(d,base,bodies);
+   const filters=[...new Set(profiles.map(x=>filterPart32(x.name)).filter(Boolean))].sort();
+   const drafts=ids.map(i=>{
+      const v=view(o.ids[i]),cam=oscCamera28(v),meta=filter32(v),key=optics32(v,cam,meta);
+      const saved=opt.optics32[i],pref=saved&&saved.key===key?saved:null;
+      const rec=imageSPCC28(v,i,()=>maps),image=rec&&!rec.issue?rec:null;
+      const filter=pref&&pref.filter||filterPart32(image&&image.name,image&&image.curves)||meta;
+      const mem=remembered32(cam,i);
+      for(const f of [filter,...mem.map(x=>x.filter)])if(f&&!filters.some(s=>key32(f)===key32(s)))filters.push(f);
+      const isManual=!opt.autoQE[i]&&opt.manualView[i]===o.ids[i];
+      return {i,cam,key,meta,rec,image,filter,mem,mode:isManual?0:pref&&pref.name?2:1,body:pref?pref.body:0,qe36:pref&&pref.qe36||0,
+          filterA34:pref&&pref.filterA34,g34:pref&&pref.g34,approx34:!!(pref&&pref.approx34),name:pref?pref.name:"",names:pref?pref.names:[],share:pref?pref.share:true,save:false,dirty:false};
+   });
+   label(d,base,txt("Filtre","Filter"));
+   const filter=combo(d,base,[txt("Non renseigné","Not specified"),...filters]);
+   const source=label(d,row(d),"",100);
+   const choose=row(d);
+   const select=combo(d,choose,[txt("Conserver le choix actif","Keep current selection"),txt("Automatique · SPCC puis bibliothèque","Automatic · SPCC then library"),
+      ...profiles.map(p=>p.name),txt("Courbes individuelles","Individual curves")]);
+   const extra=button(d,choose,txt("Autres courbes…","Other curves…"),()=>{
+      const v=now(),curves=chooseCurves19(spcc19(null),v.names.length?named32(profiles,maps,v)?.curves||[]:[]);
+      if(!curves.length)return;
+      if(!curves[3])curves[3]={name:"Ideal QE curve",data:maps[3].get("Ideal QE curve")};
+      requireOK(curves.every(c=>c&&c.data),"Choisir R, V et B.","Select R, G and B.");
+      const spec={names:curves.map(c=>c.name)};
+      requireOK(named32(profiles,maps,spec),"Sélectionner les courbes d’une même base active.","Choose curves from one active database.");
+      v.names=spec.names;v.name=spccName28(curves);v.mode=2;v.qe36=0;v.g34=null;v.approx34=false;v.dirty=true;sync();
+   });
+   const actions=row(d);
+   const seek=button(d,actions,txt("Rechercher automatiquement","Search automatically"),()=>{
+      const v=now();v.mode=1;v.qe36=0;v.name="";v.names=[];v.g34=null;v.approx34=false;v.dirty=true;sync();
+   });
+   const use=button(d,actions,txt("Utiliser la proposition","Use suggestion"),()=>{
+      const v=now(),p=suggestion(v);if(!p)return;
+      v.mode=p.name?2:1;v.qe36=[1,2].includes(p.qe36)?p.qe36:0;v.filterA34=v.filter;v.g34=suiteGaussPair34(p.g34);v.approx34=!!p.approx34;v.name=p.name;v.names=p.names||[];v.filter=p.filter||filterPart32(p.name)||v.filter;
+      v.share=p.share!==false;v.dirty=true;if(p.body&&!v.body)v.body=p.body;sync();
+   });
+   const similar=button(d,actions,txt("Filtre approchant…","Similar filter…"),()=>{
+      const v=now(),i=v.i;
+      const result=choose34(profiles,i,v.cam,v.filter,v.g34||o.widths.slice(2*i,2*i+2),true);
+      if(!result)return;
+      if(!result.entry&&!v.g34)v.filterA34=v.filter;
+      if(result.filter){
+         v.filter=result.filter;
+         if(!filters.some(x=>key32(x)===key32(v.filter))){filters.push(v.filter);filter.addItem(v.filter);}
+      }
+      if(result.entry){
+         v.name=result.entry.set.name;v.names=[];v.mode=2;v.qe36=0;v.g34=null;v.approx34=true;v.share=true;
+      }else v.g34=result.widths;
+      v.dirty=true;sync();
+   });
+   const choices36=row(d),memory=combo(d,choices36,["—"]);
+   label(d,choices36,"QE");
+   const qe36=combo(d,choices36,[txt("Auto · selon le profil","Auto · by profile"),
+      txt("Déjà incluse dans RVB","Already in RGB"),txt("Transmission × QE séparée","Transmission × separate QE")]);
+   qe36.onItemSelected=n=>{if(!muted&&n>=0&&n<=2){const v=now();v.qe36=n;v.dirty=true;sync();}};
+   const share=check(d,row(d),txt("Utiliser aussi ces courbes pour Gaia (largeurs auto)","Use these curves for Gaia too (automatic widths)"),true,b=>{now().share=b;now().dirty=true;sync()});
+   const save=check(d,row(d),txt("Mémoriser cette association appareil + filtre et la proposer à la prochaine ouverture","Remember camera + filter and offer it next time"),false,b=>{now().save=b;});
+   const note=banner(d,"");note.setScaledMinHeight(57);
+   const matrix=label(d,row(d),"",100),band=label(d,row(d),"",100);
+   const rule=label(d,row(d),txt("Sans courbe mesurable, Gaia utilise les largeurs affichées. Une largeur manuelle impose un rectangle.","Without a usable curve Gaia uses the displayed widths. A manual width enforces a rectangle."),100);
+   rule.wordWrapping=true;
+   let muted=false;
+   function now(){return drafts[tabs.currentItem];}
+   function suggestion(v){
+      if(v.image)return null;
+      const hit=match32(profiles,v.i,v.cam,v.g34&&typeof v.filterA34==="string"?v.filterA34:v.filter);
+      if(hit&&hit.exact)return null;
+      const list=v.mem.filter(p=>(!v.filter||key32(p.filter)===key32(v.filter))&&(!v.body||!p.body||v.body===p.body));
+      if(list.length===1&&named32(profiles,maps,list[0]))return list[0];
+      return hit&&hit.entry;
+   }
+   function chosen(v){
+      if(!v.mode)return null;
+      if(v.mode===2)return named32(profiles,maps,v);
+      const hit=match32(profiles,v.i,v.cam,v.g34&&typeof v.filterA34==="string"?v.filterA34:v.filter);
+      return v.image||(hit&&hit.exact?hit.entry:null);
+   }
+   function sync(){
+      muted=true;
+      try{
+         const v=now(),i=v.i,p=chosen(v),r=opticalResponse32(p,v.qe36),proposal=suggestion(v);
+         qe36.currentItem=v.qe36;
+         qe36.enabled=!!(r&&r.detector36);
+         qe36.toolTip=txt("Pour ce profil, utiliser la QE séparée seulement si les courbes RVB ne contiennent pas la réponse du capteur.",
+            "Only apply separate QE to this profile if the RGB curves exclude sensor response.")+
+            (r&&r.detector36?" · "+r.detector36:"");
+         const generic=r&&family32(r.name),diff=r&&oscMismatch28(v.cam,r.name);
+         const f=filters.findIndex(x=>key32(x)===key32(v.filter));
+         filter.currentItem=f+1;body.currentItem=v.body;
+         const j=profiles.findIndex(x=>x.name===v.name);
+         select.currentItem=v.mode!==2?v.mode:j>=0&&!v.names.length?2+j:profiles.length+2;
+         select.toolTip=v.name||select.itemText(select.currentItem);
+         camera.text=(v.cam||txt("Appareil inconnu","Unknown camera"))+"  ·  "+(v.meta||txt("Filtre absent des métadonnées","No filter metadata"))+
+            "  ·  "+(suiteSPCC20(view(o.ids[i])).level===2?txt("SPCC appliqué","SPCC applied"):txt("Sans SPCC","No SPCC"));
+         rendered.text=txt("Rendu · ","Render · ")+(o.exportStarless?o.starlessIds[i]||txt("Copie à choisir","Select a copy"):o.ids[i]);
+         source.text=txt("Courbes de l’image · ","Image curves · ")+(v.image?v.image.name:v.rec&&v.rec.issue||"—");
+         use.enabled=!!proposal;
+         memory.clear();memory.addItem(txt("Associations mémorisées…","Saved associations…"));
+         for(const x of v.mem)memory.addItem(x.camera+" + "+x.filter+" · "+x.name+(suiteGaussPair34(x.g34)?" · ≈ "+x.g34.join("/")+" nm":""));
+         memory.currentItem=0;memory.enabled=v.mem.length>0;
+         share.enabled=v.mode===2&&!v.g34;share.checked=!v.g34&&(v.mode===2?v.share:true);
+         save.enabled=!!(v.cam&&v.filter&&(v.g34||v.mode&&r&&!r.issue));if(!save.enabled)v.save=false;save.checked=v.save;
+         const warnings=[];
+         if(v.approx34)warnings.push(txt("Profil approché confirmé.","Confirmed approximation."));
+         if(generic)warnings.push(txt("Profil générique, à vérifier selon le défiltrage.","Generic profile, check camera modification."));
+         if(diff||bandMismatch32(i,v.filter)||r&&v.filter&&filterPart32(r.name,r.curves)&&key32(filterPart32(r.name,r.curves))!==key32(v.filter))
+            warnings.push(txt("Appareil, raies ou filtre différents du profil.","Camera, lines or filter differ from profile."));
+         if(qeNotice36(r))warnings.push(qeNotice36(r));
+         const caption=!v.mode?M.oscProfile28(i):r&&!r.issue?(v.mode===2?txt("Choix manuel · ","Manual selection · "):v.image?v.image.via+" · ":txt("Correspondance exacte · ","Exact match · "))+r.name:
+            proposal?txt("À confirmer avec « Utiliser la proposition » · ","Confirm with Use suggestion · ")+proposal.name:
+            v.mode===2?txt("Sélection incomplète","Incomplete selection"):cfg.osc.qe.length?"QE CSV":txt("Aucun profil certain. Choisir les courbes pour A.","No certain match. Choose curves for A.");
+         note.text=caption+(warnings.length?"\n⚠ "+warnings.join(" "):"");
+         note.toolTip=note.text;note.styleSheet="QLabel {padding:5px;font-weight:bold;background:"+(warnings.length||!r||r.issue?"#ffe6b7;color:#714000":v.mode===2?"#deebf8;color:#194566":"#d4f4e8;color:#006349")+";}";
+         let a=null;
+         if(r&&!r.issue)try{a=oscCurveMatrix28(r.curves,i);}catch(_){}
+         matrix.text="A · R / "+txt("V","G")+" / B   ·   "+(a?[0,1].map(n=>suiteOscLines305(i)[n]+" nm   "+a.slice(3*n,3*n+3).map(x=>x.toFixed(4)).join(" / ")).join("      "):"—");
+         const b=v.mode===1||v.mode===2&&v.share?r:opticalResponse32(v.image);
+         const widths=[0,1].map(n=>b&&!b.issue&&suitePassband302(b.curves,n===1,i));
+         band.text="B · Gaia   ·   "+(b&&!b.issue?(b.kind32==="combined"?txt("Réponse combinée · QE incluse","Combined response · QE included"):txt("Transmission × QE","Transmission × QE"))+" · "+widths.map((w,n)=>{
+            const k=i*2+n,auto=o.widthAuto[k];
+            return (auto&&w?w.nm:o.widths[k])+" nm "+(auto&&o.gaiaCurves303&&w&&w.profile?txt("courbe","curve"):txt("rectangle","rectangle"));
+         }).join(" / "):txt("Rectangles","Rectangles"));
+         if(v.g34)band.text=(o.gaiaCurves303?txt("B · Gaia · modèle gaussien · QE uniforme · ","B · Gaia · Gaussian model · flat QE · "):
+            txt("B · Rectangles FWHM · sélectionner Courbes Gaia pour les gaussiennes · ","B · FWHM rectangles · select Gaia curves for Gaussians · "))+v.g34.join(" / ")+" nm";
+      }finally{muted=false;}
+   }
+
+   tabs.onItemSelected=()=>{if(!muted)sync()};
+   filter.onItemSelected=k=>{if(muted)return;const v=now();v.filter=filters[k-1]||"";v.mode=1;v.qe36=0;v.name="";v.names=[];v.g34=null;v.approx34=false;v.dirty=true;sync()};
+   body.onItemSelected=k=>{if(muted)return;now().body=k;now().dirty=true;sync()};
+   select.onItemSelected=k=>{
+      if(muted)return;
+      if(k===profiles.length+2){sync();extra.onClick();return;}
+      const v=now();v.g34=null;v.approx34=false;v.mode=Math.min(2,k);v.qe36=0;v.name=k>1?profiles[k-2].name:"";v.names=[];v.dirty=true;
+      if(k>1){v.share=true;if(!v.filter)v.filter=filterPart32(v.name);}
+      sync();
+   };
+   memory.onItemSelected=k=>{
+      if(muted||!k)return;
+      const v=now(),p=v.mem[k-1];v.qe36=[1,2].includes(p.qe36)?p.qe36:0;v.name=p.name;v.names=p.names||[];v.body=p.body||0;v.filter=p.filter;v.mode=p.name?2:1;v.filterA34=v.filter;v.g34=suiteGaussPair34(p.g34);v.approx34=!!p.approx34;v.share=p.share!==false;v.dirty=true;sync();
+   };
+   function commit(){
+      const pending=[];
+      for(const v of drafts){
+         const i=v.i;
+         if(!v.dirty&&!v.save)continue;
+         requireOK(v.key===optics32(view(o.ids[i]),v.cam,v.meta),"Image modifiée. Refaire le choix.","Image changed. Select again.");
+         if(v.mode||v.g34){
+            const r=chosen(v);
+            if(v.mode===2){
+               requireOK(r,"Choisir un profil disponible.","Select an available profile.");
+               response28(opt,i,opticalResponse32(r,v.qe36));
+            }
+            if(v.mode){opt.autoQE[i]=true;opt.manualView[i]="";opt.bound32[i]="";}
+            opt.optics32[i]={key:v.key,body:v.body,qe36:v.qe36,filter:v.filter,name:v.name,names:v.names,share:v.share,filterA34:v.filterA34,g34:v.g34,approx34:v.approx34};
+            if(v.save&&(r||v.g34)&&v.cam&&v.filter)pending.push([profileKey32(v.cam,i,v.filter)+"/"+v.body,{camera:v.cam,filter:v.filter,body:v.body,slot:i,qe36:v.qe36,name:r?r.name:"",names:v.names,share:v.share,g34:v.g34,approx34:v.approx34}]);
+         }
+      }
+      if(!drafts.some(x=>x.dirty||x.save))return;
+      for(const v of drafts)if(v.dirty&&(v.g34||v.approx34&&v.share)){
+         o.widthAuto[2*v.i]=o.widthAuto[2*v.i+1]=true;
+         // The user can select curve integration or FWHM independently of the profile.
+      }
+      o.advanced=opt;panel.resolvedQE28=null;
+      panel.invalidate();resolveCamera28(panel,opt,profiles);panel.updateActions();
+      if(pending.length){for(const [key,data] of pending)library[key]=data;saveLibrary();}
+      panel.status.text=txt("Profil mis à jour. Cliquer sur Préparer A/B.","Profile updated. Click Prepare A/B.");
+   }
+   sync();if(search)seek.onClick();
+   if(api.testing)d.qa28={similar,drafts,profiles,filter,filters,body,select,share,save,use,seek,tabs,memory,note,band,matrix,qe36,commit};
+   if(finish(d,true))commit();
+}
 
 function oscTools(h){
    let d=toolSheet("instrument",txt("Instrument et filtres OSC","OSC instrument and filters")+"  [LIN]",txt("CSV croissant en nm. QE = nm,R,V,B. Filtres = nm,HO,SO et éventuellement SH (SII + Hβ). Réponses 0–1 ou 0–100. Couvrir les raies utilisées à 486,13 / 500,7 / 656,28 / 671,64 nm.","Increasing nm. QE columns nm,R,G,B. Filters nm,HO,SO with optional SH (SII + Hβ). Range 0–1 or 0–100. Cover the selected lines at 486.13, 500.7, 656.28 and 671.64 nm."));
    let p=copy(cfg.osc),o=oscState(),s=row(d),cam=o.sensor,widths=o.widths.slice(),
        widthAuto=o.widthAuto.slice(),widthFallback=o.widthFallback.slice(),curves=o.gaiaCurves303;
    let description=label(d,s,"",100);
-   function sync(){description.text=txt("Points QE / filtres  ","QE / filter samples  ")+p.qe.length+" / "+p.filters.length+"    ·    "+M.sensors[cam][0];}
+   function sync(){description.text=txt("Points QE / filtres  ","QE / filter samples  ")+p.qe.length+" / "+p.filters.length+"    ·    "+(p.qe.length?"QE CSV":cam===o.sensor&&!o.ids.some((id,i)=>id&&!o.advanced.unset32[i]&&!o.advanced.qe[i]&&!o.advanced.autoQE[i])?txt("Profil par filtre","Per filter"):"IMX"+M.sensors[cam][0]);}
    sync();for(let key of ["qe","filters"])button(d,s,key==="qe"?"CSV QE…":txt("CSV filtres…","Filters CSV…"),()=>{let a=importCurve(key==="qe"?4:3);if(a)p[key]=a;sync();});
    button(d,s,txt("Origine","Default"),()=>{p.qe=[];p.filters=[];p.profile="";sync();});
    s=row(d);let keys=Object.keys(library).filter(k=>k.startsWith("osc/")),comboProfiles=combo(d,s,keys.length?keys.map(q=>q.slice(4)):["—"]),name=edit(d,s,p.profile);
@@ -33703,11 +35510,12 @@ function oscTools(h){
    d.end(()=>{
       let old=cfg.osc,changed=cam!==o.sensor||JSON.stringify([p.qe,p.filters])!==JSON.stringify([old.qe,old.filters]);
       const oldWidth=JSON.stringify([o.widths,o.widthAuto,o.gaiaCurves303]);cfg.osc=p;
-      try{for(let i=0;i<3;i++)if(o.ids[i])M.qe(cam,i,changed?{custom:false}:o.advanced);}catch(e){cfg.osc=old;throw e;}
+      const userSensor=!!(p.qe.length||cam!==o.sensor||o.ids.some((id,i)=>id&&!o.advanced.autoQE[i]&&!o.advanced.qe[i]&&!o.advanced.unset32[i]&&!old.qe.length));
+      try{for(let i=0;i<3;i++)if(o.ids[i]&&(changed?userSensor:!o.advanced.unset32[i]))M.qe(cam,i,changed?{custom:false}:o.advanced);}catch(e){cfg.osc=old;throw e;}
       let a=h.osc; o.sensor=cam;o.widths=widths;o.widthAuto=widthAuto;o.widthFallback=widthFallback;
       o.gaiaCurves303=curves;a.pass303.currentItem=curves?0:1;a.sensor.currentItem=cam;a.applyWidths302();
       a.profileLab.text=profileName();
-      if(changed){a.resolvedQE28=null;o.advanced.autoQE.fill(false);o.advanced.manualView=o.ids.slice();o.advanced.trialView.fill("");o.advanced.custom=false;o.advanced.qe=[null,null,null];o.advanced.profiles=["","",""];a.invalidate();}
+      if(changed){a.resolvedQE28=null;o.advanced.bound32.fill("");o.advanced.autoQE.fill(!userSensor);o.advanced.manualView=o.ids.map(id=>userSensor?id:"");o.advanced.trialView.fill("");o.advanced.custom=false;o.advanced.qe=[null,null,null];o.advanced.profiles=["","",""];a.invalidate();}
       else if(oldWidth!==JSON.stringify([o.widths,o.widthAuto,o.gaiaCurves303]))a.invalidate();
       if(p.green!==old.green){
          a.oxygenCache={};for(let q of a.items)if(q){q.greenBlue=null;if(q.inspection)q.inspection.greenBlue=null;}
@@ -34495,7 +36303,8 @@ function bbProcess(c,p,b,fit,mode=1,measure=true,core=null){
          remove:p.amount[j]*p.remove/100,add:p.amount[j]*p.add*p.color[j]/10000};
    });
    const active=[0,1,2].map(k=>rates.some(t=>t.k===k&&t.remove>0));
-   let worst=0,absolute305=0,neg=0,over=0,dips=0;
+   const eps34=suiteEps34(clean[0],b.rgb[0]);
+   let worst=0,absolute305=0,neg=0,over=0,dips=0,exceeded34=0;
    for(let i=0;i<n;i++){
       if((i&65535)===0)lab.checkpoint();
       for(let t of rates){
@@ -34509,7 +36318,7 @@ function bbProcess(c,p,b,fit,mode=1,measure=true,core=null){
          let v=b.rgb[k][i],lost=removed[k][i],remaining=clean[k][i]=Math.fround(v-lost);
          let r=result[k][i]=Math.fround(v-lost+result[k][i]);
          if(!Number.isFinite(r+v+lost))throw Error("RGB · NaN / ∞");
-         if(inside){const e=Math.abs(remaining+lost-v);worst=Math.max(worst,e);absolute305+=e;}
+         if(inside){const e=Math.abs(remaining+lost-v);worst=Math.max(worst,e);absolute305+=e;if(e>suiteTol34(eps34,v,remaining))exceeded34++;}
          if(remaining<0)low=true;
          if(r>1||r<0)high=true;
       }
@@ -34540,7 +36349,7 @@ function bbProcess(c,p,b,fit,mode=1,measure=true,core=null){
       }
       shown=[a,a,a];
    }
-   return {clean,removed,result,shown,risk,worst,absolute305,neg,over,dips};
+   return {clean,removed,result,shown,risk,worst,absolute305,exceeded34,neg,over,dips};
 }
 // An ROI and a mask strip need the same neighbours as the full frame.
 // Include the ring, the curvature check and the 2x2 support, then keep
@@ -34559,7 +36368,7 @@ function bbReviewTile(c,p,fit,r,mode,maskOnly=false){
       }
       return a;
    }
-   const tile={w,h,neg:out.neg,dips:out.dips,over:out.over,worst:out.worst,absolute305:out.absolute305};
+   const tile={w,h,neg:out.neg,dips:out.dips,over:out.over,worst:out.worst,absolute305:out.absolute305,exceeded34:out.exceeded34};
    if(maskOnly)tile.risk=crop(out.risk);
    else{
       tile.rgb=b.rgb.map(crop);
@@ -34648,7 +36457,7 @@ function bbExport(d,which=cfg.bb.output){
          const r=new Rect(0,y,c.W,Math.min(c.H,y+rows));
          const out=which===4?bbReviewTile(c,p,d.fit,r,1,true):bbProcess(c,p,bbRead(c,r),d.fit,1,false);
          max=Math.max(max,out.worst);absolute305+=out.absolute305;neg+=out.neg;outside+=out.over;dips+=out.dips;
-         if(max>2e-6)throw Error(txt("Erreur de reconstruction ","Reconstruction error ")+max);
+         if(out.exceeded34)throw Error(txt("Erreur de reconstruction ","Reconstruction error ")+max+" · "+out.exceeded34);
          for(let j of jobs)for(let i=0;i<j.ch;i++){
             const a=j.key==="risk"?out.risk:out[j.key][j.k>=0?j.k:i];
             j.view.image.setSamples(a,r,i);
@@ -35417,7 +37226,8 @@ function weightedReport(f){
 function photoCheck(h,i){
    let a=h.mono.ctReports[i];
    requireOK(a&&M.valid(h.mono,i),txt("Estimer k sur les originaux.","Estimate k using the originals."),"Estimate k using the originals.");
-   let f=a.best,planes=[M.ctPlane(i,false),...a.ids.map(j=>M.ctPlane(j+3,false))];
+   if(a.radii34)return names[i]+" · "+weightedReport(a.best)+"\n"+M.ctRadiiText34(a.radii34)+(a.decision34?"\n"+a.decision34:"");
+   let f=a.best,planes=[M.ctPlane(i,false),...a.ids.map(j=>M.ctPlane(j+3,false))].map(x=>flow27.measurement(x));
    let w=a.width,H=a.height,src=f.points.filter(q=>q.ok),rows=[names[i]+" · "+weightedReport(f)];
    const r0=clip(Math.round(1.55*Math.max(2,...f.widths)),4,18);
    for(let rad of [Math.floor(.75*r0),r0,Math.ceil(1.35*r0)]){
@@ -35437,7 +37247,7 @@ function photoCheck(h,i){
    return rows.join("\n");
 }
 function photoUI(h){
-   let d=dialog("apertures",txt("Contrôle des ouvertures","Aperture checks"),txt("Jusqu’à 180 étoiles par rayon sur les originaux. Les voisins proviennent du catalogue mesuré. Un écart important peut signaler une PSF différente ou un fond structuré. Ce contrôle ne modifie pas k.","Up to 180 stars per radius on original inputs. Neighbours are from the measured sample. Differences may indicate PSF mismatch or structured sky. This check leaves k unchanged."),710);
+   let d=dialog("apertures",txt("Contrôle des ouvertures","Aperture checks"),txt("Même échantillon sur les originaux, jusqu’à 120 étoiles. Stable si n ≥ 12 et Δ ≤ 8 %. Les voisins proviennent du catalogue mesuré. Un écart important peut signaler une PSF différente ou un fond structuré. Ce contrôle ne modifie pas k.","Same original stars, up to 120. Stable for n ≥ 12 and Δ ≤ 8%. Neighbours are from the measured sample. Differences may indicate PSF mismatch or structured sky. This check leaves k unchanged."),710);
    let count=0;
    for(let i=0;i<3;i++)if(h.mono.ctReports[i]&&M.valid(h.mono,i)){
       label(d,row(d),task(h.mono,txt("Ouvertures · ","Apertures · ")+names[i],()=>photoCheck(h,i)),100);count++;
@@ -35737,7 +37547,7 @@ function reset24(tab){
 }
 const features24={reset:reset24,auto:auto24,style:style24,feedback:photo24,stable:stability24,
  tint:tint24,channel:channel24,plan:plan24,autoTint:autoTint24,exportMask:exportMask24,poll:poll24,live:live24,
- gains:gains24,pre:pre24,saturation:saturation24,protect:protect24,
+ gains:gains24,pre:pre24,saturation:saturation24,maximum36:nativeMaximum36,protect:protect24,
  quick:quick24,mask:mask24,photoDialog:photoDialog24,tintDialog:tintDialog24,
  lightIds:lightIds24,lightUI:lightUI24,watch:watch24};
 
@@ -35942,32 +37752,51 @@ function pre24(src,rect,style,n){
 // The absolute cutoff retains the 2.3.2 behaviour. The two other
 // policies inspect the full-resolution peak before any resampling.
 let peaks24=new Map();
-function saturation24(plane,a,w,x,y,r,peak,limit){
+function nativeMaximum36(plane){
+ if(Number.isFinite(plane.peak24))return plane.peak24;
+ const im=plane.image,v=plane.view,c=plane.channel||0;
+ const key=JSON.stringify([plane.id,v&&v.historyIndex,c,im.width,im.height]);
+ const hit=peaks24.get(key);
+ // A closed and reopened file can have the same id and the same history.
+ if(v&&hit&&hit.view===v)return plane.peak24=hit.peak;
+ const peak=im.maximum(new Rect(0,0,im.width,im.height),c,c);
+ if(peaks24.size>24)peaks24.clear();
+ if(v&&Number.isFinite(peak))peaks24.set(key,{view:v,peak});
+ return plane.peak24=peak;
+}
+function saturation24(plane,a,w,x,y,r,peak,limit,background){
  const o=cfg.v24.photo;
  if(o.mode===0)return peak>limit;
- if(o.mode===1){
-   if(!Number.isFinite(plane.peak24)){
-     let key=JSON.stringify([plane.id,plane.view&&plane.view.historyIndex,plane.channel]);
-     if(!peaks24.has(key)){
-       if(peaks24.size>24)peaks24.clear();
-       const im=plane.image;
-       peaks24.set(key,im.maximum(new Rect(0,0,im.width,im.height),plane.channel,plane.channel));
-     }
-     plane.peak24=peaks24.get(key);
-   }
-   return peak>=plane.peak24*o.relative/100;
+ const high=nativeMaximum36(plane);
+ if(o.mode===1)return peak>=high*o.relative/100;
+ // Auto only adds a relative ceiling when a low native maximum makes
+ // the normal absolute saturation limit ineffective. No change to manual modes.
+ if(peak>=.9999||high>0&&high<Math.min(.8,limit)&&peak>=high*o.relative/100)return true;
+ // The first equal maximum may be the corner of a broad plateau.
+ let at=-1,best=r*r;
+ for(let j=3;j<w-3;j++)for(let i=3;i<w-3;i++){
+    if(a[j*w+i]!==peak)continue;
+    const d=(i-x)**2+(j-y)**2;
+    if(d<=best){at=j*w+i;best=d;}
  }
- if(peak>=.9999)return true;
- let at=-1;
- for(let j=1;j<w-1&&at<0;j++)for(let i=1;i<w-1;i++)
-    if(a[j*w+i]===peak&&(i-x)**2+(j-y)**2<=r*r){at=j*w+i;break;}
  if(at<0)return false;
- let around=[],core=[0,1,-1,w,-w,w+1,w-1,-w+1,-w-1];
- for(let off of [-3,3,-3*w,3*w,-2*w+2,2*w-2,2*w+2,-2*w-2])around.push(a[at+off]);
- let height=peak-median(around);
+ const around=[];
+ for(let off of [-3,3,-3*w,3*w,-2*w+2,2*w-2,2*w+2,-2*w-2])if(Number.isFinite(a[at+off]))around.push(a[at+off]);
+ if(around.length<5)return false;
+ const level=median(around);
+ const height=peak-(level>=peak&&Number.isFinite(background)?background:level);
  if(!(height>1e-8))return false;
- let tolerance=Math.max(1e-9,height*.003);
- return core.filter(k=>Math.abs(a[at+k]-peak)<=tolerance).length>=3;
+ // Symmetric PSFs centred between pixels can have a 2x2 flat-looking
+ // maximum. Require a plateau spanning both sides of the peak, or a
+ // larger patch, before rejecting it on shape alone.
+ const tol=Math.max(1e-9,height*.005),flat=k=>Math.abs(a[at+k]-peak)<=tol;
+ let near=0;
+ for(const off of [1,w,w+1,w-1]){
+    const left=flat(-off),right=flat(off);
+    if(left&&right)return true;
+    if(left||right)near++;
+ }
+ return near>=4;
 }
 function stability24(f,rows,refit){
  let pct=cfg.v24.photo.trim,cut=Math.max(1,Math.ceil(rows.length*pct/100));
@@ -36047,13 +37876,16 @@ function photoDialog24(h){
  let p=copy(cfg.v24.photo),d=dialog("stability",txt("Stabilité de k et saturation","k stability and saturation"),
  txt("La mesure standard travaille sur les originaux. Le diagnostic refait chaque ajustement sans les étoiles les plus brillantes de la raie. Réestimer après toute modification.",
  "Standard measurements use originals. Each fit is repeated without the brightest stars of the line. Re-estimate after changes."),600);
- let tip=txt("Absolu reprend Pic maximal des réglages avancés. Relatif utilise le maximum natif de chaque image. Auto cherche des cœurs plats. Un plateau est un indice, pas une preuve de saturation.",
- "Absolute uses the advanced peak limit. Relative uses each native image maximum. Auto checks for flat stellar cores. A plateau is a warning, not proof of clipping.");
- question24(d,row(d),txt("Rejet","Reject"),txt(["Seuil absolu · réglages avancés","Seuil relatif au maximum","Auto · cœurs en plateau"],["Absolute peak · advanced settings","Relative to maximum","Auto · flat cores"]),p,"mode",tip);
+ let tip=txt("Absolu reprend Pic maximal des réglages avancés. Relatif utilise le maximum natif de chaque image. Auto vérifie les cœurs plats et ajoute le plafond relatif sur les images dont le pic est inférieur à 0,80 et au seuil absolu. Un plateau suggère une saturation possible.",
+ "Absolute uses the advanced peak limit. Relative uses each native image maximum. Auto checks for flat cores and adds the relative limit on images peaking below both 0.80 and the absolute limit. Flat cores suggest possible clipping.");
+ question24(d,row(d),txt("Rejet","Reject"),txt(["Seuil absolu · réglages avancés","Seuil relatif au maximum","Auto · plateaux et pic relatif"],["Absolute peak · advanced settings","Relative to maximum","Auto · flat cores and relative peak"]),p,"mode",tip);
  opt24(d,row(d),txt("Seuil relatif (%)","Relative threshold (%)"),p,"relative",50,100,tip);
  opt24(d,row(d),txt("Exclure les plus brillantes (%)","Omit brightest (%)"),p,"trim",1,25,txt("Le second calcul sert au contrôle et ne remplace jamais k.","The second fit checks k without replacing it."));
  for(let i of [1,2,0]){
-    let z=h.mono.ctReports[i];if(z&&M.valid(h.mono,i))banner(d,names[i]+"   k "+fixed(z.best.k*100)+" %   ·   "+photo24(z.best));
+    let z=h.mono.ctReports[i];if(z&&M.valid(h.mono,i)){
+       const advice=M.peakAdvice36(z);
+       banner(d,names[i]+"   k "+fixed(z.best.k*100)+" %   ·   "+photo24(z.best)+(advice?"\n"+advice:""));
+    }
  }
  let r=row(d),go=false;button(d,r,txt("Tester le passe-haut…","Test high pass…"),()=>{go=true;d.ok();},txt("Rapport médian des pentes locales sur les étoiles isolées. Calcul indépendant des réglages de saturation de la photométrie standard.","Median local slope on isolated stars. Independent of standard photometry saturation controls."));
  if(finish(d,true)){
@@ -36547,7 +38379,11 @@ const g27=(function(){
     const cleanRef=nebField("nebDose","nebClean","Décontaminer la référence","Clean the reference",
        "Fraction de l’émission estimée à retirer de R ou des canaux de référence OIII. Un gain inférieur à 10 % sur les zones témoins laisse le canal intact.",
        "Fraction of estimated emission to remove from R or the OIII reference channels. Below 10% improvement on held-out regions the channel is unchanged.",50);
-    const copyN=button(nb,row(nb),txt("Copier ces deux réglages sur les autres raies cochées","Copy these two settings to other checked lines"),()=>{
+    const actions36=row(nb);
+    const red36=button(nb,actions36,txt("Diagnostic R","Check red"),()=>checkRed36(),
+       txt("Sur SII ou Hα, évalue la présence probable d’émission dans le rouge. Le test lit les sources du rendu sans appliquer de réglage.",
+           "On SII or Hα, check for possible emission in the red reference. Uses rendering sources and leaves the settings unchanged."));
+    const copyN=button(nb,actions36,txt("Copier ces deux réglages sur les autres raies cochées","Copy these two settings to other checked lines"),()=>{
        keep();for(const i of lines)if(i!==line)neb[i]=copy(neb[line]);
        report.text=txt("Nébuleuse · réglages copiés sur ","Nebula · settings copied to ")+lines.filter(i=>i!==line).map(i=>names[i]).join(" / ");
     });
@@ -36592,6 +38428,7 @@ const g27=(function(){
        both.enabled=lines.some(valid);
        all.enabled=nAll.enabled=lines.length>1&&both.enabled;
        copyN.enabled=lines.includes(line)&&lines.length>1;
+       red36.enabled=line<2&&valid(line);
        off.enabled=n.nebEnabled||g.enabled;
        state.text=names[line]+" · "+txt("Nébuleuse ","Nebula ")+(a?"✓":"—")+"    "+txt("Galaxie ","Galaxy ")+(b?"✓":"—");
        state.styleSheet="QLabel{font-weight:bold;color:"+(a||b?"#954700":"#036342")+";}";
@@ -36674,6 +38511,40 @@ const g27=(function(){
           checkpoint(true);
        }finally{p.ctCorrectionDraft=null;}
     }
+    function checkRed36(){
+       if(busy||line>=2||!valid(line))return;
+       const i=line,oldStatus=p.statusLabel.text;
+       busy=true;body.enabled=apply.enabled=cancel.enabled=false;
+       try{
+          const a=task(body,txt("Diagnostic de la référence rouge","Red reference check"),()=>M.nebEstimate(p,i),strip);
+          const z=a.red36;
+          if(!z)throw Error(txt("Choisir SII ou Hα.","Choose SII or Hα."));
+          const head=names[i]+" · "+M.correctionLabel(i,profiles[i])+" · ";
+          let hint=z.probable?txt("Contamination R probable","Likely emission in R"):
+             z.dose?txt("Émission possible dans R","Possible emission in R"):
+             txt("Contamination R non établie","Emission in R not established");
+          const score=z.held?txt(" · gain témoin "," · holdout gain ")+percent(100*z.gain,1)+" %":"";
+          const other=i===0?"Hα":"SII";
+          const trial=z.dose?txt("Essayer « Décontaminer la référence » à ","Try “Clean the reference” at ")+z.dose+" %"+
+             (z.upper>z.dose?txt(" puis "," then ")+z.upper+" %":"")+txt(" et comparer à 0 %."," and compare with 0%."):
+             txt("Conserver la référence. ","Keep the reference unchanged. ")+a.reason;
+          const note=!z.companion&&!z.probable?txt(" Vérifier aussi la raie "," Also check the ")+other+txt(" et son k."," line and its k."):"";
+          report.text=head+hint+score+"\n"+trial+note;
+          report.toolTip=suiteHelpWrap([report.text,names[i]+" · "+z.primary+" / R · "+z.source,
+             z.companion?other+" · "+z.companion:"",
+             z.groups+txt(" zones à risque · "," regions at risk · ")+z.held+txt(" mesures témoins"," holdout measurements"),
+             txt("Le gain mesure la baisse d’erreur sur des zones séparées de l’ajustement. Une corrélation des structures ne donne pas une fraction physique d’émission.",
+                 "Gain is the error reduction in regions excluded from fitting. Structural correlation cannot determine a physical emission fraction.")].filter(Boolean).join("\n"));
+          if(api.testing)d.qa.redResult36=z;
+          strip.idle=txt("Diagnostic terminé · réglages inchangés","Check complete · settings unchanged");strip.update();
+       }catch(e){
+          report.text=stopped(e)?stoppedText():String(e.message||e);report.toolTip=report.text;
+          if(api.testing&&!stopped(e))throw e;
+       }finally{
+          p.statusLabel.text=oldStatus;
+          busy=false;body.enabled=apply.enabled=cancel.enabled=true;sync();
+       }
+    }
     function measure(list,mode){
        if(busy||!list.length)return;
        keep();
@@ -36742,7 +38613,7 @@ const g27=(function(){
        }finally{busy=false;body.enabled=apply.enabled=cancel.enabled=true;display();}
     }
     display();
-    if(api.testing){d.qaGalaxy=q;d.qa={choice,both,estimate,all,fields,report,apply,cancel,results,strip,compare,nOn,gOn,protect,cleanRef,off,copyN,nEstimate,nAll,nCompare,nebResults,neb,map,shared};}
+    if(api.testing){d.qaGalaxy=q;d.qa={choice,both,estimate,all,fields,report,apply,cancel,results,strip,compare,nOn,gOn,protect,cleanRef,off,copyN,red36,nEstimate,nAll,nCompare,nebResults,neb,map,shared};}
     d.adjustToContents();p.timer.stop();
     const accepted=api.testing&&api.dialog?api.dialog(d):d.execute();
     if(!accepted||action==="map"){
@@ -38815,6 +40686,28 @@ const flow27=(()=>{
     if(k===2&&/_CS$/.test(role))why.push(txt("Continuum déjà retiré","Continuum already subtracted"));
     return why.join(" · ");
  }
+ // Project and workshop store both starless flavours even while the output
+ // uses the stellar image. Respect explicit pins, including an unavailable
+ // pin. Never guess a copy from a filename or revive an excluded association.
+ function compareCopy36(i,master,linked,measured){
+    const row=cfg.variants[2].rows[i],local=row&&row.orig===master?row:null;
+    const candidate=k=>local&&!excludedCopy(2,i,master,k)&&local[k];
+    const id=linked||local&&local.pin||candidate("plain")||candidate("sharp");
+    if(!id)return null;
+    const a=view(master),v=view(id),parent=sharedCopy(id);
+    const invalid=()=>{throw Error(id+txt(" · Vérifier la starless et son original dans Images du projet.",
+                                           " · Check the starless and its original in Project images."));};
+    if(!starGeometry(a,v)||v.id===measured||v.image.isComplex||!sameFilter25(a,v))invalid();
+    const meta=suite25.info(v),type=stellar.knownType(v);
+    if(type===3||meta.rm==="none"||parent&&parent.key==="bx"||local&&local.bx===id||
+       meta.orig&&meta.orig!==master&&meta.orig!==measured||
+       parent&&parent.orig!==master&&parent.orig!==measured||
+       meta.meta&&meta.meta.conflict&&!suite25.saved(id))invalid();
+    const link=linked&&monoState().ct.links[i];
+    const kind=local&&local.sharp===id?"sharp":local&&local.plain===id?"plain":
+       link&&link.kind||parent&&parent.key||(suite25.processed(meta.dc)||suiteBXT.prior(v)?"sharp":"plain");
+    return {v,kind:kind==="sharp"?"sharp":"plain"};
+ }
  function measurement(p,quiet=false){
     const v=p.view,id=v.id;
     const refs=current().images.filter(x=>x.orig&&x.orig!==id&&kinds.slice(1).some(f=>x[f]===id)).map(x=>x.orig);
@@ -38875,6 +40768,7 @@ const flow27=(()=>{
     }
     h.oscLast27=windows.map(w=>w.mainView.id);
     if(c.local[3])return txt("OSC · choix indépendants","OSC · independent choices");
+    const retained31=c.pins31[2]?ctKinds31():null;
     const previous=h.oscContinuum27||(h.oscContinuum27=[]);
     const changed=[],old=names.map((_,j)=>M.signature(j));
     const fits=(v,a)=>a&&a.image.width===v.image.width&&a.image.height===v.image.height;
@@ -38899,7 +40793,7 @@ const flow27=(()=>{
        const x=recordFor(c.images,key),prior=previous[j];
        const follows=id=>!view(id)||id===master.id||prior&&!prior.isNull&&id===prior.id;
        if(follows(x.orig))Object.assign(x,row);
-       if(c.local[2]||cfg.cleared[2]&(1<<j))continue;
+       if(c.local[2]||pinned31(2,j)||cfg.cleared[2]&(1<<j))continue;
        if(!follows(m.ids[j])||vs.rows[j].pin&&view(vs.rows[j].pin)&&prior&&!prior.isNull&&prior.id===m.ids[j]){
           messages.push(names[j]+txt(" · choix conservé"," · kept selection"));continue;
        }
@@ -38915,7 +40809,7 @@ const flow27=(()=>{
     if(c.local[2])messages.push(txt("Continuum · choix indépendants","Continuum · independent choices"));
     else if(changed.length){
        const rgb=view(c.oscRGB),r=cfg.variants[3].rows[3],used=c.oscRGBUse;
-       const keep=m.rgbIds.some((id,i)=>{
+       const keep=(c.pins31[2]&56)||m.rgbIds.some((id,i)=>{
           const e=m.ct.extracted[3+i];
           return view(id)&&id!==c.oscRGB&&!(e&&e.child===id&&e.parent===c.oscRGB);
        });
@@ -38960,6 +40854,13 @@ const flow27=(()=>{
        const sharp=all.filter(i=>vs.rows[i].sharp&&vs.rows[i].sharp===M.ctId(i,true));
        vs.mode=!useSL?0:!sharp.length?2:sharp.length===all.length?3:4;
        const labels=names.concat(["R",txt("V","G"),"B"]);
+       if(retained31){
+          const proposed=ctKinds31();
+          c.ctUse31=proposed.map((kind,i)=>pinned31(2,i)?retained31[i]:kind);
+          if(c.ctUse31.some((kind,i)=>kind!==proposed[i])){
+             c.mixed=true;m.ct.mode=vs.mode=0;
+          }
+       }
        let status=txt("Continuum · ","Continuum · ")+changed.map(j=>labels[j]).join(" + ");
        if(m.rgbIds.every(id=>fits(source,view(id))))status+=" + RGB";
        else status+=txt(" · vérifier les références RVB"," · check RGB references");
@@ -39000,6 +40901,7 @@ const flow27=(()=>{
     if(k===0||l21.enabled(k))ids.push(l21.opt(k).id);
     const seen=new Set();
     ids.forEach((id,i)=>{
+       if(pinned31(k,i))return;
        const v=view(id);if(!v)return;
        if(k===4&&i>0&&i<4&&nbState().kind[i-1]===2)return;
        if(k===5&&i>=4&&(i===7?cfg.bb.beta:cfg.bb.link[i-4]))return;
@@ -39052,7 +40954,7 @@ const flow27=(()=>{
  function populate(list){
     for(const x of list){
        for(const f of kinds)if(x[f]&&!view(x[f]))x[f]="";
-       if(!x[x.use])x.use="orig";
+       if(!kinds.some(f=>x[f]))x.use="orig";
     }
     for(const k of [2,3,0,1,4,5])if(!current().local[k])seed(list,k);
     for(const x of list)if(x.orig)for(const key of kinds.slice(1)){
@@ -39076,39 +40978,63 @@ const flow27=(()=>{
     }
     return null;
  }
- function install(h,list,local,goal){
+ // One application path for the project and local changes. Local edits
+ // carry only changed slots. View identifiers live in the regular tab
+ // model so reopening projects and replacing WCS views use one resolver.
+ function pinned31(k,i){return !!(current().pins31[k]&(1<<i));}
+ function install(h,list,local,goal,edit=null){
     const m=monoState(),rgb=rgbState(),o=oscState(),b=cfg.bb,n=nbState(),c=current();
     const before=c.images,old=names.map((_,j)=>M.signature(j)),touched=new Set();
     const reconnectRGB=c.local[0]&&!local[0],reconnectNB=c.local[4]&&!local[4];
     const offers=[];
-    for(const x of list)for(const f of kinds){
+    const ctBefore=ctKinds31();
+    for(const x of (edit?Object.values(edit.slots):list))for(const f of kinds){
        if(x[f])requireOK(view(x[f]),x[f]+" · Vue fermée.",x[f]+" · Closed view.");
        if(f!=="orig"&&x[f]&&x.orig&&x[f]!==x.orig)
           offers.push({orig:x.orig,key:f,id:x[f],preferred:x.use===f});
     }
-    c.images=copy(list);c.local=local.slice();c.goal=goal;
-    rememberCopies(h.section,offers);
+    if(!edit){
+       c.images=copy(list);c.local=local.slice();c.goal=goal;
+       rememberCopies(h.section,offers);
+    }else{
+       c.pins31[edit.tab]=edit.pins;
+       c.local[edit.tab]=false;
+    }
     for(let k=0;k<6;k++){
-       if(local[k])continue;
+       if(edit?k!==edit.tab:local[k])continue;
        const all=fields(k),vs=cfg.variants[k];
        if(k===0||l21.enabled(k))all.push(l21.opt(k).id);
        const oldIds=all.slice();
        const linked=k===2?m.ct.links:null;
        for(let i=0;i<all.length;i++){
           let key=selectorKeys[k][i]||(k===0&&i===6?"L":"");
-          if(!keys.includes(key))continue;
-          if(k===4&&i>=1&&i<=3&&n.kind[i-1]===2&&!(goal===11&&picked(choice(list,key))))continue;
-          if(k===5&&i>0&&i<4&&picked(list[0])&&(c.rgbFirst||!list.slice(5,8).some(picked)))continue;
-          if(k===5&&i>=4&&!picked(recordFor(list,key))&&(i===7?b.beta:b.link[i-4]))continue;
-          const x=choice(list,key),prior=choice(before,key);
+          if(!edit&&k===5&&i<4&&(c.pins31[5]&15)&&
+             ((i===0&&(c.pins31[5]&14))||(i>0&&pinned31(5,0)&&all[0])))continue;
+          if(!keys.includes(key)||(edit?!Object.prototype.hasOwnProperty.call(edit.slots,i):pinned31(k,i)))continue;
+          if(!edit&&k===4&&i>=1&&i<=3&&n.kind[i-1]===2&&!(goal===11&&picked(choice(list,key))))continue;
+          if(!edit&&k===5&&i>0&&i<4&&picked(list[0])&&(c.rgbFirst||!list.slice(5,8).some(picked)))continue;
+          if(!edit&&k===5&&i>=4&&!picked(recordFor(list,key))&&(i===7?b.beta:b.link[i-4]))continue;
+          const x=edit?edit.slots[i]:choice(list,key),prior=choice(before,key);
+          if(edit&&x.link31){
+             if(k===4){n.kind[i-1]=2;h.nb.selectLine(i-1,true);}
+             if(k===5){if(i===7)b.beta=true;else b.link[i-4]=true;}
+             touched.add(k);continue;
+          }
+          if(edit&&k===5&&i>=4){if(i===7)b.beta=false;else b.link[i-4]=false;}
+          if(edit)touched.add(k);
           const light=key==="L";
           let use=picked(x),orig=safeMaster(x);
-          if(k===5&&i===0&&!c.rgbFirst&&list.slice(5,8).some(picked))use=orig="";
+          if(!edit&&k===5&&i===0&&!c.rgbFirst&&list.slice(5,8).some(picked))use=orig="";
           if(!use){
-             if(!all[i]&&!prior)continue;
+             if(!edit&&!all[i]&&!prior)continue;
              orig="";
           }
+          if(k===2){
+             ctBefore[i]=use&&x?x.use:"orig";
+             if(orig!==oldIds[i])m.ct.extracted[i]=null;
+          }
           if(k===2||k===3)all[i]=orig;else all[i]=use;
+          if(edit&&!use)cfg.cleared[k]|=1<<i;
           if(key==="mask"){if(!use)n.invert=false;if(all[i]!==oldIds[i])touched.add(k);continue;}
           if(k===5&&i>=4&&use){
              if(i===7)b.beta=false;else b.link[i-4]=false;
@@ -39117,7 +41043,7 @@ const flow27=(()=>{
              const q=l21.opt(k);
              q.id=use;
              if(!use)q.on=false;
-             else if(k===4&&(reconnectNB||oldIds[i]!==use)){
+             else if((edit||k===4)&&(reconnectNB||oldIds[i]!==use)){
                 q.source=0;q.on=true;
                 if(!q.amount)q.amount=defaults21().amount;
                 touched.add(k);
@@ -39166,22 +41092,29 @@ const flow27=(()=>{
           }
        }
        if(k===1)m.mixIds=all.slice(0,3);
+       if(k===2&&edit&&!m.mixIds)m.mixIds=m.ids.slice();
        if(k===2){
           m.ids=all.slice(0,3);m.rgbIds=all.slice(3,6);
           if(touched.has(2)){
              const present=all.map((id,i)=>id?i:-1).filter(i=>i>=0);
              const sl=present.filter(i=>linked[i]&&linked[i].sl);
-             const bx=present.filter(i=>vs.rows[i].bx&&picked(choice(list,bandKeys[i]))===vs.rows[i].bx);
+             const bx=present.filter(i=>vs.rows[i].bx&&ctBefore[i]==="bx");
+             c.ctUse31=ctBefore;
              m.ct.mode=sl.length&&sl.length===present.length?1:0;
              vs.mode=bx.length&&bx.length===present.length?1:m.ct.mode?2:0;
              c.mixed=!!(!m.ct.mode&&!vs.mode&&(sl.length||bx.length));
+             if(edit)for(let j=0;j<3;j++)if(all[j]!==oldIds[j])m.continuum[j].selected=!!all[j];
              if(!m.continuum.some((s,j)=>s.selected&&m.ids[j])||goal===8)
                 m.continuum.forEach((s,j)=>s.selected=!!m.ids[j]);
              if(!m.ids[m.continuumView])m.continuumView=Math.max(0,m.ids.findIndex(Boolean));
           }
        }
        if(k===3){
-          o.ids=all.slice(0,3);o.exportStarless=o.inspectStarless=o.starlessIds.some(Boolean);
+          o.ids=all.slice(0,3);
+          if(!edit||[0,1,2].some(i=>edit.slots[i])){
+             if(edit)for(let i=0;i<3;i++)if(!edit.slots[i]&&!o.exportStarless)o.starlessIds[i]="";
+             o.exportStarless=o.inspectStarless=o.starlessIds.some(Boolean);
+          }
           vs.mode=o.starlessIds.some((id,i)=>id&&id===vs.rows[i].bx)?1:o.exportStarless?2:0;
        }
        if(k===4){
@@ -39189,8 +41122,11 @@ const flow27=(()=>{
           n.ids=all.slice(0,5);
        }
        if(k===5&&touched.has(5)){
-          if(all[0])all.splice(1,3,"","","");
-          b.ids=all;b.split=!all[0];b.extracted=[];
+          if((edit&&![0,1,2,3].some(i=>edit.slots[i]))||(!edit&&b.split&&all.slice(0,4).every((id,i)=>oldIds[i]===id)))b.ids=all;
+          else{
+             if(all[0])all.splice(1,3,"","","");
+             b.ids=all;b.split=!all[0];b.extracted=[];
+          }
        }
     }
     for(const k of touched)h.visited[[0,1,1,2,3,4][k]]=true;
@@ -39207,10 +41143,12 @@ const flow27=(()=>{
     watch24(h);
  }
  function mixed(i,id){
-    if(!current().mixed||current().local[2])return null;
-    const r=choice(current().images,bandKeys[i]);
+    if(!current().mixed||current().local[2]||!id)return null;
+    const kind=current().ctUse31[i],slot=cfg.variants[2].rows[i];
+    const r=kind?{...slot,use:kind}:choice(current().images,bandKeys[i]);
     const e=monoState().ct.extracted[i];
-    return r&&(r.orig===id||e&&e.parent===r.orig&&e.child===id)&&picked(r)!==r.orig?r:null;
+    if(kind&&kind!=="orig"&&slot.orig===id)return r;
+    return r&&(r.orig===id||e&&e.parent===r.orig&&e.child===id)&&(kind?kind!=="orig":picked(r)!==r.orig)?r:null;
  }
 
  const paint=(b,col,hover="#1274a0")=>{
@@ -39304,13 +41242,9 @@ const flow27=(()=>{
        if(u.orient.currentItem!==pos)u.orient.currentItem=pos;
        u.orient.visible=k===3||k===2&&(!!monoState().ct.dual||!!h.mono.ctInspect)||k===5&&!!cfg.bb.triptych;
     }
-    const t=outcome(h),summary=(c.local[k]?txt("Choix local","Local"):txt("Projet","Project"))+"  ·  "+t;
+    const t=outcome(h),num=pinCount31(k),summary=(num?num+(num===1?txt(" choix local"," local input"):txt(" choix locaux"," local inputs")):txt("Projet","Project"))+"  ·  "+t;
     const brief=p.brief27;
-    if(brief&&brief.text!==summary)brief.text=summary;
-    if(brief&&u.report!==a){
-       brief.toolTip=txt("Cliquer pour vérifier les images utilisées.","Click to check the inputs.")+"\n"+a.rows.map(x=>x.join(" · ")).join("\n");
-       u.report=a;
-    }
+    if(brief)ribbon31(h,p,u,a,summary);
     let advisory="";
     if(k===0&&(c.goal===1||c.goal===2)){
        const missing=bandKeys.slice(c.goal===1?0:1,3).filter(key=>{
@@ -39448,7 +41382,7 @@ const flow27=(()=>{
  }
  function noiseRead34(id){
     try{
-       for(const key of [noiseKey34(id),...(!api.testing?["SHORGB-AIP/suite-3.0.1-test5/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test4/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test3/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test2/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test1/denoise/v1/"+id,"SHORGB-AIP/denoise/v1/"+id]:[])]){
+       for(const key of [noiseKey34(id),...(!api.testing?["SHORGB-AIP/suite-3.1-test6/denoise/v1/"+id,"SHORGB-AIP/suite-3.1-test5/denoise/v1/"+id,"SHORGB-AIP/suite-3.1-test4/denoise/v1/"+id,"SHORGB-AIP/suite-3.1-test3/denoise/v1/"+id,"SHORGB-AIP/suite-3.1-test2/denoise/v1/"+id,"SHORGB-AIP/suite-3.1-test1/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test5/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test4/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test3/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test2/denoise/v1/"+id,"SHORGB-AIP/suite-3.0.1-test1/denoise/v1/"+id,"SHORGB-AIP/denoise/v1/"+id]:[])]){
           const value=Settings.read(key,DataType.String);
           if(Settings.lastReadOK&&value)return JSON.parse(value);
        }
@@ -40018,8 +41952,8 @@ const flow27=(()=>{
     }
     populate(list);
     const projectBox=dialog("projectImages",txt("Images du projet","Project images"),txt(
-       "Choisis tes images et la version à utiliser dans « Rendu ». Seuls les onglets cochés en bas reçoivent ces images. Les autres gardent leurs propres choix.",
-       "Choose images and select which version to use. Only the tabs checked below receive these images. Other tabs keep their own inputs."),1010);
+       "Bleu · référence de mesure pour k ou Gaia, avec étoiles. Vert · vue traitée par défaut. Ouvre « Versions » pour associer les copies. Les choix locaux sont conservés.",
+       "Blue · stellar reference for k or Gaia. Green · default processing view. Open Versions to pair copies. Local choices are preserved."),950);
     const d=new Control(projectBox);
     d.sizer=new VerticalSizer;d.sizer.spacing=5;projectBox.sizer.add(d);
     const skyPanel=new Control(projectBox);
@@ -40069,6 +42003,10 @@ const flow27=(()=>{
     });
     const fill=button(d,top,txt("Compléter les cases vides","Fill empty cells"),()=>assign(all));
     button(d,top,txt("Vider","Clear"),()=>{bandChanges.clear();list.forEach(x=>Object.assign(x,fresh()));refresh();});
+    let expanded=false;
+    const advanced=button(d,top,txt("Versions…","Versions…"),()=>{
+       expanded=!expanded;viewMode();sync();projectBox.adjustToContents();
+    },txt("Associer les versions déconvoluées, starless et starless déconvoluées.","Pair deconvolved, starless and deconvolved starless views."));
     function isColour(i){return i<2||i===9||i===10||i===16;}
     function color(b,col,bg){
        b.styleSheet=(b instanceof Label?"QLabel":"QComboBox")+"{color:"+col+";background-color:"+bg+";border-radius:3px;padding:2px;}";
@@ -40081,8 +42019,9 @@ const flow27=(()=>{
     const titles=row(d);
     cell(titles,txt("Couche","Layer"),74);
     cell(titles,txt("Filtre","Filter"),92);
-    versions().forEach((t,j)=>cell(titles,t,144,j));
-    cell(titles,txt("Rendu","Use"),133);cell(titles,txt("Dimensions · Données · WCS","Size · Data · WCS"),186);
+    const cols=versions().map((t,j)=>cell(titles,t,144,j));
+    const renderTitle=cell(titles,txt("Rendu par défaut","Default render"),300);
+    color(renderTitle,"#006951","#dcf6ec");cell(titles,txt("Dimensions · Données · WCS","Size · Data · WCS"),186);
     const extras=new Control(d);extras.sizer=new VerticalSizer;extras.sizer.spacing=5;
     for(let i of [0,1,2,3,4,5,6,7,8,9,10,16,17,11,12,13,14,15]){
        const s=row(i>=11&&i<16?extras:d),x=list[i],t={name:cell(s,labels()[i],74),picks:[]};table[i]=t;
@@ -40092,19 +42031,59 @@ const flow27=(()=>{
           const f=kinds[j],b=combo(d,s,["—"],0,q=>{
              if(busy||q<0)return;
              x[f]=b.keys[q]||"";
-             if(x[f])x.use=f;
-             else if(!x[x.use])x.use=kinds.find(z=>x[z])||"orig";
+             if(f==="orig"&&x[f]&&x[f]!==t.oldMaster){
+                const same=c.images[i].orig===x.orig?c.images[i]:null;
+                for(const key of copyKeys){
+                   const old=sharedCopy(x[key]);
+                   if(t.oldMaster&&(!old||old.orig!==x.orig))x[key]="";
+                   if(!x[key]&&same&&view(same[key]))x[key]=same[key];
+                   if(!x[key]){
+                      const options=cfg.sharedCopies.filter(q=>q.orig===x.orig&&q.key===key&&view(q.id));
+                      if(options.length===1)x[key]=options[0].id;
+                   }
+                }
+             }
+             if(x[f]&&(!expanded||!x[x.use]))x.use=f;
+             else if(!kinds.some(z=>x[z]))x.use="orig";
              sync();
           });
           b.setScaledFixedWidth(144);t.picks.push(b);
        }
        t.use=combo(d,s,versions(),0,j=>{
           if(busy||j<0)return;
+          if(j===kinds.length){expanded=true;viewMode();sync();projectBox.adjustToContents();return;}
+          if(!x[kinds[j]]){
+             expanded=true;viewMode();sync();projectBox.adjustToContents();
+             info.text=labels()[i]+" · "+versions()[j]+txt(" absente. Associe la vue dans sa colonne, puis choisis le rendu."," missing. Assign the view in its column, then select it for rendering.");return;
+          }
           x.use=kinds[j];sync();
        });
-       t.use.setScaledFixedWidth(133);
+       t.use.setScaledFixedWidth(300);
        t.status=cell(s,"",186);
     }
+    function viewMode(){
+       advanced.text=expanded?txt("Vue compacte","Compact view"):txt("Versions…","Versions…");
+       cols[0].text=expanded?versions()[0]:txt("Calcul · référence avec étoiles","Calculation · stellar reference");
+       if(expanded){
+          cols[0].setScaledFixedWidth(134);
+          renderTitle.setScaledFixedWidth(154);
+          for(const t of table){
+             t.picks[0].setScaledFixedWidth(134);
+             t.use.setScaledFixedWidth(154);
+          }
+       }
+       for(let j=0;j<4;j++){
+          cols[j].visible=!j||expanded;
+          cols[j].setScaledFixedWidth(expanded?134:300);
+          for(const t of table){
+             t.picks[j].visible=!j||expanded;
+             t.picks[j].setScaledFixedWidth(expanded?134:300);
+          }
+       }
+       renderTitle.setScaledFixedWidth(expanded?154:300);
+       for(const t of table)t.use.setScaledFixedWidth(expanded?154:300);
+    }
+    viewMode();
     const more=row(d);
     const toggle=button(d,more,"",()=>{expand(!extras.visible);projectBox.adjustToContents();});
     function expand(on){toggle.text=(on?"▾ ":"▸ ")+txt("Raies sans continuum et masque","Continuum-subtracted lines and mask");extras.visible=on;}
@@ -40117,12 +42096,19 @@ const flow27=(()=>{
     const locks=row(d);
     label(d,locks,txt("Appliquer à","Apply to")).styleSheet="QLabel{font-weight:bold;color:#125b85;}";
     // local[k] is the persisted opt-out flag, including in older projects.
-    const boxes=tabs().map((t,k)=>{
+    const boxes=[];
+    for(const k of [0,1,2,3,5,4]){
+       const t=tabs()[k];
        const b=check(d,locks,suiteButtonCaption(t),!local[k],v=>{local[k]=!v;sync();});
        b.toolTip=txt("Coché · reçoit les images compatibles du projet. Décoché · conserve ses propres images.",
           "Checked · receives compatible project images. Unchecked · keeps its own inputs.");
-       return b;
-    });
+       boxes[k]=b;
+       if(c.pins31[k]){
+          b.text+=" · "+pinCount31(k);
+          b.toolTip+="\n"+txt("Choix locaux protégés. Dans Images utilisées, choisir Suivre le projet pour les rétablir.","Local inputs protected. In Images in use, choose Follow project to reset them.");
+          b.styleSheet="QCheckBox{color:#60378b;font-weight:bold;}";
+       }
+    }
     locks.addStretch();
     const info=banner(d,"");
     function sync(){
@@ -40140,7 +42126,15 @@ const flow27=(()=>{
           const dest=requested&&destinations[goal]>=0?destinations[goal]:h.section;
           for(let i=0;i<list.length;i++){
              const x=list[i],t=table[i],id=picked(x),v=view(id),w=[];
+             t.oldMaster=x.orig;
+             const items=kinds.map((f,j)=>x[f]?(f==="orig"?txt("Source","Source"):versionName29(f,true))+" · "+x[f]:kinds.some(a=>x[a])?versions()[j]+" · —":"—");
+             const itemKey=items.join("|");
+             if(t.key31!==itemKey){
+                t.use.clear();for(const z of items)t.use.addItem(z);
+                t.use.addItem(txt("Associer des versions…","Pair versions…"));t.key31=itemKey;
+             }
              t.use.currentItem=kinds.indexOf(x.use);
+             t.use.enabled=true;
              const base=view(x.orig),master=safeMaster(x);
              if(t.band)t.band.showBand(master,bandChanges);
              t.picks.forEach((b,j)=>{
@@ -40185,22 +42179,27 @@ const flow27=(()=>{
                 detail+="\n"+txt("En réserve pour le mixage des canaux","Standby for channel mixing");
                 status="↳ "+status;
              }
-             if(!x[x.use]&&x.use!=="orig"){
-                w.push(versions()[kinds.indexOf(x.use)]+txt(" absente. Source utilisée si disponible."," missing. Source used if available."));
-                if(!id){x.use="orig";t.use.currentItem=0;}
+             if(!x[x.use]&&kinds.some(f=>x[f])){
+                w.push(txt("Rendu manquant. Choisir une version disponible.","Missing render. Choose an available version."));
+                status=txt("⚠ Choisir le rendu","⚠ Select render");
              }
              if(w.length){issues++;warnings.push(labels()[i]+" · "+w.join("\n"));}
              t.name.text=(w.length?"⚠ ":"")+labels()[i];t.name.toolTip=t.status.toolTip=t.use.toolTip=[detail,...w].join("\n");
              t.status.text=status;
              if(w.length)color(t.name,"#854500","#ffe1ac");else color(t.name,"#104b6b","#d8ecff");
              if(v)color(t.status,...shades[kinds.indexOf(x.use)]);else color(t.status,"#596e80","#edf2f5");
-             if(id&&!x[x.use]){x.use="orig";t.use.currentItem=0;}
-             if(v)color(t.use,...shades[kinds.indexOf(x.use)]);else t.use.styleSheet="";
+             if(!x[x.use]&&kinds.some(f=>x[f]))color(t.use,"#8d3811","#ffe1ac");
+             else if(v)color(t.use,"#006951","#dcf6ec");else t.use.styleSheet="";
+             if(!expanded&&x.orig&&!t.picks[0].toolTip.includes("⚠"))color(t.picks[0],"#104d77","#e3f1fc");
+             if(!expanded&&x.orig&&base&&(keys[i]==="mask"||csKeys.includes(keys[i]))){
+                color(t.picks[0],"#41586a","#e9eff3");
+                t.picks[0].toolTip=txt("Vue directe, sans mesure stellaire · ","Direct input, no stellar measurement · ")+x.orig;
+             }
           }
           let tip=txt("Le rendu détermine la version utilisée. ","Use selects the version for rendering. ");
           if(hasRGB||hasSHO)tip=txt("Mixage · ","Mixing · ")+[hasRGB?(preferRGB.checked?"RGB":txt("R, V, B","R, G, B")):"",hasSHO?(preferSHO.checked?"SHO":"SII, Hα, OIII"):""].filter(Boolean).join(" + ")+". ";
           if((goal===1||goal===2)&&dest===0){
-             const missing=bandKeys.slice(goal===1?0:1,3).filter(key=>{const r=choice(list,key);return !picked(r)||!["sharp","plain"].includes(r.use)&&cache.get(picked(r)).type!==2;});
+             const missing=bandKeys.slice(goal===1?0:1,3).filter(key=>{const r=choice(list,key);return !picked(r)||!["sharp","plain"].includes(r.use)&&(!cache.has(picked(r))||cache.get(picked(r)).type!==2);});
              if(missing.length)tip=txt("Starless à choisir ou à générer · ","Select or generate starless · ")+missing.join(" / ")+". ";
           }
           if(goal===11&&!local[4])tip=txt("RGB et L déjà étirés et alignés. SII, Hα et OIII facultatives. ",
@@ -40210,6 +42209,12 @@ const flow27=(()=>{
           if(!targets.length)tip=txt("Coche un onglet pour lui envoyer les images. ","Check a tab to send it the images. ");
           info.text=count+(count===1?txt(" couche attribuée"," layer assigned"):txt(" couches attribuées"," layers assigned"))+
              (targets.length?txt("   ·   Appliquer à ","   ·   Apply to ")+targetsText:txt("   ·   Aucun onglet coché","   ·   No tabs checked"))+(issues?"     ⚠ "+issues:"")+"\n"+tip+txt("Les onglets décochés gardent leur sélection.","Unchecked tabs keep their inputs.");
+          const own=[0,1,2,3,5,4].filter(k=>!local[k]&&c.pins31[k]);
+          if(own.length){
+             const localInfo=own.map(k=>tabs()[k]+" ("+pinCount31(k)+")").join(", ");
+             info.text=info.text.split("\n")[0]+"\n"+txt("Choix locaux conservés · ","Local choices kept · ")+localInfo;
+             warnings.push(localInfo);
+          }
           const waiting=unassigned.filter(id=>!list.some(x=>kinds.some(f=>x[f]===id)));
           if(waiting.length)info.text=info.text.split("\n")[0]+"\n"+waiting.length+txt(" vue(s) à attribuer manuellement dans les listes. Survole ce message pour les noms."," view(s) to assign manually. Hover here for their names.");
           info.toolTip=waiting.concat(warnings).join("\n")||info.text;
@@ -40242,6 +42247,11 @@ const flow27=(()=>{
     const bottom=row(d);
     function done(t){
        if(skyBusy)return;
+       const absent=list.findIndex(x=>kinds.some(f=>!!x[f])&&!view(x[x.use]));
+       if(absent>=0){
+          info.text="⚠ "+labels()[absent]+txt(" · Sélectionne une vue de rendu disponible ou vide la ligne."," · Select an available render view or clear this row.");
+          return;
+       }
        if(projectSky.apply()===false)return;
        boxes.forEach((b,k)=>local[k]=!b.checked);
        action=t;projectBox.ok();
@@ -40257,13 +42267,13 @@ const flow27=(()=>{
     },txt("Débruiter une ou plusieurs versions de la colonne Rendu sur des copies.","Denoise copies of one or more selected versions."));
     noise.styleSheet="QPushButton:enabled{background:#155f8f;color:white;font-weight:bold;padding:5px 10px;border-radius:4px;}";
     noise.setScaledMinWidth(127);noise.setScaledFixedHeight(25);
-    const edit=button(d,bottom,txt("Choix de l’onglet…","Tab inputs…"),()=>done("pick"));
+    const edit=button(d,bottom,txt("Appliquer puis vérifier…","Apply and review…"),()=>done("pick"));
     bottom.addStretch();
     const apply=button(d,bottom,txt("Appliquer au projet","Apply to project"),()=>done("apply"));
     for(const b of [open,apply])b.styleSheet="QPushButton{background:#007268;color:white;font-weight:bold;padding:5px 12px;border-radius:4px;}";
     button(d,bottom,txt("Annuler","Cancel"),()=>projectBox.cancel());
     refresh();projectBox.adjustToContents();
-    if(api.testing)projectBox.qaProject27={projectSky,target,list,table,boxes,apply,edit,prepare,stars,noise,fill,info,refresh,expand,preferRGB,preferSHO};
+    if(api.testing)projectBox.qaProject27={advanced,projectSky,target,list,table,boxes,apply,edit,prepare,stars,noise,fill,info,refresh,expand,preferRGB,preferSHO};
     if(!(api.testing&&api.dialog?api.dialog(projectBox):projectBox.execute())||!action)return;
     applyBands27(bandChanges);
     c.rgbFirst=preferRGB.checked;c.shoFirst=preferSHO.checked;
@@ -40272,12 +42282,539 @@ const flow27=(()=>{
     const useGoal=requested&&destinations[goal]>=0&&!local[destinations[goal]];
     if(useGoal)objective(h,goal);
     else if(action==="apply"&&local.filter(v=>!v).length===1)h.selectSection(local.indexOf(false));
-    if(action!=="apply"||useGoal&&goal===4)fileSelector(h,action==="stars",action==="prepare"||action==="apply"?"prepare":"");
+    if(action==="pick")selector31(h);
+    else if(action!=="apply"||useGoal&&goal===4)fileSelector(h,action==="stars",action==="prepare"||action==="apply"?"prepare":"");
  }
- return {header,tick,library,details,measurement,oscBand,oscOutputs,warning,capture,moveOSC,mixed,install,fields};
+ // 3.1 · The per-workshop selector reads the same assignments as the
+ // processors. Nothing is bound by filename, order of opening or geometry.
+ function ctKinds31(){
+    const m=monoState(),vs=cfg.variants[2];
+    return fields(2).map((id,i)=>{
+       if(!id)return "orig";
+       if(m.ct.mode===1||m.ct.mode===2&&i>=3){
+          const sl=M.ctId(i,true),q=m.ct.links[i];
+          return sl&&(vs.rows[i].sharp===sl||q&&q.kind==="sharp")?"sharp":"plain";
+       }
+       if(m.ct.mode===0&&vs.mode===1)return "bx";
+       const a=m.ct.mode===0&&mixed(i,id);
+       return a?a.use:"orig";
+    });
+ }
+ function pinCount31(k){
+    return selectorKeys[k].concat(k===0?["L"]:[]).filter((_,i)=>current().local[k]||pinned31(k,i)).length;
+ }
+ function linked31(k,i){
+    return k===4&&i>=1&&i<=3&&nbState().kind[i-1]===2||k===5&&i>=4&&(i===7?cfg.bb.beta:cfg.bb.link[i-4]);
+ }
+ function snapshot31(k){
+    const ids=fields(k),kindsCT=k===2?ctKinds31():null;
+    if(k===0||l21.enabled(k))ids.push(l21.opt(k).id);
+    return ids.map((id,i)=>{
+       const key=selectorKeys[k][i]||"L";
+       const slot=k===4&&i===5?4:i;
+       const r=key==="mask"?null:cfg.variants[k].rows[slot];
+       const x=fresh();
+       x.orig=id||"";
+       if(r&&id&&(id===r.orig||copyKeys.some(f=>r[f]===id))){
+          for(const f of kinds)x[f]=r[f]||"";
+          x.use=kinds.find(f=>x[f]===id)||"orig";
+       }
+       if(k===2){
+          const use=kindsCT[i];
+          x.orig=id||"";x.use=use;
+          if(use==="plain"||use==="sharp")x[use]=M.ctId(i,true)||"";
+          if(monoState().ct.mode===0&&current().mixed){
+             const z=mixed(i,id);if(z)x[use]=z[use]||"";
+          }
+       }else if(k===3){
+          const use=i===3||oscState().exportStarless,selected=oscCopy27(i);
+          x.orig=id||"";x.use="orig";
+          if(use&&id&&(selected||i!==3)){
+             x.use=copyKeys.find(f=>selected&&x[f]===selected)||(i===3?"plain":oscKind29(i));
+             if(!copyKeys.includes(x.use))x.use="plain";
+             x[x.use]=selected||"";
+          }
+       }
+       if(linked31(k,i))x.link31=true;
+       return x;
+    });
+ }
+ function layer31(k,i){return labels()[keys.indexOf(selectorKeys[k][i]||"L")];}
+ function render31(x){return x&&x[x.use]||"";}
+ function master31(x){
+    if(!x.orig)return "";
+    const v=view(x.orig);
+    if(!v)return "";
+    try{return measurement({view:v},true).view.id;}catch(_){return "";}
+ }
+ function method31(h,j){
+    const m=monoState();
+    if(h.mono.ctManual[j]===M.signature(j))return txt("k manuel","Manual k");
+    const result=M.valid(h.mono,j)?txt("mesuré","measured"):h.mono.ctReports[j]?txt("à réestimer","stale"):txt("à estimer","not measured");
+    return (m.ct.gaia.enabled?"Gaia/SP":[txt("Ouverture","Aperture"),"DynamicPSF","Composite","Auto"][m.ct.method]||"k")+" · "+result;
+ }
+ function linkedSource31(k,i){
+    if(k===5&&i===7)return {id:txt("Hβ dérivée de Hα","Hβ derived from Hα"),all:[cfg.bb.link[0]?linkedSource31(5,4).id:cfg.bb.ids[4]||"⚠ Hα"]};
+    const j=k===4?i-1:bbIndex[i-4],plan=suiteMono.ctUsage([j]),all=plan.filter(v=>v.kind!=="idle");
+    return {id:plan[j].id,all:all.map(z=>z.name+" · "+(z.id||"⚠")+" · "+z.detail)};
+ }
+ function monoWeight31(i){
+    const m=monoState(),weights=[m.weights,m.lightWeights,m.screenWeights,m.powerWeights];
+    const pct=v=>fixed(v,1)+" %";
+    return m.combination===4?pct(m.detailWeights[i])+" / "+pct(m.broadWeights[i]):pct((weights[m.combination]||m.weights)[i]);
+ }
+ function role31(h,k,i,x){
+    const m=monoState(),o=oscState(),p=cfg.bb,light=(selectorKeys[k][i]||"L")==="L";
+    if(light){
+       const l=l21.opt(k);
+       return l21.active(k)?l21.describe(l)+" · "+l.amount+" %":txt("L désactivée","L off");
+    }
+    if(k===0){
+       if(!R.contributing()[i])return txt("Hors mélange","Not in mix");
+       if(rgbState().dynamicPalette)return "FORAXX";
+       return rgbState().weights.map((a,j)=>a[i]?["R",txt("V","G"),"B"][j]+" × "+fixed(a[i],2):"").filter(Boolean).join("  ")||txt("Palette active","Active palette");
+    }
+    if(k===1)return M.contributing()[i]?monoWeight31(i):txt("Hors mélange","Not in mix");
+    if(k===2){
+       if(i<3)return (m.continuum[i].selected?method31(h,i):txt("Raie inactive","Inactive line"))+" · "+suiteMono.ctPct(m.continuum[i].percent);
+       return m.continuum.map((s,j)=>s.selected&&M.weights24(j,s)[i-3]>0?names[j]:"").filter(Boolean).join(" + ")||txt("Hors retrait","Not in use");
+    }
+    if(k===3){
+       if(i===3)return txt("RGB pour le continuum · hors extraction","RGB for continuum · no extraction");
+       if(o.ids[i]!==x.orig)return txt("Profil à vérifier après application","Check profile after applying");
+       const rec=o.advanced.autoQE[i]&&h.osc.spccSources28&&h.osc.spccSources28[i];
+       return "A · "+(rec&&o.ids[i]===x.orig?rec.name:M.oscProfile28(i))+"  /  B · Gaia";
+    }
+    if(k===4){
+       if(!i)return txt("Base couleur","Color base");
+       if(i===4)return nbState().invert?txt("Masque inversé","Inverted mask"):txt("Masque","Mask");
+       return (M.lines().includes(i-1)?txt("Émission","Emission"):txt("Inactive","Off"))+" · "+(x.link31?txt("Recalcul AIP","Compute in AIP"):txt("Vue directe","Direct view"));
+    }
+    if(i<4)return (p.split?i>0:i===0)?txt("Base couleur","Color base"):txt("En réserve","Standby");
+    const enabled=bbChan.some((_,j)=>p.active[j]&&bbSource(j,p)===i-4);
+    return (enabled?txt("Estimer a","Estimate a"):txt("Inactive","Off"))+" · "+(x.link31?txt("Recalcul AIP","Compute in AIP"):txt("Raie isolée","Isolated line"));
+ }
+ // A compact readout. Cache the expensive part; no statistics or sampling
+ // on sliders, repaint, wheel zoom or window resize.
+ function ribbon31(h,p,u,report,summary){
+    const k=h.section,b=p.brief27,o=oscState(),m=monoState();
+    const key=JSON.stringify([summary,h.open24,fields(k),current().pins31[k],current().local[k],k===2&&[m.ct.mode,m.ct.links,current().ctUse31,current().mixed],
+       k===3&&[o.inspectStarless,o.exportStarless,o.starlessIds,current().oscRGBUse],k===4&&nbState().kind,k===5&&[cfg.bb.link,cfg.bb.beta,cfg.bb.split],
+       (k===0||l21.enabled(k))&&l21.opt(k).id,cfg.variants[k].mode,Math.round(b.width)]);
+    if(u.inputs31===key)return;
+    u.inputs31=key;u.report=report;
+    const tips=[],abbrev=[],pairs=snapshot31(k);
+    pairs.forEach((v,i)=>{
+       const measuring=k===2||k===3&&i<3;
+       if(!v.orig&&!render31(v)&&!v.link31)return;
+       const id=v.link31?"AIP":render31(v)||"⚠",r=measuring?master31(v):"";
+       const layer=layer31(k,i);
+       tips.push(layer+(pinned31(k,i)||current().local[k]?txt(" · local"," · local"):"")+"    "+(measuring?(r||"⚠")+" → ":"")+id);
+       if(k!==3||i<3)abbrev.push(layer+" · "+(measuring&&r&&r!==id?r+" → ":"")+id);
+    });
+    const text=abbrev.length?abbrev.join("   ·   "):txt("Choisir les vues…","Choose views…");
+    const cap=Math.max(b.logicalPixelsToPhysical(52),b.width-b.logicalPixelsToPhysical(20));
+    b.text=suiteFitId(b.font,summary,cap)+"\n"+suiteFitId(b.font,text,cap);
+    b.toolTip=[summary,txt("Images utilisées · calcul → rendu","Images in use · calculation → render"),...tips,txt("Cliquer pour vérifier ou modifier.","Click to review or edit.")].join("\n");
+ }
+ function selector31(h){
+    const c=current(),k=h.section,m=monoState(),o=oscState(),b=cfg.bb,ct=k===2,osc=k===3;
+    const init=snapshot31(k),draft=copy(init),table=[],changed=new Set();
+    const meta=new Map(),refs=new Map(),details=[],report=[];
+    const all=ImageWindow.windows.filter(w=>!w.isNull).map(w=>w.mainView).filter(v=>!v.isNull&&!v.image.isComplex&&[1,3].includes(v.image.numberOfNominalChannels));
+    const groups=[false,true].map(a=>all.filter(v=>v.image.isColor===a).map(v=>v.id).sort());
+    const title=tabs()[k],d=dialog("inputs31-"+k,txt("Images utilisées","Images in use")+" · "+title,"",944);
+    let busy=false,next="",pins=c.local[k]?(1<<draft.length)-1:c.pins31[k];
+    const dual=i=>ct||osc&&i<3;
+    const top=row(d);
+    const owner=label(d,top,"",100);
+    owner.setScaledMinWidth(170);
+    const first=button(d,top,txt("Images du projet…","Project images…"),()=>leave("project"));
+    const prep=button(d,top,txt("Fichiers et préparation…","Files and preparation…"),()=>leave("files"),
+       txt("Ouvrir des images, les identifier, les résoudre, les calibrer ou préparer leurs copies.","Open files, identify, solve, calibrate or prepare versions."));
+    const reset=button(d,top,txt("Suivre le projet","Follow project"),()=>{
+       const indices=draft.map((_,i)=>i).filter(i=>pins&(1<<i));
+       indices.forEach(i=>inherit(i));update();
+    });
+    const text=txt([
+       "Les contributions indiquent les canaux du mélange. Une couche sans poids reste disponible.",
+       "Les poids sont ceux du mélange actif. Une vue à poids nul ne contribue pas au résultat.",
+       "À gauche, références avec étoiles pour mesurer k. À droite, images du retrait. Le dosage manuel ne lance aucune mesure.",
+       "B mesure les étoiles de la référence. A utilise le profil QE. L’extraction lit la vue verte. La RGB accompagne le projet.",
+       "Les raies directes sont lues telles quelles. Recalcul AIP reprend le retrait de continuum. L s’applique après la couleur.",
+       "Les dosages a sont estimés sur les vues du retrait. Les raies CS ont déjà été isolées. k et a sont deux mesures distinctes."
+    ],[
+       "Contributions show the active mix channels. Zero-weight inputs stay available.",
+       "Weights follow the current blend. A zero-weight input does not contribute.",
+       "Left, stellar references to measure k. Right, images used for subtraction. Manual k needs no stellar measurement.",
+       "B measures stars on the reference. A uses the QE profile. Extraction reads the green column. RGB is a companion.",
+       "Direct lines are read unchanged. Compute in AIP uses continuum subtraction. L is applied after color.",
+       "Factors a are estimated on the subtraction views. CS lines are already isolated. k and a are separate measurements."
+    ])[k];
+    const hint=banner(d,text);
+    hint.setScaledFixedHeight(39);
+    const blue=["#114d7b","#dceefc"],green=["#005c4d","#d3f5e8"],violet=["#602988","#efdefb"],grey=["#41586a","#e9eff3"],orange=["#803500","#ffdfab"];
+    function tint(el,colors,bold=false){
+       const cls=el instanceof ComboBox?"QComboBox":el instanceof PushButton?"QPushButton":"QLabel";
+       const style=cls+"{color:"+colors[0]+";background-color:"+colors[1]+";padding:3px 4px;border-radius:3px;"+(bold?"font-weight:bold;":"")+"}";
+       if(el.styleSheet!==style)el.styleSheet=style;
+    }
+    function cell(r,t,w,colors=grey,heavy=false){
+       const z=label(d,r,t);z.setScaledFixedWidth(w);z.setScaledMinHeight(23);tint(z,colors,heavy);return z;
+    }
+    function short(el,value,w,tip=""){
+       el.text=suiteFitId(d.font,value,d.logicalPixelsToPhysical(w-12));el.toolTip=tip||value;
+    }
+    // Shortcuts alter the existing calibration/output controls on Apply.
+    // They never run a solver, estimate a coefficient or edit an image.
+    let method=0,modeBox=null;
+    if(ct||osc){
+       const methods=row(d);
+       cell(methods,ct?txt("Mesure de k","k measurement"):txt("Sorties OSC","OSC outputs"),131,blue,true);
+       const modeNames=ct?[txt("Réglages actuels","Current settings"),"Gaia/SP",txt("Photométrie seule","Photometry only"),txt("k manuel","Manual k")]:
+          [txt("Choix par raie","Per-line selection"),txt("A · Profil QE","A · QE profile"),"B · Gaia"];
+       modeBox=combo(d,methods,modeNames,0,j=>{if(j>=0&&!busy){method=j;update();}});
+       modeBox.setScaledFixedWidth(211);
+       const tip=label(d,methods,ct?txt("En manuel, les k actuels restent modifiables dans l’atelier.","In manual mode, edit the existing k values in the workshop."):
+         txt("A et B restent comparables. Le mixage OIII garde ses propres réglages.","A and B remain comparable. The OIII blend keeps its own settings."),100);
+       tip.wordWrapping=true;tip.setScaledMinWidth(370);tip.setScaledFixedHeight(30);
+    }
+    const header=row(d);
+    cell(header,txt("Couche","Layer"),89,grey,true);
+    cell(header,txt(["Contribution","Poids du mélange","Calcul · mesurer k","Calcul · B Gaia / A QE","Opération","Calcul · estimer a"],
+       ["Contribution","Mix weights","Calculation · measure k","Calculation · B Gaia / A QE","Operation","Calculation · estimate a"])[k],272,blue,true);
+    cell(header,txt(["Rendu · composer la couleur","Rendu · créer la luminance","Rendu · retirer le continuum","Rendu · extraire les raies","Rendu · composer le LRGB","Rendu · retirer les émissions"],
+       ["Render · compose color","Render · create luminance","Render · subtract continuum","Render · extract lines","Render · compose LRGB","Render · remove emission"])[k],317,green,true);
+    cell(header,txt("État du rendu","Render status"),168,grey,true);
+    cell(header,txt("Portée","Scope"),94,grey,true);
+    function options(i){
+       const key=selectorKeys[k][i]||"L";
+       if(["RGB","HaOIII","SIIOIII","SIIHb"].includes(key))return groups[1];
+       if((k===0||k===1||k===2)&&i<((k===1)?3:6)||k===4&&i>0&&i<4)return groups[0].concat(groups[1]);
+       return groups[0];
+    }
+    function load(el,items,id){
+       const key=JSON.stringify(items);
+       if(el.items31!==key){
+          el.clear();el.ids31=[];
+          for(const [a,t] of items){el.addItem(t);el.ids31.push(a);}
+          el.items31=key;
+       }
+       el.currentItem=Math.max(0,el.ids31.indexOf(id));
+       el.toolTip=items[el.currentItem][1];
+    }
+    function read(id){
+       const v=view(id);if(!v)return null;
+       if(!meta.has(id)){
+          const a=dataFor(v);
+          const desc=[v.image.width+" × "+v.image.height,["?","LIN","NL"][a.stage]||"?",v.window.hasAstrometricSolution?"★ WCS":"☆",a.cal.level>=1?"SPCC":"",prepared305(v)?"DN":""].filter(Boolean).join(" · ");
+          meta.set(id,{...a,v,desc});
+       }
+       return meta.get(id);
+    }
+    function measured(x){
+       if(!x.orig)return "";
+       if(!refs.has(x.orig))refs.set(x.orig,master31(x));
+       return refs.get(x.orig);
+    }
+    function fromID(i,id){
+       const x=fresh();if(!id)return x;
+       const parent=copyRole(id,k),ref=parent?parent.orig:id;
+       const candidates=[init[i],...c.images].filter(y=>y.orig===ref);
+       x.orig=ref;
+       for(const f of copyKeys){
+          const q=candidates.find(y=>view(y[f]));
+          const known=cfg.sharedCopies.filter(r=>r.orig===ref&&r.key===f&&view(r.id));
+          if(q)x[f]=q[f];else if(known.length===1)x[f]=known[0].id;
+       }
+       if(parent){x[parent.key]=id;x.use=parent.key;}
+       return x;
+    }
+    function fromProject(i){
+       const key=selectorKeys[k][i]||"L";
+       if(k===5&&(i===0&&!c.rgbFirst&&c.images.slice(5,8).some(picked)||i>0&&i<4&&picked(c.images[0])&&(c.rgbFirst||!c.images.slice(5,8).some(picked))))return fresh();
+       const v=choice(c.images,key);
+       if(!v&&linked31(k,i))return {...fresh(),link31:true};
+       return v?copy(v):fresh();
+    }
+    function mark(i,x,local=true){
+       draft[i]=x;changed.add(i);
+       if(local)pins|=1<<i;else pins&=~(1<<i);
+    }
+    function inherit(i){mark(i,fromProject(i),false);}
+    function edited(i,x){
+       mark(i,x);
+       // Color and three scalar planes are mutually exclusive in separation.
+       if(k===5&&render31(x)&&i<4){
+          if(i===0){for(let j=1;j<=3;j++)if(draft[j].orig)mark(j,fresh());}
+          else if(draft[0].orig)mark(0,fresh());
+       }
+       update();
+    }
+    function select(i,id,calculation){
+       if(busy||id==null||id==="@absent")return;
+       const x=draft[i];
+       if(id==="@follow"){inherit(i);update();return;}
+       if(id==="@aip"){edited(i,{...fresh(),link31:true});return;}
+       if(!id){edited(i,fresh());return;}
+       if(calculation){
+          if(x.orig===id)return;
+          const z=fromID(i,id);
+          if(z.orig!==id){Object.assign(z,fresh(),{orig:id});}
+          if(x.use!=="orig"&&render31(x)&&render31(x)!==id){
+             z[x.use]=render31(x);z.use=x.use;
+          }
+          edited(i,z);return;
+       }
+       if(id===render31(x)&&!x.link31)return;
+       const use=kinds.find(f=>x[f]===id);
+       if(use){edited(i,{...x,use,link31:false});return;}
+       const z=fromID(i,id);
+       if(dual(i)&&x.orig&&id!==x.orig){
+          const a=read(id);
+          // A different stellar image is a direct source. Only label it
+          // deconvolved when the user or processing metadata says so.
+          if(z.orig!==x.orig&&a&&a.type!==2&&!suite25.processed(a.dc)){
+             edited(i,z);return;
+          }
+          const kind=z.orig===x.orig?z.use:a&&a.type===2?(suite25.processed(a.dc)?"sharp":"plain"):"bx";
+          const y={...x,use:kind};y[kind]=id;edited(i,y);
+       }else edited(i,z);
+    }
+    for(let i=0;i<draft.length;i++){
+       const r=row(d),t={i};table.push(t);
+       t.layer=cell(r,layer31(k,i),89,grey,true);
+       if(dual(i)){
+          t.calc=combo(d,r,["—"],0,j=>select(i,t.calc.ids31[j],true));
+          t.calc.setScaledFixedWidth(272);
+       }else t.calc=cell(r,"",272,blue);
+       t.render=combo(d,r,["—"],0,j=>select(i,t.render.ids31[j],false));
+       t.render.setScaledFixedWidth(317);
+       t.status=cell(r,"",168);
+       t.follow=button(d,r,txt("Projet","Project"),()=>{inherit(i);update();});
+       t.follow.setScaledFixedSize(94,24);
+       for(const el of [t.layer,t.status])el.onMousePress=guard(()=>inspect(i));
+    }
+    const line=row(d);
+    const detailsBtn=button(d,line,txt("Détail des vues…","View details…"),()=>inspect(-1));
+    const tool=button(d,line,txt(["Palette et couleurs…","Luminance…","Photométrie et k…","Profils OSC…","Réglages des raies…","Raies et filtres…"],
+          ["Palette and color…","Luminance…","Photometry and k…","OSC profiles…","Emission settings…","Lines and filters…"])[k],()=>leave("tools"));
+    line.addStretch();
+    const state=label(d,line,"");state.setScaledFixedWidth(488);
+    const result=banner(d,"");result.setScaledFixedHeight(53);
+    const warningArea=banner(d,"");warningArea.setScaledFixedHeight(40);
+    warningArea.onMousePress=guard(()=>inspect(-1));
+    const bottom=row(d);
+    const warnBtn=button(d,bottom,txt("Vérifier…","Review…"),()=>inspect(-1));
+    bottom.addStretch();
+    const apply=button(d,bottom,txt("Appliquer à cet atelier","Apply to this workshop"),()=>leave("apply"));
+    paint(apply,"#007465","#008c7d");apply.setScaledFixedHeight(30);
+    button(d,bottom,txt("Annuler","Cancel"),()=>d.cancel());
+    function lineInputs(i){
+       const s=m.continuum[i],w=M.weights24(i,s),refs=[];
+       for(let channel=0;channel<3;channel++)if(w[channel]>0){
+          const j=3+channel,x=draft[j];
+          refs.push({tag:layer31(2,j),id:render31(x),ref:measured(x),weight:w[channel]});
+       }
+       return refs;
+    }
+    function inspect(idx){
+       const z=dialog("plan31-"+k,txt("Détail des vues","View details")+" · "+title,"",740);
+       const selected=idx<0?details.filter((_,i)=>draft[i].orig||draft[i].link31||report[i].length):[details[idx]];
+       for(const entry of selected){
+          const lines=entry.split("\n");
+          const name=heading(z,lines.shift());
+          name.toolTip=entry;
+          for(const line of lines){
+             const l=label(z,row(z),line,100);l.toolTip=line;l.wordWrapping=true;
+             l.setScaledMinWidth(712);l.setScaledMinHeight(18);
+          }
+       }
+       banner(z,result.toolTip||text);finish(z);
+    }
+    function update(){
+       if(busy)return;
+       busy=true;
+       try{
+          let count=0,modRef=false,modUse=false,illegal=false;
+          const act=[],outputs=[],states=new Set(),dc=new Set(),steps=new Set(),sizes=new Set(),warn=[],ids=draft.map(x=>x.orig);
+          for(let i=0;i<draft.length;i++){
+             const x=draft[i],t=table[i],tag=layer31(k,i),local=!!(pins&(1<<i)),list=options(i),used=render31(x);
+             const link=x.link31&&linkedSource31(k,i),id=link?link.id:used;
+             const av=read(id),calc=dual(i)?measured(x):"",ref=read(calc);
+             const why=report[i]=[],name=role31(h,k,i,x);
+             const manual=ct&&(method===3||!method&&i<3&&h.mono.ctManual[i]===M.signature(i));
+             const reading=dual(i)&&!manual&&!(osc&&method===1);
+             const methodName=ct&&method&&i<3?modeBox.itemText(method)+" · "+suiteMono.ctPct(m.continuum[i].percent):name;
+             if(local)count++;
+             if(changed.has(i)){
+                if(dual(i)&&measured(init[i])!==calc)modRef=true;
+                if(render31(init[i])!==used||!!init[i].link31!==!!x.link31)modUse=true;
+             }
+             if(dual(i)){
+                const a=[["",txt("— Aucune référence","— No reference")]];
+                for(const v of [...new Set([x.orig,...list])])if(v)a.push([v,v===x.orig&&calc!==v?(calc||"⚠ "+v):v]);
+                load(t.calc,a,x.orig);
+                t.calc.toolTip=[name,calc,x.orig&&calc!==x.orig?txt("Source · ","Source · ")+x.orig:"",ref&&ref.desc].filter(Boolean).join("\n");
+                if(x.orig&&!ref)why.push(txt("Rouvrir la référence de mesure.","Reopen the measurement reference."));
+                if(reading&&ref&&ref.type===2)why.push(txt("Pour les mesures, choisir une vue avec étoiles.","Choose a stellar reference for measurement."));
+                if(reading&&ref&&ref.stage===2)why.push(txt("Choisir une référence linéaire.","Choose a linear reference."));
+                if(reading&&ref&&!ref.v.window.hasAstrometricSolution&&(osc||method===1||!method&&m.ct.gaia.enabled))why.push(txt("Gaia · compléter le WCS.","Gaia · complete WCS."));
+                tint(t.calc,why.length?orange:blue);
+             }else short(t.calc,k===5&&id&&!link?id:name,272,[name,id].filter(Boolean).join("\n"));
+             const items=[["",txt("— Ne rien attribuer","— Unassigned")]];
+             if(k===4&&i>=1&&i<=3||k===5&&i>=4)items.push(["@aip",k===5&&i===7?txt("Hβ dérivée de Hα","Hβ derived from Hα"):txt("Recalcul AIP","Compute in AIP")+(link?" · "+(link.id||"⚠"):"")]);
+             const added=new Set();
+             for(const f of kinds)if(x[f]&&!added.has(x[f])){
+                const v=x[f];added.add(v);
+                const type=f==="orig"?(read(v)&&read(v).type===2?"SL":txt("Source","Source")):versionName29(f,true);
+                items.push([v,type+" · "+v]);
+             }
+             for(const v of list)if(!added.has(v))items.push([v,v]);
+             if(!used&&x.orig&&!link)items.push(["@absent","⚠ "+txt("Rendu manquant","Missing render")]);
+             load(t.render,items,link?"@aip":used||(x.orig?"@absent":""));
+             tint(t.render,link||av?green:grey);
+             if(x.orig&&!used&&!link||used&&!av&&!link)why.push(txt("Rendu absent. Rouvrir la vue ou en choisir une autre.","Render missing. Reopen or select another view."));
+             if(link&&!link.id)why.push(txt("Compléter le retrait dans Isoler les raies.","Complete subtraction in Isolate lines."));
+             if(av){
+                if(dual(i)&&ref&&calc!==id){
+                   if(!starGeometry(ref.v,av.v)){illegal=true;why.push(txt("Choisir des dimensions et canaux identiques.","Match sizes and channels."));}
+                   else if(!variantCompatible(ref.v,av.v))why.push(txt("Décalage WCS. Vérifier l’alignement.","WCS offset. Check registration."));
+                   const q=sharedCopy(id);
+                   if(q&&q.orig!==x.orig)why.push(txt("Copie associée à ","Copy paired with ")+q.orig);
+                   if(x.use==="bx"&&!suite25.processed(av.dc))why.push(txt("Vérifier la déconvolution et l’échelle de cette copie.","Check deconvolution and the copy scale."));
+                }
+                if((ct||osc||k===5)&&av.stage===2)why.push(txt("Vérifier le rendu non linéaire.","Check nonlinear rendering."));
+                if(!(osc&&i===3||k===4&&i===4)){
+                   if(av.type===2||["sharp","plain"].includes(x.use))states.add("SL");
+                   else if(av.type===1||x.use==="bx")states.add("stars");
+                   dc.add(x.use==="sharp"||x.use==="bx"||suite25.processed(av.dc));
+                   if(av.stage===1||av.stage===2)steps.add(av.stage);
+                   sizes.add(av.v.image.width+"×"+av.v.image.height);
+                }
+             }
+             const desc=av?av.desc:"";
+             let sub=desc||name;
+             if(ct&&i<3&&id)sub=methodName;
+             if(osc&&i<3&&id)sub=name;
+             if(osc&&i===3&&id)sub=txt("Hors extraction","Not extracted");
+             if(ct&&manual&&i<3)sub=txt("k manuel · ","Manual k · ")+suiteMono.ctPct(m.continuum[i].percent);
+             if(!id&&!link)sub=x.orig?"⚠ "+txt("Vue absente","Missing view"):"—";
+             if(why.length)sub="⚠ "+sub;
+             const item=[tag+"  ·  "+methodName+"  ·  "+(local?txt("Choix local","Local choice"):txt("Projet","Project"))];
+             if(ct&&i<3&&id&&(m.continuum[i].selected||x.orig!==init[i].orig)){
+                const refs=lineInputs(i);
+                if(!manual)item.push(txt("Mesurer k · ","Measure k · ")+(calc||"⚠")+" / "+refs.map(r=>r.tag+" "+(r.ref||"⚠")).join(" + "));
+                item.push(txt("Retrait de base · ","Base subtraction · ")+id+" − k × ("+refs.map(r=>(r.weight<1?fixed(r.weight,3)+" × ":"")+r.tag+" "+(r.id||"⚠")).join(" + ")+")");
+                if(refs.some(r=>!r.id))why.push(txt("Choisir la référence de rendu pour ","Select rendering reference for ")+refs.filter(r=>!r.id).map(r=>r.tag).join(", "));
+             }
+             if(dual(i)&&ref&&reading&&ref.type!==2&&ref.error)why.push(txt("Vérifier la référence avant déconvolution.","Check the reference before deconvolution."));
+             if(k===5&&i>=4&&id&&!link&&av&&!/_CS$/.test(av.role)&&!/_CS(?:_|$)/i.test(id))why.push(txt("Vérifier que le continuum est déjà retiré.","Check that continuum was subtracted."));
+             if(av&&av.type===3)why.push(txt("Étoiles seules. Vérifier la vue choisie.","Stars only. Check selected view."));
+             if(k===2&&av&&/_CS$/.test(av.role))why.push(txt("Raie déjà corrigée du continuum.","Continuum already subtracted."));
+             if(dual(i)&&x.orig&&(!ct||i>=3||manual))item.push((manual?txt("Référence en réserve · ","Standby reference · "):txt("Calcul · ","Calculation · "))+(calc||"⚠")+(ref?"    "+ref.desc:""));
+             if(osc&&i<3&&id){
+                const use=o.inspectStarless&&h.osc.items[i]&&h.osc.items[i].inspection?oscCopy27(i):o.ids[i];
+                item.push(txt("Aperçu actuel · ","Current preview · ")+(h.osc.items[i]?use||"—":txt("À préparer","Not prepared")));
+                if(h.osc.items[i]&&h.osc.items[i].error)why.push("B · "+h.osc.items[i].error);
+                for(const j of [2*i,2*i+1]){
+                   if(o.oxygen.enabled&&(j===1||j===3)){
+                      if(j===1||!ids[0])outputs.push(txt("OIII mixé","Blended OIII"));
+                   }else if(o.mergeSII&&ids[1]&&ids[2]&&(j===2||j===4)){
+                      if(j===2)outputs.push(txt("SII fusionné","Merged SII"));
+                   }else outputs.push(M.oscLineName(j,ids)+" ("+((method?method-1:o.choice[j])?"B":"A")+")");
+                }
+             }
+             if(ct&&i<3&&id&&(m.continuum[i].selected||x.orig!==init[i].orig))outputs.push(tag+" CS");
+             if(id||link)item.push(txt("Rendu · ","Render · ")+(id||"⚠")+"    "+desc);
+             if(link)item.push(...link.all);
+             if(why.length)item.push(...why.map(z=>"⚠ "+z));
+             details[i]=item.join("\n");
+             t.layer.toolTip=t.render.toolTip=details[i];
+             if(why.length)warn.push(...why.map(z=>tag+" · "+z));
+             short(t.status,sub,168,details[i]);tint(t.status,why.length?orange:grey);
+             t.follow.enabled=local;t.follow.text=local?txt("Local ↶","Local ↶"):txt("Projet","Project");
+             t.follow.toolTip=local?txt("Suivre le projet pour cette couche","Follow project for this layer"):txt("Cette couche suit le projet.","This layer follows the project.");
+             tint(t.follow,local?violet:grey,true);tint(t.layer,local?violet:grey,true);
+             if((id||link)&&!(osc&&i===3)){
+                const key=selectorKeys[k][i]||"L";
+                const active=key==="L"?l21.active(k)||changed.has(i):k===0?R.contributing()[i]||changed.has(i):
+                   k===1?M.contributing()[i]||changed.has(i):
+                   k===4?i===0||i===4||M.lines().includes(i-1)||changed.has(i):
+                   k===5?i<4?(draft[0].orig&&!b.split?i===0:i>0):b.active.some((on,j)=>on&&bbSource(j,b)===i-4):true;
+                if(active)act.push(tag);
+             }
+          }
+          if(sizes.size>1)warn.push(txt("Dimensions différentes. Vérifier l’alignement.","Different sizes. Check registration."));
+          if(steps.size>1)warn.push(txt("Mélange LIN et NL. Vérifier les niveaux.","Mixed LIN and NL. Check levels."));
+          if(states.size>1)warn.push(txt("Avec étoiles et starless. Vérifier le choix de chaque couche.","Stellar and starless inputs. Check each layer."));
+          if(dc.size>1)warn.push(txt("Déconvolution différente. Vérifier profils et échelles.","Different deconvolution. Check profiles and scale."));
+          if(osc){
+             const filters=draft.slice(0,3).filter(x=>x.orig),copies=filters.filter(x=>x.use!=="orig");
+             if(copies.length&&copies.length!==filters.length)warn.unshift(txt("Pour la sortie sur copies, associer une copie à chaque filtre actif.","For copy output, pair a copy on each active filter."));
+          }
+          reset.enabled=!!count;
+          owner.text=title+"   ·   "+(count?count+(count===1?txt(" choix local"," local choice"):txt(" choix locaux"," local choices")):txt("Choix du projet","Project choices"));
+          tint(owner,count?violet:blue,true);
+          const resultText=act.length?(ct||osc?outputs.join("   ·   ")||txt("Sélectionner les raies","Select lines"):
+             changed.size?[txt("Mixage couleur","Color mix"),txt("Luminance","Luminance"),"","",act.includes("L")?"LRGB":"RGB","RGB continuum"][k]:outcome(h)):txt("Aucune vue active","No active view");
+          const kindInfo=states.size>1?txt("Versions mixtes","Mixed versions"):states.has("SL")?"Starless":states.has("stars")?txt("Avec étoiles","With stars"):"";
+          const note=method?(ct&&method!==3?txt("Méthode modifiée · réestimer k","Method changed · re-estimate k"):modeBox.itemText(method)):modRef?txt("Référence modifiée · réestimer les mesures","Reference changed · remeasure"):modUse&&(ct||osc)?txt("Rendu modifié · mêmes références de mesure","Render changed · same measurement references"):changed.size?txt("Modification locale en attente","Local changes pending"):txt("Aucun changement","No changes");
+          short(state,note,488);tint(state,modRef?orange:grey);
+          const applied=osc&&o.companions29&&!c.local[2]&&draft.slice(0,3).some(x=>x.orig&&x.use!=="orig");
+          const line2=osc?(applied?txt("Paire avec étoiles pour les mesures suivantes.","Stellar pair for subsequent measurements."):txt("La RGB ne participe pas à l’extraction.","RGB excluded from extraction.")):ct?txt("Le retrait utilise les vues vertes et les valeurs de k de l’atelier.","Subtraction uses the green views and workshop k values."):act.join("   ·   ");
+          result.text=txt("Résultat prévu · ","Planned result · ")+resultText+(kindInfo?"    ·    "+kindInfo:"")+"\n"+line2;
+          result.toolTip=result.text;tint(result,green);
+          warningArea.text=warn.length?"⚠ "+warn[0]+(warn.length>1?txt("   ·   Autres avertissements · ","   ·   Other warnings · ")+(warn.length-1):""):txt("Cliquer sur une couche pour voir les noms complets et les données de calcul. « Local ↶ » rétablit le choix du projet.","Click a layer to see full view names and calculation details. Local ↶ restores the project choice.");
+          warningArea.toolTip=warn.join("\n")||warningArea.text;
+          tint(warningArea,warn.length?orange:grey);warnBtn.visible=!!warn.length;
+          apply.enabled=!illegal;
+          for(const el of [first,prep,tool])el.enabled=!changed.size&&!method;
+       }finally{busy=false;}
+    }
+    function leave(action){
+       if(action==="apply"&&!apply.enabled)return;
+       next=action;d.ok();
+    }
+    update();d.adjustToContents();
+    if(api.testing)d.qa31={table,apply,reset,modeBox,update,draft,details,report,result,warningArea,select,inherit,first,prep,state};
+    if(!(api.testing&&api.dialog?api.dialog(d):d.execute())||!next)return;
+    if(next==="project")return library(h);
+    if(next==="files")return fileSelector(h,false,"",true);
+    if(next==="tools")return tools(h);
+    if(next!=="apply"||!changed.size&&!method)return;
+    const slots={};
+    for(const i of changed){
+       const x=draft[i];
+       requireOK(!x.orig||view(x.orig)&&view(render31(x)),"Rouvrir les vues ou choisir un rendu disponible.","Reopen views or choose an available rendering.");
+       slots[i]=x;
+    }
+    if(changed.size)install(h,c.images,c.local,0,{tab:k,slots,pins});
+    if(ct&&method){
+       const d=h.mono;
+       if(method!==3)m.ct.gaia.enabled=method===1;
+       d.ctDone="";
+       for(let j=0;j<3;j++)if(m.ids[j]&&m.continuum[j].selected&&!cfg.ct.locks[j]){
+          d.ctManual[j]=method===3?M.signature(j):null;
+          if(!M.valid(d,j))d.ctReports[j]=null;
+          d.ctError[j]="";
+       }
+       d.invalidatePreview();d.updateContinuumActions();h.nb.dropCache();
+       if(cfg.bb.link.some(Boolean))h.bb.changed(true);
+    }
+    if(osc&&method){
+       const d=h.osc;
+       for(let j=0;j<6;j++)if(o.ids[j>>1]){o.choice[j]=method-1;d.seen[j]=true;}
+       d.checkedMix=null;d.createdKey="";
+       if(d.items.some(Boolean))d.display();else d.updateActions();
+    }
+ }
+
+ return {header,tick,library,details,measurement,compareCopy36,oscBand,oscOutputs,warning,capture,moveOSC,mixed,install,fields,pinned31,selector31,snapshot31,master31};
+
 })();
 
-const api={verifySky30,catalog30,fit30,record30,original301,flow27,runAction,checkOpenViews,ensurePlanes21,baseChannels21,
+const api={rank34,choose34,monoLibrary34,gauss34,verifySky30,catalog30,fit30,record30,original301,flow27,runAction,checkOpenViews,ensurePlanes21,baseChannels21,
    pickBlink27:(h,base,seed,linear)=>guard(()=>basePicker21(h,seed.length===1?seed[0]:"",linear,[],{base,seed}))(),
    chooseBase21:h=>guard(()=>chooseBase21(h))(),g27,studio,sharedCopy,summaryBox,summaryCell,updateSummary,versionName29,oscKind29,oscLabel29,oscChoose29,oscControls29,oscProducts29,stage24,domainRow,domainHints,l21,stellar,starButton,openStars,features24,help22,progressStrip,resetNB22:()=>{l21.reset(4);cfg.nb=defaults().nb;cfg.v24.tint=defaults24().tint;cache=[];},bbPanel,bbPair,bbTools,bbFit,bbProcess,bbPhysical,bbConfig,bbRead,bbPrepare,bbEstimate,bbExport,bbReport,bbPreset,bbMeta,repairFind,repairUI,repairWrite,photoUI,photoCheck,lightUI,mtfx,replacement,modelGraph,mosaic,contribution,monoMix,rgbMix,nbRecipes,get cfg(){return cfg;},get slots(){return slots;},copy,options,resolve,load,restore,bar,guideRow,tab,watch,progress,phase,task,detach,events,checkpoint,stopped,onStop,
    reportText,preferences,profileName,modKeys,project,observe,travel,storeSlot,getSlot,take,maskKey,stars,kStep,applyK,kPair,pairOutput,monoKey,mono,lockRow,colour,nbBlock,nbOn,nbFinish,

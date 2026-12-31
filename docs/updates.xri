@@ -4,15 +4,15 @@
       <p>AIP-Scripts - PixInsight scripts by Philippe Bernhard.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.6.1727:1.9.6">
-      <package fileName="packages/SHORGB-AIP-3.0.1-signed.zip" sha1="cff071b3ea7616512b05ab80cf94db5698e57e52" type="script" releaseDate="20261230124140">
-         <title>SHORGB-AIP 3.0.1</title>
+      <package fileName="packages/SHORGB-AIP-3.1-signed.zip" sha1="48d9f3c1716e70f7231498db23b6f71370cc6421" type="script" releaseDate="20261231182701">
+         <title>SHORGB-AIP 3.1</title>
          <description>
-            <p>Improved project reopening, image selection and preview checks across all six tools.</p>
-            <p>Dual-band OSC can use SPCC transmission curves for Gaia and compare OIII blends. Includes improved continuum estimates and RGB recovery checks.</p>
+            <p>Separate calculation and render images across all six workshops. Compare three continuum estimates with a shared STF, Blink and difference maps.</p>
+            <p>Dual-band OSC identifies SPCC profiles, compares OIII blends and estimates maximum Q. Requires PixInsight 1.9.6 build 1727 or later.</p>
             <p>Open Script &gt; CCD1024 &gt; SHORGB-AIP and click ? for the French or English quick start and links to the illustrated manual and tutorials on astro-photographie.fr.</p>
             <p>GNU GPLv3. Third-party notices included.</p>
          </description>
       </package>
    </platform>
 </xri>
-<Signature developerId="CCD1024" timestamp="2026-12-30T13:58:58.280Z" encoding="Base64">SrVRam4gI/lk3iwJaMnCzztLOACRjr5Vf8ceR244kFO9RW1hZvdNXdXzEORrw/k3LzjnKpGjjygJHvFNLd5YBA==</Signature>
+<Signature developerId="CCD1024" timestamp="2026-12-31T18:27:56.590Z" encoding="Base64">T/J4wG4dZ+PsC2HFIE5ocGUF3w7bUiJY62mAuXiO9QWEy0HihxDzahxjjO9GDZolFanwkt9YYhDBXtCROWzDDA==</Signature>
