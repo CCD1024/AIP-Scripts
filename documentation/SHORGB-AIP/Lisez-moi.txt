@@ -1,4 +1,4 @@
-SHORGB-AIP 3.1 · Philippe Bernhard
+SHORGB-AIP 3.2 · Philippe Bernhard
 
 Guide rapide hors ligne dans PixInsight
 Script → CCD1024 → SHORGB-AIP → ?

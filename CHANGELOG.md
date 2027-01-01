@@ -1,5 +1,17 @@
 # AIP-Scripts change history
 
+## SHORGB-AIP 3.2
+
+- Le sélecteur commun répartit automatiquement les images. Il indique les couches actives, les images en réserve et les exceptions de chaque atelier. Tout vider retire les affectations sans fermer les vues.
+- Les originaux, les copies déconvoluées et les deux types de starless sont associés par couche, luminance comprise. La reprise de projet distingue une vue indisponible des anciennes affectations.
+- Retrait du continuum sépare Mesurer k + aperçu et Aperçu seul. Les poids vert et bleu de la référence OIII et le contrôle des creux ont été revus.
+- PixInsight 1.9.6 build 1727 minimum. [Manuel et tutoriels](https://astro-photographie.fr/shorgb-aip.html).
+
+- A shared selector assigns images automatically. It shows active layers, reserve images and workshop overrides. Clear all removes assignments and keeps image windows open.
+- Originals, deconvolved copies and both starless variants are paired by layer, including luminance. Project recovery distinguishes unavailable views from stale assignments.
+- Continuum subtraction separates Measure k + preview from Preview only. OIII green and blue reference weights and dark dip controls have been revised.
+- Requires PixInsight 1.9.6 build 1727 or later. [Manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html).
+
 ## SHORGB-AIP 3.1
 
 - Les six ateliers distinguent les données de calcul des images de rendu. Le sélecteur indique la portée de chaque choix.

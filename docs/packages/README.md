@@ -1,5 +1,5 @@
 # PixInsight update packages
 
-[SHORGB-AIP 3.1](SHORGB-AIP-3.1-signed.zip) · [Signed catalogue](../updates.xri)
+[SHORGB-AIP 3.2](SHORGB-AIP-3.2-signed.zip) · [Signed catalogue](../updates.xri)
 
 [Manuel et tutoriels en français](https://astro-photographie.fr/shorgb-aip.html) · [English manual and tutorials](https://astro-photographie.fr/en/shorgb-aip.html)
